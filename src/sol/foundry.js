@@ -1,5 +1,6 @@
 import { icon } from '../icons.js'
 import { sound } from '../sound.js'
+import { condition } from './integrity.js'
 import { byId } from './atlas.js'
 import { number } from '../fleet.js'
 import { date } from './campaign.js'
@@ -384,6 +385,12 @@ export function foundry(panel, s, seed, events) {
     q('snapApply').querySelector('span').textContent = draft.id === null ? 'Build ship' : 'Refit ship'
     q('snapApply').disabled = !!bill.error
     q('snapApply').title = bill.error || 'Review cost and time'
+    if (condition(s, draft.id)) {
+      q('snapApply').querySelector('span').textContent = 'Repair ship'
+      q('snapApply').title = 'Open Damage control'
+      q('snapApply').disabled = false
+    }
+    q('snapApply').setAttribute('aria-label', q('snapApply').querySelector('span').textContent)
     q('snapSave').disabled = !validName(draft.fit.name) || saved
     q('snapSave').querySelector('span').textContent = saved ? 'Saved' : 'Save'
     q('snapSave').title = saved ? 'Blueprint saved' : 'Save this blueprint'
@@ -882,7 +889,7 @@ export function foundry(panel, s, seed, events) {
     if (op === 'turn' || op === 'roll') return result(draft.turn(op === 'roll' ? 'roll' : undefined))
     if (op === 'swap') return result(draft.edit('replace', { kind: draft.tool }))
     if (['fit', 'align', 'remove'].includes(op)) return result(draft.edit(op))
-    if (op === 'apply') return review()
+    if (op === 'apply') return condition(s, draft.id) ? permit(() => events.repair(draft.id)) : review()
     if (op === 'test' && !launching) {
       launching = true
       return events.trial({ ...draft.seed, camera: viewer.camera })

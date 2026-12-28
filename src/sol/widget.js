@@ -3,6 +3,7 @@
 import { sites, byId, techs, campaign, research, hullPlans } from './atlas.js'
 import {
   act,
+  towRoutes,
   newCampaign,
   readSave,
   route,
@@ -29,8 +30,20 @@ import {
 } from './campaign.js'
 import { Flight, STEP, statusNames, systems, speed } from './flight.js'
 import { Plane } from './tactical.js'
-import { tactics, patches, incidentLog } from './damage.js'
-import { LiteCamera, cameraGestures, drawObject, liveKit } from './lite.js'
+import disabledDrill from '../../examples/recovery/adrift.json'
+import { condition, needed, disabledHull, hullPercent, wounded } from './integrity.js'
+import {
+  barred,
+  canReach,
+  donorParts,
+  port,
+  priorityPart,
+  repairOrder,
+  role,
+  stranded,
+} from './recovery.js'
+import { tactics, patches, incidentLog, vessel } from './damage.js'
+import { LiteCamera, cameraGestures, drawObject, liveKit, litePivot } from './lite.js'
 import { picture, random, art } from './media.js'
 import { fleet } from '../fleet.js'
 import { labelArt } from './miniature.js'
@@ -125,10 +138,17 @@ cameraGestures(
       ? viewer
       : drafting()
         ? stage
-        : page === 'inspect' || page === 'yard'
+        : page === 'inspect' || page === 'yard' || page === 'service'
           ? viewer
           : plane?.volume,
-  () => (scopeSide ? { pick: scopePick } : drafting() ? stage : plane),
+  () =>
+    scopeSide
+      ? { pick: scopePick }
+      : page === 'service'
+        ? { pick: servicePick }
+        : drafting()
+          ? stage
+          : plane,
 )
 function savedWidget(value) {
   const payload = value?.privateContent?.campaign
@@ -171,6 +191,7 @@ function unavailable() {
   feedback('Use Log → Save codes to keep progress.')
 }
 function persist() {
+  if (drillHome) return
   const data = portable(game)
   lastSent = fingerprint(data)
   if (!window.openai?.setWidgetState) return unavailable()
@@ -193,6 +214,10 @@ window.addEventListener('openai:set_globals', (e) => {
     fingerprint(incoming) === fingerprint(portable(game))
   )
     return
+  if (drillHome) {
+    drillHome = incoming
+    return
+  }
   game = incoming
   selected = game.here
   resetScene()
@@ -228,12 +253,12 @@ function fill() {
     oldWidth = w
     oldHeight = h
     ctx.setTransform(d, 0, 0, d, 0, 0)
-    if (page === 'inspect' || page === 'yard') {
+    if (page === 'inspect' || page === 'yard' || page === 'service') {
       ctx.fillStyle = '#040a17'
       ctx.fillRect(0, 0, w, h)
       const space = picture('world_galaxy')
       if (space.naturalWidth) ctx.drawImage(space, 0, 0, w, h)
-      if (page === 'yard') {
+      if (page === 'yard' || page === 'service') {
         // The dock follows the fleet. Keep the limb low, behind the truss.
         const here = game.here
         ctx.save()
@@ -251,7 +276,8 @@ function fill() {
         }
         ctx.restore()
       }
-      if (drafting()) stage.draw(w, h)
+      if (page === 'service') drawService(w, h)
+      else if (drafting()) stage.draw(w, h)
       else viewer.inspect(ctx, hardware(game, page === 'yard' ? draft : fitFor(game, subject)), w, h)
     } else mapDraw()
   }
@@ -459,6 +485,14 @@ function mapPanel() {
     if (fight) commands += btn('fight', 'Patrol')
     commands += btn('free', 'Free flight')
   }
+  if (!local && !lock && barred(s, 'fly')) {
+    desc = 'A disabled ship is holding the fleet here. Request a tow or visit the local yard.'
+    commands = ''
+  }
+  if (local && !loot && fight && barred(s, 'fight')) {
+    desc = 'The flagship needs service. Repair your ship or take command of a reserve in Fleet.'
+    commands = ''
+  }
   const select = `<label class="form-label">Destination<select id="ov-site" class="form-select">${sites.map((o) => `<option value="${o.id}" ${o.id === selected ? 'selected' : ''}>${o.name} · ${o.kind}</option>`).join('')}</select></label>`
   const goalUI =
     (!lock || gateHint(lock) !== goal.task) &&
@@ -468,7 +502,7 @@ function mapPanel() {
   return (
     `<div class="ov-head"><h3>${title}</h3>${game.here === n.id ? btn('forge', 'Build hull') : ''}${small(n.kind)}</div>` +
     note(desc) +
-    row(commands + goalUI) +
+    row(commands + serviceButton() + goalUI) +
     select +
     (s.raiders.length
       ? row(
@@ -495,10 +529,240 @@ function mapPanel() {
       : '')
   )
 }
+// The compact edition presents the same quotes and 3D pivots as the
+// orbital drydock. The recovery drill never writes to the campaign.
+let drillHome = null,
+  serviceShip,
+  serviceFocus,
+  servicePins = []
+const serviceButton = () =>
+  game.damage ? btn('service', 'Damage control · ' + wounded(game).length + ' damaged') : ''
+const serviceName = (q) => (parts[q.k] ? partName(game, parts[q.k]) : q.label)
+let requested
+function openService(id, index, message = '', part) {
+  if (!game.owned.includes(id))
+    id = stranded(game) ?? (condition(game) ? game.hull : wounded(game)[0]) ?? game.hull
+  if (page !== 'service' || subject !== id) {
+    viewer.reset()
+    requested = part
+  }
+  subject = id
+  serviceShip = vessel(game, id, false)
+  serviceFocus = serviceShip.sections[index] || priorityPart(serviceShip)
+  selected = game.here
+  display('service')
+  if (message) feedback(message)
+}
+function drawService(w, h) {
+  const a = serviceShip,
+    o = { x: 0, y: 0, z: 0 }
+  viewer.camera(
+    -0.5 + viewer.twist,
+    min(1.54, max(-1.53, 0.68 + viewer.tilt)),
+    280,
+    min(w * 0.81, h * 1.32) * 2.8 * viewer.zoom,
+    o,
+    w * 0.5,
+    h * 0.5,
+  )
+  ctx.save()
+  if (a.revision) {
+    ctx.globalAlpha = 0.21
+    drawObject(ctx, viewer, hardware(game, fitFor(game, subject)), o, 1, PI)
+    ctx.globalAlpha = 1
+  }
+  if (a.hp) drawObject(ctx, viewer, liveKit(a), o, 1, PI, 0, a)
+  servicePins = []
+  // Resolve light-dark() against the active host theme before using it
+  // as a canvas color. Keep the annotation visible over the hull.
+  const swatch = document.createElement('span')
+  swatch.hidden = true
+  root.append(swatch)
+  const colors = ['red', 'orange', 'blue', 'background'].map((name) => {
+    swatch.style.color = 'var(--' + name + ',currentColor)'
+    return getComputedStyle(swatch).color
+  })
+  swatch.remove()
+  for (const q of a.sections) {
+    const p = litePivot(viewer, a, q)
+    servicePins.push({ x: p.x, y: p.y, i: q.i })
+    if (q !== serviceFocus && !q.lost && q.hp === q.max) continue
+    const r = q === serviceFocus ? min(18, h * 0.065) : 6
+    ctx.beginPath()
+    if (q.lost) ctx.rect(p.x - r, p.y - r, 2 * r, 2 * r)
+    else ctx.arc(p.x, p.y, r, 0, 2 * PI)
+    ctx.lineWidth = q === serviceFocus ? 5 : 3.5
+    ctx.strokeStyle = colors[3]
+    ctx.stroke()
+    ctx.lineWidth -= 2
+    ctx.strokeStyle = colors[q.lost ? 0 : q.hp < q.max ? 1 : 2]
+    ctx.stroke()
+  }
+  ctx.restore()
+}
+function servicePick(x, y) {
+  const d = (p) => hypot(x - p.x, y - p.y)
+  const p = servicePins.filter((p) => d(p) < 24).sort((a, b) => d(a) - d(b))[0]
+  if (p) openService(subject, p.i)
+}
+function servicePanel() {
+  const s = game,
+    a = serviceShip,
+    q = serviceFocus,
+    id = subject
+  const gaps = needed(s, id),
+    yard = port(s)
+  const choices = a.sections.map((p) => [
+    p.i,
+    p.i +
+      1 +
+      ' · ' +
+      serviceName(p) +
+      ' · ' +
+      (p.lost
+        ? 'Missing'
+        : p.hp === p.max
+          ? 'Intact'
+          : min(99, max(1, Math.round((p.hp * 100) / p.max))) + '%'),
+  ])
+  const choose =
+    '<div class="viz-controls">' +
+    selectField(
+      'Ship',
+      'servicing',
+      id,
+      s.owned.map((i) => [i, shipName(s, i) + ' · ' + role(s, i) + ' · ' + hullPercent(s, i) + '%']),
+    ) +
+    selectField('Section', 'mount', q.i, choices) +
+    '</div>'
+  let out =
+    '<div class="ov-head"><h3>Damage control</h3>' +
+    small(byId[s.here].name + (yard ? ' shipyard' : ' orbit')) +
+    '</div>' +
+    choose +
+    row(
+      small(
+        Math.ceil(a.hp) + ' / ' + a.max + ' HP · ' + gaps + ' missing · ' + patches(a).length + ' damaged',
+      ) +
+        small(
+          !a.hp
+            ? 'Derelict'
+            : a.disabled[2]
+              ? 'Drive offline'
+              : condition(s, id)
+                ? 'Flight capable'
+                : 'All systems online',
+        ),
+    )
+  if (availableSalvage(s, s.here))
+    out += row(
+      btn('recoverHere', 'Collect wreck') +
+        small(manifest(s.crates?.[s.here]) || 'Recover cargo before leaving.'),
+    )
+  const held = parts[requested] && spare(game, parts[requested]) > 0
+  if (held && condition(s, id) && !a.sections.some((p) => p.lost && p.slot === parts[requested].slot))
+    out += small(parts[requested].name + ' stored. Finish repairs to refit.')
+  if (!condition(s, id)) {
+    const next = wounded(s)[0]
+    return (
+      out +
+      row(
+        (next != null
+          ? btn('service:' + next, 'Repair ' + shipName(s, next), true)
+          : btn('map', 'Return to map', true)) +
+          (held
+            ? btn('install:' + requested, 'Fit ' + parts[requested].name)
+            : btn('yard:' + id, 'Refit ship')),
+      )
+    )
+  }
+  const quote = (mode, k) => repairOrder(s, { id, i: q.i, mode, k })
+  if (yard && q.lost) {
+    if (!canReach(a, q)) out += row(btn('reconnect', 'Select connecting section', true))
+    else {
+      const partButtons = [...donorParts(s, q).map((p) => p.id), q.k].map((k) => {
+        const r = quote('part', k)
+        const name = parts[k] ? partName(s, parts[k]) : q.label
+        const n = r.spares?.[k]
+        return row(
+          btn('fitPart:' + k, (n || r.frames ? 'Fit ' : 'Build ') + name, !!(n || r.frames), !!r.error) +
+            small(
+              (r.frames ? 'Hull kit · ' : n ? 'In storage ×' + spare(s, parts[k]) + ' · ' : '') +
+                (r.days ? prices(r.alloy, r.cores) + ' · ' + r.days + 'd' : '') +
+                (r.error ? ' ' + r.error : ''),
+            ),
+        )
+      })
+      out += '<h3>Replace section ' + (q.i + 1) + '</h3>' + partButtons.join('')
+    }
+  }
+  const patch = quote('drones')
+  if (a.hp && (a.hp < a.max || patches(a).length)) {
+    out += patch.days
+      ? row(
+          btn('serviceJob:drones', 'Deploy drones', !q.lost || !yard, !!patch.error) +
+            small(patch.tender.name + ' · 1 alloy · 1d' + (patch.error ? ' · ' + patch.error : '')),
+        ) +
+        small(
+          '+' +
+            patch.hull +
+            ' hull HP · ' +
+            patch.work.length +
+            ' sections' +
+            (patch.work.length ? ' · ' + serviceName(a.sections[patch.work[0]]) + ' first' : '') +
+            (gaps ? ' · Missing sections need a yard.' : ''),
+        )
+      : note(patch.error)
+  }
+  if (yard) {
+    const r = quote('dock'),
+      slow = quote('reserve')
+    const used = [manifest(r.spares), r.frames ? r.frames + ' hull kit' + (r.frames === 1 ? '' : 's') : '']
+      .filter(Boolean)
+      .join(', ')
+    if (r.days && !(q.lost && r.work.length === 1 && !r.hull && !r.alloy && !r.cores)) {
+      out +=
+        row(
+          btn('serviceJob:dock', 'Restore ship', false, !!r.error) +
+            small(prices(r.alloy, r.cores) + ' · ' + r.days + 'd' + (r.error ? ' · ' + r.error : '')),
+        ) +
+        (r.alloy || r.cores
+          ? row(btn('serviceJob:reserve', 'Reserve rebuild') + small('Free · ' + slow.days + 'd'))
+          : '') +
+        (used ? small('Full repairs use ' + used + '.') : '')
+    }
+  } else {
+    out +=
+      note('Recovery tug · No alloy cost. The fleet travels together. Uncollected cargo stays in orbit.') +
+      row(
+        towRoutes(s)
+          .map((r) => btn('tow:' + r.to, 'Tow to ' + byId[r.to].name + ' · ' + r.days + 'd'))
+          .join(''),
+      )
+  }
+  return out
+}
+function serviceCommand(action, arg) {
+  const id = subject
+  if (action === 'reconnect') return openService(id)
+  const r =
+    action === 'tow'
+      ? commit('tow', { id, dest: arg })
+      : action === 'recoverHere'
+        ? commit('recover')
+        : commit('service', {
+            id,
+            i: serviceFocus.i,
+            mode: action === 'fitPart' ? 'part' : arg,
+            k: action === 'fitPart' ? arg : undefined,
+          })
+  if (r) openService(id, condition(game, id) ? undefined : serviceFocus.i, game.log[0].text)
+}
+
 function fleetPanel() {
   return (
     `<div class="ov-head"><h3>Fleet</h3>${small(drive(game))}</div>` +
-    `${row(btn('yard', 'Shipyard', true) + btn('forge', 'Build hull') + btn('yard:new', 'New ship'))}<div class="viz-grid">${shipIds(
+    `${row(btn('yard', 'Shipyard', true) + btn('forge', 'Build hull') + btn('yard:new', 'New ship') + btn('service', 'Damage control') + (!drillHome ? btn('drill', 'Recovery drill') : ''))}<div class="viz-grid">${shipIds(
       game,
     )
       .map((i) => {
@@ -512,8 +776,10 @@ function fleetPanel() {
         let action = flag
           ? ''
           : owned
-            ? btn('flag:' + i, 'Take command') +
-              (escort ? btn('solo', 'Stand down') : btn('escort:' + i, 'Assign escort'))
+            ? btn('flag:' + i, 'Take command', false, disabledHull(game, i)) +
+              (escort
+                ? btn('solo', 'Stand down')
+                : btn('escort:' + i, 'Assign escort', false, disabledHull(game, i)))
             : clear(game, plan.need)
               ? btn('commission:' + i, 'Build · ' + plan.cost + ' alloy', true, game.alloy < plan.cost)
               : btn('select:' + plan.need, 'Secure ' + byId[plan.need].name)
@@ -525,9 +791,12 @@ function fleetPanel() {
                 .map((x) => partName(game, parts[fit[x.id]]))
                 .join(' · ')
             : plan.trait
-        if (owned) action = btn('yard:' + i, 'Refit') + action
-        if (i >= 4 && !flag && !escort) action += btn('scrap:' + i, 'Recycle')
-        return `<div class="ov-tile ov-rule"><div class="ov-head"><img width="128" height="68" data-sprite="${labelArt(game, i)}" alt=""><strong>${shipName(game, i)}</strong></div>${small((flag ? 'Flagship' : escort ? 'Escort' : owned ? 'Reserve' : f.type) + ' · ' + profile(game, fit).hull + ' hull')}${note(gear)}${row(btn('inspect:' + i, 'View 3D') + action)}</div>`
+        if (owned)
+          action =
+            (condition(game, i) ? btn('service:' + i, 'Damage control', true) : btn('yard:' + i, 'Refit')) +
+            action
+        if (i >= 4 && !flag && !escort && !condition(game, i)) action += btn('scrap:' + i, 'Recycle')
+        return `<div class="ov-tile ov-rule"><div class="ov-head"><img width="128" height="68" data-sprite="${labelArt(game, i)}" alt=""><strong>${shipName(game, i)}</strong></div>${small((flag ? 'Flagship' : escort ? 'Escort' : owned ? 'Reserve' : f.type) + ' · ' + (condition(game, i) ? Math.ceil(vessel(game, i, false).hp) + ' / ' : '') + profile(game, fit).hull + ' hull')}${note(gear)}${row(btn('inspect:' + i, 'View 3D') + action)}</div>`
       })
       .join('')}</div>`
   )
@@ -857,7 +1126,9 @@ function yardOrder() {
   return (
     small(bill + (b.error ? ' · ' + b.error : '')) +
     row(
-      btn('review', b.build ? 'Build ship' : 'Apply refit', true, !!b.error) +
+      (condition(game, berth)
+        ? btn('service:' + berth, 'Damage control', true)
+        : btn('review', b.build ? 'Build ship' : 'Apply refit', true, !!b.error)) +
         btn('trial', 'Test flight', false, !b.trial) +
         (b.missing.length
           ? btn('basics', 'Fit basics')
@@ -968,8 +1239,8 @@ function logPanel() {
 }
 function display(tab) {
   page = tab
-  canvas.hidden = !['map', 'travel', 'inspect', 'yard'].includes(tab)
-  canvas.classList.toggle('rotates', tab === 'inspect' || tab === 'yard')
+  canvas.hidden = !['map', 'travel', 'inspect', 'yard', 'service'].includes(tab)
+  canvas.classList.toggle('rotates', tab === 'inspect' || tab === 'yard' || tab === 'service')
   canvas.classList.remove('sortie')
   canvas.setAttribute('aria-label', 'Select a planet, or use the destination list for all sites.')
   el('stock').innerHTML =
@@ -985,7 +1256,20 @@ function display(tab) {
       ]
         .map(([key, title]) => btn(key, title, key === tab))
         .join('')
+  if (drillHome && !travel)
+    el('stock').innerHTML += row(
+      small('Recovery drill · Separate practice') +
+        btn('drill', 'Reset drill') +
+        btn('exitDrill', 'Exit drill'),
+    )
   let content
+  if (tab === 'service') {
+    canvas.setAttribute(
+      'aria-label',
+      'Damage control. Drag to rotate. Select a section or its entry below.',
+    )
+    content = servicePanel()
+  }
   if (tab === 'map') content = mapPanel()
   if (tab === 'frontier') {
     const uncharted = sites.filter((site) => !game.visited.includes(site.id))
@@ -1091,6 +1375,7 @@ function returnMap() {
   display('map')
 }
 function transfer(fast) {
+  if (barred(game, 'fly')) return openService()
   const r = commit('fly', { id: selected, fast })
   if (!r) return
   travel = r
@@ -1126,17 +1411,21 @@ function result() {
     return
   }
   if (g.phase === 'defeat') {
-    report =
-      `<h3>Carrier lost</h3>` +
-      note('Use flak against salvos and fire the jammer during a beam charge. Your checkpoint is ready.') +
-      row(btn(mode, 'Retry', true) + btn('home', 'System'))
+    if (g.combat) {
+      commit('battle', g)
+      report =
+        '<h3>Carrier disabled</h3>' +
+        note('Damage recorded. Request a tow or use reserve crews at a shipyard.') +
+        row(btn('service:' + game.hull, 'Damage control', true) + btn('home', 'System'))
+    } else
+      report =
+        `<h3>Carrier lost</h3>` +
+        note(
+          'Use flak against salvos and fire the jammer during a beam charge. Your checkpoint is ready.',
+        ) +
+        row(btn(mode, 'Retry', true) + btn('home', 'System'))
   } else if (g.combat) {
-    const r = commit('win', {
-      loss: 1 - g.ship.hp / g.ship.max,
-      boarded: g.boarded,
-      prizes: g.prizes,
-      lost: g.lost,
-    })
+    const r = commit('battle', g)
     report =
       `<h3>${r.ending ? 'Sol liberated' : 'Orbit secured'}</h3>` +
       note(
@@ -1147,7 +1436,7 @@ function result() {
             : 'Hostiles neutralized.',
       ) +
       small(g.kills + ' destroyed · ' + g.boarded + ' captured · ' + g.intercepts + ' missile intercepts') +
-      small('Intact · ' + (manifest(g.prizes) || 'None') + ' · ' + r.lost + ' rebuilt in ' + r.days + 'd') +
+      small('Intact · ' + (manifest(g.prizes) || 'None') + ' · ' + r.lost + ' sections lost') +
       row(btn('salvage', 'Pilot recovery', true) + btn('recover', 'Send drones') + btn('home', 'Map'))
   } else {
     const r = g.mine ? commit('extract', g.collected) : commit('dock')
@@ -1157,6 +1446,8 @@ function result() {
       lootUI(r) +
       row(btn('next', objective(game).task, true) + btn('home', 'System'))
   }
+  if (g.phase !== 'defeat' && game.damage)
+    report += row(serviceButton() + small('Damage carries into the next sortie.'))
   if (hits.length)
     report += `<details><summary>Damage report · ${hits.length} affected</summary>${hits.map(({ a, t, q, state }) => small(t.toFixed(1) + 's · ' + a.name + ' · ' + q.label + (q.cell ? ' ' + [q.cell.x, q.cell.y, q.cell.z].join('/') : '') + ' · ' + state)).join('')}</details>`
   summary = report
@@ -1167,6 +1458,7 @@ function result() {
 
 function begin(mode) {
   resetScene()
+  if (barred(game, mode)) return openService(game.hull)
   const data = mode === 'trial' ? trialState(game, berth, draft) : game
   if (!data) return
   g = new Flight(data, mode)
@@ -1194,7 +1486,7 @@ function begin(mode) {
     btn('boost', 'Boost') +
     btn('lower', '− Alt') +
     btn('raise', '+ Alt') +
-    btn('abort', g.test ? 'End trial' : 'Leave')
+    btn('abort', g.test ? 'End trial' : g.combat ? 'Withdraw' : 'Leave')
   el('tabs').innerHTML = controls
   el('stock').innerHTML =
     `<strong>${g.test ? 'Trial · ' : ''}${a.name}</strong><span id="ov-hull"></span><span id="ov-status"></span>`
@@ -1303,7 +1595,7 @@ function drawScope() {
   )
   faces3d = drawObject(ctx, viewer, liveKit(a), o, 1, PI, 0, a) || []
   if (!p.lost && a.hp) {
-    const u = viewer.project({ x: 100 * p.local[0], y: 100 * p.local[2], z: 100 * p.local[1] })
+    const u = litePivot(viewer, a, p)
     ctx.strokeStyle = a.human ? '#80e9ff' : '#ffb350'
     ctx.lineWidth = 2.4
     ctx.beginPath()
@@ -1449,16 +1741,23 @@ function command(key) {
       }
       paused = true
       keys.clear()
-      rename('abort', 'Leave?')
+      rename('abort', g.combat ? 'Withdraw · 1d?' : 'Leave?')
+      if (g.combat) feedback('Damage will carry over. No salvage on withdrawal.')
       byAction('abort').dataset.do = 'exit'
       return
     }
     if (action === 'exit') {
+      if (g.combat) {
+        if (!commit('withdraw', g)) return
+        resetScene()
+        if (game.damage) return openService()
+      }
       returnMap()
       return
     }
     if (byAction('exit')) {
-      rename('exit', 'Leave')
+      rename('exit', g.combat ? 'Withdraw' : 'Leave')
+      feedback('')
       byAction('exit').dataset.do = 'abort'
     }
     if (g.combat && (action === 'scope' || action === 'endScope')) {
@@ -1537,9 +1836,31 @@ function command(key) {
     return
   }
   if (page === 'yard' && draftActions(key, action, arg) !== false) return
+  if (action === 'drill') {
+    drillHome ??= game
+    game = readSave(JSON.stringify(disabledDrill))
+    return openService()
+  }
+  if (action === 'exitDrill' && drillHome) {
+    game = drillHome
+    drillHome = null
+    return returnMap()
+  }
+  if (action === 'service') return openService(arg == null ? undefined : +arg)
+  if (['serviceJob', 'fitPart', 'reconnect', 'tow', 'recoverHere'].includes(action))
+    return serviceCommand(action, arg)
   if (action === 'forge') return openYard(null, null, newGrid(game))
   if (action === 'yard') return openYard(arg === 'new' ? null : arg == null ? game.hull : +arg)
-  if (action === 'install') return openYard(game.hull, arg)
+  if (action === 'install') {
+    if (condition(game))
+      return openService(
+        game.hull,
+        vessel(game).sections.find((q) => q.lost && q.slot === parts[arg]?.slot)?.i,
+        '',
+        arg,
+      )
+    return openYard(game.hull, arg)
+  }
   if (action === 'scrap') {
     subject = +arg
     return display('scrap')
@@ -1551,6 +1872,7 @@ function command(key) {
   if (['map', 'fleet', 'research', 'log', 'confirm', 'codes'].includes(action)) return display(action)
   if (action === 'inspect') {
     subject = +arg
+    if (condition(game, subject)) return openService(subject)
     viewer.reset()
     return display('inspect')
   }
@@ -1605,6 +1927,7 @@ function command(key) {
     return
   }
   if (action === 'recover' || action === 'auto' || action === 'build' || action === 'defend') {
+    if (action === 'auto' && barred(game, 'extract')) return openService(game.hull)
     const r = action === 'auto' ? commit('extract', [0, 0, 0]) : commit(action, arg)
     returnMap()
     if (r?.loot?.length) el('details').insertAdjacentHTML('afterbegin', lootUI(r))
@@ -1632,6 +1955,8 @@ root.addEventListener('input', (e) => {
   }
 })
 root.addEventListener('change', (e) => {
+  if (page === 'service' && e.target === el('mount')) return openService(subject, +e.target.value)
+  if (page === 'service' && e.target === el('servicing')) return openService(+e.target.value)
   if (scopeSide && e.target === el('focus')) return command('aim:' + e.target.value)
   if (page === 'yard' && e.target.tagName === 'SELECT') {
     const key = e.target.id

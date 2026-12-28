@@ -1,8 +1,7 @@
 // The fitting is the design of record. Damage marks its vacant sockets.
 // Quotes are pure. Only a successful campaign action can spend inventory.
-import { byId } from './atlas.js'
 import { decode, gridFit, isGrid, limit } from './grid.js'
-import { bus, fitFor, locked, modules, parts, shipName, spare, writeOff } from './yard.js'
+import { bus, designRoom, fitFor, locked, modules, parts, spare, writeOff } from './yard.js'
 import {
   condition,
   disabledHull,
@@ -78,14 +77,13 @@ export function barred(s, mode) {
   const a = condition(s) && vessel(s)
   if (!a) return false
   if (mode === 'extract') return a.disabled[4]
-  if (mode === 'fight')
-    return (
-      a.disabled[1] &&
-      a.disabled[4] &&
-      (s.escort == null ||
-        disabledHull(s, s.escort) ||
-        (vessel(s, s.escort).disabled[1] && vessel(s, s.escort).disabled[4]))
-    )
+  if (mode === 'fight' && a.disabled[1] && a.disabled[4]) {
+    if (s.escort == null || disabledHull(s, s.escort)) return true
+    const wing = vessel(s, s.escort)
+    const strike =
+      !wing.disabled[4] && wing.sections.some((p) => !p.lost && ['strike', 'hive'].includes(p.k))
+    return wing.disabled[1] && !strike
+  }
   return false
 }
 export function support(s) {
@@ -159,6 +157,7 @@ function dockJob(s, a, q, h, mode, k) {
   if (!all && !canReach(a, q)) return { error: 'Replace a connecting section first.' }
   const fit = all ? fitFor(s, id) : repairFit(s, id, q, k)
   if (!fit) return { error: 'No compatible spare in storage.' }
+  if (!all && k !== q.k && !designRoom(s, parts[k], 1)) return { error: 'Fleet limit reached.' }
   const { draw, supply } = bus(fit)
   if (draw > supply) return { error: 'Needs ' + (draw - supply) + ' more power.' }
   let alloy = 0,
@@ -191,7 +190,8 @@ function dockJob(s, a, q, h, mode, k) {
       } else {
         if (key !== p.k) return { error: 'Spare already installed.' }
         make[key] = (make[key] || 0) + 1
-        if ((s.yard?.made[key] || 0) + make[key] > limit) return { error: 'Fleet limit reached.' }
+        if ((s.yard?.made[key] || 0) + make[key] > limit + Number(!!s.yard?.retired?.includes(key)))
+          return { error: 'Fleet limit reached.' }
         alloy += part.alloy
         cores += part.cores
       }
@@ -252,7 +252,16 @@ export function performRepair(s, arg) {
       s.yard ??= { ships: {}, made: {} }
       s.yard.ships[r.id] = r.fit
     }
-    for (const [k, n] of Object.entries(r.make)) s.yard.made[k] = (s.yard.made[k] || 0) + n
+    for (const [k, n] of Object.entries(r.make)) {
+      const total = (s.yard.made[k] || 0) + n
+      s.yard.made[k] = Math.min(limit, total)
+      // A previously lost research award may be rebuilt into its own
+      // allocation, at the normal fabrication cost, if 48 others exist.
+      if (total > limit) {
+        s.yard.retired = s.yard.retired.filter((id) => id !== k)
+        if (!s.yard.retired.length) delete s.yard.retired
+      }
+    }
     if (r.frames && !(s.yard.frames -= r.frames)) delete s.yard.frames
   }
   writeHealth(s, r.id, r.h)
@@ -278,5 +287,3 @@ export function jobLog(r) {
   )
 }
 export const role = (s, id) => (id === s.hull ? 'Flagship' : id === s.escort ? 'Escort' : 'Reserve')
-export const portLabel = (site) => byId[site].name + ' shipyard'
-export const strandedName = (s) => shipName(s, stranded(s))

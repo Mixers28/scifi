@@ -1,4 +1,6 @@
-import { workshopActive } from './workshop.js'
+import { condition, hullPercent, disabledHull, needed } from './integrity.js'
+import { vessel } from './damage.js'
+import { drillActive, workshopActive } from './workshop.js'
 import { fitFor, frameOf, parts, profile, shipIds, gunName, hullLabel } from './yard.js'
 import { portrait } from './blueprint.js'
 import { packSave } from './portable.js'
@@ -28,7 +30,7 @@ import {
   DEFENSE_COST,
 } from './campaign.js'
 import { art, markerStatus } from './chart.js'
-import { cmd, launch, control, amounts, textSafe } from './dashboard.js'
+import { cmd, launch, control, amounts, textSafe, damageNotice } from './dashboard.js'
 
 const heading = (label, title, exit = 'close') =>
   `<header class="dialogHead"><div><div class="eyebrow bars">${label}</div><h2 id="modalHeading">${title}</h2></div>${exit ? control(exit, 'Close', 'close') : ''}</header>`
@@ -97,21 +99,23 @@ function lab(s, highlight) {
   )
 }
 function hangar(s) {
-  const active = profile(s)
+  const carrier = vessel(s),
+    active = carrier.stats
   return (
     heading('Orbital yard  /  ' + s.owned.length + ' commissioned', 'Fleet') +
     balance(s) +
-    `<div class="fleetLine"><span>${icon('engine', 16)}${drive(s)}</span><span>${icon('crosshair', 16)}${gunName(s)}</span><span>${icon('drone', 16)}${parts[fitFor(s).bay].name}</span>${active.lance && fitFor(s).gun !== 'prism' ? '<span>' + icon('beam', 16) + 'Particle lance</span>' : ''}${sub('yard:new', 'New ship', 'plus') + sub('foundry', 'Build hull', 'cube')}</div>
+    `<div class="fleetLine"><span>${icon('engine', 16)}${carrier.disabled[2] ? 'Drive offline' : drive(s)}</span><span>${icon('crosshair', 16)}${carrier.disabled[1] ? 'Guns offline' : gunName(s)}</span><span>${icon('drone', 16)}${carrier.disabled[4] ? 'Bay offline' : parts[fitFor(s).bay].name}</span>${active.lance && fitFor(s).gun !== 'prism' ? '<span>' + icon('beam', 16) + 'Particle lance</span>' : ''}${sub('yard:new', 'New ship', 'plus') + sub('foundry', 'Build hull', 'cube')}</div>
     <div class="fleetGrid">${shipIds(s)
       .map((i) => {
         const frame = frameOf(s, i),
           kit = fitFor(s, i),
-          stats = profile(s, kit),
+          live = condition(s, i) && vessel(s, i, false),
+          stats = live?.stats || profile(s, kit),
           f = {
             ...fleet[frame],
             name: kit.name,
-            hull: stats.hull,
-            ...(stats.grid ? { capacity: stats.fighters } : {}),
+            hull: live ? Math.ceil(live.hp) : stats.hull,
+            ...(live?.disabled[4] ? { capacity: 0 } : stats.grid ? { capacity: stats.fighters } : {}),
           }
         const p = hullPlans[frame],
           owned = s.owned.includes(i)
@@ -129,22 +133,22 @@ function hangar(s) {
           s.hull === i
             ? `<span class="good">${icon('check', 16)} In command</span>`
             : owned
-              ? sub('flag:' + i, 'Flagship', 'ship') +
+              ? sub('flag:' + i, 'Flagship', 'ship', disabled(disabledHull(s, i))) +
                 (s.escort === i
                   ? sub('unassign', 'Stand down', 'minus')
-                  : sub('escort:' + i, 'Escort', 'plus'))
+                  : sub('escort:' + i, 'Escort', 'plus', disabled(disabledHull(s, i))))
               : !clear(s, p.need)
                 ? where(p.need, 'Secure ' + byId[p.need].name)
                 : amounts([p.cost], s) +
                   sub('commission:' + i, 'Build · 10d', 'plus', disabled(s.alloy < p.cost))
         return `<article class="fleetItem ${s.hull === i ? 'focused' : ''}">
-        <button class="fleetCard" data-cmd="inspect:${i}" aria-label="Inspect ${f.name} in 3D" title="Inspect in 3D"><img data-art="${portrait(s, i, 'card')}" alt=""><div><small>${tag}</small><h3>${f.name}</h3><div class="fleetData">${icon('shield', 15)}${number(f.hull)} <b>·</b> ${icon('drone', 14)}${number(f.capacity)}</div></div>${icon('orbit', 20)}</button>
-        <p>${s.yard?.ships[i] ? hullLabel(kit) + ' · ' + gunName(s, kit) + ' · ' + parts[kit.bay].name : p.trait}</p><div class="projectActions ydFleetActions">${buttons}${owned ? sub('yard:' + i, 'Refit', 'yard') : ''}${i >= 4 && s.hull !== i && s.escort !== i ? control('recycle:' + i, 'Recycle reserve ship', 'trash') : ''}</div>
+        <button class="fleetCard" data-cmd="inspect:${i}" aria-label="Inspect ${f.name} in 3D" title="Inspect in 3D"><img data-art="${portrait(s, i, 'card')}" alt=""><div><small>${tag}${condition(s, i) ? ' · <strong class="dcTag">' + hullPercent(s, i) + '% hull</strong>' : ''}</small><h3>${f.name}</h3><div class="fleetData">${icon('shield', 15)}${number(f.hull)} <b>·</b> ${icon('drone', 14)}${number(f.capacity)}</div></div>${icon('orbit', 20)}</button>
+        <p>${s.yard?.ships[i] ? hullLabel(kit) + ' · ' + gunName(s, kit) + ' · ' + parts[kit.bay].name : p.trait}</p><div class="projectActions ydFleetActions">${buttons}${condition(s, i) ? cmd('repairs:' + i, needed(s, i) ? 'Repair · ' + needed(s, i) + ' missing' : 'Repair', 'repair', 'smallButton dcInline') : owned ? sub('yard:' + i, 'Refit', 'yard') : ''}${!condition(s, i) && i >= 4 && s.hull !== i && s.escort !== i ? control('recycle:' + i, 'Recycle reserve ship', 'trash') : ''}</div>
       </article>`
       })
       .join('')}</div>
     ${description('Escorts fire automatically. Fit a strike deck, swarm forge or tender bay to add escort drones. New carriers take command with your old flagship in support.')}
-    <footer class="buttons">${sub('lab', 'Research', 'tech') + sub('inspect', 'Inspect in 3D', 'orbit')}</footer>`
+    <footer class="buttons">${sub('repairs', 'Damage control', 'repair') + sub('lab', 'Research', 'tech') + sub('inspect', 'Inspect in 3D', 'orbit')}</footer>`
   )
 }
 function log(s) {
@@ -236,7 +240,7 @@ function help(page) {
         manual(
           'repair',
           'Save your modules.',
-          'Inspect your flagship or escort with I to prioritize a damaged part for repair. Build multiple paths back to the command core. The yard rebuilds broken or detached sections after victory. Intact enemy guns, drives and bays become spares when you recover the wreck.',
+          'Inspect your flagship or escort with I to prioritize a damaged part for repair. Build multiple paths back to the command core. Damage persists after combat. Use Damage control [D] to patch attached modules with repair drones. A shipyard can fit recovered equipment in a vacant mount.',
         ) +
         manual(
           'shield',
@@ -252,12 +256,22 @@ function help(page) {
       : manual(
           'enemy',
           'Hold Earth.',
-          'Engage the incoming fleet. Use guided missiles and strike drones to finish contacts quickly. Defeat lets you retry from before launch.',
+          'Engage the incoming fleet. Use guided missiles and strike drones to finish contacts quickly. Defeat leaves a derelict. Use reserve repairs at a shipyard if supplies run out.',
         ) +
         manual(
           'salvage',
           'Recover the wreckage.',
-          'Pilot a recovery or send drones after each battle. Alien cores unlock technology. Patrol a secured planet to earn more.',
+          'Collect the wreck before leaving. Intact modules enter storage. Spare hull kits replace basic sections. Alien cores unlock new technology.',
+        ) +
+        manual(
+          'repair',
+          'Keep your fleet flying.',
+          'Hull and module damage survives victory and withdrawal. Press D on the map for Damage control. Select a damaged part to patch it first. Each repair run costs 1 alloy and 1 day. Any working drone bay in the fleet can help.',
+        ) +
+        manual(
+          'yard',
+          'Replace a missing section.',
+          'Request a free tow when a drive goes down. Tow time advances production and raids. Earth always has a shipyard. Secured Mars, Jupiter, Saturn and unblocked outposts do too. Select a gap and fit a compatible spare. Reserve crews can rebuild for free if you can wait.',
         ) +
         manual(
           'system',
@@ -304,13 +318,18 @@ function help(page) {
 }
 function menu(s) {
   return (
-    heading('Orbital Vanguard', workshopActive ? 'Workshop menu' : 'Campaign menu') +
+    heading(
+      'Orbital Vanguard',
+      drillActive ? 'Recovery drill' : workshopActive ? 'Workshop menu' : 'Campaign menu',
+    ) +
     balance(s) +
     `<div class="menuList">
      ${cmd('help', 'Flight manual', 'help')}
      ${cmd('journal', 'Command log', 'bookLog')}
      ${cmd('yard', 'Shipyard', 'yard') + cmd('foundry', 'Build hull', 'cube')}
-     ${cmd('switchProfile', workshopActive ? 'Return to campaign' : 'Practice workshop', 'yard')}
+     ${cmd('repairs', 'Damage control', 'repair')}
+     ${drillActive ? cmd('exitDrill', 'Return to campaign', 'left') : cmd('switchProfile', workshopActive ? 'Return to campaign' : 'Practice workshop', 'yard')}
+     ${!drillActive && !workshopActive ? cmd('startDrill', 'Recovery drill', 'salvage') : ''}
      ${cmd('free', 'Free flight', 'ship')}
      ${cmd('skirmish', 'Play skirmish', 'battle')}
      ${document.fullscreenEnabled ? cmd('screen', document.fullscreenElement ? 'Exit full screen' : 'Full screen', document.fullscreenElement ? 'shrink' : 'expand') : ''}
@@ -318,8 +337,8 @@ function menu(s) {
      ${cmd('import', 'Import save', 'import')}
      ${cmd('codes', 'Save codes', 'bookLog')}
      ${cmd('credits', 'Credits', 'core')}
-     ${cmd('restart', workshopActive ? 'Reset workshop' : 'New campaign', 'reset', 'danger')}
-    </div>${description(workshopActive ? 'Workshop progress saves separately. Build hull → Plans opens nine custom designs. Standard frames have eight examples in Shipyard.' : 'Progress autosaves here. Practice workshop opens a separate save at Neptune with all parts unlocked.')}`
+     ${drillActive ? cmd('resetDrill', 'Reset drill', 'reset') : cmd('restart', workshopActive ? 'Reset workshop' : 'New campaign', 'reset', 'danger')}
+    </div>${description(drillActive ? 'Recovery drill runs in this tab. Your campaign and workshop are separate.' : workshopActive ? 'Workshop progress saves separately. Build hull → Plans opens nine custom designs. Standard frames have eight examples in Shipyard.' : 'Progress autosaves here. Practice workshop opens a separate save at Neptune with all parts unlocked.')}`
   )
 }
 export function callout(s, page, arg, data) {
@@ -364,6 +383,17 @@ export function callout(s, page, arg, data) {
           'Three.js · IBM Plex Mono · Oxanium · Orbitron · Space Grotesk. License texts are included in this file. The chart and missions use fictional scales, technology and time.',
         ) +
         sub('menu', 'Menu', 'left')
+      )
+    case 'resetDrill':
+      return (
+        heading('Recovery drill', 'Reset the drill?') +
+        description(
+          'Return to Mars with Calypso’s engine missing. Your main campaign and workshop are unaffected.',
+        ) +
+        '<footer class="buttons">' +
+        sub('repairs', 'Cancel', 'left') +
+        launch('restartDrill', 'Reset drill', 'reset') +
+        '</footer>'
       )
     case 'restart':
       return (
@@ -424,6 +454,7 @@ export function callout(s, page, arg, data) {
         description(
           'Fly through the local debris field or launch an operation. Free flight is a training area with no time cost.',
         ) +
+        damageNotice(s) +
         `<div class="menuList">${cmd('free', 'Free flight', 'ship')}
      ${n.ore && !hostile(s, n.id) ? cmd('extract', 'Mine in person', 'mine') + cmd('autoMine', 'Send mining drones', 'drone') : ''}
      ${n.ore && s.mined[n.id] && !s.bases.includes(n.id) ? cmd('buildInfo', 'Build mine', 'base') : ''}

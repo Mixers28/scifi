@@ -483,6 +483,27 @@ function mesh(key, detail) {
         face([a[i], b[i], b[u]], rnd() > 0.47 ? iron : metal)
         face([a[i], b[u], a[u]], rnd() > 0.36 ? 0x77777d : 0x9c948e)
       }
+  } else if (key === 'rescue' || key === 'patchDrone') {
+    // Compact silhouettes for the drydock viewer on systems without WebGL.
+    const tug = key === 'rescue',
+      trim = tug ? orange : blue,
+      span = tug ? 32 : 20
+    tube(4, 0, 0, 54, 12, white, 0.78)
+    box(14, 0, 7, 26, 21, 11, trim)
+    box(27, 0, 7, 3, 17, 5, dark)
+    box(-5, 0, 0, 14, span * 2, 8, iron)
+    for (const side of [-1, 1]) {
+      const y = side * span
+      tube(1, y, 0, 51, 11, trim, 0.55)
+      box(0, y, 1, 12, 19, 19, iron)
+      box(7, y, 9, 4, 11, 2, white)
+      tube(-25, y, 0, 9, 9, dark, 0.85)
+      tube(-30, y, 0, 2, 7, blue)
+      tube(-19, y * 0.56, 0, 18, 4, white)
+      tube(-29, y * 0.56, 0, 3, 3, trim)
+      box(16, y, 6, 3, 8, 2, dark)
+      if (!tug) tube(30, y, 0, 19, 2, blue)
+    }
   } else if (key === 'rocket' || key === 'hostile') {
     tube(0, 0, 0, 97, 9, key === 'rocket' ? white : red, 0.38, 5)
     box(-35, 0, 0, 16, 35, 3, iron)
@@ -540,6 +561,13 @@ function mesh(key, detail) {
   if (shapes.size >= 48) shapes.delete(shapes.keys().next().value)
   shapes.set(cache, faces)
   return faces
+}
+export function litePivot(rig, a, q) {
+  const span = a.stats?.grid?.span
+  const [x, z, y] = q.cell
+    ? [q.cell.x, q.cell.y, q.cell.z].map((v, i) => (v - span.center[i]) / span.length)
+    : q.local
+  return rig.project({ x: x * 100, y: y * 100, z: z * 100 })
 }
 export function liveKit(a) {
   if (!a.human) return a.kind

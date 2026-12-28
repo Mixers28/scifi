@@ -1,6 +1,7 @@
 import { fleet, number, pad } from '../fleet.js'
 import { icon } from '../icons.js'
 import { sound } from '../sound.js'
+import { condition } from './integrity.js'
 import { byId } from './atlas.js'
 import { date } from './campaign.js'
 import { amounts } from './dashboard.js'
@@ -259,6 +260,11 @@ export function shipyard(panel, s, seed, events) {
           : 'Save'
     if (noChange) q('yardApply').querySelector('span').textContent = 'Apply refit'
     q('yardApply').title = incomplete ? 'Find the next empty mount' : bill.error || 'Review order'
+    if (condition(s, id)) {
+      q('yardApply').querySelector('span').textContent = 'Repair ship'
+      q('yardApply').title = 'Open Damage control'
+      q('yardApply').disabled = false
+    }
     q('yardApply').setAttribute('aria-label', q('yardApply').querySelector('span').textContent)
     const message =
       notice ||
@@ -588,7 +594,7 @@ export function shipyard(panel, s, seed, events) {
       notice = ''
       return refresh()
     }
-    if (key === 'apply') return review()
+    if (key === 'apply') return condition(s, id) ? replace(() => events.repair(id)) : review()
     if (key === 'test') return events.trial(draft())
     if (key === 'glb') {
       const el = q('exportModel')

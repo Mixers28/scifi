@@ -22,7 +22,7 @@ const graphite = 0x1b2537,
   ceramic = 0xe5e7ee
 const trimColors = [0xf1ad47, 0xff9637, 0x6bfdc6, 0xc799ff, 0x78e4ff]
 const common = () => new T.MeshPhongMaterial({ vertexColors: true, specular: 0x778698, shininess: 27 })
-function lightBatch() {
+export function lightBatch() {
   const hull = new Batch(),
     lit = new Batch()
   return {

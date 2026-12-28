@@ -71,6 +71,7 @@ const html = read('src/index.html')
       read('src/sol/yard.css') +
       read('src/sol/workshop.css') +
       read('src/sol/foundry.css') +
+      read('src/sol/recovery.css') +
       '</style>',
   )
   .replace(

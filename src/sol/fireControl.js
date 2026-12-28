@@ -108,7 +108,9 @@ export function fireControl(root, g, resume, pending, leave, track, watching) {
     const note = !a.human
       ? tactics[q.i]
       : !a.hp
-        ? 'Ship lost. The yard rebuilds your ship after victory.'
+        ? g.test
+          ? 'Disabled in this trial.'
+          : 'Derelict. Request a tow or recover the design at a shipyard.'
         : q.i
           ? loss
             ? 'A breach here releases ' + loss + ' other ' + (loss === 1 ? 'module.' : 'modules.')
@@ -121,7 +123,7 @@ export function fireControl(root, g, resume, pending, leave, track, watching) {
       `<div><strong>${icon(a.human ? 'repair' : 'crosshair', 18)} ${q.label}</strong><span>${percentHP(q)}</span>${canPatch ? btn('repair', repairText, 'repair') : ''}</div><p>${note}</p>`
     el('.fcFooter').innerHTML = a.human
       ? `<strong>${patches(a).length} damaged · ${a.hp ? casualties(a).length : a.sections.length} lost · ${Math.round(100 * a.bus)}% power</strong>
-      <span>${!a.hp ? 'Rebuild on victory' : g.ship.disabled[4] ? 'Drone bays down · No new repairs' : pending.has(2) ? 'Repair drones queued' : g.drones.some((p) => p.kind === 2) ? 'Repair drones in flight' : g.cds[2] ? 'Repair ready in ' + Math.ceil(g.cds[2] / g.ship.bus) + 's' : 'Repair drones ready · [3]'}</span>`
+      <span>${!a.hp ? (g.test ? 'Trial only' : 'Shipyard recovery needed') : g.ship.disabled[4] ? 'Drone bays down · No new repairs' : pending.has(2) ? 'Repair drones queued' : g.drones.some((p) => p.kind === 2) ? 'Repair drones in flight' : g.cds[2] ? 'Repair ready in ' + Math.ceil(g.cds[2] / g.ship.bus) + 's' : 'Repair drones ready · [3]'}</span>`
       : `<strong>${icon('salvage', 16)} ${safe.length} intact · ${safe.filter((p) => p.lost).length} detached</strong><span>${g.test ? 'Trial only · No cargo or repair bill' : 'Recover intact parts from the wreck after victory.'}</span>`
   }
   function choose(part) {

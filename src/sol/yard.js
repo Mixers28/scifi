@@ -254,6 +254,15 @@ export function carried(f, p) {
   }
   return counts.get(p.id) || 0
 }
+// Empty mounts reserve design capacity, never hardware. Even if every
+// working copy is installed elsewhere, the yard can rebuild this ship.
+export function designRoom(s, p, change) {
+  if (!p.alloy || (!s.damage && !change)) return true
+  return (
+    Object.values(s.yard?.ships || {}).reduce((n, f) => n + carried(f, p), change) <=
+    limit + recovered(s, p)
+  )
+}
 export function spare(s, p) {
   if (!p.alloy) return 0
   let n = ownedPieces(s, p)
@@ -458,7 +467,8 @@ function gridBill(s, id, f, old, invalid) {
       alloy += p.alloy
       cores += p.cores
     }
-    if ((s.yard?.made[p.id] || 0) + need > limit) locks.push('Fleet limit reached · ' + p.name)
+    if ((s.yard?.made[p.id] || 0) + need > limit || (s.damage && !designRoom(s, p, used - before)))
+      locks.push('Fleet limit reached · ' + p.name)
   }
   const { draw, supply } = gridBus(cells, parts)
   const issues = hazards(cells)
@@ -538,6 +548,7 @@ export function order(s, id, f) {
     if (old?.[key] === k) continue
     changed = true
     if (old && parts[old[key]].alloy) stow.push(old[key])
+    if (s.damage && !designRoom(s, p, 1)) locks.push('Fleet limit reached · ' + p.name)
     if (p.alloy && spare(s, p) <= 0) {
       make.push(k)
       alloy += p.alloy
@@ -671,6 +682,6 @@ export function readYard(s) {
   const checked = { ...s, yard }
   if (s.owned.some((id) => id >= 4 && !yard.ships[id])) return null
   if (shipIds(s).some((id) => nameTaken(checked, shipName(checked, id), id))) return null
-  if (modules.some((p) => spare(checked, p) < 0)) return null
+  if (modules.some((p) => spare(checked, p) < 0 || !designRoom(checked, p, 0))) return null
   return yard
 }

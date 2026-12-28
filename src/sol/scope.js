@@ -3,11 +3,11 @@
 import * as T from 'three'
 import { engine, disposeNode } from './forge3d.js'
 import { raider, dockHull } from './bodies.js'
-import { LiteCamera, drawObject, liveKit } from './lite.js'
+import { LiteCamera, drawObject, liveKit, litePivot } from './lite.js'
 import { positionId } from './grid.js'
 import { stock } from './yard.js'
 
-export function scope(stage, onPick, exhibit = null) {
+export function scope(stage, onPick, exhibit = null, service = null) {
   const scene = new T.Scene(),
     camera = new T.OrthographicCamera(-80, 80, 70, -70, 1, 2000)
   const add = (x, y, z, tint, intensity) => {
@@ -38,8 +38,8 @@ export function scope(stage, onPick, exhibit = null) {
   let a,
     model,
     hot = 0,
-    yaw = -0.42,
-    tilt = 0.85,
+    yaw = service ? -0.49 : -0.42,
+    tilt = service ? 0.58 : 0.85,
     split = false,
     zoom = 1,
     points = [],
@@ -79,12 +79,13 @@ export function scope(stage, onPick, exhibit = null) {
         const half = bounds.getSize(new T.Vector3()).multiplyScalar(0.5)
         const vec = p.clone().sub(mid)
         xform.push({ q, part, p, vec, half, base: part.position.clone() })
-        part.visible = !q.lost
+        part.visible = !q.lost || !!service
         part.traverse((m) => {
           if (m.isMesh) labels.set(m, q)
         })
       }
     }
+    service?.setup({ scene, model, xform, mid, size, a, stage })
     draw()
   }
   function draw() {
@@ -104,7 +105,8 @@ export function scope(stage, onPick, exhibit = null) {
       // Keep the tips of its separated modules inside the inspection frame.
       const right = new T.Vector3().setFromMatrixColumn(camera.matrixWorld, 0)
       const up = new T.Vector3().setFromMatrixColumn(camera.matrixWorld, 1)
-      let fit = extent * Math.max(exhibit ? 0.315 : a.human ? 0.47 : 0.415, (0.56 * h) / w)
+      let fit =
+        extent * Math.max(service ? 0.198 : exhibit ? 0.315 : a.human ? 0.47 : 0.415, (0.56 * h) / w)
       for (const { vec, half } of xform) {
         const edge = (axis) =>
           Math.abs(vec.dot(axis)) * (split ? 1.39 : 1) +
@@ -113,7 +115,7 @@ export function scope(stage, onPick, exhibit = null) {
           Math.abs(axis.z) * half.z
         fit = Math.max(fit, 1.052 * edge(up), (1.052 * edge(right) * h) / w)
       }
-      const radius = fit / zoom
+      const radius = (fit / zoom) * (service?.expand?.(h / w) || 1)
       camera.top = radius
       camera.bottom = -radius
       camera.right = (radius * w) / h
@@ -122,11 +124,19 @@ export function scope(stage, onPick, exhibit = null) {
       for (const { part, p, vec, base, q } of xform) {
         const k = split ? 0.39 : 0
         part.position.copy(base).addScaledVector(vec, k)
-        if (q.i === hot && part.visible) anchor = p.clone().addScaledVector(vec, k)
+        if (q.i === hot && (service || part.visible)) anchor = p.clone().addScaledVector(vec, k)
         part.traverse((mesh) => {
           if (!mesh.material?.emissive) return
           mesh.material.emissive.setHex(
-            q.i === hot ? (a.human ? 0x126278 : 0x704000) : q.hp / q.max < 0.5 ? 0x641605 : 0,
+            service
+              ? service.tint(q, hot)
+              : q.i === hot
+                ? a.human
+                  ? 0x126278
+                  : 0x704000
+                : q.hp / q.max < 0.5
+                  ? 0x641605
+                  : 0,
           )
         })
       }
@@ -135,6 +145,7 @@ export function scope(stage, onPick, exhibit = null) {
           .multiplyScalar(size.x * (split ? 1.39 : 1))
           .add(mid)
       exhibit?.(xform)
+      service?.draw({ xform, scene, model, a, camera, mid, size, split, hot, w, h, eye, radius })
       const pw = Math.ceil(w * pixel),
         ph = Math.ceil(h * pixel)
       if (canvas.width !== pw || canvas.height !== ph) renderer.setSize(pw, ph, false)
@@ -147,22 +158,42 @@ export function scope(stage, onPick, exhibit = null) {
       canvas.width = Math.round(w * pixel)
       canvas.height = Math.round(h * pixel)
       ctx.setTransform(pixel, 0, 0, pixel, 0, 0)
-      rig.camera(yaw, tilt, 250, Math.min(w * 0.78, h * 0.97) * 2.5 * zoom, origin, w / 2, h / 2)
-      points = drawObject(ctx, rig, liveKit(a), origin, 1, Math.PI, 0, a) || []
+      rig.camera(
+        yaw,
+        tilt,
+        250,
+        (Math.min(w * 0.78, h * 0.97) * 2.5 * zoom) / (service?.expand?.(h / w) || 1),
+        origin,
+        w / 2,
+        h / 2,
+      )
+      if (service && service.gaps() && a.revision) {
+        ctx.globalAlpha = 0.24
+        drawObject(ctx, rig, a.fit || a.index, origin, 1, Math.PI)
+        ctx.globalAlpha = 1
+      }
+      points = a.hp ? drawObject(ctx, rig, liveKit(a), origin, 1, Math.PI, 0, a) || [] : []
+      service?.lite({ ctx, rig, a, hot, w, h })
       const q = a.sections[hot]
-      if (q && !q.lost)
-        anchor = rig.project({ x: 100 * q.local[0], y: 100 * q.local[2], z: 100 * q.local[1] })
+      if (q && !q.lost) anchor = litePivot(rig, a, q)
     }
-    marker.hidden = !anchor
+    marker.hidden = !anchor || (a.sections[hot]?.lost && !service?.gaps())
     if (anchor) {
       marker.style.left = anchor.x + 'px'
       marker.style.top = anchor.y + 'px'
     }
   }
   function pick(x, y) {
+    const pin = service?.nearest(x, y)
+    if (pin) return pin
     if (renderer) {
       ray.setFromCamera({ x: (2 * x) / stage.clientWidth - 1, y: 1 - (2 * y) / stage.clientHeight }, camera)
-      const hit = ray.intersectObject(model, true).find((i) => !labels.get(i.object)?.lost)
+      const hit = ray.intersectObject(model, true).find((i) => {
+        if (!labels.has(i.object)) return false
+        if (!service) return !labels.get(i.object).lost
+        for (let n = i.object; n; n = n.parent) if (!n.visible) return false
+        return true
+      })
       return hit && labels.get(hit.object)
     }
     const hit = points
@@ -262,13 +293,17 @@ export function scope(stage, onPick, exhibit = null) {
     },
     reset() {
       zoom = 1
-      yaw = -0.42
-      tilt = 0.85
+      yaw = service ? -0.49 : -0.42
+      tilt = service ? 0.58 : 0.85
       draw()
     },
     isGL: !!renderer,
+    metrics() {
+      return renderer ? { ...renderer.info.render } : null
+    },
     dispose() {
       observer.disconnect()
+      service?.dispose()
       disposeNode(model)
       renderer?.renderLists.dispose()
       canvas.onpointerdown =

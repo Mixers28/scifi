@@ -1,0 +1,871 @@
+/* Damage control uses the campaign palette and the live Fire control camera. */
+#solPanel.dcRoom {
+  --accentFC: #c3f4ff;
+  --dc-edge: 1px solid #647f9b62;
+  --dc-muted: #a1b6ce;
+  --dc-gap: clamp(14px, 1.6vw, 27px);
+  --dc-orange: #ff924b;
+  width: min(94vw, 1250px);
+  height: min(91dvh, 792px);
+  max-height: 96dvh;
+  font-size: clamp(14px, 1vw, 17px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0;
+  overflow: hidden;
+  background: #091422;
+  font-family: Space, sans-serif;
+}
+.dcRoom .ok {
+  --dc-status: #75e9bb;
+}
+.dcRoom .hurt {
+  --dc-status: #ffc271;
+}
+.dcRoom .gone {
+  --dc-status: #ff8274;
+}
+.dcRoom :is(.ok, .hurt, .gone) {
+  color: var(--dc-status);
+}
+.dcHead,
+.dcFoot,
+.dcCamera,
+#dcReadout > div,
+.dcLegend,
+.dcSub,
+.dcLedger > header,
+#dcProgress > div,
+.dcHead aside,
+.dcHead span,
+.dcFoot > div,
+.dcTools,
+.dcLegend > div,
+.dcFocus,
+.dcReceipt,
+.dcStocks {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+}
+.dcHead,
+.dcCamera,
+#dcReadout > div,
+.dcLegend,
+.dcFoot,
+#dcProgress > div {
+  justify-content: space-between;
+}
+.dcHead,
+.dcFoot {
+  padding: 1em var(--dc-gap);
+  background: #0b1726;
+}
+.dcHead {
+  border-bottom: var(--dc-edge);
+}
+#solPanel.dcRoom h2 {
+  font-size: clamp(22px, 1.94vw, 32px);
+  margin-top: 0.16em;
+}
+#dcAssets {
+  margin-left: auto;
+  gap: 1.55em;
+  font:
+    500 0.94em Plex,
+    monospace;
+  color: #d8e6f4;
+}
+#dcAssets span {
+  white-space: nowrap;
+  gap: 0.4em;
+}
+#dcAssets svg {
+  color: #b8d0e6;
+}
+#dcAssets span:nth-child(3) svg {
+  color: #cda2ff;
+}
+.dcHead .solIcon {
+  border: var(--dc-edge);
+  margin-left: 0.65em;
+}
+.dcBody {
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+  grid-template-columns: minmax(0, 1fr) clamp(332px, 31%, 395px);
+  min-height: 0;
+}
+.dcShip {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+.dcSpace {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  background-size: cover;
+  background-position: 50% 50%;
+}
+.dcSpace .dcWorld {
+  z-index: -1;
+  position: absolute;
+  top: 68%;
+  width: 162%;
+  left: -2%;
+  opacity: 0.85;
+  transform: rotate(18deg);
+  pointer-events: none;
+  filter: drop-shadow(0 -1px 7px #8ab9d643);
+}
+.dcSpace:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to top, #030910e6, transparent 25%);
+  z-index: -1;
+}
+.dcCamera {
+  padding: var(--dc-gap) var(--dc-gap) 0.25em;
+  align-items: start;
+}
+#dcIdentity {
+  display: flex;
+  gap: 0.16em;
+  flex-direction: column;
+  min-width: 0;
+}
+#dcIdentity b {
+  font: 700 1.55em/1.11 var(--display);
+  overflow-wrap: anywhere;
+}
+#dcIdentity span {
+  font: 500 0.87em/1.33 var(--mono);
+}
+.dcTools {
+  gap: 0.45em;
+}
+.dcTools button,
+.dcLegend button,
+.dcFoot button,
+#dcProgress button {
+  font: 650 0.9em var(--display);
+  background: #0c1b29c4;
+  color: #d1e1ef;
+  padding: 0.61em 0.74em;
+  border: var(--dc-edge);
+}
+.dcRoom button:hover:not(:disabled) {
+  border-color: var(--cyan);
+  color: #fff;
+}
+.dcTools button[aria-pressed='true'] {
+  border-color: #66c8efb8;
+  color: #91dfff;
+  background-color: #13304b;
+}
+.dcTools button[hidden] {
+  display: none;
+}
+#dcScene {
+  position: relative;
+  min-height: 0;
+  isolation: isolate;
+}
+.dcPins {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+#dcScene .scopeCross {
+  opacity: 0.8;
+  width: clamp(34px, 4vw, 62px);
+}
+.dcRoom[data-activity] #dcScene .scopeCross,
+.dcRoom[data-activity] .dcPins ~ .scopeCross {
+  display: none;
+}
+.dcRoom[data-activity] #dcReadout {
+  visibility: hidden;
+}
+.dcRoom[data-activity] #dcScene .scopeCross {
+  display: none;
+}
+.dcRoom[data-activity] :is(.dcTools, .dcModule, #dcOrders) {
+  pointer-events: none;
+  opacity: 0.6;
+}
+.dcRoom[data-activity='tow'] .dcWorld {
+  opacity: 0.2;
+  transition: opacity 1.2s ease;
+}
+#dcReadout {
+  width: min(410px, 90%);
+  margin: 0.45em var(--dc-gap) 1.2em;
+}
+#dcReadout > div:first-child {
+  font: 670 1.02em var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-shadow: 0 1px 5px black;
+}
+#dcReadout .dcBar {
+  margin: 0.45em 0 0.52em;
+}
+.dcRoom .dcBar {
+  height: 6px;
+  background: #394859;
+  position: relative;
+}
+.dcRoom .dcBar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #39adbd, #8ae3ff);
+}
+#dcReadout > div:last-child {
+  font: 500 0.82em var(--mono);
+  color: #d3e5f9;
+  text-shadow: 0 1px 4px black;
+}
+#dcProgress {
+  position: absolute;
+  inset: auto 1.1em 1em;
+  padding: 0.9em 1.1em;
+  background: #081829;
+  border: 1px solid #5196ba;
+  z-index: 5;
+}
+#dcProgress b {
+  font: 670 1.02em var(--display);
+  color: var(--good);
+}
+#dcProgress span {
+  margin-left: auto;
+  white-space: nowrap;
+  font: 500 0.87em var(--mono);
+}
+#dcProgress .dcBar {
+  margin-top: 0.75em;
+}
+#dcProgress .dcBar i {
+  background: var(--good);
+}
+.dcLedger {
+  min-width: 0;
+  border-top: var(--dc-edge);
+  background: #0b1827;
+  padding: 0.84em 0 0.38em;
+}
+.dcLegend {
+  padding: 0 var(--dc-gap) 0.64em;
+  gap: 0.45em;
+}
+.dcLegend button {
+  padding: 0.45em 0.7em;
+  background: none;
+}
+.dcLegend > div {
+  font: 600 0.92em var(--display);
+  gap: 1.3em;
+}
+.dcLegend > div span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48em;
+}
+.dcLegend > div span:before {
+  content: '';
+  background: currentColor;
+  width: 0.47em;
+  height: 0.47em;
+  transform: rotate(45deg);
+}
+#dcParts {
+  display: flex;
+  gap: 0.65em;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: #5c7998 #0b1827;
+  padding: 0 var(--dc-gap) 0.64em;
+  position: relative;
+}
+.dcRoom .dcModule,
+#dcOrders .dcDonor {
+  flex: none;
+  min-width: 0;
+  background: #09121f;
+  border: var(--dc-edge);
+  padding: 0.5em 0.64em;
+  justify-content: start;
+  text-align: left;
+  scroll-snap-align: center;
+  gap: 0.48em;
+}
+.dcRoom .dcModule {
+  min-width: min(285px, calc((100% - 1.3em) / 3));
+}
+.dcRoom .dcModule[aria-pressed='true'] {
+  border-color: var(--dc-status);
+  background: color-mix(in srgb, var(--dc-status) 10%, #0c1726);
+  box-shadow: inset 0 -2px var(--dc-status);
+}
+.dcModule img,
+.dcDonor img,
+.dcFocus img {
+  width: clamp(42px, 4.35vw, 68px);
+  height: 3.4em;
+  object-fit: contain;
+  flex: none;
+}
+.dcModule span,
+.dcDonor span,
+.dcFocus > div {
+  display: grid;
+  gap: 0.16em;
+  min-width: 0;
+}
+.dcModule b,
+.dcDonor b {
+  font: 650 1em/1.15 var(--display);
+  color: #eaf5ff;
+}
+#dcParts .dcModule small,
+#dcOrders .dcFocus small {
+  color: var(--dc-status);
+  font: 500 0.8em/1.35 var(--mono);
+}
+#dcOrders {
+  background: linear-gradient(150deg, #102036, #0a1422 65%);
+  border-left: var(--dc-edge);
+  overflow-y: auto;
+  min-height: 0;
+  scrollbar-color: #69809b #0b1827;
+  scrollbar-width: thin;
+  outline: 0;
+}
+#dcOrders article,
+.dcStocks,
+.dcFocus {
+  padding: 1.2em var(--dc-gap);
+  border-bottom: var(--dc-edge);
+}
+#dcOrders article:last-child {
+  border-bottom: none;
+}
+.dcFocus {
+  background: #0b1725;
+  gap: 0.85em;
+}
+.dcFocus img {
+  height: 4.85em;
+  width: 5.6em;
+}
+.dcFocus strong {
+  font: 700 1.31em/1.2 var(--display);
+  color: #f3f9ff;
+}
+.dcFocus > div span {
+  font-size: 0.9em;
+  color: var(--dc-muted);
+}
+#dcOrders .dcSub h3 {
+  font: 680 1.19em/1.2 var(--display);
+}
+.dcSub svg {
+  color: var(--dc-orange);
+}
+#dcOrders .dcSub small {
+  margin-left: auto;
+  color: var(--cyan);
+  font: 500 0.88em var(--mono);
+}
+#dcOrders p {
+  font-size: 0.99em;
+  color: #b7cde2;
+  margin: 0.55em 0 0.94em;
+}
+#dcOrders p.hurt,
+#dcOrders p.gone {
+  color: var(--dc-status);
+}
+#dcOrders p:last-child {
+  margin-bottom: 0;
+}
+#dcOrders button {
+  display: flex;
+  width: 100%;
+  gap: 0.62em;
+}
+#dcOrders :is(.dcCommit, .dcSecondary, .dcQuiet) {
+  padding: 0.91em 1em;
+  font: 700 1em/1.15 var(--display);
+  border: 1px solid #7893ad9e;
+  background: #152a40;
+  justify-content: center;
+}
+#dcOrders .dcCommit {
+  background: var(--dc-orange);
+  color: #1d110a;
+  border-color: var(--dc-orange);
+  clip-path: var(--trim);
+}
+#dcOrders .dcCommit:hover:not(:disabled) {
+  background: #ffba76;
+  color: #0b121a;
+}
+#dcOrders .dcQuiet {
+  padding: 0.82em 0.25em 0.28em;
+  background: transparent;
+  border-color: transparent;
+  color: #bfd6ec;
+  font-size: 0.9em;
+}
+#dcOrders .dcQuiet:hover {
+  color: #fff;
+}
+#dcOrders button em {
+  margin-left: auto;
+  font: 550 0.84em var(--mono);
+}
+.dcDonors {
+  display: grid;
+  gap: 0.42em;
+  padding-top: 0.88em;
+}
+#dcOrders .dcDonor {
+  padding: 0.61em 0.58em;
+  text-align: left;
+  justify-content: flex-start;
+  gap: 0.64em;
+}
+#dcOrders .dcDonor img {
+  width: 3.26em;
+  height: 2.77em;
+}
+#dcOrders .dcDonor small {
+  font: 500 0.76em/1.35 var(--mono);
+}
+#dcOrders .dcDonor.stocked {
+  border-color: #69c4ad77;
+  background: #112f32;
+}
+#dcOrders .stocked small,
+#dcOrders .stocked svg {
+  color: var(--good);
+}
+#dcOrders .dcDonor svg {
+  margin-left: auto;
+  flex: none;
+}
+#dcOrders .dcDonor:hover:not(:disabled) {
+  border-color: #8ddaff;
+  background: #163450;
+}
+.dcReceipt {
+  padding: 0.9em var(--dc-gap);
+  background: #103431;
+  color: #91f4cf;
+  line-height: 1.37;
+}
+.dcReceipt svg,
+.dcStocks svg {
+  flex: none;
+}
+.dcStocks {
+  font: 500 0.82em var(--mono);
+  color: var(--dc-muted);
+  border-bottom: 0;
+}
+.dcFoot {
+  border-top: var(--dc-edge);
+  padding-block: 0.78em;
+}
+.dcFoot label,
+.dcFoot small {
+  font: 600 0.85em var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--dc-muted);
+}
+#dcFleet {
+  min-width: 0;
+}
+.dcRoom select {
+  font: 600 0.93em var(--display);
+  background: #0b1929;
+  border: var(--dc-edge);
+  color: #e1f1ff;
+  padding: 0.7em 0.55em;
+  min-width: 0;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  max-width: 100%;
+}
+#dcDest {
+  margin-bottom: 0.71em;
+  width: 100%;
+}
+.dcFoot > div:last-child {
+  flex: none;
+}
+.dcFoot button:last-child {
+  color: var(--cyan);
+}
+#solPanel .dcNotice,
+.dcNotice {
+  width: 100%;
+  margin: 0.75em 0 0;
+  padding: 0.76em 0.75em;
+  justify-content: flex-start;
+  background: #6529203d;
+  border: 1px solid #d96c5780;
+  color: #ffad87;
+  font: 650 0.95em var(--display);
+}
+#solPanel .dcNotice:hover {
+  border-color: #ff9968;
+  background: #6c382942;
+}
+#campaignAlerts .dcNotice {
+  width: auto;
+  margin: 0;
+  padding: 0.26em 0.72em;
+  color: #ffaf91;
+  border-color: #dc805e90;
+  background: #251618dc;
+  letter-spacing: 0.025em;
+}
+#campaignAlerts .dcNotice svg {
+  color: #ff9469;
+}
+#solPanel .dcInline {
+  color: #ffac86;
+  border-color: #ae5749;
+}
+#solPanel .dcTag {
+  font: 600 0.87em var(--display);
+  color: #ff9f79;
+}
+@media (max-height: 690px) {
+  .dcHead,
+  .dcFoot {
+    padding-block: 0.48em;
+  }
+  .dcCamera {
+    padding-top: 0.7em;
+  }
+  .dcLedger {
+    padding-top: 0.47em;
+  }
+  #dcReadout {
+    margin-bottom: 0.7em;
+  }
+  #dcOrders article,
+  .dcFocus {
+    padding-block: 0.92em;
+  }
+  #solPanel.dcRoom {
+    height: 95dvh;
+    font-size: 13px;
+  }
+}
+@media (max-width: 1000px) {
+  .dcTools button span {
+    display: none;
+  }
+  #dcAssets {
+    gap: 0.85em;
+  }
+  .dcLegend > div {
+    gap: 0.83em;
+  }
+  #dcFleet label {
+    display: none;
+  }
+  .dcFoot button {
+    font-size: 0.86em;
+  }
+}
+@media (max-width: 800px), (max-height: 535px) {
+  #solPanel.dcRoom {
+    width: 96vw;
+    font-size: 13px;
+    --dc-gap: 12px;
+  }
+  .dcBody {
+    grid-template-columns: minmax(0, 1fr) minmax(278px, 40%);
+  }
+  #dcAssets span:first-child,
+  .dcLegend > div .ok {
+    display: none;
+  }
+  .dcFoot button {
+    padding-inline: 0.5em;
+  }
+}
+@media (max-height: 535px) and (min-width: 591px) {
+  .dcRoom .eyebrow {
+    display: none;
+  }
+  #solPanel.dcRoom h2 {
+    font-size: 1.35em;
+    margin: 0;
+  }
+  .dcHead,
+  .dcFoot {
+    padding-block: 0.35em;
+  }
+  .dcHead .solIcon {
+    width: 2.15em;
+    height: 2.15em;
+  }
+  .dcFoot button,
+  .dcRoom select {
+    padding: 0.35em 0.6em;
+  }
+  .dcFoot > div:last-child,
+  .dcTools {
+    gap: 0.4em;
+  }
+  .dcFoot button svg,
+  .dcLedger img,
+  .dcLegend > div .ok,
+  .dcFocus img {
+    display: none;
+  }
+  .dcLegend {
+    padding-bottom: 0.33em;
+  }
+  .dcLegend button {
+    padding: 0.15em 0.48em;
+  }
+  .dcTools button {
+    padding: 0.32em;
+  }
+  .dcLedger {
+    padding: 0.35em 0 0;
+  }
+  .dcCamera {
+    padding-top: 0.38em;
+    padding-bottom: 0;
+  }
+  #dcIdentity b {
+    font-size: 1.17em;
+  }
+  #dcReadout {
+    margin: 0.25em auto 0.55em;
+  }
+  #dcReadout > div:first-child {
+    display: none;
+  }
+  #dcReadout .dcBar {
+    margin: 0.27em 0;
+  }
+  .dcRoom .dcModule {
+    padding: 0.34em 0.61em;
+  }
+  #dcParts {
+    padding-bottom: 0.36em;
+  }
+  #dcOrders article,
+  .dcFocus {
+    padding-block: 0.72em;
+  }
+}
+@media (max-width: 590px), (orientation: portrait) and (max-width: 850px) {
+  #solPanel.dcRoom {
+    height: 96dvh;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
+    font-size: clamp(13px, 2.4vw, 16px);
+  }
+  .dcBody {
+    display: block;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #405569 #091422;
+  }
+  .dcSpace {
+    height: clamp(250px, 37dvh, 450px);
+  }
+  .dcHead {
+    padding-block: 0.68em;
+    gap: 0.51em;
+  }
+  #solPanel.dcRoom h2 {
+    font-size: 1.39em;
+    white-space: nowrap;
+  }
+  #solPanel.dcRoom .eyebrow {
+    font-size: 0.7em;
+  }
+  #dcParts {
+    gap: 0.38em;
+  }
+  .dcHead .solIcon {
+    margin: 0;
+    width: 2.58em;
+    height: 2.58em;
+    flex: none;
+  }
+  #dcAssets {
+    display: grid;
+    gap: 0.21em;
+    font-size: 0.82em;
+  }
+  #dcAssets span:first-child {
+    display: none;
+  }
+  #dcAssets svg {
+    width: 1.2em;
+    height: 1.2em;
+  }
+  .dcCamera {
+    padding-top: 0.72em;
+  }
+  #dcIdentity b {
+    font-size: 1.3em;
+  }
+  .dcTools button {
+    padding: 0.55em;
+  }
+  .dcLedger {
+    padding-block: 0.5em 0;
+  }
+  .dcLegend {
+    padding-bottom: 0.39em;
+  }
+  .dcLegend button {
+    padding: 0.51em 0.58em;
+  }
+  .dcLegend > div {
+    gap: 0.74em;
+  }
+  .dcRoom .dcModule {
+    padding: 0.44em 0.32em;
+    gap: 0.24em;
+  }
+  .dcModule img {
+    width: 2em;
+    height: 2.62em;
+  }
+  .dcRoom .dcModule b {
+    font-size: 0.96em;
+  }
+  #dcReadout {
+    margin-bottom: 0.85em;
+  }
+  #dcReadout > div:first-child {
+    font-size: 0.9em;
+  }
+  #dcReadout .dcBar {
+    margin: 0.32em 0;
+  }
+  #dcOrders {
+    border-left: 0;
+    border-top: var(--dc-edge);
+    overflow: visible;
+  }
+  #dcOrders article,
+  .dcFocus {
+    padding-block: 0.9em;
+  }
+  .dcFocus img {
+    width: 3.62em;
+    height: 3.23em;
+  }
+  .dcFocus strong {
+    font-size: 1.15em;
+  }
+  .dcFocus > div span {
+    display: none;
+  }
+  #dcOrders p {
+    margin: 0.42em 0 0.61em;
+  }
+  .dcHead,
+  .dcFoot {
+    gap: 0.48em;
+  }
+  .dcFoot {
+    padding-block: 0.59em;
+    flex-wrap: wrap;
+  }
+  .dcFoot button,
+  .dcRoom select {
+    padding: 0.65em 0.59em;
+  }
+  .dcFoot > div:last-child {
+    gap: 0.4em;
+    margin-left: auto;
+  }
+  .dcFoot button svg {
+    display: none;
+  }
+  #dcFleet {
+    flex: 1;
+  }
+  #dcFleet select {
+    font-size: 0.93em;
+    width: 100%;
+    max-width: 100%;
+  }
+  .dcFoot select:focus {
+    min-width: 100%;
+  }
+  .dcFoot small {
+    display: none;
+  }
+  .dcFoot:has(#dcChoose) #dcFleet,
+  .dcFoot:has([data-cmd='exitDrill']) #dcFleet {
+    min-width: 100%;
+  }
+  .dcFoot:has(#dcChoose) > div:last-child,
+  .dcFoot:has([data-cmd='exitDrill']) > div:last-child {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .dcFoot:has(#dcChoose) button,
+  .dcFoot:has([data-cmd='exitDrill']) button {
+    flex: 1;
+  }
+  #campaignAlerts .dcNotice {
+    padding: 0.35em 0.55em;
+    font-size: 10.5px;
+  }
+  #campaignAlerts:has(.dcNotice):has(.raidLink) .missionLink {
+    display: none;
+  }
+  #campaignAlerts:has(.dcNotice) button {
+    max-width: 53%;
+    line-height: 1.1;
+  }
+}
+@media (max-width: 359px) {
+  #solPanel.dcRoom h2 {
+    font-size: 1.16em;
+  }
+  .dcRoom .dcModule img {
+    display: none;
+  }
+  #dcAssets {
+    font-size: 0.77em;
+  }
+  .dcFoot button {
+    font-size: 0.82em;
+  }
+}

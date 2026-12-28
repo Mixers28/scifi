@@ -1,4 +1,6 @@
-import { workshopActive } from './workshop.js'
+import { condition, hullPercent, needed, wounded } from './integrity.js'
+import { stranded, barred, port } from './recovery.js'
+import { workshopActive, drillActive } from './workshop.js'
 import { icon, insignia } from '../icons.js'
 import { pad, number } from '../fleet.js'
 import { shipName, spare, salvageParts } from './yard.js'
@@ -31,6 +33,26 @@ import { chartView, markerStatus, picture } from './chart.js'
 
 export const cmd = (action, label, ic, cls = '', attrs = '') =>
   `<button data-cmd="${action}" class="${cls}" ${attrs}>${ic ? icon(ic, 19) : ''}<span>${label}</span></button>`
+export const damageNotice = (s, id, cls = '') => {
+  if (!s.damage) return ''
+  const ids = wounded(s)
+  const target = id ?? stranded(s) ?? (condition(s) ? s.hull : ids[0])
+  if (!condition(s, target)) return ''
+  const n = needed(s, target)
+  const flag = hullPercent(s, target)
+  return cmd(
+    'repairs:' + target,
+    'Damage control' +
+      (ids.length > 1 && id == null
+        ? ' · ' + ids.length + ' ships'
+        : ' · ' +
+          (!flag ? 'Derelict' : n ? n + ' missing' : flag === 100 ? 'Systems hit' : flag + '% hull')),
+    'repair',
+    'dcNotice ' + cls,
+    'title="Inspect the fleet, send repair drones or request a tow [D]"',
+  )
+}
+
 export const control = (action, title, ic, cls = '') =>
   `<button class="solIcon ${cls}" title="${title}" aria-label="${title}" data-cmd="${action}">${icon(ic, 21)}</button>`
 export const launch = (action, title, ic = 'go', attrs = '') =>
@@ -47,7 +69,7 @@ export const mapView = `
   ${chartView}
   <div id="orrery" role="region" aria-label="Three-dimensional orbit map. Drag to rotate and pinch to zoom. Use the arrow keys or Destinations to select a site." hidden></div>
   <header id="solHead">
-   <div class="wordmark">${insignia}<div>Orbital <span id="profileTitle">${workshopActive ? 'Workshop' : 'Vanguard'}</span></div></div>
+   <div class="wordmark">${insignia}<div>Orbital <span id="profileTitle">${drillActive ? 'Recovery drill' : workshopActive ? 'Workshop' : 'Vanguard'}</span></div></div>
    <div class="solTabs">
     ${cmd('overview', 'System', 'system', 'active')}
     ${cmd('fleet', 'Fleet', 'ship')}
@@ -208,6 +230,21 @@ function summary(s, id, fast) {
             : ['atlas', 'Destinations', 'destination']
     other = n.fight ? ['fight', 'Patrol', 'battle'] : ['local', 'Local flight', 'ship']
   }
+  const lostDrive = stranded(s)
+  if (!here && !lock && lostDrive != null) {
+    const lost = shipName(s, lostDrive)
+    desc =
+      lost +
+      ' needs a working drive to travel with the fleet.' +
+      (port(s) ? ' Replace the missing sections in drydock.' : ' Request a tow to a shipyard.')
+    primary = ['repairs:' + lostDrive, port(s) ? 'Open drydock' : 'Request tow', 'repair']
+    other = ['fleet', 'Fleet', 'ship']
+    badge = ''
+  } else if (here && ['fight', 'salvage', 'extract'].includes(primary[0]) && barred(s, primary[0])) {
+    primary = ['repairs', 'Damage control', 'repair']
+    desc = shipName(s) + ' needs service. Repair the ship or choose another flagship from Fleet.'
+    if (!debris) other = ['fleet', 'Fleet', 'ship']
+  }
   return `<div class="missionTag eyebrow bars">${tag}${badge}</div>
     <h1 class="${title.length > 14 ? 'long' : ''}">${title}</h1>
     <p>${desc}</p>
@@ -267,6 +304,7 @@ export function updateDashboard(s, id, fast) {
   const showGoal = clear(s, 'earth') || id !== s.here
   const pending = s.raiders[0]
   q('campaignAlerts').innerHTML = `${showGoal ? cmd('next', g.task, 'target', 'missionLink') : ''}
+  ${damageNotice(s)}
   ${pending ? cmd('raids', byId[pending.id].name + (pending.eta <= s.day ? ' blockaded' : ' raid · ' + (pending.eta - s.day) + 'd') + (s.raiders.length > 1 ? ' +' + (s.raiders.length - 1) : ''), 'hazard', 'raidLink') : ''}`
   audioIcons()
 }
@@ -275,5 +313,5 @@ export function traveling(s, flight) {
   q('strategy').classList.add('transferring')
   const box = q('flightInfo')
   box.hidden = false
-  box.innerHTML = `<div class="eyebrow bars">${drive(s)} · In transit</div><h2>${byId[flight.from].name} ${icon('go', 27)} ${byId[flight.to].name}</h2><div class="progress"><i id="transitProgress"></i></div><div class="eta"><span id="transitDays"></span>${cmd('skip', 'Skip flight', 'go')}</div>`
+  box.innerHTML = `<div class="eyebrow bars">${flight.tow != null ? 'Tug convoy' : drive(s)} · In transit</div><h2>${byId[flight.from].name} ${icon('go', 27)} ${byId[flight.to].name}</h2><div class="progress"><i id="transitProgress"></i></div><div class="eta"><span id="transitDays"></span>${cmd('skip', 'Skip flight', 'go')}</div>`
 }

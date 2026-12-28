@@ -3,6 +3,7 @@
 // blueprint slots free. Import or reset affects this profile only.
 import { readDraftRoute } from './impact.js'
 import { braced } from './brace.js'
+import disabled from '../../examples/recovery/adrift.json'
 import neptune from '../../examples/07-Shipyard.json'
 import { readSave } from './campaign.js'
 import { fromPlan, sameFit, newGrid } from './yard.js'
@@ -10,6 +11,17 @@ import { patterns as designs } from './ships.js'
 import { fleet } from '../fleet.js'
 
 export const workshopKey = 'ov-sol-workshop-v1'
+export const drillKey = 'ov-sol-drill-v1'
+export let drillActive = typeof location !== 'undefined' && location.hash === '#recovery'
+export function drillSeed() {
+  return readSave(JSON.stringify(disabled))
+}
+export function changeDrill() {
+  drillActive = !drillActive
+  try {
+    history.replaceState(null, '', drillActive ? '#recovery' : location.pathname + location.search)
+  } catch {}
+}
 const samples = neptune.yard.plans
 export let workshopActive = typeof location !== 'undefined' && /^#workshop(?:$|\/)/i.test(location.hash)
 export function changeProfile() {

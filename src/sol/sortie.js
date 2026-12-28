@@ -109,7 +109,7 @@ const meter = (id, ratio) => {
   if (bar.style.transform !== value) bar.style.transform = value
 }
 const minutes = (t) => pad(Math.floor(t / 60)) + ':' + pad(Math.floor(t) % 60)
-export function sortie(s, mode, { finish, menu }) {
+export function sortie(s, mode, { finish, menu, settle }) {
   const g = new Flight(s, mode)
   for (const a of g.humans) if (a.fit) a.sprite = picture(portrait(s, a.fleetId, 'unit'))
   const weaponLabel = gunName(s)
@@ -689,6 +689,7 @@ export function sortie(s, mode, { finish, menu }) {
       }
       music(dt, g.combat ? Math.min(2, Math.floor(g.grade / 3)) : 0)
     }
+    if (g.phase !== 'active' && g.mode === 'fight' && !g.resolved) g.receipt = settle?.(g)
     drain()
     plane.draw(dt)
     update()

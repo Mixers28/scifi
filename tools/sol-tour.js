@@ -6,7 +6,19 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Flight, dist } from '../src/sol/flight.js'
 import { sites, techs, hullPlans } from '../src/sol/atlas.js'
-import { newCampaign, readSave, gate, act, raid, availableSalvage, done, has } from '../src/sol/campaign.js'
+import { wounded, condition, healthOf } from '../src/sol/integrity.js'
+import { port, repairOrder } from '../src/sol/recovery.js'
+import {
+  towRoutes,
+  newCampaign,
+  readSave,
+  gate,
+  act,
+  raid,
+  availableSalvage,
+  done,
+  has,
+} from '../src/sol/campaign.js'
 import { packSave, unpackSave, portable } from '../src/sol/portable.js'
 
 export function pilot(g) {
@@ -31,7 +43,9 @@ export function sortie(s, mode = 'fight', run = pilot) {
   }
   return { g, counts }
 }
-export function tour({ energy = false, output = null } = {}) {
+// Historic blueprint examples need the original clock and encounters.
+// Recovery runs use full outcomes and pay for every repair, even for escorts.
+export function tour({ energy = false, output = null, recovery = false } = {}) {
   let state = newCampaign()
   const steps = [],
     checkpoints = {}
@@ -44,7 +58,11 @@ export function tour({ energy = false, output = null } = {}) {
     if (output) writeFileSync(resolve(output, tag + '.json'), JSON.stringify(state, null, 2))
   }
   const doIt = (type, arg) => {
+    const before = state.day
     const r = act(state, type, arg)
+    if (type === 'battle') {
+      arg = { wounded: wounded(state), missing: r?.missing }
+    }
     assert.ok(
       r,
       'Rejected ' +
@@ -60,22 +78,65 @@ export function tour({ energy = false, output = null } = {}) {
         ' cores',
     )
     steps.push({ day: state.day, site: state.here, type, arg, alloy: state.alloy, cores: state.cores })
+    if (recovery) {
+      const row = steps.at(-1)
+      row.days = state.day - before
+      if (type === 'service')
+        Object.assign(row, {
+          spent: r.alloy,
+          spares: r.spares,
+          kits: r.frames,
+          hp: r.hull,
+          sections: r.work.length,
+        })
+      state = readSave(JSON.stringify(state))
+      assert.ok(state)
+      assert.deepEqual(unpackSave(packSave(state)), portable(state))
+    }
     assert.deepEqual(readSave(JSON.stringify(state)), state)
     return r
   }
   const fly = (id, fast = false) => {
     if (id !== state.here) doIt('fly', { id, fast })
   }
+  function maintain() {
+    if (!recovery) return
+    const from = state.here
+    for (const id of wounded(state)) {
+      if (!port(state)) {
+        for (let visits = 0; visits < 8 && condition(state, id); visits++) {
+          const patch = { id, mode: 'drones' }
+          const r = repairOrder(state, patch)
+          if (r.error) break
+          doIt('service', patch)
+        }
+        if (!condition(state, id)) continue
+        const route = towRoutes(state)[0]
+        assert.ok(route, 'Rescue corridor from ' + state.here)
+        doIt('tow', { id, dest: route.to })
+      }
+      if (port(state)) {
+        const job = { id, mode: 'dock' }
+        if (repairOrder(state, job).error) job.mode = 'reserve'
+        doIt('service', job)
+        assert.equal(condition(state, id), undefined)
+      }
+    }
+    assert(!state.damage)
+    if (from !== state.here) fly(from)
+  }
   const fight = () => {
     const { g, counts } = sortie(state)
     assert.equal(g.phase, 'victory', 'Battle at ' + state.here)
     assert.ok(g.kills + g.boarded === g.enemies.length)
-    const r = doIt('win', {
-      loss: 1 - g.ship.hp / g.ship.max,
-      boarded: g.boarded,
-      prizes: g.prizes,
-      lost: g.lost,
-    })
+    const r = recovery
+      ? doIt('battle', g)
+      : doIt('win', {
+          loss: 1 - g.ship.hp / g.ship.max,
+          boarded: g.boarded,
+          prizes: g.prizes,
+          lost: g.lost,
+        })
     Object.assign(steps.at(-1), {
       seconds: +g.elapsed.toFixed(2),
       hull: Math.ceil(g.ship.hp),
@@ -89,7 +150,15 @@ export function tour({ energy = false, output = null } = {}) {
     const { g } = sortie(state, 'salvage')
     assert.equal(g.phase, 'victory')
     assert.equal(g.collected.length, 1)
-    return doIt('dock')
+    if (recovery)
+      for (const a of g.humans)
+        if (condition(state, a.fleetId)) {
+          const live = new Flight(state, 'salvage').humans.find((p) => p.fleetId === a.fleetId)
+          assert.deepEqual(healthOf(live), condition(state, a.fleetId))
+        }
+    const r = doIt('dock')
+    maintain()
+    return r
   }
   function mine() {
     const { g } = sortie(state, 'extract')
@@ -114,6 +183,7 @@ export function tour({ energy = false, output = null } = {}) {
       while (state.cores < t.cost[1]) {
         fight()
         doIt('recover')
+        maintain()
       }
       fly(here)
     }
@@ -220,6 +290,7 @@ export function tour({ energy = false, output = null } = {}) {
 if (fileURLToPath(import.meta.url) === resolve(process.argv[1] || '')) {
   const result = tour({
     energy: process.argv.includes('--energy'),
+    recovery: process.argv.includes('--recovery'),
     output: process.env.CHECKPOINTS || null,
   })
   const { energy, steps, state } = result
