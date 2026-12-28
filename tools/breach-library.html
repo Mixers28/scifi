@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050d17">
+<title>Orbital Vanguard · Breach | Orbital shipyard</title>
+<link rel="icon" href="assets/badge.svg">
+<link rel="stylesheet" href="assets/library.css">
+<script src="assets/dock.js" defer></script>
+</head>
+<body id="top">
+<header>
+  <div class="bound">
+    <a class="brand" href="#top" aria-label="Orbital Vanguard home">
+    <svg viewBox="0 0 64 50" fill="currentColor" aria-hidden="true">
+    <path fill="#ff954a" d="M32 0 48 29 32 20 16 29Z"/><path d="M0 7 16 15 12 22 5 18ZM64 7 48 15 52 22 59 18ZM8 24 24 32 32 28 40 32 56 24 52 32 32 44 12 32Z"/></svg>
+    Orbital Vanguard</a>
+    <nav aria-label="Game library"><a href="#ships">Ships</a><a href="#film">Walkthrough</a><a href="#campaign">Refits</a><a href="#controls">Controls</a></nav>
+    <a href="PLAY" class="continue">Campaign <span>↗</span></a>
+  </div>
+</header>
+<main>
+ <section class="hero">
+  <div class="bound heroInner">
+   <div class="intro">
+    <div class="over"><span class="bars"></span> Solar campaign &nbsp; / &nbsp; 05</div>
+    <h1>Breach</h1>
+    <p>Cut through an enemy’s spine to free its engines and drone bay. Recover the intact modules and build them into your next ship.</p>
+    <div class="actions">
+      <a class="primary" href="PLAY#workshop/breach">Play the trial <span>→</span></a>
+      <a class="secondary" href="PLAY#breach">Defend Earth</a>
+    </div>
+    <div class="note">The trial uses a separate practice fleet.</div>
+    <div class="userShips">
+    <a class="build" href="PLAY#workshop/build"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m12 2 9 5v10l-9 5-9-5V7ZM3 7l9 5 9-5m-9 5v10"/></svg> Build a ship <span>↗</span></a>
+    <button type="button" id="loadHull" title="Load an .ovhull file from Hull builder → Plans → Save file">Test my blueprint ↑</button>
+    <input id="localHull" type="file" accept=".ovhull,.json" hidden>
+    </div>
+   </div>
+   <section id="dock" aria-label="Interactive 3D damage test">
+    <span id="calypso" aria-hidden="true"></span><span id="magpie" aria-hidden="true"></span>
+    <div class="dockBar">
+     <div class="identity"><small id="shipTier">Rampart / Drone foundry</small><h2 id="shipName">Breakwater</h2></div>
+     <div class="tools"><button id="reinforce" aria-pressed="false" hidden>Add brace</button><button id="separate" aria-pressed="false" hidden>Separate</button><button id="restoreHull" title="Restore all parts and reset the camera">Reset</button></div>
+    </div>
+    <div id="dockModel"><img src="gallery/assembly-breakwater-001.png" alt="Breakwater, an armored orbital carrier with a tapered bow, twin flight decks and exposed engines"></div>
+    <div class="modelInfo"><span id="partCount">44 modules</span><div id="equipment" aria-label="Operational systems"></div><a id="rebuildShip" hidden title="Open the surviving parts in a new practice draft">Rebuild hull ↗</a><a id="editShip" data-game="PLAY" href="PLAY#workshop/breakwater">Edit Breakwater ↗</a></div>
+    <div class="test">
+     <div><select id="mount" aria-label="Select a module"><option>Choose a module</option></select><button id="testHit" disabled>Test hit</button></div>
+     <p id="dockStatus" aria-live="polite"></p>
+    </div>
+   </section>
+  </div>
+  <div class="bound previews" aria-label="Choose a ship for the damage test">
+    <!--PICKERS-->
+  </div>
+ </section>
+
+ <div class="bound">
+   <section class="chapter" id="film">
+    <div class="reel">
+      <video controls playsinline preload="none" width="1440" height="900" poster="gallery/battle.webp" aria-label="A subtitled battle, recovery and shipyard walkthrough" src="Gameplay.mp4"></video>
+      <div>
+       <div class="over"><span class="bars"></span> First battle<!--RUNTIME--></div>
+       <h2>Bring the drive home</h2>
+       <ol>
+         <li>Choose <b>Plan attack</b> or press <kbd>I</kbd> in battle. Target the <b>Spine</b>. Switch on <b>Track target</b> to follow the hit.</li>
+         <li>Resume and launch recon, a salvo and strike drones with <kbd>5</kbd> <kbd>1</kbd> <kbd>2</kbd>. Watch for green rings around intact parts.</li>
+         <li>After victory, pilot recovery or send drones. Fit the recovered drive from <b>Shipyard → Storage</b>.</li>
+         <li>Select a joint in your hull and press <kbd>K</kbd>. Rebuild with the survivors or undo and reinforce the joint.</li>
+       </ol>
+       <a class="build" href="Gameplay.mp4" download>Save walkthrough ↓</a>
+       <a class="build" href="#first-wreck">Build with the recovered parts ↓</a>
+      </div>
+    </div>
+   </section>
+   <section class="chapter reel" id="first-wreck">
+    <div class="firstModel">
+     <a href="#magpie" aria-label="Inspect the eight modules of Magpie in 3D"><img loading="lazy" src="gallery/assembly-magpie-001.png" width="1536" height="864" alt="Magpie with a forward pressure drum, a solar wing and a captured drive and bay"></a>
+     <div class="downloads"><a href="gallery/assembly-magpie-060.png">Exploded view</a><a href="gallery/magpie.webp">In the yard</a><a href="examples/breach/Magpie.glb" download>GLB ↓</a><a href="examples/breach/Orbital-Vanguard-Magpie.blend" download>Blender scene ↓</a></div>
+    </div>
+    <div>
+     <div class="over"><span class="bars"></span> Earth &nbsp; / &nbsp; 08 modules</div>
+     <h2>Build Magpie</h2>
+     <p>Bring back a <b>Torch cluster</b> and a <b>Strike deck</b> from your first victory. Fit both to a pressure hull. They cut the cost from 39 to <b>24 alloy</b> and leave all three cores for research.</p>
+     <p>In your campaign, load the blueprint through <b>Build hull → Plans → Open file</b>. The yard takes eight days to build it.</p>
+     <div class="downloads"><a class="build" id="fitMagpie" href="PLAY<!--MAGPIE-->">Try in workshop ↗</a><a href="#magpie">Test a hit ↑</a><a href="examples/breach/Magpie.ovhull" download>Blueprint ↓</a></div>
+     <details id="salvo">
+      <summary>Compare all six targets</summary>
+      <p>Six simulations of the opening battle. Each began with recon, a salvo and strike drones. Only the target changed. Drones recovered 14 alloy, bringing the stockpile to 24.</p>
+      <table aria-label="Salvage and cost of Magpie after each first volley">
+       <thead><tr><th scope="col">Aim</th><th scope="col">Intact parts</th><th scope="col">Cores</th><th scope="col">Build cost</th></tr></thead>
+       <tbody><!--OPENING--></tbody>
+      </table>
+      <p>The spine shot left the ship open to capture. That brought in one extra core. Timing, maneuvers and later orders can change the outcome.</p>
+     </details>
+     <details><summary>Start at the yard with both parts</summary>
+     <p>This optional checkpoint replaces campaign progress on confirmation. Export your save first. Import the checkpoint, then open <b>Shipyard → Plans → Magpie → New ship</b>.</p>
+     <div class="downloads"><a href="examples/breach/Magpie.json" download>Campaign save ↓</a><a href="examples/breach/Magpie.txt">Page save code</a></div></details>
+    </div>
+   </section>
+   <section class="chapter" id="ships">
+    <div class="over"><span class="bars"></span> Hull library</div>
+    <div class="sectionHead"><h2>From pressure hulls to field coils</h2><a class="build" download href="Orbital-Vanguard-Breach.blend">Four Blender scenes ↓</a></div>
+    <p>Open any design in the practice workshop. Campaign construction requires research, materials and a free berth. Open a file with <b>Test my blueprint</b> to try a hit, then <b>Rebuild hull</b> to edit the parts still attached. You can also load it in <b>Hull builder → Plans → Open file</b>.</p>
+    <div class="cards"><!--SHIPS--></div>
+    <details id="formation">
+     <summary>Foundry collection · Six earlier ships</summary>
+     <div class="cards earlier"><!--EARLIER--></div>
+     <a class="build" href="Orbital-Vanguard-Foundry.blend" download>Six Foundry scenes ↓</a>
+    </details>
+   </section>
+   <section class="chapter" id="campaign">
+    <div class="over"><span class="bars"></span> Campaign refits</div>
+    <h2>One ship, four refits</h2>
+    <p>Follow Pioneer on a tested route to Pluto. Load a blueprint to reuse the hull, or import the entire checkpoint from <b>Campaign menu → Import save</b>. Export your current save first if you want to return to it.</p>
+    <div class="stages"><!--CAREER--></div>
+   </section>
+   <section class="chapter" id="controls">
+    <div class="over"><span class="bars"></span> Field manual</div>
+    <h2>From dock to orbit</h2>
+    <div class="guide">
+     <article><h3>01 &nbsp; / &nbsp; Assemble</h3><p>Choose a module, then a plus sign on any free face. Use <kbd>R</kbd> to rotate, <kbd>T</kbd> to roll and <kbd>M</kbd> to mirror. Leave exhausts, barrels and bay doors clear.</p></article>
+     <article><h3>02 &nbsp; / &nbsp; Reinforce</h3><p>Use <kbd>B</kbd> for the stress test. Orange numbers show how many other parts would come off. Try <a href="#calypso">Calypso</a> and hit the selected sphere. Add a brace and repeat. Two trusses at (0, 0, 1) and (1, 0, 1) keep the drive attached.</p></article>
+     <article><h3>03 &nbsp; / &nbsp; Fight</h3><p>Use <kbd>T</kbd> to cycle enemies, <kbd>C</kbd> to cycle systems and <kbd>J</kbd> for a tracking shot. Disable weapons and engines to capture a ship. Destroying a bay halts new launches.</p></article>
+     <article><h3>04 &nbsp; / &nbsp; Repair</h3><p>Open <b>Fire control → Flagship</b>, select a damaged module and choose <b>Repair first</b>. Drones repair attached parts. The yard rebuilds lost sections after victory.</p></article>
+    </div>
+    <div class="actions"><a href="PLAY#workshop/build" class="primary">Build a hull <span>→</span></a><a href="PLAY" class="secondary" download="Orbital-Vanguard-Breach.html">Save offline game ↓</a></div>
+   </section>
+ </div>
+</main>
+<footer class="bound"><span>Orbital Vanguard &nbsp; / &nbsp; Breach 5.0</span><a href="assets/NOTICE.txt">Art credits</a><a href="#top">Back to top ↑</a></footer>
+</body></html>

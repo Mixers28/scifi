@@ -1,0 +1,333 @@
+"""Play an entire campaign through visible controls, never writing game state."""
+
+from browser import chrome, serve, sync_playwright
+from pathlib import Path
+import json, os, hashlib, subprocess, sys
+
+base = Path(os.environ.get("GAME_DIR", "dist"))
+evidence = Path(os.environ.get("EVIDENCE", "game-dev/slices/breach/evidence"))
+foundry = "--foundry" in sys.argv
+if foundry:
+    evidence = evidence / "pioneer"
+evidence.mkdir(exist_ok=True, parents=True)
+route = ["node", "tools/foundry-career.js", "--json"] if foundry else ["node", "tools/sol-tour.js"]
+steps = json.loads(subprocess.check_output(route))["steps"]
+ship_actions = []
+log = []
+errors = []
+external = []
+images = []
+
+
+def browser_run(pw):
+    url = serve(str(base))
+    b = chrome(pw)
+    p = b.new_page(viewport={"width": 1280, "height": 720})
+    p.set_default_timeout(21000)
+    p.on("pageerror", lambda e: errors.append(e.stack))
+    p.on("console", lambda m: errors.append(m.text[:550]) if m.type == "error" else None)
+    p.on(
+        "request",
+        lambda r: external.append(r.url[:120])
+        if r.url.startswith("http") and not r.url.startswith(url)
+        else None,
+    )
+
+    def snap(tag):
+        p.screenshot(path=evidence / (tag + ".png"))
+        images.append(tag)
+
+    def state():
+        return p.evaluate("JSON.parse(localStorage.getItem('ov-sol-v1'))")
+
+    def modal():
+        return p.locator("#solDialog[open]").count() > 0
+
+    def cmd(key):
+        prefix = "#solPanel " if modal() else "#sol "
+        selector = prefix + '[data-cmd="' + key + '"]:visible'
+        try:
+            p.locator(selector).first.click()
+        except Exception:
+            print(
+                "CLICK",
+                key,
+                p.locator(selector).first.evaluate("""n=>{
+             let r=n.getBoundingClientRect()
+             return [r.toJSON(),getComputedStyle(n).pointerEvents,document.elementsFromPoint(r.x+r.width/2,r.y+r.height/2).map(x=>x.id||x.tagName)]
+            }""")
+                if p.locator(selector).count()
+                else None,
+                flush=True,
+            )
+            raise
+
+    def press(key):
+        p.keyboard.press(key)
+
+    def close():
+        if modal():
+            press("Escape")
+
+    def complete():
+        p.wait_for_selector("#solDialog[open]", timeout=78000)
+        return p.inner_text("#modalHeading").lower()
+
+    def play(site):
+        # The commander reads cues from the HUD. The 2x button, pause and
+        # weapons are the same controls a player can press on screen.
+        cmd("fight")
+        p.wait_for_timeout(225)
+        if site == "earth":
+            press("Space")
+            for k in ["5", "1", "2"]:
+                press(k)
+            p.wait_for_function("document.querySelectorAll('.weapon.queued').length===3")
+            snap("earth-queue")
+            press("Space")
+        cmd("rate")
+        p.evaluate(r"""() => {
+           const find = id => document.getElementById(id)
+           function action(id){const el=find('cmd'+id);if(el && !el.classList.contains('waiting'))el.click()}
+           function tick(){
+              if (!find('timer')||find('solDialog').open) {clearInterval(timer);return}
+              action(4); action(0); action(1);
+              const [hp,full]=find('flightHp').textContent.replaceAll(',','').split('/').map(Number)
+              if(hp < full*.82 || /Escort [0-7]?\d%/.test(find('wingState').textContent))action(2);
+              if(find('signal').textContent.includes('Beam lock'))action(3)
+              if(find('cmd6')?.classList.contains('urgent'))action(6)
+              action(7);action(5);
+           }
+           const timer=setInterval(tick,210);tick()
+        }""")
+        if site == "earth":
+            p.wait_for_timeout(900)
+            snap("earth-orbit")
+            press("v")
+            p.wait_for_timeout(800)
+            snap("earth-follow")
+            press("v")
+            p.wait_for_timeout(130)
+            snap("earth-tactical")
+            press("v")
+        if site in ["mars", "jupiter", "saturn", "neptune", "pluto"]:
+            p.wait_for_timeout(890)
+            snap(site + "-battle")
+        result = complete()
+        assert "lost" not in result, site + " " + result
+        if site in ["earth", "neptune", "pluto"]:
+            snap(site + "-won")
+        assert state()["wreck"][site]
+
+    def upgrade(item):
+        """Physically select each part and port. Compare the result with the independent route."""
+        before = state()
+        assert item["site"] == before["here"]
+        target = item["arg"]["fit"]
+        first = item["arg"]["id"] is None
+        close()
+        press("b" if first else "y")
+        p.wait_for_selector('#snapScene[data-renderer="webgl"]')
+        if first:
+            assert p.inner_text("#snapCount").startswith("1 /")
+        else:
+            assert (
+                before["hull"] == 4 and p.input_value("#snapName") == before["yard"]["ships"]["4"]["name"]
+            )
+        p.fill("#snapName", target["name"])
+        p.locator("#snapName").blur()
+
+        def button(key):
+            p.locator('[data-snap="' + key + '"]:visible').first.click()
+
+        for key in item["buttons"]:
+            button(key)
+        assert int(p.inner_text("#snapCount").split("/")[0]) == item["parts"]
+        assert p.is_enabled("#snapApply"), p.inner_text("#snapStatus")
+        assert state() == before
+        button("save")
+        assert state()["yard"]["plans"][-1] == target
+        p.wait_for_timeout(560)
+        snap("kit-" + item["site"])
+        button("apply")
+        quote = p.inner_text("#snapDialog .ydBill").lower()
+        assert quote == f"{8 if first else 2} days · {item['cost']} alloy · {item['extraCores']} cores", (
+            quote
+        )
+        button("confirm")
+        after = state()
+        assert after["yard"]["ships"]["4"] == target
+        assert after["hull"] == 4 and after["escort"] == 0
+        assert after["day"] - before["day"] == (8 if first else 2)
+        assert after["cores"] == before["cores"] - item["extraCores"]
+        assert after["alloy"] >= before["alloy"] - item["cost"]
+        ship_actions.append(
+            dict(
+                site=before["here"],
+                kit=target,
+                actions=len(item["buttons"]),
+                parts=item["parts"],
+                day=after["day"],
+                drops=after["drops"],
+                quote=quote,
+            )
+        )
+        p.wait_for_selector("#snapConstruction", state="hidden")
+        button("exit")
+        p.wait_for_selector("#solDialog", state="hidden")
+        assert state() == after
+        snap("ready-" + item["site"])
+
+    def run_step(item):
+        site = item["site"]
+        k = item["type"]
+        arg = item.get("arg")
+        if k == "win":
+            play(site)
+        elif k == "outfit":
+            upgrade(item)
+        elif k == "dock":
+            cmd("salvage")
+            cmd("approach")
+            cmd("rate")
+            if site == "earth":
+                p.wait_for_timeout(1900)
+                snap("recovery")
+            assert "recovered" in complete()
+            assert site not in state()["wreck"]
+            close()
+        elif k == "recover":
+            cmd("recover")
+        elif k == "fly":
+            close()
+            if site in ("jupiter", "neptune"):
+                cmd("orbits")
+                p.wait_for_selector("#orbit-globes:visible")
+                p.wait_for_selector("#solToast", state="hidden")
+            cmd("atlas")
+            cmd("select:" + site)
+            if arg.get("fast"):
+                cmd("travelMode")
+                cmd("fast")
+            cmd("fly")
+            if site == "mars":
+                p.wait_for_timeout(780)
+                snap("transfer-to-mars")
+            if site in ("jupiter", "neptune"):
+                p.wait_for_timeout(1080)
+                snap("transfer-to-" + site)
+            # Arrivals can finish during a map screenshot. Click only if the
+            # actual skip control is still visible in that animation frame.
+            p.evaluate("""() => {
+                const skip = document.querySelector('#flightInfo [data-cmd=skip]')
+                if (skip?.getClientRects().length) skip.click()
+            }""")
+            p.wait_for_selector("#flightInfo", state="hidden")
+            assert state()["here"] == site
+            if site in ("jupiter", "neptune"):
+                p.wait_for_selector("#flightInfo", state="hidden")
+                cmd("orbits")
+                p.wait_for_selector("#chart:visible")
+            if site in ["luna", "jupiter", "pluto"]:
+                snap(site + "-map")
+        elif k == "extract":
+            cmd("extract")
+            cmd("rate")
+            cmd("approach")
+            if site == "bennu":
+                p.wait_for_timeout(1300)
+                snap("asteroid-mining")
+            p.evaluate(r"""() => {
+              const timer=setInterval(()=>{
+                let a=document.getElementById('approach');
+                if (!a||document.querySelector('#solDialog[open]')){clearInterval(timer);return}
+                if (a.textContent.trim().toLowerCase()==='approach')a.click()
+              },210)
+            }""")
+            assert "cargo" in complete()
+            close()
+        elif k == "build":
+            cmd("buildInfo")
+            cmd("build")
+        elif k == "research":
+            cmd("lab")
+            if arg == "twin":
+                snap("tech")
+            cmd("study:" + arg)
+            assert arg in state()["tech"]
+        elif k == "defend":
+            cmd("raids")
+            snap("raids")
+            cmd("defend:" + arg)
+            close()
+        elif k in ["flag", "escort", "commission"]:
+            cmd("fleet")
+            cmd("unassign" if k == "escort" and arg is None else k + ":" + str(arg))
+            close()
+            assert state()["escort" if k == "escort" else "hull"] == arg
+        else:
+            raise ValueError(k)
+        s = state()
+        assert s["here"] == site
+        assert s["alloy"] >= 0 and s["cores"] >= 0
+        assert not errors, errors[:1]
+        log.append(
+            {key: s[key] for key in ["day", "here", "battles", "alloy", "cores", "hull", "escort"]}
+            | {"action": k}
+        )
+        print(len(log), k, site, s["day"], s["alloy"], s["cores"], flush=True)
+
+    p.goto(url)
+    p.evaluate("document.fonts.ready")
+    p.wait_for_timeout(450)
+    snap("campaign")
+    try:
+        for i, item in enumerate(steps):
+            run_step(item)
+        assert len(state()["visited"]) == 21 and "neptune" in state()["cleared"]
+        assert len(state()["tech"]) == 9
+        if foundry:
+            assert len(ship_actions) == 4 and state()["owned"] == [0, 4]
+            assert state()["yard"]["plans"] == [q["kit"] for q in ship_actions]
+            assert state()["yard"]["ships"]["4"]["name"] == "Pioneer IV"
+        else:
+            assert len(state()["owned"]) == 4
+        cmd("atlas")
+        snap("all-sites")
+        close()
+        cmd("fleet")
+        snap("all-hulls")
+        close()
+        saved = state()
+        p.reload()
+        p.wait_for_selector("#flagImage")
+        assert state() == saved
+        cmd("menu")
+        cmd("codes")
+        code = p.locator("#solCode").input_value()
+        assert code.startswith("OV1.")
+        (evidence / "all-sites.ov").write_text(code)
+        print("Complete", len(log), "actions", len(saved["visited"]), "locations", flush=True)
+        assert not external and not errors, (external, errors)
+        proof = {
+            "build": hashlib.sha256((base / "index.html").read_bytes()).hexdigest(),
+            "browser": b.version,
+            "actions": log,
+            "hull_changes": ship_actions,
+            "final": saved,
+            "screens": images,
+            "errors": errors,
+            "outbound": external,
+        }
+        (evidence / "browser.json").write_text(json.dumps(proof, indent=2, ensure_ascii=False))
+    except Exception:
+        snap("failed")
+        print("ERRORS", errors[:2], p.locator("#sol").inner_text()[:620], flush=True)
+        raise
+    finally:
+        b.close()
+
+
+if __name__ == "__main__":
+    with sync_playwright() as pw:
+        browser_run(pw)

@@ -1,0 +1,819 @@
+/* Combat inspection */
+.sol #damageBoard {
+  position: absolute;
+  top: clamp(84px, 12.5dvh, 158px);
+  right: var(--g);
+  z-index: 3;
+  background: linear-gradient(120deg, #14273ef2, #060e1cf2);
+  padding: 0.69em 1.01em;
+  flex-direction: column;
+  gap: 0.26em;
+  align-items: flex-start;
+  border: 1px solid #89adc467;
+  border-left: 3px solid #ff964c;
+  font: 660 var(--readout) / 1.15 var(--display);
+  color: #ffb97c;
+  text-transform: uppercase;
+  letter-spacing: 0.075em;
+}
+#damageBoard b {
+  display: flex;
+  gap: 0.6em;
+  align-items: center;
+}
+#damageBoard kbd {
+  font: 500 0.9em var(--mono);
+  color: #e1efff;
+  min-width: 1.62em;
+  border: 1px solid #79889b75;
+  padding: 0.17em;
+}
+#damageBoard small {
+  text-transform: none;
+  font: 500 0.89em var(--mono);
+  letter-spacing: 0;
+  color: #9fdacb;
+}
+.sol #damageBoard:hover {
+  border-color: #ff9f52;
+}
+#damageBoard.danger small {
+  color: #ff9886;
+}
+.sol .weapon:disabled {
+  opacity: 0.53;
+  filter: saturate(0.55);
+}
+.sol .weapon:disabled span small {
+  color: var(--bad);
+}
+#fireControl {
+  --fcLine: 1px solid #829ab14a;
+  --accentFC: #ffa75d;
+  --washFC: #f68d3419;
+  --tintFC: #f58937;
+  --padFC: clamp(14px, 1.75vw, 29px);
+  font: 550 clamp(13px, 1.06vw, 20px) / 1.28 var(--display);
+  width: min(1110px, 94vw);
+  color: #e9f3ff;
+  background: #091523;
+  border: var(--fcLine);
+  box-shadow: 0 16px 80px #0009;
+  overflow: hidden;
+  text-align: left;
+}
+#fireControl.friendly {
+  --accentFC: #75ddff;
+  --tintFC: #69ceff;
+  --washFC: #54c8ff15;
+}
+#fireControl::backdrop {
+  background: #010611bb;
+  backdrop-filter: blur(6px);
+}
+.fcShell {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: min(720px, 89dvh);
+}
+.fcHead,
+.fcShell footer,
+.fcTools,
+.fcTools > div,
+.fcListTitle,
+.fcRead > div,
+.fcRead strong,
+.fcFooter strong,
+.fcHead nav {
+  display: flex;
+  align-items: center;
+  gap: 0.53em;
+}
+.fcHead,
+.fcShell footer,
+.fcTools,
+.fcListTitle {
+  justify-content: space-between;
+}
+.fcHead,
+.fcShell footer {
+  padding: 0.96em var(--padFC);
+  background: #091320;
+}
+.fcHead {
+  border-bottom: var(--fcLine);
+}
+.fcHead h2 {
+  font: 750 1.7em/1.08 var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 0.18em 0 0;
+}
+.fcIdentity .eyebrow {
+  font-size: 0.79em;
+  color: var(--accentFC);
+}
+.fcHead nav {
+  margin-left: auto;
+  margin-right: 1em;
+  gap: 0;
+}
+#fireControl button:not(.primary):not(.fcItem) {
+  text-transform: uppercase;
+  font: 650 0.9em var(--display);
+  letter-spacing: 0.049em;
+  border: var(--fcLine);
+  background: #0b1727;
+  padding: 0.53em 0.83em;
+  min-height: 2.78em;
+  color: #c1d3e7;
+}
+#fireControl button:not(.primary):is([aria-pressed='true'], :hover):not(:disabled) {
+  color: var(--accentFC);
+  background: var(--washFC);
+  border-color: var(--tintFC);
+}
+#fireControl button[hidden] {
+  display: none;
+}
+#fireControl .fcHead nav button + button {
+  margin-left: -1px;
+}
+.fcHead button[aria-pressed='true'] {
+  z-index: 1;
+}
+.fcBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1.78fr) minmax(300px, 1fr);
+  min-height: 0;
+}
+.fcInspect {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  position: relative;
+  isolation: isolate;
+  min-height: 0;
+  overflow: hidden;
+  background-color: #050f1d;
+  background-image:
+    radial-gradient(ellipse at 41% 42%, #2234517a, transparent 70%),
+    linear-gradient(90deg, #09203b44, transparent 79%), linear-gradient(#6ebfff0a 1px, transparent 1px),
+    linear-gradient(90deg, #6ebfff0a 1px, transparent 1px);
+  background-size:
+    auto,
+    auto,
+    36px 36px,
+    36px 36px;
+}
+.fcInspect:before {
+  content: '';
+  position: absolute;
+  inset: 10% 0 21%;
+  z-index: -1;
+  opacity: 0.52;
+  background: radial-gradient(
+    circle at 50% 50%,
+    transparent 28%,
+    #89bfe334 28%,
+    transparent 28.3%,
+    transparent 42%,
+    #89bfe334 42.2%,
+    transparent 42.4%
+  );
+}
+.fcTools {
+  padding: 0.92em var(--padFC) 0.2em;
+  z-index: 1;
+}
+.fcTools .fcTarget {
+  gap: 0.78em;
+}
+.fcTarget strong {
+  font-size: 1.17em;
+  text-transform: uppercase;
+  letter-spacing: 0.034em;
+}
+.fcTarget i {
+  font: 500 0.8em var(--mono);
+  color: var(--accentFC);
+}
+.fcStage {
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+}
+.scopeRender {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  outline: none;
+}
+.scopeRender:active {
+  cursor: grabbing;
+}
+.scopeCross {
+  position: absolute;
+  width: clamp(40px, 5vw, 72px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  filter: drop-shadow(0 0 4px #000);
+}
+.scopeCross i {
+  position: absolute;
+  border-color: var(--accentFC);
+  border-style: solid;
+  height: 26%;
+  width: 26%;
+}
+.scopeCross i:first-child {
+  top: 0;
+  left: 0;
+  border-width: 2px 0 0 2px;
+}
+.scopeCross i:nth-child(2) {
+  top: 0;
+  right: 0;
+  border-width: 2px 2px 0 0;
+}
+.scopeCross i:nth-child(3) {
+  bottom: 0;
+  right: 0;
+  border-width: 0 2px 2px 0;
+}
+.scopeCross i:last-child {
+  bottom: 0;
+  left: 0;
+  border-width: 0 0 2px 2px;
+}
+.scopeCross:before {
+  content: '';
+  position: absolute;
+  inset: 44%;
+  border: 1px solid var(--accentFC);
+  border-radius: 50%;
+}
+.fcHow {
+  font: 500 0.83em var(--mono);
+  text-align: center;
+  color: #a1b6cb;
+  padding: 0.31em 0 1.1em;
+}
+.fcRead {
+  padding: 1.14em var(--padFC);
+  background: #0b1b2bba;
+  border-top: var(--fcLine);
+}
+.fcRead strong {
+  font-size: 1.18em;
+  color: var(--accentFC);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.fcRead span {
+  font: 500 0.93em var(--mono);
+  margin-left: auto;
+}
+.fcRead p {
+  font-size: 1.04em;
+  line-height: 1.38;
+  min-height: 2.76em;
+  margin: 0.42em 0 0;
+  color: #ccdbe8;
+}
+.fcBank {
+  border-left: var(--fcLine);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+  background: #091321;
+}
+.fcListTitle {
+  padding: 1.2em 1.45em 0.85em;
+  color: #9daec3;
+  font: 500 0.92em var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+.fcList {
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  grid-auto-rows: minmax(53px, 1fr);
+  padding: 0 0.99em 1em;
+  gap: 0.47em;
+  overscroll-behavior: contain;
+  scrollbar-color: #405870 transparent;
+  scrollbar-width: thin;
+}
+#fireControl .fcItem {
+  display: grid;
+  grid-template-columns: 2.72em 1fr auto;
+  align-items: center;
+  gap: 0.61em;
+  text-align: left;
+  position: relative;
+  height: auto;
+  padding: 0.5em 0.99em 0.5em 0.64em;
+  font: 600 1em/1.21 var(--display);
+  border: var(--fcLine);
+  background: #0e1d30;
+  color: #e1edfc;
+}
+.fcItem i {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #a8bfd5;
+  font: 500 0.95em var(--mono);
+}
+.fcItem strong {
+  font-size: 1.06em;
+}
+.fcItem small {
+  font-size: 0.86em;
+  font-weight: 500;
+  display: block;
+  line-height: 1.24;
+  color: #93acc4;
+  margin-top: 0.13em;
+}
+.fcItem small.intact {
+  color: #80dcbd;
+}
+.fcItem b {
+  font: 500 0.92em var(--mono);
+  color: #c0d5e7;
+}
+.fcItem.hurt b {
+  color: #ffb073;
+}
+.fcItem em {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: var(--hp);
+  height: 2px;
+  background: #5ba4db73;
+}
+.fcItem[aria-pressed='true'] em {
+  background: var(--accentFC);
+}
+.fcItem[aria-pressed='true'] :is(i, b) {
+  color: var(--accentFC);
+}
+#fireControl .fcItem.lost {
+  opacity: 0.67;
+  background: #121821;
+  filter: none;
+}
+#fireControl .fcItem.lost b {
+  color: #ff937a;
+}
+.fcShell footer {
+  border-top: var(--fcLine);
+}
+.fcFooter strong {
+  font-size: 1.01em;
+  letter-spacing: 0.027em;
+  color: #8ce5c2;
+}
+.fcFooter span {
+  display: block;
+  color: #a7bdce;
+  font-size: 0.92em;
+  margin-top: 0.2em;
+}
+#fireControl .primary {
+  font-size: 1em;
+  min-height: 3.3em;
+  padding: 0.63em 1.58em;
+  white-space: nowrap;
+}
+@media (max-width: 930px) {
+  .fcBody {
+    grid-template-columns: minmax(0, 1fr) minmax(278px, 39%);
+  }
+  #fireControl .fcItem {
+    grid-template-columns: 1.9em 1fr auto;
+    padding-left: 0.46em;
+  }
+  #fireControl .fcTools button:not(.primary) {
+    padding-inline: 0.56em;
+  }
+}
+@media (max-width: 710px) and (orientation: portrait) {
+  .sol #damageBoard {
+    top: clamp(99px, 14dvh, 124px);
+    max-width: 41vw;
+  }
+  #damageBoard kbd {
+    display: none;
+  }
+  #damageBoard b {
+    font-size: 1em;
+  }
+  #fireControl {
+    width: 100vw;
+    border: 0;
+    --padFC: 13px;
+    font-size: clamp(11px, 3vw, 14px);
+  }
+  .fcShell {
+    height: 100dvh;
+    padding: max(env(safe-area-inset-top), 6px) 0 max(env(safe-area-inset-bottom), 4px);
+  }
+  .fcHead {
+    padding: 0.6em var(--padFC);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.7em;
+  }
+  .fcHead nav {
+    grid-row: 2;
+    grid-column: 1/3;
+    width: 100%;
+  }
+  .fcHead nav button {
+    flex: 1;
+  }
+  .fcHead h2 {
+    font-size: 1.45em;
+  }
+  .fcBody {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+  .fcRead {
+    padding: 0.76em var(--padFC);
+  }
+  .fcRead p {
+    min-height: 2.62em;
+  }
+  .fcHow {
+    padding: 0 0 0.62em;
+  }
+  .fcTools {
+    padding: 0.5em var(--padFC) 0;
+  }
+  .fcTarget strong {
+    font-size: 1.06em;
+  }
+  .fcBank {
+    border: 0;
+    border-top: var(--fcLine);
+  }
+  .fcList {
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: minmax(60px, 1fr);
+  }
+  .fcListTitle {
+    padding: 0.8em 1em 0.59em;
+  }
+  #fireControl .fcItem {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 0.74em 0.58em;
+    gap: 0.27em;
+  }
+  .fcItem i {
+    display: none;
+  }
+  .fcItem b {
+    font-size: 0.84em;
+  }
+  #fireControl .primary {
+    padding: 0.66em 1em;
+  }
+  .fcShell footer {
+    gap: 10px;
+  }
+}
+@media (orientation: landscape) and (max-height: 650px) {
+  .sol #damageBoard {
+    top: 46px;
+  }
+  #damageBoard small,
+  #damageBoard kbd {
+    display: none;
+  }
+  #fireControl {
+    width: min(100vw, 1130px);
+    font-size: clamp(10px, 1.72vh, 12px);
+    --padFC: 12px;
+  }
+  .fcShell {
+    height: 100dvh;
+  }
+  .fcHead,
+  .fcShell footer {
+    padding: 0.5em var(--padFC);
+  }
+  .fcHead h2 {
+    font-size: 1.35em;
+  }
+  .fcHead .eyebrow,
+  .fcHow {
+    display: none;
+  }
+  .fcTools {
+    padding-top: 0.6em;
+  }
+  .fcListTitle {
+    padding: 0.55em var(--padFC);
+  }
+  .fcRead {
+    padding: 0.5em var(--padFC);
+  }
+  .fcList {
+    gap: 3px;
+    grid-auto-rows: minmax(39px, 1fr);
+    padding: 0 0.77em 0.5em;
+  }
+  #fireControl .fcItem {
+    padding-block: 0.24em;
+  }
+  .fcBody {
+    grid-template-columns: minmax(0, 1fr) minmax(222px, 36%);
+  }
+}
+@media (max-width: 700px) and (orientation: landscape) {
+  .fcTools [data-fc='explode'] {
+    font-size: 0 !important;
+    padding: 4px !important;
+  }
+}
+@media (max-width: 359px), (max-height: 636px) and (orientation: portrait) {
+  .fcHow,
+  .fcHead .eyebrow,
+  #fireControl .fcHead nav svg {
+    display: none;
+  }
+  .fcShell footer {
+    padding-block: 6px;
+  }
+  #fireControl .fcHead nav button {
+    min-height: 29px;
+  }
+  #fireControl .fcTools .fcTarget {
+    gap: 3px;
+  }
+  .fcHead h2 {
+    font-size: 1.25em;
+  }
+  .fcList {
+    grid-auto-rows: minmax(51px, 1fr);
+  }
+}
+
+.prizes {
+  margin: 1.14em 0;
+}
+.prizes h3 {
+  font: 640 0.92em var(--display);
+  text-transform: uppercase;
+  color: #8ae1cb;
+  letter-spacing: 0.08em;
+  margin: 0.6em 0;
+}
+.prizes > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 0.42em;
+}
+#solPanel .prizes > div > * {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  background: #0c1c2e;
+  color: #e5eef6;
+  border: 1px solid #2a4259;
+  justify-content: flex-start;
+  text-align: left;
+  font-size: 0.96em;
+  padding: 0.34em 0.81em 0.34em 0.54em;
+}
+#solPanel .prizes button:hover {
+  border-color: var(--accent);
+}
+.prizes img {
+  width: 3.35em;
+  height: 2.57em;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.prizes strong {
+  font: 500 0.91em var(--mono);
+  color: #8de4c8;
+  margin-left: auto;
+}
+.prizes svg {
+  color: var(--accent);
+}
+@media (max-width: 500px) {
+  .prizes > div {
+    grid-template-columns: 1fr 1fr;
+  }
+  #solPanel .prizes > div > * {
+    font-size: 0.82em;
+    gap: 0.3em;
+    padding: 0.2em 0.37em;
+  }
+  .prizes img {
+    width: 2.5em;
+  }
+}
+
+#viewModes #trackTarget {
+  color: #ffb377;
+  font-size: 1em;
+  min-height: 3em;
+}
+#trackTarget[aria-pressed='true'],
+#fireControl [data-fc='watch'][aria-pressed='true'] {
+  border-color: #ffad65;
+  color: #ffbb83;
+  background: #402819e6;
+}
+.fcHow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1em;
+}
+#fireControl [data-fc='watch']:not(.primary) {
+  font-size: 0.95em;
+  min-height: 2.7em;
+  gap: 0.52em;
+}
+#fireControl.friendly [data-fc='watch'] {
+  display: none;
+}
+@media (max-width: 1080px) {
+  #trackTarget span {
+    display: none;
+  }
+  #viewModes #trackTarget {
+    padding: 0;
+    width: 3.3em;
+    min-width: 32px;
+  }
+}
+@media (max-width: 710px) and (orientation: portrait) {
+  #viewModes #trackTarget {
+    min-height: 3.5em;
+  }
+  #viewModes {
+    gap: 0.38em;
+  }
+  .fcHow {
+    font-size: 1em;
+    gap: 0.6em;
+  }
+}
+@media (max-width: 355px) {
+  #viewModes #cameraSwitch {
+    padding-inline: 0.45em;
+  }
+  .fcHow {
+    flex-wrap: wrap;
+    gap: 0.28em;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  #viewModes #trackTarget {
+    min-height: 2.88em;
+  }
+}
+
+/* Keep camera controls and status messages below the actual header, including
+   crew and shield rows. Portrait screens get a separate full-width message. */
+#sortie #viewModes,
+#sortie #damageBoard {
+  top: calc(var(--flightTop, 78px) + 4px);
+}
+#sortie #signal,
+#sortie #ordersPaused {
+  top: calc(var(--flightTop, 78px) + 5px);
+  max-width: 38vw;
+}
+@media (orientation: portrait) and (max-width: 900px), (max-width: 620px) and (min-height: 561px) {
+  #sortie #signal,
+  #sortie #ordersPaused {
+    top: calc(var(--flightTop, 78px) + 1px);
+    max-width: 95%;
+    line-height: 1.2;
+    padding: 0.38em 0.52em;
+  }
+  #sortie #viewModes,
+  #sortie #damageBoard {
+    top: calc(var(--flightTop, 78px) + clamp(30px, 8.1vw, 54px));
+  }
+  #sortie #viewModes {
+    max-width: 54vw;
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  #sortie #viewModes,
+  #sortie #damageBoard {
+    top: var(--flightTop, 46px);
+  }
+  #sortie #signal,
+  #sortie #ordersPaused {
+    top: var(--flightTop, 46px);
+    padding: 0.42em 0.5em;
+  }
+}
+@media (max-width: 359px), (max-height: 636px) and (orientation: portrait) {
+  .fcHow {
+    display: none;
+  }
+  #fireControl .primary {
+    padding: 0.54em 0.62em;
+  }
+  .fcRead p {
+    min-height: 0;
+  }
+  .fcRead {
+    padding-block: 0.47em;
+  }
+  .fcListTitle {
+    padding-block: 0.49em;
+  }
+  .fcShell footer {
+    font-size: 0.95em;
+  }
+  #fireControl .fcTools [data-fc='explode'] {
+    font-size: 0;
+    padding: 6px;
+  }
+}
+@media (orientation: landscape) and (max-height: 400px) {
+  .fcHow {
+    display: none;
+  }
+  .fcList {
+    grid-auto-rows: minmax(34px, 1fr);
+  }
+}
+
+.lossReport {
+  border-block: 1px solid #7697b14a;
+  margin-block: 0.85em;
+  padding: 0.48em 0;
+  color: #f1c097;
+}
+.lossReport summary {
+  cursor: pointer;
+  padding: 0.45em 0;
+  font: 620 1em var(--display);
+}
+.lossReport summary:hover {
+  color: #ff964f;
+}
+.lossReport p {
+  margin: 0 0 0.71em;
+  color: #b7c8d9;
+  font-size: 0.96em;
+}
+.lossReport section {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(225px, 100%), 1fr));
+  gap: 0.34em;
+  max-height: 24dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#solPanel .lossReport section > * {
+  display: flex;
+  align-items: center;
+  gap: 0.83em;
+  background: #101f30;
+  border: 1px solid #385063;
+  text-align: left;
+  padding: 0.58em;
+  font: 580 0.93em var(--display);
+  color: #e0edf9;
+  justify-content: flex-start;
+  min-height: 3.54em;
+}
+.lossReport section small {
+  display: block;
+  color: #ffb77e;
+  font-size: 0.94em;
+  margin-top: 0.26em;
+}
+.lossReport time {
+  font: 480 0.88em var(--mono);
+  color: #90c2e3;
+}
+.lossReport svg {
+  margin-left: auto;
+}
+#solPanel .lossReport section > button:hover {
+  border-color: #77d6fd;
+  background: #122e42;
+}

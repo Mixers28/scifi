@@ -1,0 +1,34 @@
+[
+  {
+    "file": "Leviathan-L.glb",
+    "length": 119.99999618530273,
+    "materials": 5,
+    "meshes": 28,
+    "triangles": 38116,
+    "version": "4.3.2"
+  },
+  {
+    "file": "Phalanx.glb",
+    "length": 250.00000762939453,
+    "materials": 5,
+    "meshes": 33,
+    "triangles": 41216,
+    "version": "4.3.2"
+  },
+  {
+    "file": "Colossus.glb",
+    "length": 500.0,
+    "materials": 5,
+    "meshes": 35,
+    "triangles": 53520,
+    "version": "4.3.2"
+  },
+  {
+    "file": "Nomad.glb",
+    "length": 200.00000762939453,
+    "materials": 5,
+    "meshes": 35,
+    "triangles": 57920,
+    "version": "4.3.2"
+  }
+]

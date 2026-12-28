@@ -1,0 +1,2306 @@
+/* Orbital hull builder */
+#yardConstruct {
+  width: auto;
+  padding: 0 0.95em;
+  background: #ff853519;
+  color: #ffa766;
+  border-color: #f18d5280;
+  white-space: nowrap;
+}
+@media (max-width: 970px) {
+  .ydTop:has(#yardConstruct) .ydTitle span,
+  .ydTop:has(#yardConstruct) .ydTitle i {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  #yardConstruct {
+    padding: 0 0.64em;
+    letter-spacing: 0.01em;
+  }
+  .ydTop:has(#yardConstruct) .ydTitle svg,
+  .ydTop:has(#yardConstruct) #yardDate {
+    display: none;
+  }
+  .ydTop:has(#yardConstruct) .ydBalances {
+    gap: 0.52em;
+  }
+}
+@media (max-width: 395px) {
+  #yardConstruct svg {
+    display: none;
+  }
+  .ydTop:has(#yardConstruct) #yardStock {
+    gap: 0.29em;
+  }
+  .ydTop:has(#yardConstruct) #yardStock svg {
+    width: 13px;
+  }
+}
+@media (max-width: 352px) {
+  .ydTop:has(#yardConstruct) #yardStock {
+    display: none;
+  }
+}
+#solPanel.foundry {
+  --padF: clamp(13px, 1.6vw, 36px);
+  --metal: #a8bdd2;
+  --blueF: #77e5ff;
+  --hud: rgba(125, 170, 209, 0.23);
+  --chipH: clamp(32px, 4.45dvh, 49px);
+  --tray: clamp(355px, 29vw, 610px);
+  --unit: clamp(14px, min(1.13vw, 1.86dvh), 22px);
+  font-size: var(--unit);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0;
+  background: #07111f;
+}
+.foundry :where(button, div, label, aside, section) {
+  min-width: 0;
+}
+.foundry button {
+  letter-spacing: 0.043em;
+}
+.foundry
+  button:not(
+    .primary,
+    .sfPart,
+    .snapPoint,
+    .sfPaint button,
+    .shopLibrary button,
+    .sfStyles button,
+    #snapSelected,
+    .sfList button,
+    #snapCheck button
+  ) {
+  height: var(--chipH);
+  min-width: var(--chipH);
+  border: 1px solid var(--hud);
+  padding: 0 0.7em;
+  gap: 0.56em;
+  white-space: nowrap;
+  background-color: #0b192aab;
+}
+.foundry button:not(.primary, .sfPaint button):is([aria-pressed='true'], :focus-visible) {
+  background-color: #2c211b;
+  border-color: #f19759a1;
+  color: #ffa769;
+}
+.foundry input,
+.foundry select {
+  outline: none;
+  color: inherit;
+  background: none;
+  font: inherit;
+  border: 0;
+  padding: 0;
+}
+.foundry select {
+  width: 100%;
+  cursor: pointer;
+  max-width: 100%;
+}
+.foundry select option {
+  background: #071421;
+  color: white;
+}
+.foundry label:has(:focus-visible) {
+  outline: 1px solid var(--blueF);
+}
+.sfHeader,
+.sfFooter,
+.sfHeading,
+.sfResources,
+.sfFiles,
+.sfTools,
+.sfPaint,
+.sfName,
+.sfSource,
+.sfSource label,
+.sfSceneInfo,
+.sfViews,
+.sfSceneBase,
+.sfZoom,
+.sfSelected,
+.sfPick,
+.sfActions,
+.sfFace,
+.sfStats,
+.sfStats small,
+.sfPartsHead,
+.sfPart small,
+.sfPart em span,
+#snapDesc > div,
+.sfButtons,
+#snapCost,
+#snapCost > span,
+.sfImport,
+#snapConstruction {
+  display: flex;
+  align-items: center;
+  gap: 0.58em;
+}
+.sfHeader,
+.sfFooter {
+  padding: 0 var(--padF);
+  background: linear-gradient(110deg, #0b1929, #091421 77%);
+  justify-content: space-between;
+  gap: 1.5em;
+}
+.sfHeader {
+  height: clamp(56px, 7.53dvh, 100px);
+  border-bottom: var(--hair);
+}
+.sfHeading {
+  gap: 0.98em;
+  white-space: nowrap;
+}
+.sfHeading svg,
+.sfSelected .sfFace svg {
+  color: var(--accent);
+}
+#solPanel .sfHeading h2 {
+  font: 740 1.59em var(--display);
+  letter-spacing: 0.045em;
+  margin: 0.13em 0 0;
+}
+.sfHeading span,
+.sfMini,
+.sfPartsHead small,
+.sfStats small {
+  color: var(--metal);
+  font: 640 0.84em var(--display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.sfHeading i {
+  border-left: var(--hair);
+  height: 1.27em;
+}
+.sfResources {
+  margin-left: auto;
+  font: 500 0.89em var(--mono);
+  gap: 1.3em;
+}
+.sfResources time {
+  color: var(--metal);
+  text-transform: uppercase;
+}
+.sfFiles {
+  gap: 0.44em;
+}
+.sfFiles button:last-child {
+  margin-left: 0.65em;
+}
+.sfBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--tray);
+  min-height: 0;
+}
+.sfBench {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  min-height: 0;
+}
+.sfTools {
+  padding: 0.84em var(--padF);
+  gap: 0.4em;
+  border-bottom: var(--hair);
+  background: #0c1725;
+}
+.sfTools i {
+  flex: auto;
+}
+.sfName {
+  flex: 1 1 auto;
+  max-width: 19em;
+  color: #96aac0;
+  gap: 0.8em;
+}
+#snapName {
+  color: #f5fbff;
+  font: 700 1.43em var(--display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  width: 100%;
+  line-height: 1.56;
+  border-bottom: 1px dashed #61758a89;
+}
+.sfPaint {
+  gap: 0.48em;
+}
+.foundry .sfPaint button {
+  background: var(--color);
+  border-radius: 1px;
+  width: 1.28em;
+  height: 1.28em;
+  margin: 0.19em;
+  clip-path: polygon(0 0, 100% 0, 100% 79%, 79% 100%, 0 100%);
+}
+.foundry .sfPaint button[aria-pressed='true'] {
+  background: var(--color);
+  box-shadow:
+    0 0 0 2px #0c1725,
+    0 0 0 3px var(--color);
+  clip-path: none;
+}
+.sfPaint button:focus-visible {
+  outline: 2px solid #fff !important;
+  outline-offset: 2px !important;
+}
+#snapRedo svg {
+  transform: scaleX(-1);
+}
+#snapScene {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background-position: 50% 42%;
+  background-size: cover;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  color: #daedff;
+  --port: 35px;
+}
+#snapScene:before,
+#snapScene:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+#snapScene:before {
+  background:
+    linear-gradient(180deg, #030914b0, transparent 24%, transparent 60%, #030914cc 100%),
+    radial-gradient(ellipse at 46% 55%, transparent 22%, #00040c4a);
+}
+#snapScene:after {
+  background-image: radial-gradient(#b5dafc5e 0.67px, transparent 1px);
+  background-size: 17px 17px;
+  mask-image: linear-gradient(90deg, #000 0%, transparent 31%, transparent 69%, #000 100%);
+  opacity: 0.55;
+}
+#snapScene .dockPlanet.homeworld {
+  background-position: center 51%;
+  transform: translateY(34%);
+  opacity: 0.74;
+}
+#snapScene .dockPlanet:not(.homeworld) {
+  transform: translate(-15%, 33%) rotate(9deg);
+  opacity: 0.81;
+}
+.sfSceneInfo,
+.sfSceneBase {
+  padding: 0.74em var(--padF) 0;
+  justify-content: space-between;
+  z-index: 2;
+  pointer-events: none;
+}
+.sfSceneInfo > *,
+.sfSceneBase .sfZoom {
+  pointer-events: auto;
+}
+.sfSceneInfo button,
+.sfZoom button {
+  font-size: 0.81em;
+}
+#snapCount {
+  color: var(--blueF);
+  border: 0;
+  padding: 0;
+  background: none;
+  font: 500 0.82em var(--mono);
+}
+#snapCount small {
+  font-size: 0.95em;
+  padding-left: 0.78em;
+  border-left: var(--hair);
+  margin-left: 0.45em;
+}
+.sfViews,
+.sfZoom {
+  gap: 0;
+}
+.sfViews button,
+.sfZoom button {
+  margin-left: -1px;
+}
+#snapStage {
+  position: relative;
+  overflow: visible;
+  touch-action: none;
+  cursor: grab;
+  min-height: 0;
+  outline: none;
+}
+#snapStage:active {
+  cursor: grabbing;
+}
+#snapStage.dropping {
+  cursor: copy;
+}
+#snapStage:focus-visible {
+  outline: 1px dotted #7edaff5e;
+  outline-offset: -3px;
+}
+#snapStage canvas,
+#snapHandles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#snapStage .snapRender {
+  filter: drop-shadow(0 10px 22px #0006);
+}
+#snapGuides {
+  z-index: 1;
+}
+#snapHandles {
+  z-index: 2;
+}
+.foundry button.snapPoint {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: var(--port);
+  height: var(--port);
+  border: 1px solid #70def6e6;
+  box-shadow:
+    0 0 0 4px #60ddfc0f,
+    0 1px 9px #00132ada,
+    inset 0 0 12px #27516682;
+  background: radial-gradient(#19435bfa, #051523fc);
+  color: #a9f6ff;
+  border-radius: 50%;
+  transition:
+    box-shadow 0.12s,
+    background-color 0.12s;
+  touch-action: manipulation;
+}
+.foundry .snapPoint svg {
+  width: 60%;
+  height: 60%;
+}
+.foundry .snapPoint.rear {
+  border-style: dashed;
+  border-color: #8ee6ffcc;
+  background: #0e202fdb;
+}
+.foundry .snapPoint span {
+  display: block;
+  position: absolute;
+  top: calc(100% + 4px);
+  color: #b6e7fa;
+  background: #05101dc9;
+  text-shadow: 0 1px 4px #000;
+  font: 500 max(10px, 0.83em) var(--mono);
+  padding: 0.12em 0.45em;
+  pointer-events: none;
+  border-radius: 2px;
+  line-height: 1.17;
+}
+.foundry .snapPoint.above span {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+.foundry button.snapPoint:is(:hover, .hover, :focus-visible) {
+  z-index: 3;
+  color: #fff !important;
+  border-color: #ffad6e;
+  background: #c2601a;
+  box-shadow:
+    0 0 0 6px #ff903522,
+    0 0 16px #ef793b68;
+}
+.sfSceneBase {
+  position: relative;
+  padding: 0 var(--padF) 0.83em;
+  min-height: 2.8em;
+}
+#snapHint,
+#snapPreview,
+#snapProgress,
+#snapDrag {
+  font: 580 0.9em var(--display);
+  color: #d0e2f2;
+  letter-spacing: 0.026em;
+  text-shadow: 0 1px 3px black;
+}
+#snapPreview,
+#snapConstruction,
+#snapDrag {
+  background: #051829fa;
+  color: var(--blueF);
+  border: 1px solid #61cde3ab;
+  padding: 0.5em 0.88em;
+}
+#snapPreview {
+  position: absolute;
+  left: var(--padF);
+  bottom: 1.07em;
+}
+#snapPreview.warn {
+  color: #ffa172;
+  border-color: #fd8d42;
+}
+#snapZoom {
+  font: 500 0.8em var(--mono);
+  color: #cae3fa;
+  padding: 0 0.68em;
+  min-width: 4.1em;
+  text-align: center;
+}
+#snapDrag {
+  position: fixed;
+  z-index: 7;
+  pointer-events: none;
+  font-size: 0.9em;
+}
+#snapConstruction {
+  position: absolute;
+  bottom: 5%;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 2em;
+  white-space: nowrap;
+  z-index: 4;
+}
+#snapScene.welding :is(.sfSceneInfo, .sfSceneBase) {
+  visibility: hidden;
+}
+#snapScene.inspectMode .sfSceneInfo {
+  visibility: hidden;
+}
+.sfSelected {
+  background: #0c1929;
+  gap: 0.6em;
+  padding: 0.83em var(--padF);
+  justify-content: space-between;
+  border-block: var(--hair);
+}
+.sfPick {
+  gap: 0.21em;
+}
+#snapSelected {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 0;
+  padding-inline: 0.63em;
+  text-align: left;
+  min-width: 12.58em;
+}
+#snapSelected strong {
+  font: 660 1.17em var(--display);
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+#snapSelected small {
+  font: 500 0.88em var(--mono);
+  letter-spacing: 0;
+}
+.sfActions {
+  gap: 0.41em;
+}
+.sfFace,
+.sfSource label {
+  padding: 0.28em 0.61em;
+  background: #08111f;
+  border: var(--hair);
+  height: var(--chipH);
+  white-space: nowrap;
+  font: 640 0.88em var(--display);
+}
+.sfFace:has(:disabled) {
+  opacity: 0.52;
+}
+.sfActions button,
+.sfTools button {
+  font-size: 0.82em;
+}
+.sfActions button[data-snap='remove']:not(:disabled) {
+  color: #ffa382;
+}
+.sfStats {
+  background: #081220;
+  justify-content: space-between;
+  gap: 0;
+  padding: 1.14em var(--padF);
+}
+.sfStats > div {
+  flex: auto;
+  border-left: var(--hair);
+  padding-left: 1.12em;
+  min-width: max-content;
+}
+.sfStats > div:first-child {
+  border: none;
+  padding: 0;
+}
+.sfStats strong {
+  display: block;
+  padding-top: 0.17em;
+  color: #edf7ff;
+  font: 650 1.39em var(--display);
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.sfStats small {
+  font-size: 0.75em;
+  gap: 0.4em;
+}
+.sfStats svg {
+  color: #90b4d3;
+}
+.sfStats button {
+  margin-left: 0.4em;
+}
+.sfGood,
+#solPanel .sfGood {
+  color: #83ebc8;
+}
+.sfWarn,
+#solPanel .sfWarn {
+  color: #ffab78;
+}
+
+.sfRight {
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+  padding: 0 1.12em;
+  background: linear-gradient(160deg, #12243a, #0c1a2a 59%, #0c1828);
+  min-height: 0;
+  border-left: var(--hair);
+}
+.sfSource {
+  border-bottom: var(--hair);
+  padding: 0.84em 0;
+  gap: 0.43em;
+}
+.sfSource label {
+  flex: 1;
+  gap: 0.38em;
+}
+.sfSource label svg {
+  color: #9ab6d0;
+}
+.sfSource button {
+  font-size: 0.8em;
+}
+.sfSource button[data-snap='new'] {
+  color: #ffad72;
+  border-color: #f790475d;
+}
+.sfPartsHead {
+  justify-content: space-between;
+  padding: 1.01em 0 0.69em;
+}
+#solPanel .sfPartsHead h3 {
+  font: 710 1.34em var(--display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.sfPartsHead small {
+  font-size: 0.74em;
+}
+.sfTabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.25em;
+  padding-bottom: 0.89em;
+}
+.sfTabs button {
+  font-size: 0.8em;
+}
+.sfTabs button svg {
+  width: 1.33em;
+}
+.foundry .sfTabs button[aria-pressed='true'] {
+  box-shadow: inset 0 -2px 0 var(--accent);
+  background: #33261d;
+  border-color: #e780417d;
+}
+#snapRack,
+.sfList {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #4d6b82 #091423;
+  display: flex;
+  flex-direction: column;
+  gap: 0.49em;
+}
+#snapRack {
+  padding-right: 0.21em;
+  padding-bottom: 0.65em;
+}
+.foundry .sfPart,
+.foundry .sfList button {
+  position: relative;
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 26% minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.9em;
+  justify-content: flex-start;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: 0;
+  font: 600 1em Space;
+  border: 1px solid #a4c4e33d;
+  background: #0b1522;
+  padding: 0.61em 0.78em 0.61em 0.54em;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.foundry .sfPart:hover,
+.foundry .sfList button:hover {
+  background: #15283b;
+}
+.foundry .sfPart[aria-pressed='true'] {
+  background: linear-gradient(125deg, #3b271c 0%, #231e1b 54%, #141c29);
+  border-color: var(--accent);
+  box-shadow: inset 3px 0 var(--accent);
+  color: #fff;
+}
+.foundry .sfPart img,
+.sfList img {
+  width: 100%;
+  height: clamp(50px, 6.32dvh, 86px);
+  object-fit: contain;
+  filter: drop-shadow(0 3px 6px #0009);
+}
+.foundry .sfPart strong,
+.sfList strong {
+  font: 670 1em Space;
+  letter-spacing: 0.009em;
+}
+.foundry .sfPart small {
+  display: flex;
+  align-items: center;
+  font-size: 0.81em;
+  letter-spacing: 0;
+  gap: 0.36em;
+  margin-top: 0.37em;
+  line-height: 1.2;
+}
+.foundry .sfPart small .amounts {
+  gap: 0.75em;
+}
+.foundry .sfPart em,
+.sfList em {
+  font: 500 0.82em var(--mono);
+  color: #a4d5f0;
+  white-space: nowrap;
+}
+.sfPart em span {
+  gap: 0.26em;
+}
+.sfPart.locked img {
+  opacity: 0.74;
+}
+.foundry .sfPart.locked small,
+#solPanel .sfPart.locked small {
+  color: #d4adff;
+}
+#snapDesc {
+  padding: 0.97em 0.2em;
+  border-top: var(--hair);
+}
+#snapDesc > div {
+  justify-content: space-between;
+}
+#snapDesc strong {
+  font: 690 1em var(--display);
+  color: var(--blueF);
+}
+#solPanel #snapDesc p {
+  font: 480 0.91em/1.36 Space;
+  margin-top: 0.36em;
+}
+#snapDesc small {
+  font: 500 0.8em var(--mono);
+}
+#snapPorts {
+  padding: 0.94em 0 1.08em;
+  border-top: var(--hair);
+}
+.sfMini {
+  font-size: 0.75em;
+  margin-bottom: 0.68em;
+}
+#snapPorts > div:last-child {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.35em;
+}
+#snapPorts button {
+  font-size: 0.8em;
+  color: #8be9fc;
+}
+#snapPorts button.used {
+  color: #abbcd0;
+}
+#snapPorts button svg {
+  width: 1.22em;
+}
+.sfFooter {
+  height: clamp(76px, 9dvh, 128px);
+  border-top: var(--hair);
+  gap: 0.7em;
+}
+.sfLedger {
+  min-width: 13.8em;
+  max-width: 32%;
+  flex: auto;
+}
+#snapStatus {
+  font: 650 1.08em var(--display);
+  line-height: 1.1;
+  letter-spacing: 0.015em;
+  overflow-wrap: anywhere;
+}
+#snapCost {
+  gap: 0.92em;
+  margin-top: 0.31em;
+  color: #bdd0e5;
+  font: 500 0.84em var(--mono);
+}
+#snapCost > span {
+  gap: 0.47em;
+}
+#snapCheck {
+  display: flex;
+  gap: 1em;
+  margin-right: auto;
+}
+#snapCheck button {
+  font-size: 0.72em;
+  min-height: 3.2em;
+  color: #b1c4d4;
+}
+#snapCheck button.complete {
+  color: #79d8bc;
+}
+#snapCheck button.short {
+  color: #ff9f6a;
+}
+#snapCheck button svg {
+  width: 1.28em;
+}
+.foundry .sfButtons button:not(#snapApply) {
+  height: clamp(43px, 5.86dvh, 76px);
+  padding: 0 1.31em;
+}
+#snapTest {
+  border-color: #71b3e1aa;
+  color: #c3e9ff;
+}
+#snapApply {
+  height: clamp(43px, 5.86dvh, 76px);
+  width: 13.2em;
+  font-size: 0.95em;
+  padding: 0 0.91em;
+  font-weight: 760;
+  gap: 0.54em;
+}
+#snapApply:disabled {
+  background: #4b647d;
+  filter: none;
+  opacity: 0.69;
+  color: #d8e9ff;
+}
+#snapApply svg {
+  width: 1.42em;
+}
+.foundry .sfImport {
+  padding: 1em 0;
+  border-bottom: var(--hair);
+}
+.foundry .sfExamples > div > button[data-snap] {
+  height: auto;
+  white-space: normal;
+  padding: 0;
+}
+.foundry .sfExamples img {
+  object-fit: contain;
+  padding: 0.37em;
+}
+.foundry .sfExamples button small {
+  min-height: 2.4em;
+}
+@media (min-width: 761px) {
+  .foundry .sfExamples > div {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .foundry .sfExamples > div > button:last-child:nth-child(odd) {
+    grid-column: span 2;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+}
+.sfList {
+  max-height: 57dvh;
+}
+.foundry .sfList button[data-snap] {
+  grid-template-columns: 19% 1fr auto auto;
+  height: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.sfList img {
+  height: 3em;
+}
+.sfList small {
+  display: block;
+  font: 500 0.81em var(--mono);
+}
+.sfList em {
+  white-space: normal;
+  color: #ffae75;
+}
+#snapDialog {
+  z-index: 9;
+}
+#snapDialog > section {
+  overscroll-behavior: contain;
+}
+#snapDialog .ydAskActions button {
+  height: 3.4em;
+  padding-inline: 1.66em;
+}
+@media (min-width: 1101px) and (min-height: 1001px) {
+  .sfRight {
+    padding: 0 1.4em;
+  }
+  .sfPart img {
+    height: min(7.2dvh, 110px);
+  }
+  #snapScene {
+    --port: 42px;
+  }
+}
+@media (max-width: 1399px) {
+  #snapCheck {
+    gap: 0.67em;
+  }
+  #snapCheck button {
+    flex-direction: column;
+    gap: 0.28em;
+  }
+  .sfTools,
+  .sfSelected,
+  .sfStats {
+    padding-inline: 1em;
+  }
+  .sfActions button span {
+    display: none;
+  }
+  .sfStats > div {
+    padding-left: 0.63em;
+  }
+}
+@media (max-width: 1190px) {
+  #solPanel.foundry {
+    --tray: 333px;
+  }
+  .sfHeading span,
+  .sfHeading i,
+  .sfResources time,
+  .sfSource button[data-snap='fixed'] svg {
+    display: none;
+  }
+  .sfStats > div:nth-child(4) {
+    display: none;
+  }
+  .sfRight {
+    padding-inline: 0.81em;
+  }
+  .sfTools {
+    gap: 0.34em;
+  }
+  .sfPaint {
+    gap: 0.23em;
+  }
+  .sfPaint button {
+    font-size: 0.81em;
+  }
+  .sfPart img {
+    max-height: 4.08em;
+  }
+  #snapMirror span {
+    display: none;
+  }
+  #snapSelected {
+    min-width: 11.28em;
+  }
+  #snapSelected strong {
+    font-size: 1.05em;
+  }
+  #snapCheck button span {
+    font-size: 0.92em;
+  }
+}
+@media (max-width: 1030px) {
+  #solPanel.foundry {
+    --tray: 312px;
+    --chipH: 33px;
+  }
+  .sfTabs button,
+  .sfSource button {
+    font-size: 0.74em;
+  }
+  .sfStats > div {
+    padding-left: 0.54em;
+  }
+  .sfStats > div:nth-child(6),
+  .sfStats > div:nth-child(3),
+  .sfPaint button:nth-child(n + 5) {
+    display: none;
+  }
+  .sfStats strong {
+    font-size: 1.21em;
+  }
+  .sfFace svg,
+  .sfSource label svg,
+  .sfTools .sfName svg {
+    display: none;
+  }
+  .sfFace {
+    width: 7.1em;
+  }
+  #snapSelected {
+    min-width: 0;
+    flex: 1;
+    text-align: center;
+    align-items: center;
+  }
+  .sfPick {
+    flex: auto;
+  }
+  .sfSelected,
+  .sfActions {
+    gap: 0.23em;
+  }
+  .sfPick button:not(#snapSelected) {
+    border: none;
+    background: none;
+    padding: 0;
+    min-width: 1.85em;
+  }
+  .sfFiles button:last-child {
+    margin-left: 0;
+  }
+  #snapCheck {
+    gap: 0.55em;
+  }
+  #snapCheck button span {
+    display: none;
+  }
+  #snapCheck button svg {
+    width: 1.46em;
+  }
+  .foundry .sfButtons button:not(#snapApply) {
+    padding: 0 0.87em;
+  }
+  #snapApply {
+    width: 11em;
+  }
+  #snapCount small {
+    display: none;
+  }
+}
+@media (max-height: 825px) {
+  .sfTools,
+  .sfSource {
+    padding-block: 0.57em;
+  }
+  .sfSelected {
+    padding-block: 0.69em;
+  }
+  .sfStats {
+    padding-block: 0.91em;
+  }
+  .sfPartsHead {
+    padding: 0.68em 0 0.51em;
+  }
+  .sfTabs {
+    padding-bottom: 0.61em;
+  }
+  #snapRack {
+    gap: 0.36em;
+  }
+  .foundry .sfPart {
+    padding: 0.35em 0.68em 0.35em 0.41em;
+  }
+  .foundry .sfPart img {
+    height: clamp(43px, 6.36dvh, 59px);
+  }
+  #snapDesc {
+    padding: 0.64em 0.24em;
+  }
+  #snapPorts {
+    padding: 0.69em 0;
+  }
+  #snapScene {
+    --port: 32px;
+  }
+}
+@media (max-height: 730px) {
+  #solPanel.foundry {
+    --chipH: 32px;
+  }
+  /* The tray heading is hidden here. Reserve the flexible row for the rack. */
+  .sfRight {
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  }
+  .sfRight .sfPartsHead,
+  #snapPorts .sfMini,
+  .sfStats small svg {
+    display: none;
+  }
+  .sfTabs {
+    padding: 0.54em 0;
+  }
+  .sfSelected {
+    padding-block: 0.44em;
+  }
+  .sfStats {
+    padding-block: 0.6em;
+  }
+  #snapScene {
+    --port: 29px;
+  }
+  .sfHeader {
+    height: 49px;
+  }
+  .sfFooter {
+    height: 65px;
+  }
+  .sfSceneInfo,
+  .sfSceneBase {
+    padding-block: 0.33em;
+  }
+  #solPanel #snapDesc p {
+    font-size: 0.86em;
+    line-height: 1.27;
+  }
+  #snapDesc {
+    padding: 0.52em 0.21em;
+  }
+}
+
+@media (min-width: 761px) {
+  #snapRack .sfPart {
+    flex: 1 1 0;
+    min-height: 3.96em;
+    max-height: 5.3em;
+    padding-block: 0.34em;
+  }
+  #snapRack .sfPart img {
+    height: 100%;
+    min-height: 0;
+    max-height: 4.34em;
+  }
+}
+@media (min-width: 761px) and (max-height: 814px) {
+  #snapRack .sfPart {
+    min-height: 3.62em;
+  }
+}
+@media (max-width: 880px) {
+  .sfHeading svg,
+  .sfFiles button[data-snap='export'] span,
+  .sfTools .sfPaint button:nth-child(n + 4),
+  .sfStats > div:nth-child(5) {
+    display: none;
+  }
+  #snapCheck {
+    display: none;
+  }
+  #snapName {
+    font-size: 1.15em;
+  }
+  .sfTools button:not(.primary),
+  .sfActions button:not(.primary) {
+    min-width: 30px !important;
+    padding-inline: 5px !important;
+  }
+}
+@media (max-height: 570px) and (min-width: 520px) {
+  #solPanel.foundry {
+    --chipH: 29px;
+    --unit: 12px;
+    --padF: 9px;
+    --tray: min(36vw, 327px);
+  }
+  .sfHeader {
+    height: 39px;
+  }
+  .sfHeader button,
+  .sfTools button,
+  .sfSource button {
+    font-size: 0.94em;
+  }
+  #solPanel .sfHeading h2 {
+    font-size: 1.35em;
+  }
+  .sfHeader .sfHeading span,
+  .sfHeading i,
+  .sfHeading svg,
+  .sfResources time,
+  .sfPaint,
+  .sfSource svg,
+  .sfStats small svg,
+  .sfTabs svg,
+  .sfTools button span,
+  .sfActions button span,
+  .sfSceneBase #snapHint {
+    display: none;
+  }
+  .sfSceneBase {
+    justify-content: flex-end;
+    position: absolute;
+    bottom: 0;
+    right: 0;
+  }
+  .sfSceneInfo {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+  }
+  #snapStage {
+    grid-row: 1/-1;
+  }
+  #snapPreview {
+    position: fixed;
+    left: 9px;
+    bottom: 104px;
+    z-index: 5;
+  }
+  .sfTools,
+  .sfSelected,
+  .sfSource,
+  .sfStats,
+  #snapPorts {
+    padding-block: 0.26em;
+  }
+  #snapPorts > div:last-child {
+    gap: 0.16em;
+  }
+  #snapPorts button {
+    font-size: 0.8em;
+    height: 27px;
+    padding: 0 0.21em;
+  }
+  #snapPorts svg,
+  .sfFace svg {
+    display: none;
+  }
+  .sfFooter {
+    height: 47px;
+  }
+  #snapApply,
+  .foundry .sfButtons button:not(#snapApply) {
+    height: 32px;
+  }
+  #snapDesc {
+    display: none;
+  }
+  .sfRight {
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+  }
+  .sfTabs {
+    padding: 0.34em 0;
+  }
+  .sfTabs button {
+    height: 26px;
+    font-size: 0.8em;
+  }
+  .sfFiles,
+  .sfTools,
+  .sfActions {
+    gap: 0.3em;
+  }
+  .sfStats {
+    gap: 0.3em;
+  }
+  #snapSelected {
+    min-width: 9.86em;
+  }
+  .sfPart img {
+    max-height: 3.55em !important;
+  }
+  #snapRack .sfPart {
+    min-height: 3.7em;
+  }
+  .sfSceneBase .sfZoom {
+    background: #040e1bc2;
+  }
+  #snapZoom {
+    min-width: 2.9em;
+  }
+  .sfStats > div:nth-child(4) {
+    display: block;
+  }
+  #snapScene {
+    --port: 25px;
+  }
+  .snapPoint span {
+    display: none !important;
+  }
+  #snapCount small {
+    display: none;
+  }
+}
+@media (max-width: 760px) and (min-height: 571px), (max-width: 519px) {
+  #solPanel.foundry {
+    --chipH: 32px;
+    --gapF: 6px;
+    --unit: 13px;
+    --padF: 10px;
+  }
+  .sfHeader {
+    height: 46px;
+    gap: 4px;
+  }
+  #solPanel .sfHeading h2 {
+    font-size: 1.28em;
+    letter-spacing: 0.025em;
+  }
+  .sfHeading svg,
+  .sfResources,
+  .sfFiles button[data-snap='export'] span,
+  .sfFiles button[data-snap='save'] svg,
+  .sfFiles button[data-snap='plans'] svg {
+    display: none;
+  }
+  .sfFiles {
+    gap: 4px;
+  }
+  .sfFiles button {
+    min-width: 30px !important;
+    padding: 0 6px !important;
+    font-size: 11px;
+  }
+  .sfBody {
+    grid-template-columns: 100%;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .sfBench {
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+  }
+  .sfTools,
+  .sfSelected,
+  .sfStats {
+    padding: 5px 8px;
+    gap: 0.22em;
+  }
+  #snapName {
+    font-size: 1.12em;
+    min-width: 0;
+  }
+  .sfTools .sfName {
+    max-width: none;
+  }
+  .sfTools i,
+  .sfTools .sfPaint button:nth-child(n + 2) {
+    display: none;
+  }
+  .sfTools .sfPaint {
+    gap: 1px;
+  }
+  .sfTools .sfPaint button:first-child {
+    width: 19px;
+    height: 19px;
+    min-width: 0 !important;
+    background: conic-gradient(#ff8547, #ffca25, #95eaba, #53deca, #3686eb, #d57af4, #ff8547);
+    border-radius: 50%;
+    clip-path: none;
+    box-shadow: none;
+  }
+  .sfTools button,
+  .sfActions button {
+    font-size: 12px;
+  }
+  .sfSceneInfo,
+  .sfSceneBase {
+    padding: 5px 8px 0;
+    gap: 3px;
+  }
+  .sfSceneBase {
+    padding: 0 8px 5px;
+  }
+  .sfViews button:not(.primary),
+  .sfSceneBase button:not(.primary) {
+    padding: 0 6px;
+    min-width: 28px !important;
+  }
+  .sfSceneInfo .sfViews button:first-child svg {
+    display: none;
+  }
+  #snapScene {
+    --port: 31px;
+  }
+  .foundry .snapPoint span {
+    font-size: 9px;
+  }
+  #snapHint,
+  #snapPreview {
+    font-size: 11.5px;
+  }
+  #snapPreview {
+    bottom: 4px;
+    max-width: 63%;
+    padding: 6px;
+  }
+  #snapZoom {
+    padding: 0 4px;
+    min-width: 3.8em;
+  }
+  .sfPick {
+    max-width: 48%;
+    gap: 0;
+  }
+  .sfPick button:not(#snapSelected) {
+    min-width: 18px !important;
+  }
+  .sfFace {
+    width: 6.6em;
+    padding: 0 0.27em;
+  }
+  #snapSelected {
+    padding: 0;
+    overflow: hidden;
+    height: 34px;
+  }
+  #snapSelected small,
+  #snapSelected strong {
+    max-width: 100%;
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  #snapSelected small {
+    font-size: 9px;
+  }
+  .sfActions button[data-snap='turn'] {
+    display: none;
+  }
+  .sfStats {
+    gap: 0.36em;
+    padding-block: 0.39em;
+  }
+  .sfStats strong {
+    font-size: 1.11em;
+    letter-spacing: 0.01em;
+  }
+  .sfStats small {
+    font-size: 0.72em;
+  }
+  .sfStats button {
+    margin: 0;
+    min-width: 30px !important;
+    padding: 0 4px !important;
+  }
+  .sfStats > div {
+    padding-left: 0.59em;
+  }
+  .sfStats > div:nth-child(4),
+  .sfStats > div:nth-child(5) {
+    display: block;
+  }
+  .sfStats small svg,
+  .sfStats > div:nth-child(3),
+  .sfStats > div:nth-child(6) {
+    display: none;
+  }
+  .sfRight {
+    border-left: 0;
+    border-top: var(--hair);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 6px 8px;
+  }
+  .sfSource,
+  .sfPartsHead,
+  .sfMini {
+    display: none;
+  }
+  .sfTabs {
+    padding: 0;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .sfTabs button:not(.primary) {
+    height: 36px;
+    min-height: 30px;
+    font-size: 9.5px;
+    line-height: 1.1;
+    white-space: normal !important;
+    padding-inline: 0 !important;
+    letter-spacing: 0.018em;
+  }
+  .sfTabs button svg {
+    display: none;
+  }
+  #snapRack {
+    flex-direction: row;
+    gap: 5px;
+    overflow-y: hidden;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    padding: 0 0 1px;
+  }
+  #snapRack .sfPart {
+    height: 65px;
+    grid-template-columns: 45px minmax(0, 1fr);
+    padding: 6px;
+    flex: 0 0 45%;
+    gap: 6px;
+    touch-action: pan-x;
+    scroll-snap-align: start;
+  }
+  .sfPart em {
+    display: none;
+  }
+  #snapRack .sfPart img {
+    height: 43px;
+  }
+  #snapRack .sfPart strong {
+    font-size: 12px;
+    line-height: 1.14;
+    display: block;
+  }
+  #snapRack .sfPart small {
+    font-size: 10px;
+  }
+  #snapDesc {
+    display: block;
+    border: 0;
+    padding: 0 2px;
+  }
+  #snapDesc > div {
+    display: none;
+  }
+  #solPanel #snapDesc p {
+    font-size: 11.2px;
+    margin: 0;
+    line-height: 1.12;
+  }
+  #snapPorts {
+    padding: 0;
+    border: 0;
+  }
+  #snapPorts > div:last-child {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 2px;
+  }
+  #snapPorts button:not(.primary) {
+    padding: 0 !important;
+    font-size: 9.5px;
+    letter-spacing: 0.01em;
+    white-space: normal;
+  }
+  #snapPorts button svg {
+    display: none;
+  }
+  #snapCheck {
+    display: none;
+  }
+  .sfFooter {
+    display: grid;
+    height: auto;
+    grid-template-columns: 100%;
+    padding: 7px 9px;
+    gap: 7px;
+  }
+  .sfLedger {
+    display: flex;
+    justify-content: space-between;
+    max-width: 100%;
+    align-items: center;
+    gap: 5px;
+  }
+  #snapStatus {
+    font-size: 12px;
+    overflow: hidden;
+  }
+  #snapCost {
+    font-size: 11px;
+    margin: 0;
+    gap: 7px;
+  }
+  .sfButtons {
+    gap: 6px;
+  }
+  .sfButtons button {
+    flex: 1 1 auto;
+    width: auto;
+  }
+  .foundry .sfButtons button:not(#snapApply),
+  #snapApply {
+    height: 40px;
+    min-width: 0;
+    padding-inline: 6px;
+    font-size: 11px;
+  }
+  #snapApply {
+    width: auto;
+  }
+  .sfButtons button svg {
+    width: 16px;
+  }
+  #snapDialog > section {
+    padding: 16px;
+  }
+  .sfList button img {
+    width: 52px;
+  }
+  .sfList strong {
+    font-size: 0.89em;
+  }
+  #snapDialog .sfList button {
+    gap: 5px;
+  }
+  #snapDialog .ydAskActions {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 420px) {
+  #solPanel.foundry {
+    --chipH: 29px;
+    --padF: 7px;
+  }
+  .sfFiles {
+    gap: 3px;
+  }
+  #solPanel .sfHeading h2 {
+    font-size: 1.16em;
+  }
+  .sfFiles button {
+    padding: 0 5px !important;
+    min-width: 28px !important;
+    font-size: 10px;
+  }
+  .sfTabs button:not(.primary),
+  #snapPorts button:not(.primary) {
+    font-size: 9px;
+  }
+  .sfStats > div:nth-child(5) {
+    display: none;
+  }
+  #snapZoom {
+    display: none;
+  }
+  .sfButtons button svg {
+    display: none;
+  }
+  #snapRack .sfPart {
+    flex-basis: 48%;
+  }
+  .sfActions {
+    flex-shrink: 0;
+  }
+  .sfFace {
+    width: 6.12em;
+  }
+}
+@media (max-width: 370px) {
+  .sfHeader {
+    height: 39px;
+  }
+  #solPanel .sfHeading h2 {
+    font-size: 1em;
+  }
+  .sfFiles button[data-snap='export'] {
+    display: none;
+  }
+  .sfFace {
+    width: 5.8em;
+  }
+  .sfActions button:not(.primary) {
+    min-width: 26px !important;
+    padding: 0 4px !important;
+  }
+  .sfPick button:not(#snapSelected) svg {
+    width: 14px;
+  }
+  .sfPick button:not(#snapSelected) {
+    min-width: 13px !important;
+  }
+  #snapSelected strong {
+    font-size: 10px;
+  }
+  #snapRack .sfPart {
+    grid-template-columns: 34px auto;
+  }
+  #solPanel #snapDesc p {
+    font-size: 10px;
+  }
+  .sfTabs button:not(.primary),
+  #snapPorts button:not(.primary) {
+    font-size: 8px;
+    letter-spacing: -0.01em;
+  }
+}
+@media (max-width: 760px) and (max-height: 700px) and (min-height: 571px),
+  (max-width: 519px) and (max-height: 570px) {
+  #solPanel.foundry {
+    --chipH: 28px;
+  }
+  .sfSceneBase {
+    min-height: 2em;
+    padding-block: 0;
+  }
+  .sfHeader {
+    height: 40px;
+  }
+  .sfRight {
+    gap: 3px;
+    padding-block: 4px;
+  }
+  #snapDesc {
+    display: none;
+  }
+  #snapRack .sfPart {
+    height: 53px;
+  }
+  #snapRack .sfPart img {
+    height: 38px;
+  }
+  .sfTabs button:not(.primary) {
+    height: 30px;
+  }
+  .sfButtons button:not(#snapApply),
+  #snapApply {
+    height: 34px !important;
+  }
+  .sfStats {
+    padding-block: 3px;
+  }
+  .sfStats small {
+    font-size: 9px;
+  }
+  .sfStats strong {
+    font-size: 12px;
+  }
+  #snapScene {
+    --port: 27px;
+  }
+  #snapStage .snapPoint span {
+    display: none;
+  }
+}
+
+#snapDialog .sfImport.sfMobileSource {
+  display: none;
+}
+#snapDialog .sfPicker {
+  padding-block: 1em;
+  gap: 0.63em;
+  flex-wrap: wrap;
+}
+#snapDialog .sfPicker button {
+  width: 2.35em;
+  height: 2.35em;
+  flex: none;
+}
+.sfTools .sfPaint {
+  flex: none;
+}
+@media (max-width: 1190px) {
+  .sfTools .sfPaint button:first-child {
+    height: 19px;
+    width: 19px;
+    min-width: 19px !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    clip-path: none;
+    background: conic-gradient(#ff8547, #ffca25, #95eaba, #53deca, #3686eb, #d57af4, #ff8547);
+    box-shadow: none;
+    border-radius: 50%;
+  }
+  .sfTools .sfPaint button:nth-child(n + 2) {
+    display: none;
+  }
+  #snapDialog .sfImport.sfMobileSource {
+    display: flex;
+    flex-wrap: wrap;
+    padding-top: 0;
+  }
+}
+@media (max-height: 570px) {
+  #snapDialog .sfImport.sfMobileSource {
+    display: flex;
+    flex-wrap: wrap;
+    padding-top: 0;
+  }
+}
+@media (max-width: 480px) {
+  #snapDialog .sfImport.sfMobileSource button {
+    font-size: 0.72em;
+    padding-inline: 0.52em;
+    gap: 0.3em;
+  }
+  #snapDialog .sfImport.sfMobileSource svg {
+    width: 13px;
+  }
+}
+@media (max-width: 370px) {
+  .sfPick button:not(#snapSelected) {
+    display: none;
+  }
+  .sfPick {
+    flex: 1 1 auto;
+  }
+  .sfFiles button:not(.primary) {
+    min-width: 25px !important;
+  }
+}
+@media (max-width: 880px) and (min-width: 761px) {
+  .sfStats > div:nth-child(4) {
+    display: block;
+  }
+  .sfPick button:not(#snapSelected) {
+    display: none;
+  }
+  #snapSelected small {
+    font-size: 0.82em;
+  }
+}
+
+.foundry :not(input) {
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sfSceneBase:has(#snapPreview:not([hidden])) #snapHint {
+  visibility: hidden;
+}
+
+@media (max-height: 570px) and (min-width: 520px) and (max-width: 760px) {
+  #solPanel.foundry {
+    --chipH: 27px;
+    --unit: 12px;
+    --padF: 7px;
+    --tray: 36vw;
+  }
+  .sfResources,
+  .sfFiles button[data-snap='export'] span,
+  .sfSource button[data-snap='fixed'],
+  .sfActions button[data-snap='turn'],
+  .sfPick button:not(#snapSelected),
+  .sfStats > div:nth-child(4) {
+    display: none;
+  }
+  .sfSource {
+    padding: 2px 0;
+  }
+  .sfTabs button:not(.primary),
+  #snapPorts button:not(.primary) {
+    padding-inline: 0;
+    white-space: normal;
+    font-size: 9px;
+    letter-spacing: 0;
+  }
+  .sfRight {
+    padding: 0 4px;
+  }
+  #snapPorts > div:last-child {
+    gap: 2px;
+  }
+  #snapPorts {
+    padding: 3px 0;
+  }
+  .sfActions button:not(.primary) {
+    height: 26px;
+    min-width: 25px !important;
+    padding: 0 4px !important;
+  }
+  .sfSceneBase {
+    padding-right: 6px;
+  }
+  #snapCount span {
+    font-size: 9px;
+  }
+  .sfViews button:not(.primary),
+  .sfSceneBase button:not(.primary) {
+    padding-inline: 4px;
+    min-width: 25px;
+    height: 24px;
+  }
+  .sfTools,
+  .sfSelected,
+  .sfStats {
+    padding: 3px 5px;
+  }
+  #snapSelected {
+    min-width: 0;
+    max-width: 100%;
+  }
+  #snapSelected small,
+  #snapSelected strong {
+    white-space: nowrap;
+    font-size: 10px;
+    max-width: 100%;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+  .sfFace {
+    width: 6.1em;
+  }
+  #snapRack .sfPart {
+    padding: 3px;
+    gap: 4px;
+    grid-template-columns: 23% 1fr auto;
+    min-height: 42px;
+  }
+  .sfPart strong,
+  .sfPart small {
+    font-size: 10px !important;
+  }
+  .sfPart em {
+    font-size: 8.5px;
+  }
+  #snapStatus {
+    font-size: 11px;
+  }
+  #snapCost {
+    font-size: 9.6px;
+  }
+  #snapApply,
+  .foundry .sfButtons button:not(#snapApply) {
+    font-size: 10px;
+    width: auto;
+    min-width: 70px;
+    padding: 0 8px;
+  }
+  .sfButtons button svg {
+    display: none;
+  }
+  .sfButtons {
+    gap: 4px;
+  }
+}
+
+@media (max-width: 700px) and (max-height: 425px) {
+  #snapZoom {
+    display: none;
+  }
+}
+#snapScene.navigating #snapStage .snapRender {
+  filter: none;
+}
+
+/* Hull engineering. The current construction method stays visible beside
+   the view controls even on a small, touch-only display. */
+#snapStyle {
+  color: var(--blueF);
+  text-transform: uppercase;
+  gap: 0.48em;
+  padding: 0 0.74em;
+  min-width: 0;
+}
+#snapStyle small {
+  font: 500 0.94em var(--mono);
+  opacity: 0.8;
+}
+#snapDialog > section:has(.sfStyles) {
+  width: min(92vw, 55em);
+  padding: 1.34em 1.6em;
+}
+#snapDialog > section:has(.sfStyles) .ydAskActions {
+  margin-top: 0.86em;
+}
+.sfStyles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8em;
+}
+.foundry .sfStyles button[data-snap] {
+  background: #0a1a2c;
+  border: var(--hair);
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  height: auto;
+  display: grid;
+  align-items: stretch;
+  text-align: left;
+  white-space: normal;
+  padding: 0;
+  min-width: 0;
+  font-size: 1em;
+  text-transform: none;
+}
+.sfStyles img {
+  width: 100%;
+  height: clamp(74px, 13.5vh, 155px);
+  object-fit: contain;
+  background: radial-gradient(ellipse at 50% 48%, #293951 0, #050f20 92%);
+  border-bottom: var(--hair);
+  padding: 0.35em;
+}
+.sfStyles span {
+  display: grid;
+  align-content: start;
+  gap: 0.4em;
+  padding: 0.8em;
+}
+.sfStyles strong {
+  font-size: 1.17em;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.sfStyles small {
+  font-size: 0.95em;
+  min-height: 2.5em;
+  color: #c2d4e2;
+  line-height: 1.3;
+  font-weight: 500;
+}
+.sfStyles b {
+  font-size: 0.9em;
+  color: #93dbfc;
+}
+.sfStyles em {
+  font: 500 0.9em var(--mono);
+  color: #ffb578;
+  display: flex;
+  gap: 0.4em;
+  align-items: center;
+}
+@media (max-width: 1170px) {
+  #snapStyle small {
+    display: none;
+  }
+}
+@media (max-width: 900px), (max-height: 660px) {
+  .sfSceneInfo #snapCount small {
+    display: none;
+  }
+}
+@media (max-width: 560px), (max-height: 500px) {
+  .sfSceneInfo #snapCount span span {
+    display: none;
+  }
+  .sfSceneInfo #snapCount {
+    gap: 4px;
+    font-size: 10px;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  #snapStyle {
+    font-size: 11px;
+    padding: 0 6px;
+    min-width: 0 !important;
+  }
+  .sfStyles {
+    grid-template-columns: 1fr;
+    gap: 0.5em;
+  }
+  .foundry .sfStyles button[data-snap] {
+    grid-template-columns: 32% minmax(0, 1fr);
+    font-size: 0.94em;
+  }
+  .sfStyles small {
+    min-height: 0;
+  }
+  .sfStyles img {
+    height: 100%;
+    min-height: 86px;
+  }
+  .sfStyles span {
+    gap: 0.25em;
+  }
+}
+@media (max-width: 359px), (min-width: 520px) and (max-width: 559px) and (max-height: 570px) {
+  #snapCount svg,
+  #snapStyle svg {
+    display: none;
+  }
+}
+
+.foundry #snapStress {
+  color: #ffb475;
+  margin-right: 0.65em;
+  white-space: nowrap;
+}
+.foundry #snapStress[aria-pressed='true'] {
+  color: #ffbb87;
+  background: #472615ee;
+  border-color: #ffab65;
+}
+.sfSceneBase #snapHint.sfRisk {
+  color: #ffc28a;
+}
+@media (max-width: 1140px) {
+  .foundry #snapStress span {
+    display: none;
+  }
+  .foundry #snapStress {
+    margin-right: 0.34em;
+  }
+}
+@media (max-width: 620px) {
+  .sfSceneBase #snapHint.sfRisk {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+}
+
+/* A non-destructive cut on the selected part of the actual draft. */
+.foundry #snapImpact {
+  color: #ffb875;
+  border-color: #ed985a;
+  margin-right: 0.58em;
+  background: #2d1d12;
+  white-space: nowrap;
+}
+.foundry #snapImpact:hover:not(:disabled) {
+  background: #442715;
+}
+.foundry #snapImpact[hidden],
+.sfImpact [hidden] {
+  display: none;
+}
+#snapDialog > section:has(.sfImpact) {
+  --accentFC: #ffae5f;
+  width: min(96vw, 66em);
+  padding: clamp(14px, 2.2vw, 32px);
+  border-top-color: var(--accentFC);
+}
+.sfImpact,
+.sfHitFire,
+.sfHitName,
+.sfHitPanel #equipment {
+  display: grid;
+  gap: 0.68em;
+  min-width: 0;
+}
+.sfImpact {
+  grid-template-columns: minmax(0, 1.58fr) minmax(19em, 1fr);
+  align-items: stretch;
+  gap: 1.2em;
+  margin: 1.1em 0 0.9em;
+}
+.sfHitView {
+  position: relative;
+  background: radial-gradient(ellipse at 50% 55%, #19344b, #020b15 87%);
+  border: var(--hair);
+  overflow: hidden;
+  min-width: 0;
+  min-height: min(36dvh, 21em);
+}
+.sfHitView #dockModel {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #9accff09 1px, transparent 1px), linear-gradient(#9accff09 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+.sfHitCamera {
+  position: absolute;
+  top: 0.5em;
+  right: 0.5em;
+  display: flex;
+  gap: 0.4em;
+}
+.sfHitCamera button {
+  background: #051426cc;
+  font-size: 0.78em;
+  padding: 0 0.8em;
+  height: max(30px, 2.65em);
+}
+.sfHitView > span {
+  position: absolute;
+  bottom: 0.7em;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font: 500 0.77em var(--mono);
+  color: #a3c6e1;
+  text-shadow: 0 1px 4px #000;
+  pointer-events: none;
+}
+.sfHitPanel {
+  min-width: 0;
+  align-self: center;
+}
+.sfHitName {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  border-bottom: var(--hair);
+  padding-bottom: 0.8em;
+}
+.sfHitName b {
+  color: #e5f5ff;
+  font: 690 1.13em var(--display);
+  overflow-wrap: anywhere;
+}
+.sfHitName span,
+#impactPower,
+.sfHitPanel #equipment {
+  font: 500 0.85em var(--mono);
+  color: #9cd4eb;
+}
+#impactPower {
+  padding: 0.52em 0 1.05em;
+  color: #99c2d8;
+}
+.sfHitPanel #equipment {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  row-gap: 0.2em;
+  padding-top: 1em;
+  color: #bbdeec;
+}
+.sfHitPanel #equipment b {
+  font-weight: 570;
+}
+.sfHitPanel #equipment .off,
+#impactPower.off {
+  color: #ffab67;
+}
+.sfHitFire {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.48em;
+}
+.sfHitFire #mount {
+  width: 100%;
+  min-width: 0;
+  font-size: 0.9em;
+  height: 3.2em;
+  padding-inline: 0.5em;
+  text-overflow: ellipsis;
+}
+.sfHitFire #testHit {
+  padding: 0 0.9em;
+  color: var(--accentFC);
+  border-color: #f79754;
+  white-space: nowrap;
+}
+.sfHitFire #testHit:hover:not(:disabled) {
+  background: #5c321b;
+}
+#solPanel .sfHitPanel #dockStatus {
+  min-height: 3.9em;
+  line-height: 1.4;
+  margin: 0.9em 0 0;
+  color: #e2edf7;
+}
+.sfHitNote {
+  display: block;
+  font: 0.94em/1.4 var(--display);
+  color: #b6c9d9;
+}
+#snapDialog section:has(.sfImpact) .ydAskActions {
+  margin-top: 1em;
+}
+@media (max-width: 1150px) {
+  .foundry #snapImpact svg {
+    display: none;
+  }
+}
+@media (max-width: 740px) and (orientation: portrait), (max-width: 529px) {
+  .sfImpact {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.8em;
+    margin: 0.55em 0 0.3em;
+  }
+  .sfHitView {
+    min-height: clamp(150px, 30dvh, 310px);
+  }
+  .sfHitPanel #equipment {
+    padding-top: 0.6em;
+  }
+  .sfHitName {
+    padding-bottom: 0.45em;
+  }
+  #impactPower {
+    padding-bottom: 0.7em;
+  }
+  .sfHitFire #testHit svg {
+    display: none;
+  }
+  #solPanel .sfHitPanel #dockStatus {
+    margin-top: 0.6em;
+    min-height: 2.9em;
+  }
+  #snapDialog section:has(.sfImpact) .ydAskActions {
+    margin-top: 0.7em;
+    gap: 0.54em;
+    flex-wrap: nowrap;
+  }
+  #snapDialog section:has(.sfImpact) .ydAskActions button {
+    padding-inline: 0.7em;
+    min-width: 0;
+    flex: auto;
+  }
+}
+@media (max-height: 560px) and (min-width: 530px) {
+  #solPanel #snapDialog > section:has(.sfImpact) {
+    padding: 0.7em 1em;
+    max-height: 98dvh;
+  }
+  #snapDialog section:has(.sfImpact) .eyebrow {
+    display: none;
+  }
+  #solPanel #snapDialog section:has(.sfImpact) h3 {
+    font-size: 1.14em;
+    margin: 0;
+  }
+  .sfImpact {
+    margin: 0.38em 0 0.3em;
+    gap: 0.75em;
+    grid-template-columns: minmax(0, 1.35fr) minmax(19.5em, 1fr);
+  }
+  .sfHitView {
+    min-height: 48dvh;
+  }
+  .sfHitName {
+    padding-bottom: 0.35em;
+  }
+  .sfHitPanel #equipment {
+    padding-top: 0.38em;
+  }
+  #impactPower {
+    padding: 0.3em 0 0.54em;
+  }
+  #solPanel .sfHitPanel #dockStatus {
+    margin-top: 0.5em;
+    min-height: 2.9em;
+  }
+  #snapDialog section:has(.sfImpact) .ydAskActions {
+    margin-top: 0.4em;
+  }
+  #snapDialog section:has(.sfImpact) .ydAskActions button {
+    height: 2.8em;
+  }
+  .sfHitNote {
+    font-size: 0.85em;
+  }
+}
+@media (max-width: 380px) {
+  .foundry #snapImpact {
+    padding: 0 0.5em;
+  }
+  .sfHitNote {
+    font-size: 0.84em;
+  }
+}

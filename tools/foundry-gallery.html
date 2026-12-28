@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Orbital Vanguard · Open Workshop</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --space: #070e18;
+        --blue: #112436;
+        --ink: #eff7ff;
+        --soft: #c2d0df;
+        --line: #273d53;
+        --orange: #ff9854;
+        --cyan: #81e6f2;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        background: var(--space);
+        color: var(--ink);
+        font:
+          16px/1.56 system-ui,
+          sans-serif;
+      }
+      body {
+        margin: 0 auto;
+        max-width: 1480px;
+        padding: 0 clamp(16px, 4.6vw, 75px);
+      }
+      a {
+        color: var(--cyan);
+        text-underline-offset: 0.22em;
+      }
+      a:hover {
+        color: white;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+      }
+      a:focus-visible,
+      button:focus-visible {
+        outline: 3px solid var(--cyan);
+        outline-offset: 4px;
+      }
+      p {
+        margin: 0.65rem 0;
+        max-width: 65ch;
+        color: var(--soft);
+        text-wrap: pretty;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.05;
+        letter-spacing: -0.04em;
+        text-wrap: balance;
+        margin: 0.4em 0;
+        font-weight: 680;
+      }
+      h1 {
+        font-size: clamp(2.6rem, 4.7vw, 4.65rem);
+      }
+      h2 {
+        font-size: clamp(2.05rem, 3.3vw, 3.45rem);
+      }
+      h3 {
+        font-size: clamp(1.65rem, 2.4vw, 2.28rem);
+      }
+      b,
+      strong {
+        color: var(--ink);
+      }
+      code {
+        color: inherit;
+      }
+      header,
+      footer,
+      nav,
+      .bar,
+      .hero,
+      .titles,
+      .stages,
+      .price,
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        column-gap: 22px;
+        row-gap: 10px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      section {
+        margin: clamp(2.75rem, 6vw, 6.5rem) 0;
+        scroll-margin-top: 15px;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+        padding: 1.25rem 0;
+      }
+      nav {
+        font-size: 0.93rem;
+        gap: 12px 24px;
+      }
+      header strong {
+        font-weight: 700;
+        letter-spacing: 0.06em;
+      }
+      header i {
+        font-style: normal;
+        color: var(--orange);
+        margin-right: 12px;
+      }
+      .eyebrow,
+      .hint,
+      dt,
+      .price span,
+      .stamp {
+        font:
+          600 0.79rem/1.42 ui-monospace,
+          monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.092em;
+      }
+      .eyebrow {
+        color: var(--orange);
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 0.88fr 1.28fr;
+        gap: clamp(26px, 4vw, 66px);
+        margin-top: clamp(2rem, 4vw, 4.75rem);
+      }
+      .bar {
+        justify-content: flex-start;
+        gap: 13px 20px;
+      }
+      .hero .bar {
+        margin-top: 1.4rem;
+      }
+      .action {
+        display: inline-flex;
+        align-items: center;
+        gap: 16px;
+        font-weight: 710;
+        letter-spacing: 0.002em;
+        background: var(--orange);
+        color: #091523;
+        text-decoration: none;
+        padding: 0.84rem 1.15rem;
+        border-radius: 3px;
+      }
+      .action:hover {
+        background: #ffb17b;
+        color: #061220;
+      }
+      .action i {
+        font-style: normal;
+      }
+      figure {
+        margin: 0;
+        min-width: 0;
+      }
+      figure img,
+      article img {
+        aspect-ratio: 16/9;
+        display: block;
+        width: 100%;
+        object-fit: cover;
+      }
+      figure img {
+        border: 1px solid var(--line);
+      }
+      figcaption {
+        margin-top: 0.65rem;
+        font-size: 0.88rem;
+        color: var(--soft);
+      }
+      .titles {
+        align-items: end;
+        margin-bottom: 1.4rem;
+      }
+      .titles h2 {
+        margin-bottom: 0;
+      }
+      .titles p {
+        max-width: 44ch;
+        margin-bottom: 0;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.45rem;
+      }
+      article {
+        display: flex;
+        flex-direction: column;
+        background: #0b1827;
+        border: 1px solid var(--line);
+        min-width: 0;
+      }
+      .shell {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        padding: clamp(1rem, 2.1vw, 2rem);
+      }
+      .shell p {
+        margin: 0 0 1rem;
+      }
+      .top {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        justify-content: space-between;
+      }
+      .hint {
+        color: var(--cyan);
+        font-size: 0.74rem;
+      }
+      .open {
+        position: relative;
+        display: block;
+        background: transparent;
+        border: 0;
+        padding: 0;
+        width: 100%;
+      }
+      .open .stamp {
+        position: absolute;
+        bottom: 12px;
+        left: 14px;
+        padding: 6px 10px;
+        font-size: 0.72rem;
+        background: #0b1827e6;
+        border: 1px solid #425972;
+        color: #f7fcff;
+      }
+      .open:hover .stamp,
+      .open[aria-pressed='true'] .stamp {
+        background: var(--cyan);
+        color: #061220;
+        border-color: var(--cyan);
+      }
+      .open img + img,
+      .open[aria-pressed='true'] img:first-child {
+        display: none;
+      }
+      .open[aria-pressed='true'] img + img {
+        display: block;
+      }
+      dl {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        margin: auto 0 1.4rem;
+        padding: 1rem 0;
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+        gap: 0.6rem;
+      }
+      dt {
+        font-size: 0.7rem;
+        color: #acbed2;
+      }
+      dd {
+        margin: 4px 0 0;
+        font-size: 1.18rem;
+        font-weight: 630;
+      }
+      .row {
+        gap: 10px 14px;
+        justify-content: flex-start;
+      }
+      .row a {
+        font-size: 0.94em;
+      }
+      .price {
+        gap: 0.4rem 0.7rem;
+        margin-top: 1.25rem;
+      }
+      .price span {
+        color: #a5c1d9;
+        font-size: 0.69rem;
+      }
+      .journey {
+        border-top: 1px solid var(--line);
+        padding-top: 3.4rem;
+      }
+      .stages {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        align-items: stretch;
+      }
+      .step {
+        border-top: 2px solid var(--orange);
+        padding-top: 0.75rem;
+        display: flex;
+        flex-direction: column;
+      }
+      .step img {
+        display: block;
+        width: 100%;
+        height: auto;
+        margin-bottom: 1rem;
+      }
+      .step a {
+        margin-top: auto;
+      }
+      .step small {
+        color: var(--soft);
+        margin: 0.6rem 0 1.2rem;
+      }
+      .manual {
+        max-width: 900px;
+        margin-inline: auto;
+      }
+      .manual li {
+        padding: 0 0 0.8rem 0.55rem;
+        color: var(--soft);
+      }
+      .manual li::marker {
+        color: var(--orange);
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        padding: 1.5rem 0 3rem;
+        justify-content: flex-start;
+        font-size: 0.93rem;
+      }
+      @media (max-width: 980px) {
+        .hero {
+          grid-template-columns: 1fr 1.1fr;
+        }
+        .stages {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .titles p {
+          max-width: 65ch;
+        }
+        dl {
+          grid-template-columns: 1fr 1fr;
+        }
+        .hero .bar {
+          gap: 14px;
+        }
+      }
+      @media (max-width: 760px) {
+        .hero,
+        .cards {
+          grid-template-columns: 1fr;
+        }
+        .hero figure {
+          order: -1;
+        }
+        .hero figcaption {
+          display: none;
+        }
+        nav {
+          gap: 10px 19px;
+        }
+        .cards {
+          gap: 20px;
+        }
+      }
+      @media (max-width: 500px) {
+        .stages {
+          grid-template-columns: 1fr;
+        }
+        .step + .step {
+          margin-top: 1.8rem;
+        }
+        .price,
+        .row {
+          gap: 12px 15px;
+        }
+        nav {
+          font-size: 0.83rem;
+        }
+      }
+    </style>
+  </head>
+  <body id="top">
+    <header>
+      <strong><i aria-hidden="true">⌬</i>ORBITAL VANGUARD</strong>
+      <nav aria-label="Workshop sections">
+        <a href="#ships">Ship library</a><a href="#campaign">Refits</a><a href="#formation">Fleet</a
+        ><a href="#controls">How to build</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div>
+          <div class="eyebrow">Neptune orbit &nbsp; / &nbsp; Practice workshop</div>
+          <h1>Build your own carrier</h1>
+          <p>
+            Start with a command core. Extend a truss, fit a weapon, then choose where to launch your
+            drones. Test the design in orbit before spending any alloy.
+          </p>
+          <div class="bar">
+            <a class="action" href="Play.html#workshop/build"
+              >Start with a core <i aria-hidden="true">→</i></a
+            ><a href="Play.html">Defend Earth</a>
+          </div>
+        </div>
+        <figure>
+          <a href="gallery/assembly-auriga-060.png"
+            ><img
+              src="gallery/assembly-auriga-060.png"
+              alt="Separated modules of Auriga, showing the connections between the main hull and the two carrier arms"
+          /></a>
+          <figcaption>Auriga in the assembly dock · 25 modules · Blender scene 05</figcaption>
+        </figure>
+      </section>
+      <section id="ships">
+        <div class="titles">
+          <div>
+            <div class="eyebrow">01 &nbsp; / &nbsp; Ship library</div>
+            <h2>Choose a starting hull</h2>
+          </div>
+          <p>
+            Click any ship to separate its modules. Prices assume a fresh workshop with the first recovered
+            copies still in storage.
+          </p>
+        </div>
+        <div class="cards">
+          <!-- SHIPS -->
+        </div>
+      </section>
+      <section id="campaign" class="journey">
+        <div class="titles">
+          <div>
+            <div class="eyebrow">02 &nbsp; / &nbsp; Campaign refits</div>
+            <h2>One ship, four generations</h2>
+          </div>
+          <p>
+            Follow Pioneer from the first Earth wreck to Jupiter. The crew kept the same hull and spent two
+            days on each refit.
+          </p>
+        </div>
+        <div class="stages">
+          <!-- STAGES -->
+        </div>
+        <p>
+          To use one of these layouts, open <a href="Play.html#workshop/build">the builder</a>, select
+          <strong>Plans → Open file</strong> and choose its <code>.ovhull</code> in
+          <code>examples/pioneer</code>. The same folder includes optional campaign checkpoints. Loading a
+          checkpoint replaces the active save after confirmation.
+        </p>
+      </section>
+      <section id="formation" class="hero">
+        <div>
+          <div class="eyebrow">03 &nbsp; / &nbsp; Neptune orbit</div>
+          <h2>Fly in formation</h2>
+          <p>
+            Take Auriga and Harrier into the last battle. Use <strong>G</strong> to put the escort in front
+            while your flagship charges its railgun. Press <strong>V</strong> to follow the shot.
+          </p>
+          <p>
+            Open the workshop and close the editor. In <strong>Menu → Import save</strong>, choose
+            <strong>09-Formation.json</strong> in the examples folder. Confirming replaces only the practice
+            save while you are in the workshop.
+          </p>
+          <div class="bar">
+            <a class="action" href="Play.html#workshop/build">Open workshop <i aria-hidden="true">→</i></a>
+            <a href="examples/09-Formation.json" download>Checkpoint ↓</a>
+          </div>
+        </div>
+        <figure>
+          <a href="gallery/tandem-orbit.png">
+            <img
+              loading="lazy"
+              style="aspect-ratio: auto"
+              src="gallery/tandem-orbit.png"
+              alt="Auriga and Harrier take on the invasion fleet above Neptune"
+            />
+          </a>
+          <figcaption>Auriga · 25 parts &nbsp; / &nbsp; Harrier · 15 parts</figcaption>
+        </figure>
+      </section>
+      <section id="controls" class="manual">
+        <div class="eyebrow">04 &nbsp; / &nbsp; Flight deck</div>
+        <h2>Assemble a test ship</h2>
+        <ol>
+          <li>
+            <strong>Snap the first module.</strong> Drag a truss onto the core’s bow socket or choose a
+            truss and tap <strong>+ Bow</strong>. Attach a weapon to the new section.
+          </li>
+          <li>
+            <strong>Build the sides.</strong> Select the core. Turn on <strong>Mirror</strong> and place a
+            drone bay on the port side. Attach an engine behind it. Mirror puts the matching pair on the
+            opposite side. Turn it off and add solar panels on top.
+          </li>
+          <li>
+            <strong>Check the clearances.</strong> Keep each engine’s exhaust path clear and leave room in
+            front of the guns and bay doors. Use the target icon beside the stats to see thrust alignment.
+            Use <strong>Fit basics</strong> to complete missing systems.
+          </li>
+          <li>
+            <strong>Move or swap parts.</strong> Drag a fitted part to a free port, or choose
+            <strong>Move</strong>, a destination part and a free face. For a replacement choose the
+            installed part, a module from the palette and <strong>Swap</strong>.
+          </li>
+          <li>
+            <strong>Launch.</strong> Choose <strong>Test flight</strong> to simulate combat. To keep the
+            ship, choose <strong>Build ship</strong>, review the cost, then commission it. Close the editor
+            and engage hostiles. The workshop has its own save.
+          </li>
+        </ol>
+        <h3>Keep the blueprint and the model</h3>
+        <p>
+          <strong>Save</strong> stores a plan in the active profile.
+          <strong>Plans → Save file</strong> creates a portable game blueprint. Choose
+          <strong>GLB</strong> to export the model for a 3D editor.
+        </p>
+        <p>
+          Open <a href="Orbital-Vanguard-Foundry.blend">the six Blender scenes</a> in Blender 4.3 or newer.
+          Select a ship from the Scene menu. Frame 1 shows it ready for flight and frame 60 reveals the
+          separate modules. Press Space to play the assembly.
+        </p>
+      </section>
+    </main>
+    <footer>
+      <a href="#top">Back to top ↑</a><a href="README.md">Model notes</a
+      ><a href="examples/README.md">Flight checkpoints</a
+      ><a href="assets/NOTICE.txt">Planet and sky credits</a>
+    </footer>
+    <script>
+      for (const button of document.querySelectorAll('button.open')) {
+        button.addEventListener('click', () => {
+          const on = button.getAttribute('aria-pressed') !== 'true'
+          button.setAttribute('aria-pressed', String(on))
+          button.querySelector('.stamp').textContent = on ? 'Reassemble' : 'Separate modules'
+        })
+      }
+    </script>
+  </body>
+</html>

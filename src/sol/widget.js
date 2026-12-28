@@ -1,0 +1,1712 @@
+// Contained Page edition. Shares the campaign, forces, piloting, ballistics,
+// collision detection, effects and world art with the full browser release.
+import { sites, byId, techs, campaign, research, hullPlans } from './atlas.js'
+import {
+  act,
+  newCampaign,
+  readSave,
+  route,
+  date,
+  clear,
+  canPay,
+  canStudy,
+  gate,
+  gateHint,
+  has,
+  encounter,
+  objective,
+  availableSalvage,
+  manifest,
+  hostile,
+  raid,
+  weekly,
+  drive,
+  distance,
+  yieldFor,
+  yieldRange,
+  BASE_COST,
+  DEFENSE_COST,
+} from './campaign.js'
+import { Flight, STEP, statusNames, systems, speed } from './flight.js'
+import { Plane } from './tactical.js'
+import { tactics, patches, incidentLog } from './damage.js'
+import { LiteCamera, cameraGestures, drawObject, liveKit } from './lite.js'
+import { picture, random, art } from './media.js'
+import { fleet } from '../fleet.js'
+import { labelArt } from './miniature.js'
+import {
+  asteria,
+  plans,
+  onFile,
+  maxPlans,
+  fromPlan,
+  planIndex,
+  validPlan,
+  fitFor,
+  frameOf,
+  frameCost,
+  newGrid,
+  hullLabel,
+  hullSize,
+  chassisCost,
+  carried,
+  frameLock,
+  shipIds,
+  shipName,
+  stock,
+  sockets,
+  parts,
+  modules,
+  spare,
+  locked,
+  order,
+  profile,
+  hardware,
+  newFit,
+  partName,
+  salvageParts,
+  sameFit,
+  trialState,
+} from './yard.js'
+import { portable, packSave, unpackSave } from './portable.js'
+import { Draft, categories } from './drafting.js'
+import {
+  forms,
+  formOf,
+  faces,
+  positionId,
+  coreId,
+  isGrid,
+  structure,
+  limit,
+  pitch,
+  systems as racks,
+} from './grid.js'
+import { patterns as designs } from './ships.js'
+import { impactTest } from './impact.js'
+import { draftView } from './widgetHull.js'
+
+const root = document.getElementById('orbital-vanguard-sol')
+const el = (id) => root.querySelector('#ov-' + id)
+const canvas = el('scene'),
+  ctx = canvas.getContext('2d')
+const { PI, min, max, hypot, sin, cos } = Math
+const safe = (t) =>
+  String(t)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+const btn = (id, label, p = false, disabled = false) =>
+  `<button type="button" class="btn ${p ? 'btn-primary' : ''}" data-do="${id}" ${disabled ? 'disabled' : ''}>${label}</button>`
+const row = (x) => `<div class="viz-row">${x}</div>`
+const note = (s) => `<span class="ov-caption">${s}</span>`
+const small = (t) => `<span class="text-small">${t}</span>`
+const prices = (m, c = 0) => `${m} alloy${c ? ' · ' + c + ' core' + (c === 1 ? '' : 's') : ''}`
+const labelCode = ['1', '2', '3', '4', '5', '6', 'F', 'R']
+const pending = new Set(),
+  keys = new Set()
+let draft, berth, slot, discard, designer, panelError
+const drafting = () => page === 'yard' && designer
+const stage = draftView(canvas, () => designer, command, fill)
+let scopeSide = null,
+  surveyWasPaused,
+  selectedSection = 0,
+  faces3d = []
+let currentView = 0,
+  lens,
+  subject = 0
+const viewer = new LiteCamera(null)
+viewer.refresh = fill
+cameraGestures(
+  canvas,
+  () =>
+    scopeSide
+      ? viewer
+      : drafting()
+        ? stage
+        : page === 'inspect' || page === 'yard'
+          ? viewer
+          : plane?.volume,
+  () => (scopeSide ? { pick: scopePick } : drafting() ? stage : plane),
+)
+function savedWidget(value) {
+  const payload = value?.privateContent?.campaign
+  return payload ? readSave(JSON.stringify(payload)) : null
+}
+let game = savedWidget(window.openai?.widgetState) || newCampaign(),
+  selected = game.here
+let page = 'map',
+  g = null,
+  plane = null,
+  paused = false,
+  rate = 1,
+  armed = false,
+  clock = 0,
+  stamp = 0,
+  travel = null,
+  hitAreas = [],
+  raf
+// Parsed saves can have the same fields in a different order from the
+// live object, especially once a wreck and a yard both exist. A host echo
+// must never tear down an active flight or cancel its victory report.
+const fingerprint = (value) =>
+  JSON.stringify(value, (_, item) =>
+    item && typeof item === 'object' && !Array.isArray(item)
+      ? Object.fromEntries(
+          Object.keys(item)
+            .sort()
+            .map((k) => [k, item[k]]),
+        )
+      : item,
+  )
+let lastSent = '',
+  imported,
+  summary,
+  hostUnavailable = false,
+  oldWidth = 0,
+  oldHeight = 0
+function unavailable() {
+  hostUnavailable = true
+  feedback('Use Log → Save codes to keep progress.')
+}
+function persist() {
+  const data = portable(game)
+  lastSent = fingerprint(data)
+  if (!window.openai?.setWidgetState) return unavailable()
+  try {
+    Promise.resolve(
+      window.openai.setWidgetState({
+        modelContent: { destination: game.here, day: game.day, objective: objective(game).task },
+        privateContent: { campaign: data },
+      }),
+    ).catch(unavailable)
+  } catch {
+    unavailable()
+  }
+}
+window.addEventListener('openai:set_globals', (e) => {
+  const incoming = savedWidget(e.detail?.globals?.widgetState)
+  if (
+    !incoming ||
+    fingerprint(incoming) === lastSent ||
+    fingerprint(incoming) === fingerprint(portable(game))
+  )
+    return
+  game = incoming
+  selected = game.here
+  resetScene()
+  display('map')
+})
+function commit(...a) {
+  const r = act(game, ...a)
+  if (r) persist()
+  return r
+}
+function feedback(t) {
+  el('feedback').textContent = t
+}
+function update(id, value) {
+  const tag = el(id)
+  if (tag && tag.textContent !== value) tag.textContent = value
+}
+function fill() {
+  const w = Math.round(canvas.getBoundingClientRect().width)
+  if (!w || canvas.hidden) return
+  const h = Math.round(canvas.getBoundingClientRect().height)
+  const d = min(2, window.devicePixelRatio || 1)
+  if (g) {
+    if (plane && (!plane.w || plane.w !== w || plane.h !== h)) {
+      plane.trails.clear()
+      plane.resize(4, h - 4)
+      plane.draw(0)
+    }
+    if (scopeSide) drawScope()
+  } else {
+    canvas.width = w * d
+    canvas.height = h * d
+    oldWidth = w
+    oldHeight = h
+    ctx.setTransform(d, 0, 0, d, 0, 0)
+    if (page === 'inspect' || page === 'yard') {
+      ctx.fillStyle = '#040a17'
+      ctx.fillRect(0, 0, w, h)
+      const space = picture('world_galaxy')
+      if (space.naturalWidth) ctx.drawImage(space, 0, 0, w, h)
+      if (page === 'yard') {
+        // The dock follows the fleet. Keep the limb low, behind the truss.
+        const here = game.here
+        ctx.save()
+        ctx.globalAlpha = 0.78
+        if (here === 'earth' || here === 'l1') {
+          const earth = picture('earth')
+          if (earth.naturalWidth) {
+            const span = Math.max(w, h * 1.4)
+            const height = (span * earth.naturalHeight) / earth.naturalWidth
+            ctx.drawImage(earth, (w - span) * 0.5, h - height * 0.8, span, height)
+          }
+        } else {
+          const saturn = here === 'saturn'
+          drawImage(art(here), w * 0.73, h * (saturn ? 1.44 : 1.56), h * (saturn ? 3.72 : 1.72))
+        }
+        ctx.restore()
+      }
+      if (drafting()) stage.draw(w, h)
+      else viewer.inspect(ctx, hardware(game, page === 'yard' ? draft : fitFor(game, subject)), w, h)
+    } else mapDraw()
+  }
+}
+function drawImage(name, x, y, width) {
+  const im = picture(name)
+  if (!im.naturalWidth) return
+  const height = (width * im.naturalHeight) / im.naturalWidth
+  ctx.drawImage(im, x - width * 0.5, y - height * 0.5, width, height)
+}
+function mapDraw(t) {
+  if (g || !oldWidth || canvas.hidden) return
+  const w = oldWidth,
+    h = oldHeight,
+    c = ctx
+  const phone = w < 616,
+    pi2 = 2 * PI
+  const cs = getComputedStyle(root)
+  const amber = cs.getPropertyValue('--orange').trim() || '#ff9949'
+  // Light the spacecraft and map labels against the same star field in
+  // either host theme. Other controls use the viewer's text and fill colors.
+  c.fillStyle = '#030811'
+  c.fillRect(0, 0, w, h)
+  const img = picture('world_galaxy')
+  if (img.naturalWidth) c.drawImage(img, 0, 0, w, h)
+  const objects = phone
+    ? [
+        ['mercury', 0.15, 0.42, 0.025],
+        ['venus', 0.28, 0.6, 0.039],
+        ['earth', 0.444, 0.395, 0.073],
+        ['mars', 0.562, 0.645, 0.042],
+        ['ceres', 0.64, 0.204, 0.023],
+        ['jupiter', 0.795, 0.362, 0.089],
+        ['saturn', 0.849, 0.657, 0.06],
+        ['uranus', 0.268, 0.14, 0.036],
+        ['neptune', 0.9, 0.13, 0.033],
+      ]
+    : [
+        ['mercury', 0.112, 0.29, 0.016],
+        ['venus', 0.193, 0.61, 0.025],
+        ['earth', 0.3, 0.328, 0.052],
+        ['mars', 0.413, 0.591, 0.027],
+        ['ceres', 0.486, 0.237, 0.016],
+        ['jupiter', 0.589, 0.386, 0.067],
+        ['saturn', 0.733, 0.585, 0.042],
+        ['uranus', 0.828, 0.21, 0.03],
+        ['neptune', 0.918, 0.442, 0.034],
+      ]
+  const all = objects.map(([id, x, y, r]) => ({ id, x: x * w, y: y * h, r: r * w }))
+  const pos = (id) => all.find((p) => p.id === id)
+  const r = min(w * 0.106, h * 0.31),
+    y = h * 0.48
+  let glow = c.createRadialGradient(0, y, r * 0.2, 0, y, r * 3.35)
+  glow.addColorStop(0, '#ffb64bd4')
+  glow.addColorStop(0.38, '#ff783859')
+  glow.addColorStop(1, '#ff7b2300')
+  c.fillStyle = glow
+  c.fillRect(0, 0, w, h)
+  for (const a of all) {
+    let radius = hypot(a.x + r * 0.37, (a.y - y) * 1.23)
+    c.beginPath()
+    c.ellipse(-r * 0.37, y, radius, radius / 1.23, 0, 0, pi2)
+    c.lineWidth = 1
+    c.strokeStyle = '#b9daff3c'
+    c.stroke()
+  }
+  drawImage('world_sun', -r * 0.32, y, 3.09 * r)
+  const rn = random(9873)
+  for (let i = 0; i < 481; i++) {
+    const u = rn(),
+      size = rn() * 1.34 + 0.3
+    c.fillStyle = i % 3 ? '#98acc087' : '#e6dac1cc'
+    c.fillRect((0.5 + 0.058 * (rn() - 0.5) - 0.085 * (u - 0.48) ** 2) * w, u * h, size, size)
+  }
+  // Draw local points of interest separately from their parent planet.
+  const satellites = {
+    luna: [0.382, 0.159, 0.467, 0.125],
+    l1: [0.206, 0.16, 0.28, 0.3],
+    bennu: [0.32, 0.644, 0.436, 0.612],
+    phobos: [0.45, 0.42, 0.676, 0.62],
+    vesta: [0.494, 0.51, 0.574, 0.412],
+    psyche: [0.49, 0.663, 0.589, 0.112],
+    europa: [0.673, 0.268, 0.807, 0.138],
+    io: [0.651, 0.544, 0.763, 0.52],
+    titan: [0.781, 0.36, 0.91, 0.521],
+    miranda: [0.728, 0.121, 0.133, 0.171],
+    triton: [0.913, 0.687, 0.915, 0.52],
+    pluto: [0.939, 0.22, 0.115, 0.619],
+  }
+  const origin = travel?.from || game.here
+  for (const id of new Set([origin, selected])) {
+    const coords = satellites[id]
+    if (!coords) continue
+    const ix = phone ? 2 : 0
+    all.push({ id, x: w * coords[ix], y: h * coords[ix + 1], r: max(7, w * (phone ? 0.024 : 0.014)) })
+  }
+  const here = pos(origin),
+    dest = pos(selected)
+  if ((travel || game.here !== selected) && here && dest && here !== dest) {
+    c.strokeStyle = amber
+    c.lineWidth = 1.5
+    c.setLineDash([6, 5])
+    c.beginPath()
+    c.moveTo(here.x, here.y)
+    c.lineTo(dest.x, dest.y)
+    c.stroke()
+    c.setLineDash([])
+  }
+  const print = (s, x, y, sz, tint, width = w) => {
+    c.font = '700 ' + sz + 'px system-ui'
+    c.textAlign = 'center'
+    c.fillStyle = tint
+    c.shadowColor = '#03040b'
+    c.shadowBlur = 6
+    c.fillText(s, x, y, width)
+    c.shadowBlur = 0
+  }
+  hitAreas = all
+  for (const a of all) {
+    const sel = a === dest
+    drawImage(art(a.id), a.x, a.y, a.r * (a.id === 'saturn' ? 4.75 : 2.17))
+    if (sel || a === here) {
+      c.strokeStyle = sel ? amber : '#83dbff'
+      c.lineWidth = 1.7
+      c.beginPath()
+      c.arc(a.x, a.y, a.r + 5, 0, pi2)
+      c.stroke()
+      if (sel)
+        for (let k = 0; k < 4; k++) {
+          c.lineWidth = 2
+          c.beginPath()
+          c.arc(a.x, a.y, a.r + 8, (k * PI) / 2 - 0.23, (k * PI) / 2 + 0.23)
+          c.stroke()
+        }
+    }
+    const label = sel ? byId[selected].name : byId[a.id].name
+    const aSize = phone ? 10.5 : Math.min(14, max(10, w * 0.015))
+    print(label.toUpperCase(), a.x, a.y + a.r + (sel ? 22 : 14), aSize, sel ? '#ffad6e' : '#f3f6fe')
+  }
+  if (travel && here && dest)
+    drawImage(
+      labelArt(game, game.hull, true),
+      here.x + (dest.x - here.x) * t,
+      here.y + (dest.y - here.y) * t - (here === dest ? sin(PI * t) * 0.2 * h : 0),
+      max(34, w * 0.077),
+    )
+  c.fillStyle = '#01060ce0'
+  c.fillRect(0, h * 0.801, w, h * 0.2)
+  const dh = h * 0.19
+  drawImage(labelArt(game, game.hull), w * 0.14, h * 0.896, min(w * 0.27, dh * 1.77))
+  const line = travel ? 'IN TRANSIT' : shipName(game).toUpperCase()
+  print(line, w * 0.422, h * 0.91, min(15, max(10, w * 0.021)), '#f3f6fe', w * 0.31)
+  print(
+    (travel ? 'To ' : 'At ') + byId[game.here].name,
+    w * 0.803,
+    h * 0.91,
+    min(14, max(11, w * 0.018)),
+    '#85dbff',
+    w * 0.34,
+  )
+}
+function mapPanel() {
+  const s = game,
+    n = byId[selected],
+    local = selected === s.here
+  const lock = gate(s, selected),
+    loot = availableSalvage(s, selected),
+    alert = raid(s, selected)
+  const goal = objective(s),
+    fight = encounter(s, selected)
+  let title = n.name,
+    desc = n.desc,
+    commands = ''
+  if (!local) {
+    const path = route(s, n.id)
+    title = n.name + ' · ' + distance(path.au)
+    if (lock) commands = btn('gate', gateHint(lock), true)
+    else
+      commands =
+        btn('fly', 'Fly · ' + path.days + 'd', true) +
+        (path.quick < path.days
+          ? btn('fast', 'Fast · ' + path.quick + 'd · ' + path.cost + ' alloy', false, path.cost > s.alloy)
+          : '')
+    if (clear(s, n.id) && n.after) desc = n.after
+  } else if (loot) {
+    title = 'Recover ' + prices(...loot)
+    desc = 'Dock for a bonus core and 10 alloy, or send drones for the listed cargo.'
+    commands = btn('salvage', 'Pilot recovery', true) + btn('recover', 'Send drones')
+  } else if (hostile(s, selected) || alert) {
+    title = fight.title
+    if (alert) desc = 'Defend this site to keep the mines running.'
+    commands = btn('fight', 'Engage hostiles', true)
+  } else {
+    if (n.ore) {
+      const [a, b] = yieldRange(s, n.id)
+      desc = n.ore + ' · ' + a + '–' + b + ' alloy per sortie.'
+      commands = btn('extract', 'Mine', true) + btn('auto', 'Send drones')
+      if (s.mined[n.id] && !s.bases.includes(n.id))
+        commands += btn('build', 'Build mine · ' + BASE_COST, false, s.alloy < BASE_COST)
+      if (s.bases.includes(n.id)) desc += ' Your mine is operational.'
+    } else {
+      title = n.name + ' secured'
+      desc = n.after || desc
+    }
+    if (fight) commands += btn('fight', 'Patrol')
+    commands += btn('free', 'Free flight')
+  }
+  const select = `<label class="form-label">Destination<select id="ov-site" class="form-select">${sites.map((o) => `<option value="${o.id}" ${o.id === selected ? 'selected' : ''}>${o.name} · ${o.kind}</option>`).join('')}</select></label>`
+  const goalUI =
+    (!lock || gateHint(lock) !== goal.task) &&
+    (goal.id !== selected || ['research', 'explore'].includes(goal.kind))
+      ? btn('next', goal.task)
+      : ''
+  return (
+    `<div class="ov-head"><h3>${title}</h3>${game.here === n.id ? btn('forge', 'Build hull') : ''}${small(n.kind)}</div>` +
+    note(desc) +
+    row(commands + goalUI) +
+    select +
+    (s.raiders.length
+      ? row(
+          s.raiders
+            .map(
+              (r) =>
+                btn(
+                  'select:' + r.id,
+                  byId[r.id].name +
+                    ' · ' +
+                    (r.eta > s.day ? 'raid in ' + (r.eta - s.day) + 'd' : 'blockaded'),
+                ) +
+                (r.eta > s.day
+                  ? btn(
+                      'defend:' + r.id,
+                      'Defend · ' + DEFENSE_COST + ' alloy',
+                      false,
+                      s.alloy < DEFENSE_COST,
+                    )
+                  : ''),
+            )
+            .join(''),
+        )
+      : '')
+  )
+}
+function fleetPanel() {
+  return (
+    `<div class="ov-head"><h3>Fleet</h3>${small(drive(game))}</div>` +
+    `${row(btn('yard', 'Shipyard', true) + btn('forge', 'Build hull') + btn('yard:new', 'New ship'))}<div class="viz-grid">${shipIds(
+      game,
+    )
+      .map((i) => {
+        const hull = frameOf(game, i),
+          f = fleet[hull],
+          fit = fitFor(game, i),
+          plan = hullPlans[hull],
+          owned = game.owned.includes(i),
+          flag = game.hull === i,
+          escort = game.escort === i
+        let action = flag
+          ? ''
+          : owned
+            ? btn('flag:' + i, 'Take command') +
+              (escort ? btn('solo', 'Stand down') : btn('escort:' + i, 'Assign escort'))
+            : clear(game, plan.need)
+              ? btn('commission:' + i, 'Build · ' + plan.cost + ' alloy', true, game.alloy < plan.cost)
+              : btn('select:' + plan.need, 'Secure ' + byId[plan.need].name)
+        const gear = isGrid(fit)
+          ? gridSummary(fit)
+          : game.yard?.ships[i]
+            ? sockets
+                .slice(0, 3)
+                .map((x) => partName(game, parts[fit[x.id]]))
+                .join(' · ')
+            : plan.trait
+        if (owned) action = btn('yard:' + i, 'Refit') + action
+        if (i >= 4 && !flag && !escort) action += btn('scrap:' + i, 'Recycle')
+        return `<div class="ov-tile ov-rule"><div class="ov-head"><img width="128" height="68" data-sprite="${labelArt(game, i)}" alt=""><strong>${shipName(game, i)}</strong></div>${small((flag ? 'Flagship' : escort ? 'Escort' : owned ? 'Reserve' : f.type) + ' · ' + profile(game, fit).hull + ' hull')}${note(gear)}${row(btn('inspect:' + i, 'View 3D') + action)}</div>`
+      })
+      .join('')}</div>`
+  )
+}
+// The private edition works with the very same ownership ledger. The draft
+// lives in memory until a confirmed build or refit is committed.
+function lootUI(r) {
+  if (!r.loot?.length) return ''
+  return row(
+    r.loot
+      .map((k) =>
+        btn('install:' + k, 'Fit ' + parts[k].name + (r.intact[k] > 1 ? ' ×' + r.intact[k] : ''), true),
+      )
+      .join('') + small('Recovered parts are in storage.'),
+  )
+}
+const currentDesign = () => (berth === null ? newFit(game) : fitFor(game, berth))
+const dirtyYard = () => (designer ? designer.dirty : !sameFit(draft, currentDesign()))
+function openYard(id, part, source) {
+  berth = id
+  draft = { ...(source || currentDesign()) }
+  designer = null
+  panelError = ''
+  if (isGrid(draft)) {
+    designer = new Draft(game, { id, fit: draft, equip: part })
+    draft = designer.fit
+    stage.reset()
+  } else {
+    slot = part ? parts[part].slot : 'gun'
+    if (part) draft[slot] = part
+  }
+  discard = null
+  viewer.reset()
+  display('yard')
+}
+function selectField(label, key, value, options) {
+  return `<label class="form-label">${label}<select class="form-select" id="ov-${key}">${options.map(([k, v]) => `<option value="${k}" ${k === value ? 'selected' : ''}>${v}</option>`).join('')}</select></label>`
+}
+function nameAndOrder() {
+  return `<div class="viz-controls"><label class="form-label">Ship name<input class="form-control" maxlength="18" id="ov-name" value="${safe(draft.name)}" autocomplete="off"></label>${selectField(
+    'Paint',
+    'paint',
+    draft.paint,
+    ['Orange', 'Turquoise', 'Crimson', 'Gold', 'Violet', 'Emerald'].map((n, i) => [i, n]),
+  )}</div><div class="ov-pane" id="ov-order" aria-live="polite">${yardOrder()}</div>`
+}
+const catalog = { structure: Object.keys(structure).slice(1), ...racks }
+const titleOf = (k) => structure[k]?.name || partName(game, parts[k])
+function gridSummary(f) {
+  const { cells, guns, bays, engines } = profile(game, f).grid
+  return (
+    cells.length +
+    ' parts · ' +
+    hullSize(f) +
+    ' m · Guns ×' +
+    guns.length +
+    ' · Engines ×' +
+    engines.length +
+    ' · Bays ×' +
+    bays.length
+  )
+}
+function hullPanel() {
+  const d = designer,
+    z = d.stats,
+    s = d.selection,
+    active = d.active !== coreId
+  const item = parts[d.tool] || structure[d.tool]
+  const why = locked(game, item)
+  const stored =
+    item.alloy &&
+    Math.max(0, spare(game, item) + (berth !== null ? carried(d.original, item) : 0) - carried(draft, item))
+  const stats = [
+    z.hull + ' hull',
+    Math.round(z.thrust) + ' thrust',
+    z.fighters + ' fighters',
+    Math.round(z.grid.turn * 100) + '% turn',
+    z.draw + ' / ' + z.supply + ' power',
+  ]
+  const port = d.neighbors
+  return (
+    `<div class="ov-head"><h3>Hull builder</h3>${small(d.cells.length + ' / ' + limit + ' parts · ' + z.grid.span.size.map((x) => x * pitch).join(' × ') + ' m')}</div>` +
+    note(
+      d.full
+        ? 'Hull full · Choose a fitted module to move, swap or remove.'
+        : d.move
+          ? 'Move ' + titleOf(d.item) + ' · Pick a module, then tap + on its free side.'
+          : 'Choose a module and tap + to snap. Tap a fitted part to change it. Drag to rotate.',
+    ) +
+    `<div class="viz-controls">${selectField('Type', 'kind', d.kind, Object.entries(categories))}${selectField(
+      'Module',
+      'brush',
+      d.tool,
+      catalog[d.kind].map((k) => [
+        k,
+        titleOf(k) + (locked(game, parts[k] || structure[k]) ? ' · Locked' : ''),
+      ]),
+    )}</div>` +
+    small(
+      item.text +
+        ' · ' +
+        (why
+          ? why + ' · Trials allowed'
+          : (stored ? stored + ' spare · ' : '') +
+            prices(2 + (stored ? 0 : item.alloy || 0), stored ? 0 : item.cores) +
+            ' per new mount'),
+    ) +
+    row(
+      faces
+        .map((face, i) => btn('step:' + i, (port[i] ? 'Select ' : '+ ') + face, false, !port[i] && d.full))
+        .join(''),
+    ) +
+    `<div class="viz-controls">${selectField(
+      d.move ? 'Destination' : 'Fitted module',
+      'installed',
+      d.host,
+      d.cells.map((c) => [positionId(c), titleOf(c.k) + ' (' + [c.x, c.y, c.z].join(', ') + ')']),
+    )}${
+      active
+        ? selectField(
+            'Facing · ' + Math.floor(s.d / 6) * 90 + '° roll',
+            'facing',
+            s.d % 6,
+            faces.map((n, i) => [i, n]),
+          )
+        : ''
+    }</div>` +
+    row(
+      btn('pair', d.mirror ? 'Mirror on' : 'Mirror off', d.mirror) +
+        btn('move', d.move ? 'Cancel move' : 'Move', d.move, !active) +
+        btn('roll', 'Roll', false, !active) +
+        btn('swap', 'Swap', false, !active || d.tool === s.k) +
+        btn('remove', 'Remove', false, !active) +
+        btn('testHit', 'Test hit', false, !active || d.move) +
+        btn('undo', 'Undo', false, !d.undo.length) +
+        btn('redo', 'Redo', false, !d.redo.length) +
+        btn('centerHull', 'Reset view'),
+    ) +
+    (d.cutNote ? `<div role="status" class="text-small">${d.cutNote}</div>` : '') +
+    (d.risks.has(d.active)
+      ? small(
+          'Joint at risk · Losing this part releases ' +
+            d.risks.get(d.active).length +
+            ' more. Add another route to the core.',
+        )
+      : '') +
+    (panelError ? `<div role="alert" class="text-destructive">${panelError}</div>` : '') +
+    selectField(
+      'Hull style',
+      'style',
+      formOf(draft),
+      Object.entries(forms).map(([k, v]) => [k, v.name + (locked(game, v) ? ' · ' + locked(game, v) : '')]),
+    ) +
+    small(forms[formOf(draft)].text) +
+    small(stats.join(' · ')) +
+    nameAndOrder()
+  )
+}
+function hullAction(action, arg) {
+  const d = designer
+  let err
+  d.cutNote = ''
+  if (action === 'testHit') {
+    if (d.active === coreId || d.move) return true
+    const test = impactTest(d.fit, game.tech)
+    const target = test.ship.sections.find((q) => positionId(q.cell) === d.active)
+    const bits = test.fire(target)
+    if (!bits.length) return true
+    d.load(test.remaining)
+    d.cutNote =
+      'Simulation · ' +
+      target.label +
+      ' destroyed. ' +
+      (bits.length - 1) +
+      ' more detached. ' +
+      gridSummary(d.fit) +
+      '. Undo restores the draft.'
+  } else if (action === 'step') err = d.step(+arg)
+  else if (action === 'locate' || action === 'installed') d.select(+arg)
+  else if (action === 'kind') d.brush(catalog[arg][0])
+  else if (action === 'brush') d.brush(arg)
+  else if (action === 'style') d.load({ ...draft, form: arg }, d.active)
+  else if (action === 'facing' || action === 'roll') err = d.turn(action === 'roll' ? 'roll' : +arg)
+  else if (action === 'move') d.move = !d.move
+  else if (action === 'pair') d.mirror = !d.mirror
+  else if (action === 'centerHull') stage.reset()
+  else if (action === 'swap') err = d.edit('replace', { kind: d.tool })
+  else if (action === 'undo' || action === 'redo') d.back(action === 'redo')
+  else if (action === 'undoFit') d.load(d.original)
+  else if (['remove', 'basics', 'align'].includes(action))
+    err = d.edit(action === 'basics' ? 'fit' : action)
+  else if (action === 'paint') d.load({ ...draft, paint: +arg }, d.active)
+  else return false
+  discard = null
+  panelError = err
+  draft = d.fit
+  display('yard')
+  return true
+}
+
+function yardPanel() {
+  if (designer) return hullPanel()
+  const fresh = berth === null
+  const z = profile(game, draft),
+    p = parts[draft[slot]]
+  const next = salvageParts.find((m) => m.need > game.drops)
+  const free = modules.filter((m) => spare(game, m) > 0).map((m) => m.name + ' ×' + spare(game, m))
+  const gear = modules
+    .filter((m) => m.slot === slot)
+    .map((m) => {
+      const status =
+        !fresh && fitFor(game, berth)[slot] === m.id
+          ? 'Installed'
+          : locked(game, m) ||
+            (spare(game, m) ? 'In storage' : m.alloy ? prices(m.alloy, m.cores) : 'Standard')
+      return [
+        m.id,
+        partName(game, m) + ' · ' + (m.draw < 0 ? '+' : '') + Math.abs(m.draw) + ' power · ' + status,
+      ]
+    })
+  if (slot !== 'extra') gear.unshift([null, 'Empty'])
+  const title = fresh ? 'New ship' : 'Refit ' + shipName(game, berth)
+  const frame = draft.frame
+  return (
+    `<div class="ov-head"><h3>${title}</h3>${btn('forge', 'Build hull')}${small('Drag to rotate · ' + fleet[frame].length + ' m')}</div>` +
+    small(
+      [
+        z.hull + ' hull',
+        (draft.engine ? Math.round(z.thrust) : 0) + ' thrust',
+        (draft.bay ? z.fighters : 0) + ' fighters',
+        z.mass + ' mass',
+        z.draw + ' / ' + z.supply + ' power',
+      ].join(' · '),
+    ) +
+    row(
+      sockets.map((k) => btn('mount:' + k.id, k.name + (draft[k.id] ? '' : ' +'), slot === k.id)).join(''),
+    ) +
+    selectField('Module', 'part', draft[slot], gear) +
+    note(p ? p.text : 'Pick a module to complete this mount.') +
+    (fresh
+      ? selectField(
+          'Frame',
+          'frame',
+          frame,
+          fleet.map((f, i) => [i, f.name + ' · ' + (frameLock(game, i) || frameCost(i) + ' alloy')]),
+        )
+      : '') +
+    nameAndOrder() +
+    small(
+      'Storage · ' +
+        (free.join(', ') || 'No spare modules') +
+        (next
+          ? ' · Next salvage · ' + next.name + ' at ' + game.drops + '/' + next.need + ' cores'
+          : ' · All four salvage designs recovered'),
+    )
+  )
+}
+function yardOrder() {
+  const b = order(game, berth, draft)
+  if (discard === 'library') {
+    const rows = plans(game)
+    const same = onFile(game, draft),
+      idx = planIndex(game, draft)
+    return (
+      note('Save incomplete designs or locked parts without spending resources.') +
+      row(
+        btn(
+          'writePlan',
+          same ? 'Saved' : idx < 0 ? 'Save plan' : 'Update plan',
+          true,
+          same || !validPlan(draft) || (idx < 0 && rows.length >= maxPlans),
+        ) +
+          btn('keep', 'Back') +
+          btn('sample', 'Try Asteria') +
+          small(rows.length + ' / ' + maxPlans + ' blueprints'),
+      ) +
+      row(
+        designs
+          .map((f, i) => btn('example:' + i, f.name + ' · ' + (1 + f.grid.length / 4) + ' parts'))
+          .join(''),
+      ) +
+      rows
+        .map(
+          (
+            m,
+            j,
+          ) => `<div class="ov-rule ov-pane">${small(m.name + ' · ' + hullLabel(m) + ' · ' + (parts[m.gun]?.name || 'Empty'))}
+    ${row(btn('copy:' + j, 'New ship') + (berth !== null && m.frame === draft.frame && isGrid(m) === isGrid(draft) ? btn('retro:' + j, 'Refit') : '') + btn('erase:' + j, 'Delete'))}</div>`,
+        )
+        .join('')
+    )
+  }
+  if (discard === 'overwrite')
+    return (
+      note('Replace the blueprint for ' + safe(draft.name) + '?') +
+      row(btn('savePlan', 'Replace') + btn('library', 'Back'))
+    )
+  if (discard?.startsWith('erase:'))
+    return (
+      note('Delete the saved blueprint for ' + plans(game)[+discard.split(':')[1]].name + '?') +
+      row(btn('erasePlan', 'Delete') + btn('library', 'Back'))
+    )
+  if (discard === 'build')
+    return (
+      note(
+        (b.build ? 'Commission ' + safe(draft.name) + ' as flagship' : 'Apply refit') +
+          ' for ' +
+          prices(b.alloy, b.cores) +
+          ' in ' +
+          b.days +
+          ' days?' +
+          (b.stow.length ? ' Returns ' + b.stow.map((k) => parts[k].name).join(', ') + ' to storage.' : ''),
+      ) +
+      note(
+        designer ? gridSummary(draft) : sockets.map((k) => partName(game, parts[draft[k.id]])).join(' · '),
+      ) +
+      (b.refund ? small('Recover ' + b.refund + ' alloy from removed mounts.') : '') +
+      (game.raiders.some((r) => r.eta > game.day && r.eta <= game.day + b.days)
+        ? small('A raid will arrive during construction.')
+        : '') +
+      row(btn('confirmFit', 'Confirm', true) + btn('keep', 'Cancel'))
+    )
+  if (discard)
+    return note('Discard this draft?') + row(btn('discard', 'Discard') + btn('keep', 'Keep editing', true))
+  const bill =
+    prices(b.alloy, b.cores) + ' · ' + b.days + 'd' + (b.refund ? ' · ' + b.refund + ' alloy returned' : '')
+  return (
+    small(bill + (b.error ? ' · ' + b.error : '')) +
+    row(
+      btn('review', b.build ? 'Build ship' : 'Apply refit', true, !!b.error) +
+        btn('trial', 'Test flight', false, !b.trial) +
+        (b.missing.length
+          ? btn('basics', 'Fit basics')
+          : designer && b.draw > b.supply
+            ? btn('basics', 'Add power')
+            : '') +
+        (b.issues?.length
+          ? btn('align', 'Clear lanes') + btn('locate:' + b.issues[0].at, 'Show conflict')
+          : '') +
+        (dirtyYard() ? btn('undoFit', 'Reset') : '') +
+        (berth !== null || designer ? btn('yard:new', 'New ship') : '') +
+        (designer && dirtyYard() ? btn('forge', 'New hull') : '') +
+        btn('library', 'Plans') +
+        btn('fleet', 'Fleet'),
+    )
+  )
+}
+function draftActions(key, action, arg) {
+  panelError = ''
+  if (designer && hullAction(action, arg)) return
+  if (action === 'keep') {
+    discard = null
+    return display('yard')
+  }
+  if (action === 'discard') {
+    const go = discard
+    discard = null
+    designer = null
+    draft = { ...currentDesign() }
+    return command(go)
+  }
+  if (action === 'writePlan' || action === 'savePlan') {
+    if (action === 'writePlan' && planIndex(game, draft) >= 0) discard = 'overwrite'
+    else if (commit('plan', draft)) discard = 'library'
+    return display('yard')
+  }
+  if (action === 'erasePlan' && discard?.startsWith('erase:')) {
+    commit('forget', +discard.split(':')[1])
+    discard = 'library'
+    return display('yard')
+  }
+  if (action === 'confirmFit' && discard === 'build') {
+    const r = commit('outfit', { id: berth, fit: draft })
+    discard = null
+    if (!r) return display('yard')
+    display('fleet')
+    feedback(r.name + (r.build ? ' commissioned as flagship' : ' refitted'))
+    return
+  }
+  discard = null
+  if (action === 'mount') slot = arg
+  else if (action === 'undoFit') draft = { ...currentDesign() }
+  else if (action === 'trial') return begin('trial')
+  else if (action === 'review') discard = 'build'
+  else if (action === 'basics') {
+    for (const { id } of sockets) draft[id] ??= stock[id]
+  } else if (action === 'library' || action === 'erase') discard = key
+  else if (
+    dirtyYard() &&
+    !onFile(game, draft) &&
+    !(berth === null && [asteria, ...designs].some((f) => sameFit(draft, fromPlan(game, null, f))))
+  )
+    discard = key
+  else if (['copy', 'retro', 'sample', 'example'].includes(action)) {
+    const id = action === 'retro' ? berth : null
+    return openYard(
+      id,
+      null,
+      fromPlan(
+        game,
+        id,
+        action === 'sample' ? asteria : action === 'example' ? designs[+arg] : plans(game)[+arg],
+      ),
+    )
+  } else return false
+  display('yard')
+}
+function researchPanel() {
+  const s = game
+  return `<h3>Research</h3><div class="viz-grid">${research
+    .map((t) => {
+      const known = has(s, t.id),
+        met = canStudy(s, t)
+      return `<div class="ov-rule ov-tile"><strong>${t.name}</strong>${note(t.text)}${known ? small('Installed') : met ? btn('study:' + t.id, prices(...t.cost), true, !canPay(s, t.cost)) : !clear(s, t.need) ? btn('select:' + t.need, 'Secure ' + byId[t.need].name) : small('Study ' + techs[t.prev].name + ' first')}</div>`
+    })
+    .join('')}</div>`
+}
+function logPanel() {
+  return (
+    row(
+      btn('next', objective(game).task, true) + btn('codes', 'Save codes') + btn('confirm', 'New campaign'),
+    ) +
+    small(
+      game.visited.length +
+        ' of ' +
+        sites.length +
+        ' sites visited · ' +
+        game.battles +
+        ' battles won · ' +
+        weekly(game) +
+        ' alloy / week',
+    ) +
+    game.log
+      .slice(0, 7)
+      .map((l) => `<div class="ov-rule">${small(date(l.day))} ${note(safe(l.text))}</div>`)
+      .join('')
+  )
+}
+function display(tab) {
+  page = tab
+  canvas.hidden = !['map', 'travel', 'inspect', 'yard'].includes(tab)
+  canvas.classList.toggle('rotates', tab === 'inspect' || tab === 'yard')
+  canvas.classList.remove('sortie')
+  canvas.setAttribute('aria-label', 'Select a planet, or use the destination list for all sites.')
+  el('stock').innerHTML =
+    `<span>${date(game.day)}</span><strong>${prices(game.alloy, game.cores)}</strong><span>${byId[game.here].name}</span>`
+  el('tabs').innerHTML = travel
+    ? ''
+    : [
+        ['map', 'System'],
+        ['fleet', 'Fleet'],
+        ['yard', 'Shipyard'],
+        ['research', 'Research'],
+        ['log', 'Log'],
+      ]
+        .map(([key, title]) => btn(key, title, key === tab))
+        .join('')
+  let content
+  if (tab === 'map') content = mapPanel()
+  if (tab === 'frontier') {
+    const uncharted = sites.filter((site) => !game.visited.includes(site.id))
+    content =
+      '<h3>' +
+      game.visited.length +
+      ' of ' +
+      sites.length +
+      ' sites visited</h3>' +
+      note(
+        uncharted.length
+          ? 'Set a course to one of the remaining destinations.'
+          : 'Select a site to return to its orbit.',
+      ) +
+      row((uncharted.length ? uncharted : sites).map((n) => btn('select:' + n.id, n.name)).join(''))
+  }
+  if (tab === 'inspect') {
+    const fit = fitFor(game, subject),
+      a = fleet[frameOf(game, subject)],
+      name = shipName(game, subject)
+    canvas.setAttribute('aria-label', 'Drag to rotate ' + name)
+    content =
+      '<h3>' +
+      name +
+      '</h3>' +
+      note(
+        isGrid(fit)
+          ? gridSummary(fit) + ' · Drag to rotate and pinch or scroll to zoom.'
+          : a.type +
+              ' · ' +
+              a.length +
+              ' m · ' +
+              a.capacity +
+              ' drones. Drag to rotate and pinch or scroll to zoom.',
+      ) +
+      row(
+        btn('fleet', 'Fleet') +
+          btn(
+            'inspect:' + shipIds(game)[(shipIds(game).indexOf(subject) + 1) % shipIds(game).length],
+            'Next carrier',
+          ) +
+          btn('inspect:' + subject, 'Reset view') +
+          (game.owned.includes(subject) ? btn('yard:' + subject, 'Refit') : '') +
+          (game.hull === subject ? btn('free', 'Free flight', true) : ''),
+      )
+  }
+  if (tab === 'fleet') content = fleetPanel()
+  if (tab === 'yard') {
+    canvas.setAttribute(
+      'aria-label',
+      designer
+        ? 'Tap any module to show free ports. Tap a plus sign to attach. Drag to rotate.'
+        : 'Draft ship. Drag to rotate and pinch or scroll to zoom.',
+    )
+    content = yardPanel()
+  }
+  if (tab === 'scrap')
+    content =
+      note(
+        'Recycle ' +
+          shipName(game, subject) +
+          ' for ' +
+          Math.floor(chassisCost(fitFor(game, subject)) / 2) +
+          ' alloy and return its parts to storage?',
+      ) + row(btn('recycle', 'Recycle') + btn('fleet', 'Cancel', true))
+  if (tab === 'research') content = researchPanel()
+  if (tab === 'log') content = logPanel()
+  if (tab === 'travel')
+    content = row(btn('skip', 'Skip transfer', true) + small(travel.days + ' days · ' + drive(game)))
+  if (tab === 'confirm')
+    content =
+      note('Replace this campaign with a new one?') +
+      row(btn('reset', 'Start over') + btn('map', 'Cancel', true))
+  if (tab === 'restore')
+    content =
+      note('Load the campaign at ' + byId[imported.here].name + ' on ' + date(imported.day) + '?') +
+      row(btn('load', 'Load campaign') + btn('map', 'Cancel'))
+  if (tab === 'codes')
+    content =
+      `<label class="form-label">Campaign code<textarea class="form-control" rows="3" id="ov-code" aria-label="Campaign code" spellcheck="false">${packSave(game)}</textarea></label>` +
+      row(btn('selectCode', 'Select code') + btn('restore', 'Import pasted code'))
+  if (tab === 'result') content = summary
+  el('details').innerHTML = content
+  for (const img of root.querySelectorAll('img[data-sprite]')) img.src = picture(img.dataset.sprite).src
+  fill()
+  feedback(hostUnavailable ? 'Use Log → Save codes to keep progress.' : '')
+}
+function resetScene() {
+  cancelAnimationFrame(raf)
+  travel = null
+  scopeSide = null
+  g = null
+  plane = null
+  pending.clear()
+  keys.clear()
+  paused = false
+  armed = false
+  clock = 0
+}
+function returnMap() {
+  resetScene()
+  selected = game.here
+  display('map')
+}
+function transfer(fast) {
+  const r = commit('fly', { id: selected, fast })
+  if (!r) return
+  travel = r
+  display('travel')
+  let start = performance.now()
+  const run = (t) => {
+    if (travel !== r) return
+    const pct = matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 1
+      : max(0, min(1, (t - start) / 1750))
+    mapDraw(pct)
+    if (pct >= 1) returnMap()
+    else raf = requestAnimationFrame(run)
+  }
+  raf = requestAnimationFrame(run)
+}
+function result() {
+  const mode = g.mode
+  let report = ''
+  const hits = incidentLog(g)
+  if (g.test) {
+    const cut = hits.find((h) => h.cause === h.q && h.q.cell) || hits.find((h) => h.q.cell)
+    if (cut && designer) designer.select(positionId(cut.q.cell), false)
+    const text =
+      (g.phase === 'defeat' ? 'Trial ended' : 'Trial won') +
+      ' · ' +
+      g.kills +
+      ' destroyed · No resources spent.' +
+      (cut ? ' Selected ' + cut.q.label + ' · ' + cut.state : '')
+    resetScene()
+    display('yard')
+    feedback(text)
+    return
+  }
+  if (g.phase === 'defeat') {
+    report =
+      `<h3>Carrier lost</h3>` +
+      note('Use flak against salvos and fire the jammer during a beam charge. Your checkpoint is ready.') +
+      row(btn(mode, 'Retry', true) + btn('home', 'System'))
+  } else if (g.combat) {
+    const r = commit('win', {
+      loss: 1 - g.ship.hp / g.ship.max,
+      boarded: g.boarded,
+      prizes: g.prizes,
+      lost: g.lost,
+    })
+    report =
+      `<h3>${r.ending ? 'Sol liberated' : 'Orbit secured'}</h3>` +
+      note(
+        r.ending
+          ? 'The invasion is over. Explore the solar system or take on the remnant at Pluto.'
+          : r.battle.type === 'siege'
+            ? g.site.after
+            : 'Hostiles neutralized.',
+      ) +
+      small(g.kills + ' destroyed · ' + g.boarded + ' captured · ' + g.intercepts + ' missile intercepts') +
+      small('Intact · ' + (manifest(g.prizes) || 'None') + ' · ' + r.lost + ' rebuilt in ' + r.days + 'd') +
+      row(btn('salvage', 'Pilot recovery', true) + btn('recover', 'Send drones') + btn('home', 'Map'))
+  } else {
+    const r = g.mine ? commit('extract', g.collected) : commit('dock')
+    report =
+      `<h3>${g.mine ? 'Cargo secured' : 'Wreck recovered'}</h3>` +
+      note('Recovered ' + prices(...(r.gain || [r.amount, 0])) + '.') +
+      lootUI(r) +
+      row(btn('next', objective(game).task, true) + btn('home', 'System'))
+  }
+  if (hits.length)
+    report += `<details><summary>Damage report · ${hits.length} affected</summary>${hits.map(({ a, t, q, state }) => small(t.toFixed(1) + 's · ' + a.name + ' · ' + q.label + (q.cell ? ' ' + [q.cell.x, q.cell.y, q.cell.z].join('/') : '') + ' · ' + state)).join('')}</details>`
+  summary = report
+  resetScene()
+  selected = game.here
+  display('result')
+}
+
+function begin(mode) {
+  resetScene()
+  const data = mode === 'trial' ? trialState(game, berth, draft) : game
+  if (!data) return
+  g = new Flight(data, mode)
+  for (const a of g.humans) a.sprite = picture(labelArt(data, a.fleetId, true))
+  page = 'fly'
+  const a = g.ship
+  rate = 1
+  stamp = performance.now()
+  canvas.hidden = false
+  canvas.classList.add('sortie')
+  canvas.setAttribute(
+    'aria-label',
+    'Tap a target to lock or empty space to burn. Tap your carrier to brake.',
+  )
+  plane = new Plane(canvas, g)
+  lens = new LiteCamera(plane)
+  lens.setMode(currentView)
+  canvas.classList.toggle('rotates', !!plane.volume)
+  const controls =
+    btn('pause', 'Pause') +
+    (g.combat ? btn('scope', 'Fire control') + btn('watch', 'Track target') : '') +
+    btn('rate', '1×') +
+    btn('camera', '3D orbit') +
+    btn('brake', 'Brake') +
+    btn('boost', 'Boost') +
+    btn('lower', '− Alt') +
+    btn('raise', '+ Alt') +
+    btn('abort', g.test ? 'End trial' : 'Leave')
+  el('tabs').innerHTML = controls
+  el('stock').innerHTML =
+    `<strong>${g.test ? 'Trial · ' : ''}${a.name}</strong><span id="ov-hull"></span><span id="ov-status"></span>`
+  let panel = ''
+  if (g.combat) {
+    const weapons = [0, 6, 1, 2, 3, 4, ...(g.tech.coil ? [7] : []), ...(g.tech.beam ? [5] : [])]
+    panel =
+      `<div id="ov-scope" hidden></div><div class="ov-order-grid">${weapons.map((i) => `<div>${btn('fire:' + i, labelCode[i] + ' ' + statusNames[i])}<span class="text-small tabular-nums" id="ov-info-${i}">Ready</span></div>`).join('')}</div>` +
+      row(
+        btn('target', 'Target') +
+          btn('part', 'Hull') +
+          (g.wing ? btn('formation', 'Guard') : '') +
+          `<span class="text-small" id="ov-extra"></span>`,
+      )
+  } else if (g.job)
+    panel = row(
+      btn('approach', 'Approach', true) + btn('target', 'Next site') + `<span id="ov-extra"></span>`,
+    )
+  else panel = row(btn('home', 'End flight', true))
+  el('details').innerHTML = panel
+  feedback('')
+  fill()
+  raf = requestAnimationFrame(loop)
+}
+function byAction(action) {
+  return root.querySelector('[data-do="' + action + '"]')
+}
+function rename(action, t) {
+  const e = byAction(action)
+  if (e && e.textContent !== t) e.textContent = t
+}
+function showScope(a, i) {
+  if (!a) return
+  scopeSide = a
+  const p = a.sections[i]
+  selectedSection = i
+  if (!a.human && !p.lost) g.part = i
+  const r = el('scope')
+  r.hidden = false
+  const status = (q) =>
+    !a.hp ? 'Lost' : q.lost ? (q.hp ? 'Detached' : 'Lost') : Math.ceil((q.hp / q.max) * 100) + '%'
+  const repair = a.human && a.hp && !p.lost && p.hp < p.max
+  const label = (q) => (a.human ? q.i + 1 + ' · ' : '') + q.label + ' · ' + status(q)
+  r.innerHTML =
+    row(
+      btn('look:target', g.target?.name || 'Target', !a.human, !g.target) +
+        btn('look:ship', 'Flagship', a === g.ship) +
+        (g.wing ? btn('look:wing', 'Escort', a === g.wing) : '') +
+        btn('endScope', 'Done'),
+    ) +
+    (a.human
+      ? selectField(
+          'Module',
+          'focus',
+          i,
+          a.sections.map((q) => [q.i, label(q)]),
+        )
+      : row(a.sections.map((q) => btn('aim:' + q.i, label(q), i === q.i, q.lost)).join(''))) +
+    (repair ? row(btn('patch', g.priority?.q === p ? 'Priority set' : 'Repair first')) : '') +
+    small(
+      a.human
+        ? a.name +
+            ' · ' +
+            (p.lost
+              ? 'Yard rebuild after victory'
+              : Math.ceil(p.hp) + ' / ' + p.max + ' health · ' + Math.round(a.bus * 100) + '% power')
+        : tactics[i] +
+            ' Intact · ' +
+            (a.sections
+              .filter((q) => q.loot && q.hp === q.max)
+              .map((q) => parts[q.loot].name)
+              .join(', ') || 'None'),
+    )
+  drawScope()
+}
+function scopePick(x, y) {
+  const a = scopeSide
+  const q = faces3d
+    .slice()
+    .reverse()
+    .find((f) =>
+      f.list.every((p, i) => {
+        const j = f.list[(i + 1) % f.list.length]
+        return (j.x - p.x) * (y - p.y) >= (j.y - p.y) * (x - p.x)
+      }),
+    )
+  if (q?.id == null) return
+  const part = a.stats?.grid ? a.sections.find((p) => positionId(p.cell) === q.id) : a.sections[q.id]
+  if (part && !part.lost) showScope(a, part.i)
+}
+function drawScope() {
+  const { w, h, dpr } = plane
+  const a = scopeSide,
+    p = a.sections[selectedSection],
+    o = { x: 0, y: 0, z: 0 }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  ctx.drawImage(plane.background, 0, 0, w, h)
+  viewer.camera(
+    -0.43 + viewer.twist,
+    Math.min(1.54, Math.max(-1.53, 0.85 + viewer.tilt)),
+    280,
+    Math.min(w * 0.75, h * 1.08) * 2.8 * viewer.zoom,
+    o,
+    w / 2,
+    h / 2,
+  )
+  faces3d = drawObject(ctx, viewer, liveKit(a), o, 1, PI, 0, a) || []
+  if (!p.lost && a.hp) {
+    const u = viewer.project({ x: 100 * p.local[0], y: 100 * p.local[2], z: 100 * p.local[1] })
+    ctx.strokeStyle = a.human ? '#80e9ff' : '#ffb350'
+    ctx.lineWidth = 2.4
+    ctx.beginPath()
+    ctx.arc(u.x, u.y, Math.max(13, h * 0.065), 0, 2 * PI)
+    ctx.stroke()
+  }
+}
+function updateFlight() {
+  const a = g.ship
+  const pad = Math.ceil(a.hp)
+  update('hull', pad + ' / ' + a.max + ' HP' + (a.maxShield ? ' · ' + Math.ceil(a.shield) + ' shield' : ''))
+  update(
+    'status',
+    (g.combat
+      ? g.alive.length + ' hostile' + (g.alive.length === 1 ? '' : 's')
+      : g.mine
+        ? g.collected.length + ' / 3 deposits'
+        : g.wreck
+          ? 'Recovery'
+          : 'Free flight') +
+      ' · Alt ' +
+      Math.round(a.z) +
+      (Math.abs(g.altitude - a.z) > 3 ? ' → ' + Math.round(g.altitude) : ''),
+  )
+  rename('pause', paused ? 'Resume' : 'Pause')
+  rename('boost', armed ? 'Boost on' : 'Boost')
+  rename('rate', rate + '×')
+  rename('camera', ['3D orbit', 'Follow', 'Overhead'][currentView])
+  let hint = paused ? 'Tactical pause · Queue orders, then resume' : ''
+  if (g.combat) {
+    rename('target', g.target?.name || 'Target')
+    rename(
+      'part',
+      systems[g.part] +
+        (g.part && g.target
+          ? ' ' + Math.ceil((100 * g.target.sections[g.part].hp) / g.target.sections[g.part].max) + '%'
+          : ''),
+    )
+    rename('formation', ['Guard', 'Screen', 'Flank'][g.form])
+    update(
+      'extra',
+      Math.round(g.heat) +
+        '% heat · ' +
+        Math.round(g.boost) +
+        '% boost' +
+        (g.lost ? ' · ' + g.lost + ' parts lost' : ''),
+    )
+    for (let i = 0; i < 8; i++) {
+      const full = i === 2 && g.humans.every((a) => (a.hp === a.max && !patches(a).length) || !a.hp)
+      const hot = (i === 7 && g.heat > 74) || (i === 5 && g.heat > 100 - g.ship.stats.lanceHeat)
+      const lost = g.offline(i)
+      if (lost && byAction('fire:' + i)) byAction('fire:' + i).disabled = true
+      update(
+        'info-' + i,
+        lost
+          ? 'Lost'
+          : pending.has(i)
+            ? 'Queued'
+            : g.cds[i] > 0
+              ? Math.ceil(g.cds[i]) + 's'
+              : full
+                ? 'Full'
+                : hot
+                  ? 'Hot'
+                  : 'Ready',
+      )
+    }
+    if (!hint && g.alive.some((b) => b.charge > 0)) hint = 'Beam lock · Burn sideways or jam'
+    if (
+      !hint &&
+      g.missiles.some((m) => !m.human && m.wait <= 0 && hypot(m.x - a.x, m.y - a.y, m.z - a.z) < 525) &&
+      !g.cds[6]
+    )
+      hint = 'Incoming missiles · Fire flak'
+    if (!hint && g.swarm.length) hint = 'Hostile drones · Flak or jammer'
+    if (!hint && g.obstruction) hint = 'Cover blocks the shot. Change altitude or move around the asteroid.'
+    if (!hint)
+      hint = g.dest
+        ? 'Autopilot active'
+        : g.elapsed < 10
+          ? 'Tap a target or plot a burn. Cannons fire automatically.'
+          : g.flip
+            ? 'Flip and burn'
+            : speed(a) > 2
+              ? 'Coasting'
+              : 'Holding position'
+  } else if (g.job) {
+    const working = g.status === 'Docking' || g.status === 'Mining'
+    update(
+      'extra',
+      working
+        ? g.status + ' · ' + Math.floor(g.job.progress * 100) + '%'
+        : g.dest
+          ? 'Closing'
+          : g.mine
+            ? '+' + (yieldFor(game.here, g.job.quality) + g.ship.stats.mining) + ' alloy'
+            : 'Dock for bonus salvage',
+    )
+    if (!hint)
+      hint = g.mine
+        ? 'Tap a deposit to fly there. Drones mine automatically when you slow down.'
+        : 'Approach until the docking meter fills.'
+  }
+  if (!hint && !g.combat && !g.job)
+    hint = 'Free flight · Tap to maneuver, drag to orbit or use the altitude controls.'
+  update('feedback', scopeSide ? 'Drag to rotate · Pick a section' : hint)
+}
+function loop(t) {
+  if (!g) return
+  const dt = paused ? 0 : max(0, min(0.1, (t - stamp) / 1000)) * 0.84 * rate
+  stamp = t
+  const axis = (a, b) => Number(keys.has(a)) - Number(keys.has(b))
+  const x = axis('KeyD', 'KeyA') || axis('ArrowRight', 'ArrowLeft'),
+    y = axis('KeyS', 'KeyW') || axis('ArrowDown', 'ArrowUp')
+  const local = plane.volume ? lens.relative(x, y) : { x: plane.rotate ? -y : x, y: plane.rotate ? x : y }
+  g.steering = { ...local, brake: keys.has('KeyX'), boost: armed || keys.has('ShiftLeft') }
+  if (g.boost <= 0) armed = false
+  clock += dt
+  while (clock >= STEP) {
+    g.tick()
+    clock -= STEP
+  }
+  for (const e of g.drain()) plane.fx(e)
+  if (!scopeSide) plane.draw(dt)
+  updateFlight()
+  if (g.phase !== 'active') {
+    result()
+    return
+  }
+  raf = requestAnimationFrame(loop)
+}
+function command(key) {
+  const [action, arg] = key.split(':')
+  if (g) {
+    if (action === 'home') {
+      returnMap()
+      return
+    }
+    if (action === 'abort') {
+      if (g.test) {
+        resetScene()
+        return display('yard')
+      }
+      paused = true
+      keys.clear()
+      rename('abort', 'Leave?')
+      byAction('abort').dataset.do = 'exit'
+      return
+    }
+    if (action === 'exit') {
+      returnMap()
+      return
+    }
+    if (byAction('exit')) {
+      rename('exit', 'Leave')
+      byAction('exit').dataset.do = 'abort'
+    }
+    if (g.combat && (action === 'scope' || action === 'endScope')) {
+      if (scopeSide) {
+        scopeSide = null
+        el('scope').hidden = true
+        rename('scope', 'Fire control')
+        if (!surveyWasPaused && paused) command('pause')
+        return
+      }
+      if (!g.target) return
+      surveyWasPaused = paused
+      if (!paused) command('pause')
+      viewer.reset()
+      rename('scope', 'Close control')
+      return showScope(g.target, g.part)
+    }
+    if (action === 'pause' && scopeSide) {
+      surveyWasPaused = false
+      return command('scope')
+    }
+    if (scopeSide) {
+      if (action === 'look') return showScope(g[arg], arg === 'target' ? g.part : 0)
+      if (action === 'aim') return showScope(scopeSide, +arg)
+      if (action === 'patch') {
+        g.priority = { ship: scopeSide, q: scopeSide.sections[selectedSection] }
+        if (!g.cds[2] && !g.offline(2)) pending.add(2)
+        return showScope(scopeSide, selectedSection)
+      }
+    }
+    if (action === 'pause') {
+      paused = !paused
+      keys.clear()
+      if (!paused) {
+        for (const i of pending) g.command(i)
+        pending.clear()
+        stamp = performance.now()
+      }
+    }
+    if (action === 'rate') rate = rate === 1 ? 2 : rate === 2 ? 0.5 : 1
+    if (action === 'boost') armed = !armed
+    if (action === 'brake') g.brake()
+    if (action === 'watch' && g.combat && g.target) {
+      lens.watch = !lens.watch
+      lens.subject = lens.linger = null
+      lens.setMode(lens.watch ? 0 : currentView)
+      rename('watch', lens.watch ? 'Stop tracking' : 'Track target')
+      canvas.classList.toggle('rotates', !!plane.volume)
+    }
+    if (action === 'camera') {
+      if (lens.watch) {
+        lens.watch = false
+        rename('watch', 'Track target')
+      }
+      currentView = (currentView + 1) % 3
+      lens.setMode(currentView)
+      canvas.classList.toggle('rotates', !!plane.volume)
+    }
+    if (action === 'zero') g.level(0)
+    if (action === 'center') lens.reset()
+    if (action === 'raise' || action === 'lower') g.level(action === 'raise' ? 1 : -1)
+    if (action === 'target') g.cycle()
+    if (action === 'part') g.subsystem()
+    if (scopeSide && (action === 'part' || action === 'target')) showScope(g.target, g.part)
+    if (action === 'formation') g.form = (g.form + 1) % 3
+    if (action === 'approach') g.approach()
+    if (action === 'fire') {
+      if (!paused) g.command(+arg)
+      else if (pending.has(+arg)) pending.delete(+arg)
+      else if (!g.cds[+arg]) pending.add(+arg)
+    }
+    return
+  }
+  if (travel) {
+    if (action === 'skip') returnMap()
+    return
+  }
+  if (page === 'yard' && draftActions(key, action, arg) !== false) return
+  if (action === 'forge') return openYard(null, null, newGrid(game))
+  if (action === 'yard') return openYard(arg === 'new' ? null : arg == null ? game.hull : +arg)
+  if (action === 'install') return openYard(game.hull, arg)
+  if (action === 'scrap') {
+    subject = +arg
+    return display('scrap')
+  }
+  if (action === 'recycle') {
+    commit('recycle', subject)
+    return display('fleet')
+  }
+  if (['map', 'fleet', 'research', 'log', 'confirm', 'codes'].includes(action)) return display(action)
+  if (action === 'inspect') {
+    subject = +arg
+    viewer.reset()
+    return display('inspect')
+  }
+  if (action === 'selectCode') {
+    el('code').select()
+    return
+  }
+  if (action === 'restore') {
+    imported = unpackSave(el('code').value)
+    if (imported) display('restore')
+    else feedback('That campaign code is invalid. No progress changed.')
+    return
+  }
+  if (action === 'reset' || action === 'load') {
+    game = action === 'reset' ? newCampaign() : imported
+    persist()
+    returnMap()
+    return
+  }
+  if (action === 'home') return returnMap()
+  if (action === 'next') {
+    const goal = objective(game)
+    if (goal.kind === 'explore') return display('frontier')
+    selected = goal.id
+    display(goal.kind === 'research' ? 'research' : 'map')
+    return
+  }
+  if (action === 'gate') {
+    const [key, id] = gate(game, selected)
+    if (key === 'tech') display('research')
+    else {
+      selected = id
+      display('map')
+    }
+    return
+  }
+  if (action === 'select') {
+    selected = arg
+    display('map')
+    return
+  }
+  if (action === 'fly' || action === 'fast') return transfer(action === 'fast')
+  if (['fight', 'salvage', 'free', 'extract'].includes(action)) return begin(action)
+  if (['commission', 'flag', 'escort', 'solo'].includes(action)) {
+    commit(action === 'solo' ? 'escort' : action, action === 'solo' ? null : +arg)
+    return display('fleet')
+  }
+  if (action === 'study') {
+    commit('research', arg)
+    returnMap()
+    feedback(techs[arg].name + ' installed')
+    return
+  }
+  if (action === 'recover' || action === 'auto' || action === 'build' || action === 'defend') {
+    const r = action === 'auto' ? commit('extract', [0, 0, 0]) : commit(action, arg)
+    returnMap()
+    if (r?.loot?.length) el('details').insertAdjacentHTML('afterbegin', lootUI(r))
+    if (r)
+      feedback(
+        r.gain
+          ? 'Recovered ' + prices(...r.gain)
+          : r.amount
+            ? 'Refined ' + r.amount + ' alloy'
+            : action === 'build'
+              ? 'Mine online'
+              : 'Raid intercepted',
+      )
+  }
+}
+root.addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-do]')
+  if (b && !b.disabled) command(b.dataset.do)
+})
+root.addEventListener('input', (e) => {
+  if (page === 'yard' && e.target === el('name')) {
+    draft.name = e.target.value
+    discard = null
+    el('order').innerHTML = yardOrder()
+  }
+})
+root.addEventListener('change', (e) => {
+  if (scopeSide && e.target === el('focus')) return command('aim:' + e.target.value)
+  if (page === 'yard' && e.target.tagName === 'SELECT') {
+    const key = e.target.id
+    if (designer) {
+      hullAction(key.slice(3), e.target.value)
+      root.querySelector('#' + key)?.focus({ preventScroll: true })
+      return
+    }
+    if (e.target === el('part')) draft[slot] = e.target.value === 'null' ? null : e.target.value
+    if (e.target === el('frame')) draft.frame = +e.target.value
+    if (e.target === el('paint')) draft.paint = +e.target.value
+    discard = null
+    display('yard')
+    root.querySelector('#' + e.target.id)?.focus({ preventScroll: true })
+    return
+  }
+  if (e.target === el('site')) command('select:' + e.target.value)
+})
+canvas.addEventListener('click', (e) => {
+  const bounds = canvas.getBoundingClientRect()
+  const x = e.clientX - bounds.left,
+    y = e.clientY - bounds.top
+  if (page === 'map' && !g && !travel) {
+    const d = (a) => hypot(a.x - x, a.y - y)
+    const p = hitAreas.filter((a) => d(a) < max(22, a.r + 15)).sort((a, b) => d(a) - d(b))[0]
+    if (p) {
+      selected = p.id
+      display('map')
+    }
+  }
+})
+window.addEventListener('keydown', (e) => {
+  if (!g || e.ctrlKey || e.altKey || e.metaKey || e.repeat) return
+  if (e.code.startsWith('Arrow')) e.preventDefault()
+  const combo = {
+    KeyX: 'brake',
+    KeyI: 'scope',
+    KeyJ: 'watch',
+    KeyC: 'part',
+    KeyT: 'target',
+    KeyG: 'formation',
+    KeyQ: 'lower',
+    KeyE: 'raise',
+    KeyZ: 'zero',
+    KeyV: 'camera',
+    Home: 'center',
+    Enter: 'approach',
+    Space: 'pause',
+    KeyP: 'pause',
+  }[e.code]
+  if (e.code === 'Enter' && e.target.tagName === 'BUTTON') return
+  if (combo) {
+    e.preventDefault()
+    command(combo)
+  }
+  keys.add(e.code)
+  const i = labelCode.indexOf(e.key.toUpperCase())
+  if (i >= 0 && byAction('fire:' + i)) command('fire:' + i)
+})
+window.addEventListener('keyup', (e) => keys.delete(e.code))
+window.addEventListener('blur', () => {
+  keys.clear()
+  if (g) paused = true
+})
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && g) paused = true
+})
+new ResizeObserver(fill).observe(canvas)
+display('map')
+Promise.all(
+  Object.keys(assets).map((key) =>
+    picture(key)
+      .decode()
+      .catch(() => null),
+  ),
+).then(() => {
+  if (!g) fill()
+})

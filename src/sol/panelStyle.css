@@ -1,0 +1,835 @@
+/* Campaign drawers */
+#solDialog {
+  max-width: 96vw;
+  color: var(--ink);
+  font-size: clamp(14px, 1.05vw, 19px);
+}
+#solDialog::backdrop {
+  background: rgba(1, 5, 12, 0.72);
+  backdrop-filter: blur(8px);
+}
+#solPanel {
+  width: min(94vw, 39em);
+  max-height: 92dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(20px, 3.8dvh, 48px) clamp(19px, 2.7vw, 52px);
+  border: 1px solid #576d88;
+  border-top: 3px solid var(--accent);
+  box-shadow: 0 12px 110px #000b;
+  background: linear-gradient(145deg, #101d2dfc, #060e19fa 76%);
+  scrollbar-width: thin;
+  scrollbar-color: #586f8a #08101b;
+}
+#solDialog[open] #solPanel {
+  animation: reveal 0.16s ease-out;
+}
+#solPanel.wide {
+  width: min(94vw, 69em);
+}
+#solPanel.medium {
+  width: min(94vw, 53em);
+}
+#solPanel h2 {
+  color: #fbfdff;
+  font: 740 clamp(25px, 2.45em, 59px) / 1.09 var(--display);
+  letter-spacing: -0.03em;
+  margin: 0.22em 0 0;
+  text-transform: uppercase;
+}
+#solPanel h3 {
+  font: 670 1.21em/1.26 var(--display);
+  letter-spacing: 0.015em;
+}
+#solPanel p,
+.manualItem p {
+  color: #c0d0e1;
+  font: 480 1em/1.45 Space;
+}
+#solPanel .eyebrow {
+  font-size: 0.79em;
+}
+#solPanel small {
+  color: #a5b8cc;
+}
+#solPanel a {
+  color: var(--cyan);
+}
+#solPanel .panelText {
+  margin: 1em 0;
+}
+#solPanel .panelText:last-child {
+  margin-bottom: 0;
+}
+#solPanel p strong,
+#solPanel p b {
+  color: #f3f8ff;
+  font-weight: 690;
+}
+#solPanel .buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.85em;
+  margin-top: 1.32em;
+}
+#solPanel .dialogHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 1em;
+}
+.dialogHead .solIcon {
+  align-self: flex-start;
+  border: 1px solid var(--frame);
+  color: var(--muted);
+}
+#solPanel .solLaunch {
+  min-width: 11.5em;
+  height: 3.18em;
+  font-size: 1.02em;
+}
+#solPanel .smallButton,
+#solPanel .helpTabs button,
+#solPanel .menuList button {
+  min-height: 2.88em;
+  padding: 0.35em 1.04em;
+  border: 1px solid #5e758c88;
+  text-transform: uppercase;
+  font: 670 0.86em/1.18 var(--display);
+  letter-spacing: 0.07em;
+}
+#solPanel .smallButton > span,
+.menuList button > span {
+  padding-top: 0.13em;
+}
+#solPanel .smallButton svg {
+  width: 1.32em;
+}
+#solPanel .smallButton:hover:not([disabled]),
+#solPanel .menuList button:hover,
+#solPanel .atlasItem:hover,
+#solPanel .objectiveLine:hover,
+#solPanel .industryTable button:hover,
+#solPanel .helpTabs button.chosen,
+#solPanel .helpTabs button:hover {
+  color: var(--accent);
+  border-color: #ff9657ba;
+  background: #ff802315;
+}
+.balance,
+.fleetLine {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65em;
+  color: #d0dbe7;
+  padding: 1.07em 0;
+  border-block: 1px solid var(--frame);
+  font: 500 0.92em var(--mono);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  margin: 1.1em 0;
+}
+.balance small {
+  margin-left: auto;
+}
+.balance > .amounts {
+  margin-left: 0.93em;
+  border-left: 1px solid var(--frame);
+  padding-left: 1.6em;
+}
+.amounts {
+  gap: 0.93em;
+  white-space: nowrap;
+  font: 500 1em var(--mono);
+  letter-spacing: 0.025em;
+}
+.amounts > span,
+.projectActions > span,
+.fleetLine > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.43em;
+  white-space: nowrap;
+}
+.amounts svg {
+  width: 1.21em;
+}
+.fleetLine {
+  gap: 0.84em 1.45em;
+  border: none;
+  padding: 0.2em 0;
+  font: 650 0.83em/1.27 var(--display);
+  letter-spacing: 0.125em;
+}
+.fleetLine svg {
+  color: var(--cyan);
+}
+.atlasGrid,
+.projectGrid,
+.fleetGrid,
+.abilities,
+.menuList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.83em;
+}
+.atlasGrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.46em;
+}
+.sol .atlasItem {
+  justify-content: flex-start;
+  text-align: left;
+  border: 1px solid var(--frame);
+  height: clamp(52px, 7.23dvh, 85px);
+  gap: 0.8em;
+  padding: 0 0.9em;
+  background: linear-gradient(135deg, #83b1f111, transparent);
+}
+.atlasItem .orb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3em;
+  height: 100%;
+  flex-shrink: 0;
+}
+.orb img {
+  width: 2.6em;
+  height: 2.6em;
+  object-fit: contain;
+}
+.orb.saturn img {
+  width: 3.8em;
+  height: 3em;
+}
+.atlasItem strong {
+  display: block;
+  font: 690 1.08em var(--display);
+  letter-spacing: 0.028em;
+}
+.atlasItem small {
+  display: block;
+  line-height: 1.1;
+  font: 500 0.855em/1.25 Space;
+}
+.atlasItem > span:last-child {
+  margin-left: auto;
+}
+.atlasItem.here {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.sol button.objectiveLine {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0.81em 1.07em;
+  border: 1px solid #ff8e4a77;
+  background: linear-gradient(100deg, #c05c2326, transparent);
+  color: var(--accent);
+  gap: 0.72em;
+  margin-top: 1em;
+  line-height: 1.35;
+}
+.objectiveLine span {
+  font: 690 0.86em var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+.objectiveLine strong {
+  margin-left: auto;
+  font: 650 1.04em var(--display);
+  color: white;
+}
+.project,
+.fleetItem,
+.raidRow {
+  border: 1px solid var(--frame);
+  padding: 1em 1.1em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65em;
+  background: #7badfa09;
+}
+.project.focused,
+.fleetItem.focused {
+  border-color: var(--accent);
+  background: linear-gradient(120deg, #ff82221c, #ff822204);
+}
+#solPanel .project p,
+#solPanel .fleetItem p {
+  font-size: 0.94em;
+  line-height: 1.34;
+}
+.projectName,
+.projectActions,
+.fleetCard,
+.fleetData {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+}
+.projectName svg {
+  color: var(--accent);
+}
+.projectName small,
+.fleetCard small {
+  margin-left: auto;
+  font: 650 0.81em var(--display);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+.projectActions {
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 0.12em;
+  font-size: 0.96em;
+  gap: 0.45em;
+  flex-wrap: wrap;
+}
+.projectActions .smallButton {
+  white-space: nowrap;
+}
+#solPanel .projectActions .smallButton[disabled] {
+  background: #141c29;
+  opacity: 0.73;
+  color: #9eb3ce;
+}
+.project.complete .projectName svg {
+  color: var(--good);
+}
+.project.complete p {
+  opacity: 0.83;
+}
+.fleetCard {
+  gap: 1em;
+}
+.fleetCard img {
+  width: 43%;
+  height: clamp(65px, 10.6dvh, 141px);
+  object-fit: contain;
+}
+.fleetCard h3 {
+  text-transform: uppercase;
+  margin: 0.18em 0 0.28em;
+}
+.fleetCard small {
+  color: var(--accent) !important;
+}
+.fleetData {
+  color: #c6d6e5;
+  font: 500 0.89em var(--mono);
+  gap: 0.48em;
+}
+.fleetData svg {
+  color: var(--cyan);
+}
+.raidRow {
+  margin-top: 0.7em;
+}
+.campaignPath {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin: 1.63em 0;
+  gap: 0;
+  position: relative;
+}
+.campaignPath:before {
+  content: '';
+  position: absolute;
+  inset: 1em 7.142% auto;
+  height: 1px;
+  background: var(--frame);
+}
+.campaignPath button {
+  flex-direction: column;
+  gap: 0.6em;
+  color: var(--muted);
+  font: 690 0.9em var(--display);
+  position: relative;
+}
+.campaignPath button span {
+  display: flex;
+  width: 2.13em;
+  height: 2.13em;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid currentColor;
+  border-radius: 100%;
+  font-family: var(--mono);
+  background: #0b1522;
+}
+.campaignPath button.cleared {
+  color: var(--good);
+}
+.campaignPath button:hover,
+.campaignPath button.now {
+  color: var(--accent);
+}
+.history,
+.industryTable {
+  margin: 1em 0 0;
+}
+#solPanel .history p,
+.industryTable button {
+  display: grid;
+  grid-template-columns: 8em 1fr;
+  padding: 0.8em 0.1em;
+  align-items: baseline;
+  border-top: 1px solid var(--frame);
+  gap: 1em;
+  text-align: left;
+  font-size: 0.97em;
+}
+.history time {
+  color: #8ba3bb;
+  font: 500 0.9em var(--mono);
+  text-transform: uppercase;
+}
+.industryTable button {
+  grid-template-columns: 1fr 2fr 0.77fr 1.3em;
+  width: 100%;
+  align-items: center;
+  gap: 0.5em;
+}
+.industryTable button span {
+  font-size: 0.9em;
+  color: var(--muted);
+}
+.industryTable button span.good {
+  color: var(--good);
+  text-align: right;
+}
+#solPanel .menuList button {
+  padding: 1.25em;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 1em;
+}
+.helpTabs {
+  display: flex;
+  gap: 0.6em;
+  flex-wrap: wrap;
+  margin-bottom: 1.2em;
+}
+#solPanel .manualItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.1em;
+  padding: 0.78em 0;
+  border-top: 1px solid var(--frame);
+}
+.manualItem > svg {
+  color: var(--accent);
+}
+#solPanel .manualItem p {
+  font-size: 0.98em;
+}
+.abilities .manualItem > svg {
+  color: var(--cyan);
+}
+.abilities {
+  column-gap: 1.45em;
+  row-gap: 0;
+  margin-top: 0.7em;
+  font-size: 0.93em;
+}
+@media (max-width: 850px) {
+  .atlasGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #solDialog {
+    font-size: 13px;
+  }
+  #solPanel .projectActions .smallButton {
+    font-size: 0.8em;
+  }
+  .fleetCard img {
+    width: 38%;
+  }
+}
+@media (max-width: 690px) {
+  .projectGrid,
+  .fleetGrid,
+  .abilities {
+    grid-template-columns: 1fr;
+  }
+  #solPanel {
+    padding: 17px;
+  }
+  #solPanel h2 {
+    font-size: 2em;
+  }
+  #solPanel .dialogHead {
+    margin-bottom: 0.75em;
+  }
+  #solPanel .menuList button {
+    padding: 0.86em 0.74em;
+    font-size: 0.83em;
+    gap: 0.65em;
+  }
+  #solPanel .menuList button svg {
+    width: 1.4em;
+  }
+  #solPanel .menuList {
+    gap: 0.58em;
+  }
+  .balance > .amounts {
+    margin-left: 0.13em;
+    padding-left: 0.6em;
+  }
+  .balance small {
+    font-size: 0.87em;
+  }
+  .campaignPath button {
+    font-size: clamp(9px, 2.28vw, 11px);
+  }
+  .campaignPath:before {
+    top: 0.8em;
+  }
+  .objectiveLine {
+    font-size: 0.93em;
+  }
+  .objectiveLine span {
+    display: none;
+  }
+  .objectiveLine strong {
+    margin-left: 0;
+    margin-right: auto;
+  }
+  #solPanel .history p {
+    grid-template-columns: 6.8em 1fr;
+    gap: 0.5em;
+  }
+  #solPanel .atlasItem {
+    padding: 0 0.54em;
+    gap: 0.49em;
+    min-height: 53px;
+    height: auto;
+  }
+  .atlasItem strong {
+    font-size: 1em;
+  }
+  .atlasItem .orb,
+  .atlasItem .orb img {
+    width: 2em;
+  }
+  .atlasItem > span:last-child {
+    display: none;
+  }
+  #solPanel .buttons {
+    gap: 0.5em;
+  }
+  #solPanel .buttons .solLaunch {
+    font-size: 0.96em;
+    padding: 0.3em 1em;
+    min-width: 10em;
+  }
+  #solPanel p {
+    font-size: 0.97em;
+  }
+  #solPanel .panelText {
+    margin-top: 0.86em;
+  }
+  #solPanel .helpTabs button {
+    padding: 0.7em;
+    font-size: 0.8em;
+  }
+}
+@media (max-width: 390px) {
+  #solPanel .balance {
+    font-size: 0.82em;
+    gap: 0.58em;
+  }
+  #solPanel .atlasItem small {
+    font-size: 0.76em;
+  }
+  .fleetCard img {
+    height: 60px;
+  }
+  .project,
+  .fleetItem,
+  .raidRow {
+    padding: 0.84em;
+  }
+  .fleetLine {
+    gap: 0.84em;
+    font-size: 0.76em;
+  }
+  #solPanel .projectActions .smallButton {
+    font-size: 0.78em;
+  }
+}
+
+#solPanel:focus {
+  outline: none;
+}
+#solPanel .balance span {
+  font-variant-numeric: tabular-nums;
+}
+
+#solCode {
+  width: 100%;
+  height: 8.5em;
+  color: #cae6ff;
+  border: 1px solid #53667c;
+  padding: 0.85em;
+  background: #08121e;
+  resize: vertical;
+  font: 500 0.9em/1.45 var(--mono);
+  word-break: break-all;
+  user-select: text;
+}
+#solCodeError {
+  color: var(--accent);
+  line-height: 1.4;
+  margin-top: 0.62em;
+  font-size: 0.94em;
+}
+#solCodeError:empty {
+  display: none;
+}
+
+.sol button.fleetCard {
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+  gap: 0.98em;
+}
+.fleetCard > svg {
+  margin-left: auto;
+  color: var(--cyan);
+  flex-shrink: 0;
+}
+.sol button.fleetCard:hover,
+.sol button.fleetCard:hover > svg {
+  color: var(--accent);
+}
+.modelOrder,
+.shipSpecs,
+#modelHint,
+.modelTools {
+  display: flex;
+  align-items: center;
+  gap: 0.57em;
+}
+.viewer {
+  position: relative;
+  width: 100%;
+  height: clamp(216px, 49dvh, 43em);
+  background-size: cover;
+  background-position: center;
+  border: 1px solid #6d849e7d;
+  overflow: hidden;
+}
+#viewPort,
+#hangarPhoto,
+#viewPort canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  object-fit: contain;
+  cursor: grab;
+}
+#viewPort:active {
+  cursor: grabbing;
+}
+#viewPort:focus-visible {
+  outline-offset: -3px;
+}
+#hangarPhoto {
+  padding: 0.69em;
+}
+#modelHint,
+.modelTools {
+  position: absolute;
+  bottom: 0.86em;
+}
+.modelTools {
+  right: 0.9em;
+}
+#modelHint {
+  left: 1.04em;
+  font: 650 0.83em/1.2 var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0.084em;
+  color: #bfd6e9;
+  pointer-events: none;
+  background: #050d1aa6;
+  padding: 0.4em 0.72em;
+}
+.modelTools .solIcon {
+  background: #071526ce;
+  border: 1px solid #82b2d654;
+}
+.shipSpecs {
+  flex-wrap: wrap;
+  gap: 0.55em 1.65em;
+  font: 500 0.92em var(--mono);
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+  color: #b9d1e4;
+  margin-top: 1.4em;
+}
+.shipSpecs b {
+  font: 670 1.09em var(--display);
+  color: var(--cyan);
+}
+@media (orientation: portrait) and (max-width: 660px) {
+  .viewer {
+    height: clamp(213px, 40dvh, 34em);
+  }
+  .modelOrder,
+  .modelTools {
+    gap: 0.22em;
+  }
+  .modelOrder .solIcon,
+  .modelTools .solIcon {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+  }
+  .modelOrder .solIcon svg {
+    width: 18px;
+  }
+  #modelHint {
+    font-size: 0.72em;
+    left: 0.68em;
+  }
+  .shipSpecs {
+    font-size: 0.82em;
+    gap: 0.54em 0.84em;
+  }
+  .fleetCard > svg {
+    margin-right: 0.5em;
+  }
+  .sol button.fleetCard {
+    gap: 0.68em;
+  }
+}
+
+/* Ship assembly inspector */
+#solPanel .modelFooter > button:first-child {
+  margin-right: auto;
+}
+#solPanel .modelFooter .smallButton[aria-pressed='true'],
+#solPanel .partBar button[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: #ff974b88;
+  background: #ff78221c;
+}
+#partPin {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1.75px solid #ffab5c;
+  box-shadow:
+    0 0 0 1px #041226ce,
+    0 0 11px #ff8a2f99,
+    inset 0 0 4px #0009;
+}
+#partPin:after {
+  content: '';
+  position: absolute;
+  inset: 30%;
+  border-radius: 50%;
+  background: #ffdf99;
+  box-shadow: 0 0 3px 1px #1a0804;
+}
+#assemblyPanel {
+  margin-top: 1.1em;
+}
+.partBar {
+  display: flex;
+  align-items: center;
+  gap: 0.56em;
+}
+.partBar .solIcon {
+  border: 1px solid #5e758c88;
+  min-width: 2.52em;
+  width: 2.52em;
+  height: 2.52em;
+}
+.partBar small,
+.partBar b {
+  display: block;
+  text-transform: uppercase;
+  letter-spacing: 0.065em;
+}
+.partBar small {
+  color: var(--muted);
+  font: 500 0.78em/1.26 var(--mono);
+}
+.partBar b {
+  color: var(--accent);
+  font: 660 1.06em/1.29 var(--display);
+}
+.partBar div {
+  min-width: 17em;
+}
+#partFocus {
+  margin-left: auto;
+}
+#partCaption.panelText {
+  margin: 0.65em 0;
+  min-height: 1.5em;
+}
+@media (max-width: 670px) {
+  #solPanel .modelFooter {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.54em;
+  }
+  #solPanel .modelFooter > button:first-child {
+    margin: 0;
+  }
+  #solPanel .modelFooter .smallButton {
+    font-size: 0.82em;
+    padding: 0.35em 0.4em;
+  }
+  #solPanel .partBar {
+    gap: 0.47em;
+  }
+  .partBar div {
+    min-width: 0;
+    flex: 1;
+  }
+  .partBar small {
+    font-size: 0.72em;
+  }
+  .partBar b {
+    font-size: 0.89em;
+  }
+  #solPanel .partBar .solIcon {
+    min-width: 30px;
+    width: 30px;
+    height: 35px;
+  }
+  #solPanel .partBar .smallButton {
+    font-size: 0.8em;
+    min-height: 35px;
+    padding: 0.3em 0.56em;
+  }
+  #partFocus svg {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  #solPanel .modelFooter svg {
+    display: none;
+  }
+  #modelHint svg {
+    display: none;
+  }
+}

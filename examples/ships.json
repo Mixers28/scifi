@@ -1,0 +1,82 @@
+[
+  {
+    "frame": 0,
+    "name": "Asteria",
+    "paint": 4,
+    "gun": "spinal",
+    "engine": "vector",
+    "bay": "hive",
+    "power": "double",
+    "extra": "ring"
+  },
+  {
+    "frame": 0,
+    "name": "Meridian",
+    "paint": 0,
+    "gun": "bastion",
+    "engine": "boost",
+    "bay": "drill",
+    "power": "solar",
+    "extra": "armor"
+  },
+  {
+    "frame": 0,
+    "name": "Kestrel",
+    "paint": 4,
+    "gun": "spinal",
+    "engine": "vector",
+    "bay": "hive",
+    "power": "core",
+    "extra": "ring"
+  },
+  {
+    "frame": 1,
+    "name": "Tethys",
+    "paint": 1,
+    "gun": "spinal",
+    "engine": "vector",
+    "bay": "hive",
+    "power": "double",
+    "extra": "radiator"
+  },
+  {
+    "frame": 1,
+    "name": "Umbra",
+    "paint": 4,
+    "gun": "prism",
+    "engine": "vector",
+    "bay": "hive",
+    "power": "double",
+    "extra": "bare"
+  },
+  {
+    "frame": 3,
+    "name": "Halcyon",
+    "paint": 3,
+    "gun": "rotary",
+    "engine": "rift",
+    "bay": "hospital",
+    "power": "double",
+    "extra": "ring"
+  },
+  {
+    "frame": 3,
+    "name": "Rook",
+    "paint": 5,
+    "gun": "battery",
+    "engine": "main",
+    "bay": "mixed",
+    "power": "slim",
+    "extra": "bare"
+  },
+  {
+    "frame": 2,
+    "name": "Peregrine",
+    "paint": 2,
+    "gun": "battery",
+    "engine": "cruise",
+    "bay": "strike",
+    "power": "core",
+    "extra": "veil"
+  }
+]

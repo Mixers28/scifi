@@ -1,0 +1,7 @@
+World renders and sky use Solar System Scope's 2K surface and sky textures and 8K Earth and cloud textures.
+https://www.solarsystemscope.com/textures/ (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+The game uses the maps on shaded spheres with simulated atmosphere and
+rings, and samples the Milky Way in a procedurally generated star field.
+Asteroids and lighting are original procedural renders. Relative sizes,
+visibility, paths and travel times are adjusted for gameplay.

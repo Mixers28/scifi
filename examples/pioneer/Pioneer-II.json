@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "day": 91,
+  "here": "mars",
+  "alloy": 76,
+  "cores": 6,
+  "hull": 4,
+  "escort": 0,
+  "owned": [
+    0,
+    4
+  ],
+  "tech": [
+    "ion",
+    "coil"
+  ],
+  "cleared": [
+    "earth",
+    "l1",
+    "mars"
+  ],
+  "visited": [
+    "earth",
+    "l1",
+    "luna",
+    "bennu",
+    "mars"
+  ],
+  "wreck": {},
+  "mined": {
+    "luna": 1,
+    "bennu": 1
+  },
+  "bases": [
+    "luna"
+  ],
+  "raiders": [],
+  "battles": 2,
+  "patrols": 0,
+  "drops": 10,
+  "log": [
+    {
+      "day": 91,
+      "text": "Pioneer II refitted in Mars orbit. 25 alloy and 0 cores spent."
+    },
+    {
+      "day": 89,
+      "text": "Local defenses at Luna destroyed the incoming raiders."
+    },
+    {
+      "day": 89,
+      "text": "Recovered 37 alloy and 5 alien cores at Mars."
+    },
+    {
+      "day": 87,
+      "text": "The Martian yard has our Phalanx plans. Decrypted telemetry marks a staging post at Ceres."
+    },
+    {
+      "day": 87,
+      "text": "Break the siege complete. Repairs took 1 day."
+    },
+    {
+      "day": 87,
+      "text": "Attack detected at Luna. Intercept by 06 Oct 2032 or fund the defense grid."
+    },
+    {
+      "day": 86,
+      "text": "Arrived at Mars from Bennu after 16 days. Outposts delivered 10 alloy."
+    },
+    {
+      "day": 70,
+      "text": "Research complete. Railgun installed on the fleet."
+    },
+    {
+      "day": 64,
+      "text": "Research complete. Ion drive installed on the fleet."
+    },
+    {
+      "day": 55,
+      "text": "Mining drones refined 64 alloy at Bennu."
+    },
+    {
+      "day": 50,
+      "text": "Arrived at Bennu from Luna after 19 days. Outposts delivered 15 alloy."
+    },
+    {
+      "day": 31,
+      "text": "Commissioned an automated mine at Luna."
+    },
+    {
+      "day": 25,
+      "text": "Mining drones refined 61 alloy at Luna."
+    },
+    {
+      "day": 20,
+      "text": "Arrived at Luna from L1 Array after 2 days."
+    },
+    {
+      "day": 18,
+      "text": "Recovered 12 alloy and 2 alien cores at L1 Array."
+    },
+    {
+      "day": 18,
+      "text": "The recovered recording contains a handshake between two alien ships. A second force is already at Mars."
+    },
+    {
+      "day": 16,
+      "text": "Arrived at L1 Array from Earth after 4 days. Outposts delivered 2 alloy."
+    },
+    {
+      "day": 12,
+      "text": "Pioneer I built in Earth orbit. 30 alloy and 0 cores spent."
+    },
+    {
+      "day": 4,
+      "text": "Recovered 24 alloy and 3 alien cores at Earth."
+    },
+    {
+      "day": 2,
+      "text": "The launch sites survived. Inside the wrecks, engineers found a material that carries current without heat."
+    },
+    {
+      "day": 2,
+      "text": "Defend Earth complete. Repairs took 2 days."
+    },
+    {
+      "day": 0,
+      "text": "An unknown fleet broke lunar radar contact. Earth has one modular carrier ready for launch."
+    }
+  ],
+  "yard": {
+    "ships": {
+      "4": {
+        "frame": 0,
+        "name": "Pioneer II",
+        "paint": 1,
+        "grid": "PeYWR-iZS4g5S4mWS53WSB12UQnZUWvbUXOaUdQ2WzM1",
+        "gun": "bastion",
+        "engine": "vector",
+        "bay": "hive",
+        "power": "solar",
+        "extra": "radiator"
+      }
+    },
+    "made": {
+      "drill": 1,
+      "bastion": 1,
+      "radiator": 1
+    },
+    "plans": [
+      {
+        "frame": 0,
+        "name": "Pioneer I",
+        "paint": 1,
+        "grid": "PeYWS4mWUQnZUWo5UXOaUdQ2WzM1",
+        "gun": "battery",
+        "engine": "vector",
+        "bay": "drill",
+        "power": "solar",
+        "extra": "bare"
+      },
+      {
+        "frame": 0,
+        "name": "Pioneer II",
+        "paint": 1,
+        "grid": "PeYWR-iZS4g5S4mWS53WSB12UQnZUWvbUXOaUdQ2WzM1",
+        "gun": "bastion",
+        "engine": "vector",
+        "bay": "hive",
+        "power": "solar",
+        "extra": "radiator"
+      }
+    ]
+  }
+}

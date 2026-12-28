@@ -1,0 +1,1017 @@
+#sortie {
+  --g: clamp(16px, 2.52vw, 62px);
+  --space: clamp(12px, 1.1vw, 22px);
+  --readout: clamp(10px, 0.87vw, 16px);
+  --inkFade: #a9bccf;
+  background: #020812;
+  font-family: var(--display);
+  font-size: var(--space);
+}
+#battlePlane {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  touch-action: none;
+  cursor: crosshair;
+}
+@media (pointer: fine) {
+  #battlePlane {
+    cursor: none;
+  }
+}
+#flightHeader,
+#flightBottom,
+#signal,
+#ordersPaused {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  left: 0;
+  right: 0;
+}
+#flightHeader button,
+#flightBottom button {
+  pointer-events: all;
+}
+#flightHeader {
+  min-height: clamp(63px, 11dvh, 125px);
+  top: 0;
+  padding: clamp(14px, 2.55dvh, 42px) var(--g) 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+  align-items: start;
+  background: linear-gradient(to bottom, #01050de6, transparent);
+}
+.condition {
+  max-width: 23em;
+  min-width: 0;
+}
+.vessel,
+.underBar,
+.flightControls,
+#maneuvers,
+.helms,
+.focusList,
+.telemetry,
+.thermal,
+.weapons,
+.taskPanel,
+.missionStats,
+.loot {
+  display: flex;
+  align-items: center;
+}
+.vessel {
+  gap: 0.56em;
+  color: #eef6ff;
+  font-size: 1.04em;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.vessel strong {
+  padding-top: 0.13em;
+}
+.vessel svg {
+  color: var(--cyan);
+  width: 1.25em;
+  height: 1.25em;
+}
+.vessel output {
+  margin-left: auto;
+  font: 500 0.92em var(--mono);
+  letter-spacing: 0.015em;
+}
+.meter {
+  display: block;
+  width: 100%;
+  height: 6px;
+  position: relative;
+  background: #b8d7ff32;
+}
+.meter i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--tint);
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+#flightHeader .meter {
+  margin: 0.65em 0 0.58em;
+  mask-image: repeating-linear-gradient(to right, #000 0 calc(4% - 2px), transparent calc(4% - 2px) 4%);
+}
+.underBar {
+  justify-content: space-between;
+  font: 640 var(--readout) / 1.3 var(--display);
+  letter-spacing: 0.1em;
+  color: var(--inkFade);
+  text-transform: uppercase;
+  gap: 0.45em;
+}
+#shieldState {
+  color: var(--cyan);
+}
+#engagement {
+  text-align: center;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.28em;
+  color: #edf6ff;
+  text-transform: uppercase;
+}
+#engagement small,
+#contactCount {
+  font: 670 var(--readout) / 1.22 var(--display);
+  letter-spacing: 0.13em;
+  color: var(--accent);
+}
+#engagement strong {
+  font: 725 1.47em/1.16 var(--display);
+  letter-spacing: 0.067em;
+}
+#contactCount {
+  color: var(--inkFade);
+  font-family: var(--mono);
+  font-weight: 500;
+  letter-spacing: 0.056em;
+  font-size: 0.81em;
+}
+.flightControls {
+  justify-content: flex-end;
+  gap: 0.48em;
+}
+.flightControls .solIcon {
+  width: 2.55em;
+  min-width: 32px;
+  height: 2.55em;
+}
+.flightControls .solIcon svg {
+  width: 1.43em;
+  height: 1.43em;
+}
+#rate,
+#timer {
+  font: 500 1.1em var(--mono);
+  color: #eaf1f8;
+}
+#rate {
+  min-width: 3.1em;
+  border: 1px solid #809dba5e;
+  font-weight: 600;
+  height: 2.32em;
+  font-size: 1em;
+}
+#timer {
+  margin-right: 0.72em;
+  letter-spacing: 0.04em;
+}
+#signal,
+#ordersPaused {
+  width: max-content;
+  margin: auto;
+  max-width: 92%;
+  text-align: center;
+  top: clamp(90px, 13.4dvh, 160px);
+  padding: 0.5em 1.2em;
+  line-height: 1.32;
+  color: #d9ebff;
+  background: linear-gradient(90deg, transparent, #020a16d9 13% 87%, transparent);
+  font-weight: 610;
+  letter-spacing: 0.046em;
+  font-size: 0.94em;
+}
+#signal:empty {
+  display: none;
+}
+#signal.warn {
+  color: #ffb26a;
+}
+#signal.ok {
+  color: var(--good);
+}
+#ordersPaused {
+  display: flex;
+  align-items: center;
+  gap: 0.56em;
+  color: var(--accent);
+  border: 1px solid #ffa15b85;
+  font: 660 0.92em var(--display);
+  text-transform: uppercase;
+  background: #0b0f18eb;
+  letter-spacing: 0.09em;
+}
+#flightBottom {
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: clamp(7px, 1.24dvh, 21px);
+  padding: 0 var(--g) max(1.95dvh, env(safe-area-inset-bottom));
+  background: linear-gradient(0deg, #010610f0, transparent 114%);
+}
+#maneuvers {
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.8em;
+  width: 100%;
+  font-size: var(--readout);
+  padding: 0.05em 0;
+}
+.telemetry {
+  flex-direction: column;
+  align-items: flex-start;
+  color: var(--cyan);
+  gap: 0.19em;
+  min-width: 15%;
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  font: 660 1em var(--display);
+}
+#burnFuel {
+  font: 500 1.03em var(--mono);
+  letter-spacing: 0.03em;
+  color: var(--inkFade);
+}
+.helms,
+.focusList {
+  gap: 0.58em;
+}
+.sol .helmButton,
+#rate {
+  border: 1px solid #7d9bb84f;
+  background: #0b1725ce;
+  color: #dae8f7;
+  text-transform: uppercase;
+  font: 660 1em/1 var(--display);
+  letter-spacing: 0.08em;
+  padding: 0.6em 1em;
+  min-height: 2.8em;
+  white-space: nowrap;
+  gap: 0.54em;
+}
+#rate {
+  font: 500 1em/1 var(--mono);
+  padding: 0.5em 0.6em;
+  min-height: 2.37em;
+}
+.helmButton > span {
+  padding-top: 0.18em;
+}
+.helmButton svg {
+  width: 1.39em;
+  height: auto;
+  color: #a8bed6;
+}
+.sol .helmButton:hover,
+#rate:hover,
+.sol .helmButton.on {
+  color: #ffb874;
+  border-color: #ffaa59cc;
+}
+.focusList .helmButton:first-child svg {
+  color: var(--bad);
+}
+.focusList .helmButton:last-child svg {
+  color: #ffbf7f;
+}
+.thermal {
+  width: max-content;
+  max-width: 100%;
+  margin: -2.7em auto 0.55em;
+  gap: 0.8em;
+  text-transform: uppercase;
+  color: #b1c2d6;
+  font: 650 var(--readout) var(--display);
+  letter-spacing: 0.096em;
+  align-self: center;
+}
+#maneuvers .helms {
+  margin-right: auto;
+}
+.thermal .meter {
+  width: clamp(70px, 9vw, 198px);
+  height: 5px;
+}
+#flightHeat {
+  min-width: 2.75em;
+  color: white;
+  font: 500 1em var(--mono);
+}
+.weapons {
+  justify-content: center;
+  gap: 0.65em;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, min(11vw, 12em)));
+}
+.sol .weapon {
+  --tint: #ffb763;
+  height: clamp(57px, min(5.25vw, 8.7dvh), 98px);
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(120deg, #132335d9, #07101cf2);
+  border: 1px solid #879eb75e;
+  padding: 0.3em 0.72em;
+  justify-content: flex-start;
+  gap: 0.7em;
+  color: var(--tint);
+  text-align: left;
+}
+.weapon .reload {
+  height: 2px;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: currentColor;
+  transform-origin: left;
+}
+.weapon > svg {
+  width: clamp(19px, 1.8vw, 40px);
+  height: auto;
+}
+.weapon > span {
+  display: flex;
+  flex-direction: column;
+  color: #f2f8ff;
+  text-transform: uppercase;
+  font: 690 0.91em var(--display);
+  letter-spacing: 0.065em;
+  gap: 0.33em;
+  margin-top: 0.17em;
+}
+.weapon small {
+  font: 500 0.84em/1 var(--mono);
+  color: var(--tint);
+  letter-spacing: 0.012em;
+}
+.sol .weapon kbd {
+  position: absolute;
+  top: 0.47em;
+  right: 0.58em;
+  background: none;
+  color: var(--inkFade);
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  width: auto;
+  height: auto;
+  font: 500 0.8em/1 var(--mono);
+}
+.sol .weapon:hover,
+.sol .weapon.queued {
+  border-color: var(--tint);
+  background-color: #355273;
+}
+.sol .weapon.waiting > span,
+.sol .weapon.waiting > svg {
+  opacity: 0.58;
+}
+.sol .weapon.urgent {
+  border-color: var(--tint);
+  box-shadow: 0 0 17px #ff884b88;
+  animation: threat 0.76s ease-in-out infinite alternate;
+}
+@keyframes threat {
+  to {
+    filter: brightness(1.42);
+  }
+}
+#extractRange {
+  font: 500 1em var(--mono);
+  color: #bdd0e3;
+  text-transform: uppercase;
+  letter-spacing: 0.065em;
+}
+.taskPanel {
+  margin: 0.3em auto;
+  gap: 1em;
+  justify-content: center;
+}
+.jobDisplay {
+  min-width: 16.5em;
+}
+#workInfo {
+  font: 650 1em var(--display);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  margin-bottom: 0.62em;
+}
+.jobCycle {
+  border: 1px solid var(--frame);
+}
+.sol .approach {
+  height: 3.05em;
+  min-width: 12em;
+  font-size: 1.04em;
+  letter-spacing: 0.09em;
+}
+.missionStats {
+  gap: 0.4em;
+  justify-content: space-between;
+  margin: 1.3em 0;
+  border-block: 1px solid var(--frame);
+  padding: 1em 0;
+}
+.missionStats div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.33em;
+}
+.missionStats small,
+.loot {
+  font: 680 0.83em/1.2 var(--display);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.missionStats strong {
+  font: 500 1.39em var(--mono);
+  color: white;
+}
+.loot {
+  gap: 0.68em;
+  white-space: nowrap;
+  color: #c5d2e0;
+}
+.loot > .amounts {
+  margin-left: auto;
+  font-size: 1.28em;
+}
+.loot > svg {
+  color: var(--lilac);
+}
+@media (max-width: 1140px) {
+  .weapons {
+    gap: 0.47em;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    max-width: calc(var(--n) * 11.6vw);
+    width: 100%;
+    align-self: center;
+  }
+  .sol .weapon {
+    padding: 0.31em 0.5em;
+    gap: 0.52em;
+  }
+  .weapon > span {
+    letter-spacing: 0.038em;
+  }
+  .sol .weapon kbd {
+    font-size: 0.77em;
+    top: 0.42em;
+    right: 0.5em;
+  }
+  .thermal {
+    margin-top: -2.63em;
+  }
+  #maneuvers {
+    font-size: 10px;
+  }
+  .sol .helmButton {
+    padding-inline: 0.69em;
+  }
+}
+@media (max-width: 910px) {
+  #timer,
+  .thermal .meter,
+  .sol .weapon kbd {
+    display: none;
+  }
+  .sol .weapon {
+    justify-content: center;
+    gap: 0.48em;
+  }
+  .weapon > svg {
+    width: 18px;
+  }
+  .weapon > span {
+    font-size: 0.86em;
+  }
+  .thermal {
+    gap: 0.46em;
+  }
+  #engagement strong {
+    font-size: 1.18em;
+  }
+  .flightControls {
+    gap: 0.23em;
+  }
+  .vessel {
+    font-size: 1em;
+  }
+  .underBar {
+    letter-spacing: 0.045em;
+  }
+}
+@media (max-width: 790px) {
+  .sol .weapon {
+    flex-direction: column;
+    gap: 0.19em;
+    text-align: center;
+    padding: 0 0.2em;
+    height: 57px;
+  }
+  .sol .weapon > span {
+    font-size: 0.81em;
+    line-height: 1.15;
+    display: flex;
+    gap: 0.12em;
+  }
+  .sol .helmButton {
+    font-size: 9.5px;
+  }
+  .vessel output {
+    font-size: 10px;
+  }
+  .vessel svg,
+  .thermal {
+    display: none;
+  }
+  .underBar {
+    font-size: 9px;
+  }
+  .telemetry {
+    font-size: 9.6px;
+  }
+  .sol .weapons {
+    gap: 0.4em;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  #sortie {
+    --g: 2.35vw;
+  }
+  #flightHeader {
+    min-height: 42px;
+    padding-top: 7px;
+    gap: 8px;
+  }
+  .vessel {
+    font-size: 10.5px;
+  }
+  .vessel output {
+    font-size: 9.6px;
+  }
+  #flightHeader .meter {
+    height: 4px;
+    margin: 0.25em 0;
+  }
+  #engagement {
+    gap: 0.25em;
+  }
+  #engagement strong {
+    font-size: 12px;
+  }
+  #engagement small,
+  #contactCount,
+  .underBar {
+    font-size: 8.5px;
+  }
+  #engagement small {
+    display: none;
+  }
+  .flightControls .solIcon {
+    min-width: 25px;
+    height: 28px;
+  }
+  .flightControls .solIcon svg {
+    width: 16px;
+  }
+  #rate {
+    font-size: 10px;
+  }
+  #signal,
+  #ordersPaused {
+    top: 43px;
+    font-size: 10px;
+  }
+  #flightBottom {
+    padding-bottom: 1.55dvh;
+    gap: 5px;
+  }
+  #maneuvers {
+    font-size: 9px;
+    gap: 0.5em;
+  }
+  #maneuvers .helms,
+  #maneuvers .focusList {
+    gap: 0.38em;
+  }
+  .sol .helmButton {
+    min-height: 26px;
+    padding-inline: 0.63em;
+  }
+  .thermal {
+    display: none;
+  }
+  .sol .weapons {
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    max-width: 100%;
+  }
+  .sol .weapon {
+    flex-direction: row;
+    height: clamp(34px, 10dvh, 49px);
+    gap: 0.37em;
+    text-align: left;
+  }
+  .sol .weapon > span {
+    font-size: clamp(9px, 1.32vw, 12px);
+    line-height: 1.05;
+    gap: 0.18em;
+  }
+  .sol .weapon > svg {
+    width: clamp(14px, 2.32vw, 19px);
+  }
+  .taskPanel {
+    margin: 0;
+  }
+  .sol .approach {
+    height: 35px;
+    font-size: 11px;
+  }
+  #workInfo {
+    font-size: 11px;
+  }
+  .jobCycle {
+    height: 30px;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) and (max-width: 700px) {
+  .sol .weapon > svg,
+  .flightControls [data-cmd='audio'],
+  .sol .helmButton svg,
+  .underBar span:first-child {
+    display: none;
+  }
+  .sol .weapon > span {
+    text-align: center;
+  }
+  .sol .weapon {
+    font-size: 10px;
+  }
+  .sol .helmButton {
+    padding-inline: 0.56em;
+  }
+}
+@media (orientation: portrait) and (max-width: 900px), (max-width: 620px) and (min-height: 561px) {
+  #sortie {
+    --g: 3.4vw;
+    --readout: clamp(9px, 2vw, 14px);
+  }
+  #flightHeader {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    gap: 9px;
+    min-height: 0;
+    padding-top: max(12px, env(safe-area-inset-top));
+  }
+  #flightHeader .meter {
+    height: 4px;
+    margin: 0.38em 0 0.38em;
+  }
+  #flightHeader .condition {
+    width: 100%;
+    max-width: 56vw;
+  }
+  #flightHeader .vessel {
+    font-size: clamp(11px, 2.61vw, 15px);
+  }
+  #flightHeader .vessel output {
+    font-size: clamp(9px, 2.35vw, 15px);
+  }
+  #flightHeader .underBar {
+    font-size: var(--readout);
+  }
+  .flightControls {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .flightControls .solIcon {
+    min-width: 28px;
+    height: 33px;
+  }
+  #rate {
+    font-size: 11px;
+  }
+  #engagement {
+    grid-column: 1/3;
+    grid-row: 2;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 2vw;
+    justify-content: space-between;
+  }
+  #engagement small {
+    display: none;
+  }
+  #engagement strong {
+    font-size: clamp(12px, 3.54vw, 23px);
+  }
+  #contactCount {
+    font-size: clamp(9px, 2.12vw, 14px);
+  }
+  #signal,
+  #ordersPaused {
+    top: clamp(79px, 10.7dvh, 110px);
+    font-size: clamp(10px, 2.5vw, 16px);
+  }
+  #flightBottom {
+    gap: 7px;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  #maneuvers {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.45em;
+    font-size: clamp(10px, 2.1vw, 14px);
+  }
+  .helms {
+    margin-left: auto;
+    margin-right: 0 !important;
+  }
+  .sol .helmButton {
+    min-height: 31px;
+    font-size: 1em;
+    padding-inline: 0.94em;
+  }
+  .telemetry {
+    font-size: 0.94em;
+  }
+  .focusList {
+    grid-column: 1/3;
+    justify-content: flex-end;
+  }
+  .thermal {
+    display: flex;
+    position: absolute;
+    top: 4.7em;
+    left: var(--g);
+    margin: 0;
+    gap: 0.35em;
+    font-size: clamp(9px, 2vw, 13px);
+  }
+  .thermal .meter {
+    display: none;
+  }
+  .weapons,
+  .sol .weapons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    max-width: 100%;
+    gap: 5px;
+  }
+  .sol .weapons:has(> button:nth-child(6):last-child) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .sol .weapon {
+    flex-direction: row;
+    gap: 0.55em;
+    text-align: left;
+    padding: 0.3em 0.36em;
+    height: clamp(45px, 6.14dvh, 76px);
+  }
+  .sol .weapon > span {
+    font-size: clamp(10px, 2.46vw, 16px);
+    line-height: 1.19;
+    gap: 0.22em;
+  }
+  .weapon > svg {
+    width: clamp(17px, 4.6vw, 27px);
+  }
+  .taskPanel {
+    gap: 0.46em;
+    margin: 0;
+  }
+  .sol .approach {
+    min-width: 0;
+    font-size: clamp(10px, 2.52vw, 16px);
+    padding-inline: 1.3em;
+  }
+  .sol .taskPanel .approach {
+    height: 40px;
+  }
+  .jobDisplay {
+    min-width: 0;
+    width: 42vw;
+  }
+  #workInfo {
+    font-size: clamp(10px, 2.5vw, 15px);
+  }
+  .jobCycle {
+    width: 30px;
+    min-width: 30px;
+  }
+  #extractRange {
+    grid-column: 1/3;
+    font-size: 10px;
+  }
+}
+@media (max-width: 372px) and (orientation: portrait) {
+  #flightHeader .condition {
+    max-width: 51vw;
+  }
+  .flightControls [data-cmd='audio'],
+  #maneuvers .helms svg {
+    display: none;
+  }
+  .sol .helmButton {
+    padding-inline: 0.77em;
+  }
+  .sol .weapon {
+    gap: 0.28em;
+  }
+  .sol .weapon > span {
+    font-size: 9.5px;
+  }
+  .sol .weapon > svg {
+    width: 14px;
+  }
+  .missionStats small {
+    font-size: 9px;
+  }
+}
+@media (max-height: 680px) and (orientation: portrait) {
+  #signal,
+  #ordersPaused {
+    font-size: 9.5px;
+    top: 71px;
+  }
+  .sol .weapon {
+    height: 38px;
+  }
+  #flightBottom {
+    gap: 5px;
+    padding-bottom: 7px;
+  }
+}
+
+#depthView {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#viewModes,
+#levels {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  font-size: var(--readout);
+}
+#viewModes {
+  left: var(--g);
+  top: clamp(84px, 12.5dvh, 158px);
+  gap: 0.5em;
+  max-width: 31vw;
+  flex-wrap: wrap;
+}
+#levels {
+  right: var(--g);
+  top: 46%;
+  transform: translateY(-50%);
+  flex-direction: column;
+  background: #051221a3;
+  border: 1px solid #7998b049;
+}
+#levels button,
+#viewModes .resetView {
+  font: 650 1em var(--display);
+  width: 3.74em;
+  height: 3em;
+  min-width: 34px;
+  color: #c4ddf0;
+  background: #0a1a2a3d;
+}
+#viewModes #cameraSwitch {
+  font-size: 1em;
+  min-height: 3em;
+  color: #9bdfff;
+}
+#viewModes #cameraSwitch:disabled {
+  opacity: 0.83;
+  cursor: default;
+}
+#viewModes .resetView {
+  border: 1px solid #7998b049;
+  width: 3em;
+  background: #071527ad;
+}
+#levels button:hover,
+#viewModes button:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: #162433dd;
+}
+#viewModes .resetView svg,
+#levels svg {
+  width: 1.55em;
+  height: 1.55em;
+}
+#viewHint {
+  font: 550 0.98em var(--display);
+  letter-spacing: 0.035em;
+  text-shadow: 0 1px 5px #000;
+  color: #c7e0f6;
+  margin-left: 0.4em;
+  pointer-events: none;
+  transition: opacity 0.32s ease-out;
+}
+#viewHint.quiet {
+  opacity: 0;
+}
+#levels #altitude {
+  flex-direction: column;
+  gap: 0.26em;
+  height: 4.7em;
+  font-size: 1em;
+  background: #0d2236cc;
+  color: var(--cyan);
+  font-family: var(--mono);
+}
+#altitude strong {
+  font-size: 1.13em;
+}
+#altitude span {
+  font: 650 0.92em var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--inkFade);
+}
+#altitude small {
+  font-size: 0.87em;
+  color: var(--accent);
+}
+#altitude small:empty {
+  display: none;
+}
+@media (max-width: 1070px) {
+  #viewHint {
+    display: none;
+  }
+}
+@media (max-width: 710px) and (orientation: portrait) {
+  #viewModes {
+    top: clamp(99px, 14dvh, 124px);
+    max-width: 55vw;
+  }
+  #levels {
+    right: 2.1vw;
+    top: 44%;
+  }
+  #levels button,
+  #viewModes .resetView {
+    height: 3.5em;
+  }
+  #viewModes #cameraSwitch {
+    min-height: 3.5em;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  #viewModes {
+    top: 46px;
+    font-size: 9px;
+    gap: 0.38em;
+  }
+  #levels {
+    right: 1.45vw;
+    font-size: 9px;
+  }
+  #levels button,
+  #viewModes .resetView {
+    height: 2.88em;
+    min-width: 28px;
+  }
+  #levels #altitude {
+    height: 4.2em;
+  }
+}
+
+#sortie.cinema > div {
+  visibility: hidden;
+}
+#sortie.cinema #battlePlane {
+  cursor: grab;
+}
+#sortie.cinema #battlePlane:active {
+  cursor: grabbing;
+}
+#cinemaNote {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  bottom: 6%;
+  width: 100%;
+  text-align: center;
+  color: #f2f7ff;
+  font: 600 clamp(12px, 1vw, 21px) / 1.4 var(--display);
+  text-shadow:
+    0 1px 5px #010817,
+    0 1px 14px #010817;
+  letter-spacing: 0.03em;
+}

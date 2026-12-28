@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "day": 12,
+  "here": "earth",
+  "alloy": 6,
+  "cores": 3,
+  "hull": 4,
+  "escort": 0,
+  "owned": [
+    0,
+    4
+  ],
+  "tech": [],
+  "cleared": [
+    "earth"
+  ],
+  "visited": [
+    "earth"
+  ],
+  "wreck": {},
+  "mined": {},
+  "bases": [],
+  "raiders": [],
+  "battles": 1,
+  "patrols": 0,
+  "drops": 3,
+  "log": [
+    {
+      "day": 12,
+      "text": "Pioneer I built in Earth orbit. 30 alloy and 0 cores spent."
+    },
+    {
+      "day": 4,
+      "text": "Recovered 24 alloy and 3 alien cores at Earth."
+    },
+    {
+      "day": 2,
+      "text": "The launch sites survived. Inside the wrecks, engineers found a material that carries current without heat."
+    },
+    {
+      "day": 2,
+      "text": "Defend Earth complete. Repairs took 2 days."
+    },
+    {
+      "day": 0,
+      "text": "An unknown fleet broke lunar radar contact. Earth has one modular carrier ready for launch."
+    }
+  ],
+  "yard": {
+    "ships": {
+      "4": {
+        "frame": 0,
+        "name": "Pioneer I",
+        "paint": 1,
+        "grid": "PeYWS4mWUQnZUWo5UXOaUdQ2WzM1",
+        "gun": "battery",
+        "engine": "vector",
+        "bay": "drill",
+        "power": "solar",
+        "extra": "bare"
+      }
+    },
+    "made": {
+      "drill": 1
+    },
+    "plans": [
+      {
+        "frame": 0,
+        "name": "Pioneer I",
+        "paint": 1,
+        "grid": "PeYWS4mWUQnZUWo5UXOaUdQ2WzM1",
+        "gun": "battery",
+        "engine": "vector",
+        "bay": "drill",
+        "power": "solar",
+        "extra": "bare"
+      }
+    ]
+  }
+}

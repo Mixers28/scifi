@@ -1,0 +1,11 @@
+{
+  "name": "Magpie",
+  "paint": 3,
+  "frame": 0,
+  "gun": "battery",
+  "engine": "boost",
+  "bay": "strike",
+  "power": "solar",
+  "extra": "bare",
+  "grid": "PeYWS4-0UWw5UXGaWzUXWze4ZPbX"
+}

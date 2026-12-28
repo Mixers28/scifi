@@ -1,0 +1,884 @@
+import { q } from '../intro.js'
+import { mapLayers } from './orrery.js'
+import { icon } from '../icons.js'
+import { sound } from '../sound.js'
+import { fleet } from '../fleet.js'
+import { sites, byId, campaign, techs } from './atlas.js'
+import { unpackSave } from './portable.js'
+import {
+  SAVE_KEY,
+  manifest,
+  newCampaign,
+  readSave,
+  act,
+  availableSalvage,
+  objective,
+  encounter,
+  raid,
+  clear,
+  has,
+  hostile,
+} from './campaign.js'
+import { chart, fillArt } from './chart.js'
+import {
+  mapView,
+  traveling,
+  updateDashboard,
+  control,
+  launch,
+  cmd,
+  amounts,
+  audioIcons,
+} from './dashboard.js'
+import { callout } from './panels.js'
+import { sortie } from './sortie.js'
+import { inspection, attachModel } from './inspector.js'
+import { yardHTML, shipyard } from './shipyard.js'
+import { asteria, fromPlan, trialState, parts, chassisCost, fitFor, newGrid } from './yard.js'
+import { foundry, foundryHTML } from './foundry.js'
+import { isGrid, positionId } from './grid.js'
+import { incidentLog } from './damage.js'
+import { showcase } from './ships.js'
+
+import { workshopActive, changeProfile, workshopKey, workshopSeed, workshopEntry } from './workshop.js'
+
+function load() {
+  try {
+    return (
+      readSave(localStorage.getItem(workshopActive ? workshopKey : SAVE_KEY)) ||
+      (workshopActive ? workshopSeed() : newCampaign())
+    )
+  } catch {
+    return workshopActive ? workshopSeed() : newCampaign()
+  }
+}
+const button = (a, t, i) => cmd(a, t, i, 'smallButton')
+const top = (label, title, exit = 'close') =>
+  `<header class="dialogHead"><div><div class="eyebrow bars">${label}</div><h2 id="modalHeading">${title}</h2></div>${control(exit, 'Close', 'close')}</header>`
+const text = (p) => `<p class="panelText">${p}</p>`
+const tags = (details) =>
+  `<div class="missionStats">${details.map(([title, val]) => `<div><small>${title}</small><strong>${val}</strong></div>`).join('')}</div>`
+const foot = (html) => `<footer class="buttons">${html}</footer>`
+
+function report(g) {
+  const rows = incidentLog(g)
+  if (!rows.length) return ''
+  const total = rows.filter((r) => r.cause).length
+  const detail = rows
+    .map(({ side, a, q, t, cause, state }) => {
+      const label = q.cell ? q.label + ' · ' + [q.cell.x, q.cell.y, q.cell.z].join('/') : q.label
+      const tag = q.cell ? 'button' : 'div'
+      const open = q.cell
+        ? ' type="button" data-cmd="inspectDamage:' +
+          side +
+          '-' +
+          q.i +
+          '" title="Inspect this mount in the shipyard"'
+        : ''
+      return `<${tag}${open}><time>${t.toFixed(1)}s</time><span><b>${label}</b><small>${g.humans.length > 1 ? a.name + ' · ' : ''}${state}</small></span>${q.cell ? icon('right', 16) : ''}</${tag}>`
+    })
+    .join('')
+  return `<details class="lossReport" ${g.test ? 'open' : ''}><summary>Damage report · ${rows.length} affected${total ? ' · ' + total + ' lost in combat' : ''}</summary>
+ ${rows.some((r) => r.q.cell) ? '<p>Choose a mount to inspect its connections in the yard.</p>' : ''}
+ <section>${detail}</section></details>`
+}
+function cargo(bag, install = false) {
+  const entries = Object.entries(bag)
+  if (!entries.length) return ''
+  const tag = install ? 'button' : 'div'
+  return `<section class="prizes">
+    <h3>${install ? 'In storage · Select a part to fit' : 'Intact modules'} </h3>
+    <div>${entries
+      .map(
+        ([
+          k,
+          n,
+        ]) => `<${tag} ${install ? 'data-cmd="yard:fit-' + k + '" aria-label="Fit ' + parts[k].name + '"' : ''}>
+    <img alt="" src="${assets['part_' + k]}"><span>${parts[k].name}</span><strong>×${n}</strong>${install ? icon('right', 15) : ''}
+    </${tag}>`,
+      )
+      .join('')}</div></section>`
+}
+export function solarGame({ skirmish, audio, screen }) {
+  let otherProfile = null
+  let s = load(),
+    selected = s.here,
+    fast = false,
+    transit = null,
+    mission = null
+  let design = null
+  let panel = '',
+    payload = null,
+    returnScreen = '',
+    toastId = 0,
+    inspector = null
+  q('app').insertAdjacentHTML('beforeend', mapView)
+  const sol = q('sol'),
+    strategy = q('strategy'),
+    modal = q('solDialog'),
+    content = q('solPanel')
+  strategy.style.backgroundImage = 'url("' + assets.world_galaxy + '")'
+  const pick = (id) => {
+    if (!mission && !transit) choose(id)
+  }
+  const map = mapLayers(chart(pick), pick)
+  function saved() {
+    try {
+      localStorage.setItem(workshopActive ? workshopKey : SAVE_KEY, JSON.stringify(s))
+      q('saveWarning').hidden = true
+    } catch {
+      q('saveWarning').hidden = false
+    }
+  }
+  function toast(message, duration = 2400) {
+    clearTimeout(toastId)
+    const el = q('solToast')
+    el.textContent = message
+    el.hidden = false
+    toastId = setTimeout(() => (el.hidden = true), duration)
+  }
+  function update(center = false) {
+    if (sol.hidden) return
+    updateDashboard(s, selected, fast)
+    map.select(s, selected, center, fast)
+  }
+  function apply(action, arg) {
+    const r = act(s, action, arg)
+    if (!r) return null
+    saved()
+    if (r.news?.length) toast(r.news[0], 3800)
+    return r
+  }
+  function choose(id, center = false, silent = false) {
+    if (!Object.hasOwn(byId, id)) return
+    if (!silent) sound('select')
+    if (selected !== id) fast = false
+    selected = id
+    update(center)
+    // Keep the command hit area fixed even if the player selects a destination during another transition.
+  }
+  function dialog(name, html, width = '') {
+    inspector?.dispose()
+    inspector = null
+    const prev = panel === name ? content.scrollTop : 0
+    panel = name
+    content.innerHTML = html
+    content.className = width
+    fillArt(content)
+    if (!modal.open) modal.showModal()
+    content.scrollTop = prev
+    content.tabIndex = -1
+    content.focus({ preventScroll: true })
+    audioIcons()
+  }
+  function openYard(seed) {
+    if (mission) bridge()
+    design = null
+    const id = seed?.id === undefined ? s.hull : seed.id
+    const grid = isGrid(seed?.fit || (id !== null ? fitFor(s, id) : null))
+    dialog('yard', grid ? foundryHTML(s) : yardHTML(s), grid ? 'yardPanel foundry' : 'yardPanel')
+    const editor = grid ? foundry : shipyard
+    inspector = editor(
+      content,
+      s,
+      { id, ...seed },
+      {
+        open: openYard,
+        plan(type, data) {
+          return apply(type, data)
+        },
+        apply(id, fit) {
+          const bill = apply('outfit', { id, fit })
+          if (bill) update()
+          return bill
+        },
+        close() {
+          hide()
+          update()
+        },
+        trial(draft) {
+          if (!trialState(s, draft.id, draft.fit)) return
+          design = draft
+          start('trial')
+        },
+      },
+    )
+  }
+  function returnToYard() {
+    const draft = design
+    design = null
+    bridge()
+    openYard(draft)
+  }
+  function open(name, arg) {
+    if (name === 'foundry') return openYard({ id: null, fit: newGrid(s) })
+    if (name === 'yard')
+      return openYard(
+        arg === 'new'
+          ? { id: null }
+          : arg?.startsWith('fit-')
+            ? { equip: arg.slice(4) }
+            : { id: arg == null ? s.hull : +arg },
+      )
+    if (name === 'recycle') {
+      const id = +arg
+      if (!s.owned.includes(id) || id < 4 || s.escort === id || s.hull === id) return
+      const f = fitFor(s, id)
+      dialog(
+        'recycle',
+        top('Decommission reserve', 'Recycle ' + f.name + '?') +
+          text(
+            'Dismantling this ship permanently frees its berth. Recover ' +
+              Math.floor(chassisCost(f) / 2) +
+              ' alloy and return all modules to storage.',
+          ) +
+          foot(button('fleet', 'Cancel', 'left') + button('scrap:' + id, 'Recycle', 'trash')),
+      )
+      return
+    }
+    if (name === 'inspect') {
+      const id = arg == null ? s.hull : +arg
+      dialog(name, inspection(s, id), 'wide')
+      inspector = attachModel(content, s, id)
+      return
+    }
+    const large = ['lab', 'fleet', 'atlas']
+    const html = callout(s, name, arg, payload)
+    if (!html) return
+    dialog(
+      name,
+      html,
+      large.includes(name)
+        ? 'wide'
+        : ['help', 'journal', 'economy', 'raids'].includes(name)
+          ? 'medium'
+          : '',
+    )
+    if (name === 'lab' && arg && q('tech-' + arg)) q('tech-' + arg).scrollIntoView({ block: 'nearest' })
+  }
+  function hide() {
+    inspector?.dispose()
+    inspector = null
+    modal.close()
+    panel = ''
+    returnScreen = ''
+  }
+  function dismiss() {
+    if (panel === 'yard') return inspector?.cancel()
+    if (mission) {
+      if (panel === 'help') return interrupt(false)
+      if (panel === 'interrupt') {
+        hide()
+        mission.plan(false)
+        return
+      }
+      if (panel === 'returnCheck') return interrupt(false)
+      return bridge()
+    }
+    if (returnScreen) {
+      const prev = returnScreen
+      returnScreen = ''
+      open(prev)
+    } else hide()
+  }
+  function interrupt() {
+    if (!mission) return
+    const g = mission.g
+    dialog(
+      'interrupt',
+      top(byId[s.here].name + ' orbit', 'Flight paused') +
+        text('Time is stopped. Resume piloting or open tactical pause to plot your next burn.') +
+        `<div class="menuList">
+        ${cmd('resume', 'Resume', 'play') + cmd('planAgain', 'Plan orders', 'target')}
+        ${cmd('help:combat', 'Flight manual', 'help') + cmd('retry', 'Retry', 'reset')}
+        ${(g.test ? cmd('backYard', 'End trial', 'yard') : cmd('leave', 'System map', 'system')) + cmd('audio', 'Sound', 'sound')}
+        ${cmd('cinema', 'Hide controls', 'expand')}
+       </div>`,
+    )
+  }
+  function bridge() {
+    if (design && mission?.g.test) return returnToYard()
+    if (mission) {
+      mission.destroy()
+      mission = null
+    }
+    hide()
+    strategy.hidden = false
+    selected = s.here
+    fast = false
+    update()
+    map.resize()
+    document.activeElement?.blur()
+  }
+  function start(mode) {
+    const n = byId[s.here]
+    if (mode === 'fight' && (!encounter(s) || availableSalvage(s, s.here))) return
+    if (mode === 'extract' && (!n.ore || hostile(s, n.id))) return
+    if (mode === 'salvage' && !availableSalvage(s, n.id)) return
+    mission?.destroy()
+    q('solToast').hidden = true
+    hide()
+    strategy.hidden = true
+    if (mode !== 'trial') saved()
+    const state = mode === 'trial' ? trialState(s, design.id, design.fit) : s
+    mission = sortie(state, mode, { finish, menu: interrupt })
+    document.activeElement?.blur()
+  }
+  function planAttack(mode = 'fight') {
+    start(mode)
+    if (!mission?.g.target) return
+    mission.g.part = 5
+    mission.handle('watch')
+    mission.handle('inspectSystems')
+  }
+  function finish(g) {
+    if (g.test) {
+      dialog(
+        'trialResult',
+        top('Shipyard simulation', g.phase === 'defeat' ? 'Trial ended' : 'Trial complete', 'backYard') +
+          text(
+            g.ship.name +
+              ' · Your draft is ready for further changes. The simulation used no campaign time or resources.',
+          ) +
+          (manifest(g.prizes) ? text('Intact in simulation · ' + manifest(g.prizes)) : '') +
+          tags([
+            ['Damage', Math.round(g.damage)],
+            ['Intercepts', g.intercepts],
+            ['Hull', Math.ceil((g.ship.hp / g.ship.max) * 100) + '%'],
+            ['Flight', Math.ceil(g.elapsed) + ' s'],
+          ]) +
+          report(g) +
+          foot(button('retry', 'Retry', 'reset') + launch('backYard', 'Shipyard', 'yard')),
+      )
+      return
+    }
+    const n = byId[s.here]
+    if (g.phase === 'defeat') {
+      const tip =
+        !has(s, 'coil') && clear(s, 'earth')
+          ? 'A railgun can punch through a line of enemies. Research it at the lab or commission an escort at the yard.'
+          : g.grade >= 3
+            ? 'A red targeting line stops tracking before the beam fires. Jam the emitter, or burn sideways to evade the shot.'
+            : 'Use a salvo and strike drones together. Save flak for incoming missiles, then repair before the next pass.'
+      dialog(
+        'result',
+        top(n.name + ' orbit', 'Carrier lost', 'bridge') +
+          text(tip) +
+          tags([
+            ['Disabled', g.kills + g.boarded],
+            ['Intercepts', g.intercepts],
+            ['Flight time', Math.ceil(g.elapsed) + 's'],
+          ]) +
+          report(g) +
+          text('No campaign resources were lost. Retry with a fresh ship or return to the map.') +
+          foot(button('bridge', 'System map', 'system') + launch('retry', 'Retry', 'reset')),
+      )
+      return
+    }
+    if (!g.combat) {
+      const r = g.mine ? apply('extract', g.collected) : apply('dock')
+      if (!r) return bridge()
+      const title = g.mine ? 'Cargo secured' : 'Wreck recovered'
+      const extra = g.mine
+        ? 'Your mining drones refined ' + r.amount + ' alloy in five campaign days.'
+        : 'Docking preserved extra hardware. The cargo includes a bonus core.'
+      const action =
+        g.mine && !s.bases.includes(s.here)
+          ? button('buildInfo', 'Build mine', 'base')
+          : button('bridge', 'Map', 'system')
+      const hint = objective(s)
+      dialog(
+        'result',
+        top(n.name, title, 'bridge') +
+          text(extra) +
+          tags([
+            ['Alloy', '+' + (r.amount || r.gain[0])],
+            ['Cores', '+' + (r.gain?.[1] || 0)],
+            ['From outposts', '+' + r.extra],
+          ]) +
+          (r.loot?.length
+            ? cargo(
+                Object.fromEntries(
+                  r.loot.map((k) => [k, (r.intact[k] || 0) + Number(r.unlocks.includes(k))]),
+                ),
+                true,
+              ) + (r.scrap ? text('Recycled ' + r.scrap + ' surplus modules for alloy.') : '')
+            : text('Next order · ' + hint.task)) +
+          foot(action + launch('next', 'Next order')),
+      )
+      return
+    }
+    const r = apply('win', {
+      loss: 1 - g.ship.hp / g.ship.max,
+      boarded: g.boarded,
+      prizes: g.prizes,
+      lost: g.lost,
+    })
+    if (!r) return bridge()
+    const result = r.ending
+      ? 'Sol liberated'
+      : g.info.type === 'patrol'
+        ? 'Patrol complete'
+        : g.info.type === 'raid'
+          ? 'Raid stopped'
+          : 'Orbit secured'
+    const line = r.ending
+      ? 'The invasion fleet has lost its command ship. Earth is safe. Freely explore the system or face the remnant at Pluto.'
+      : g.info.type === 'siege'
+        ? n.after
+        : 'The remaining contacts have withdrawn. Recovery ships are standing by.'
+    const reward = s.wreck[s.here]
+    dialog(
+      'result',
+      top(n.name + ' / ' + (r.ending ? 'Campaign complete' : 'After action'), result, 'bridge') +
+        text(line) +
+        tags([
+          ['Destroyed', g.kills],
+          ['Captured', g.boarded],
+          ['Intercepts', g.intercepts],
+          ['Hull', Math.ceil((100 * g.ship.hp) / g.ship.max) + '%'],
+        ]) +
+        `<div class="loot">${icon('salvage', 22)} Wreck estimate ${amounts(reward)}</div>` +
+        cargo(g.prizes) +
+        text(
+          (manifest(g.prizes) ? '' : 'No intact equipment. ') +
+            'Pilot recovery adds a core and 10 alloy. ' +
+            (r.lost ? 'Rebuilt ' + r.lost + ' lost module' + (r.lost > 1 ? 's' : '') + '. ' : '') +
+            'Repairs took ' +
+            r.days +
+            (r.days === 1 ? ' day.' : ' days.'),
+        ) +
+        report(g) +
+        foot(button('recover', 'Send drones', 'drone') + launch('salvage', 'Pilot recovery', 'go')),
+    )
+  }
+  function next() {
+    if (mission) bridge()
+    else hide()
+    const g = objective(s)
+    if (g.kind === 'research') {
+      choose(s.here)
+      open('lab', g.project)
+    } else if (g.kind === 'explore') open('atlas')
+    else choose(g.id)
+  }
+  function saveFile() {
+    const blob = new Blob([JSON.stringify(s, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'Orbital-Vanguard-Day-' + (s.day + 1) + '.json'
+    document.body.append(a)
+    a.click()
+    a.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 2000)
+  }
+  q('importSave').onchange = async (e) => {
+    const f = e.target.files[0]
+    if (!f) return
+    e.target.value = ''
+    try {
+      payload = f.size <= 262144 ? readSave(await f.text()) : null
+    } catch {
+      payload = null
+    }
+    if (payload) open('restore')
+    else
+      dialog(
+        'invalid',
+        top('Invalid file', 'Import failed') +
+          text(
+            'Choose a JSON save exported by this version of Orbital Vanguard. Your current progress is unchanged.',
+          ) +
+          foot(button('menu', 'Menu', 'left')),
+      )
+  }
+  function travel() {
+    const r = apply('fly', { id: selected, fast })
+    if (!r) return
+    fast = false
+    sound('launch')
+    const duration = map.reduced.matches ? 230 : clampDuration(r.days)
+    const start = performance.now()
+    transit = r
+    traveling(s, r)
+    const fly = (t) => {
+      if (transit !== r) return
+      const u = Math.min(1, Math.max(0, (t - start) / duration))
+      map.crossing(r, u * u * (3 - 2 * u))
+      q('transitDays').textContent = Math.ceil(r.days * (1 - u)) + ' days to arrival'
+      q('transitProgress').style.transform = 'scaleX(' + u + ')'
+      if (u < 1) requestAnimationFrame(fly)
+      else arrive()
+    }
+    requestAnimationFrame(fly)
+  }
+  function clampDuration(days) {
+    return Math.min(4400, 1650 + days * 38)
+  }
+  function arrive() {
+    if (!transit) return
+    const r = transit
+    transit = null
+    strategy.classList.remove('transferring')
+    q('flightInfo').hidden = true
+    map.landed()
+    choose(s.here, false, true)
+    sound('select')
+    toast(
+      'Arrived at ' +
+        byId[s.here].name +
+        ' · ' +
+        r.days +
+        ' days' +
+        (r.extra ? ' · +' + r.extra + ' alloy' : ''),
+    )
+  }
+  function action(raw) {
+    const [type, arg] = raw.split(':')
+    if (transit) {
+      if (type === 'skip') arrive()
+      return
+    }
+    if (type === 'audio') {
+      audio()
+      audioIcons()
+      return
+    }
+    if (type === 'screen') {
+      screen()
+      return
+    }
+    if (mission && !modal.open) {
+      if (type === 'leave') bridge()
+      else mission.handle(type, arg)
+      return
+    }
+    if (type !== 'select') sound('click')
+    switch (type) {
+      case 'switchProfile': {
+        if (mission || panel !== 'menu') return
+        const previous = s
+        changeProfile()
+        s = otherProfile || load()
+        otherProfile = previous
+        payload = design = null
+        clearTimeout(toastId)
+        q('solToast').hidden = true
+        q('saveWarning').hidden = true
+        q('profileTitle').textContent = workshopActive ? 'Workshop' : 'Vanguard'
+        bridge()
+        map.reset()
+        if (workshopActive) openYard(workshopEntry(s))
+        else toast('Returned to your campaign')
+        break
+      }
+      case 'inspectDamage': {
+        const [side, n] = arg.split('-').map(Number)
+        const ship = mission?.g.humans[side],
+          hit = ship?.sections[n]
+        if (!hit?.cell || mission.g.phase === 'active') return
+        const cursor = { ...design?.cursor, active: positionId(hit.cell), move: false }
+        if (design && mission.g.test) {
+          design = { ...design, stress: true, cursor, camera: null }
+          returnToYard()
+        } else openYard({ id: ship.fleetId, stress: true, cursor })
+        break
+      }
+      case 'backYard':
+        returnToYard()
+        break
+      case 'scrap': {
+        const r = apply('recycle', +arg)
+        if (r) {
+          update()
+          open('fleet')
+          toast('Recovered ' + r.amount + ' alloy and stored parts')
+        }
+        break
+      }
+      case 'close':
+        dismiss()
+        break
+      case 'resume':
+        hide()
+        mission.plan(false)
+        break
+      case 'cinema':
+        hide()
+        mission.plan(false)
+        mission.handle('cinema')
+        break
+      case 'planAgain':
+        hide()
+        mission.plan(true)
+        break
+      case 'retry':
+        start(mission.g.mode)
+        break
+      case 'leave':
+        dialog(
+          'returnCheck',
+          top('Disengage', 'End this flight?') +
+            text('Return to the pre-launch checkpoint. You will lose only this flight’s progress.') +
+            foot(button('interrupt', 'Go back', 'left') + button('bridge', 'Leave flight', 'system')),
+        )
+        break
+      case 'interrupt':
+        interrupt()
+        break
+      case 'bridge':
+        bridge()
+        break
+      case 'overview':
+      case 'locate':
+        hide()
+        choose(s.here)
+        map.reset()
+        break
+      case 'select':
+        hide()
+        if (selected === arg && s.here === arg && clear(s, 'earth')) open('local')
+        else choose(arg)
+        break
+      case 'model':
+        inspector?.model(arg)
+        break
+      case 'orbits':
+        if (map.change()) toast('Drag to rotate · Tap a planet twice to zoom', 2950)
+        break
+      case 'zoomIn':
+        map.zoom(1)
+        break
+      case 'zoomOut':
+        map.zoom(-1)
+        break
+      case 'next':
+        next()
+        break
+      case 'help':
+        open('help', arg)
+        break
+      case 'unlock': {
+        const t = techs[arg]
+        if (!clear(s, t.need)) {
+          hide()
+          choose(t.need)
+        } else open('lab', t.prev)
+        break
+      }
+      case 'study':
+        if (apply('research', arg)) {
+          sound('refit')
+          hide()
+          choose(s.here, false, true)
+          toast(techs[arg].name + ' installed · ' + techs[arg].days + ' days')
+        }
+        break
+      case 'commission':
+      case 'escort':
+      case 'flag':
+      case 'unassign':
+        if (apply(type === 'unassign' ? 'escort' : type, type === 'unassign' ? null : +arg)) {
+          sound(type === 'commission' ? 'refit' : 'select')
+          update()
+          open('fleet')
+        }
+        break
+      case 'defend':
+        if (apply('defend', arg)) {
+          update()
+          open('raids')
+          sound('blocked')
+        }
+        break
+      case 'planAttack':
+        planAttack()
+        break
+      case 'free':
+      case 'fight':
+      case 'salvage':
+      case 'extract':
+        start(type)
+        break
+      case 'recover': {
+        const r = apply('recover')
+        if (!r) return
+        bridge()
+        sound('refit')
+        toast(
+          '+' +
+            r.gain[0] +
+            ' alloy · +' +
+            r.gain[1] +
+            ' cores' +
+            (r.loot.length
+              ? ' · ' +
+                r.loot.map((k) => (r.intact[k] > 1 ? r.intact[k] + '× ' : '') + parts[k].name).join(', ') +
+                ' delivered to Shipyard'
+              : ''),
+          r.loot.length ? 5300 : 2400,
+        )
+        break
+      }
+      case 'autoMine': {
+        const r = apply('extract', [0, 0, 0])
+        if (!r) return
+        bridge()
+        sound('refit')
+        toast('Drones returned · +' + r.amount + ' alloy')
+        break
+      }
+      case 'buildInfo':
+        if (mission) bridge()
+        open(type)
+        break
+      case 'build':
+        if (apply('build')) {
+          bridge()
+          sound('refit')
+          toast('Mine online at ' + byId[s.here].name)
+        }
+        break
+      case 'travelMode':
+        open(type, selected)
+        break
+      case 'fly':
+        travel()
+        break
+      case 'normal':
+      case 'fast':
+        fast = type === 'fast'
+        hide()
+        update()
+        break
+      case 'skirmish':
+        saved()
+        hide()
+        sol.hidden = true
+        skirmish()
+        break
+      case 'copyCode': {
+        const out = q('solCode')
+        out.focus()
+        out.select()
+        let copied = false
+        try {
+          copied = document.execCommand('copy')
+        } catch {}
+        q('solCodeError').textContent = copied ? 'Code copied.' : 'Code selected. Use Copy on your device.'
+        break
+      }
+      case 'reviewCode': {
+        payload = unpackSave(q('solCode').value)
+        if (payload) open('restore')
+        else q('solCodeError').textContent = 'Check the code. Your current progress is unchanged.'
+        break
+      }
+      case 'export':
+        saveFile()
+        break
+      case 'import':
+        q('importSave').click()
+        break
+      case 'confirmRestore':
+      case 'confirmRestart':
+        s = type === 'confirmRestore' ? payload : workshopActive ? workshopSeed() : newCampaign()
+        payload = null
+        saved()
+        bridge()
+        map.reset()
+        if (workshopActive && type === 'confirmRestart') openYard(workshopEntry(s))
+        else toast(type === 'confirmRestore' ? 'Campaign restored' : 'New campaign started')
+        break
+      default:
+        open(type, arg)
+    }
+  }
+  sol.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-cmd]')
+    if (!b || b.disabled) return
+    action(b.dataset.cmd)
+  })
+  modal.oncancel = (e) => {
+    e.preventDefault()
+    dismiss()
+  }
+  modal.onclick = (e) => {
+    if (e.target === modal) dismiss()
+  }
+  function key(e) {
+    if (modal.open) return
+    if (transit) {
+      if (['Escape', 'Enter', 'Space'].includes(e.code)) {
+        e.preventDefault()
+        arrive()
+      }
+      return
+    }
+    if (mission) {
+      mission.input(e)
+      return
+    }
+    if (e.repeat) return
+    if (e.code === 'Escape') {
+      if (selected !== s.here) choose(s.here)
+      else open('menu')
+    }
+    if (e.code === 'Enter' && document.activeElement === document.body)
+      q('briefing').querySelector('.solLaunch')?.click()
+    if (e.key === '+' || e.key === '=') map.zoom(1)
+    if (e.key === '-') map.zoom(-1)
+    if (e.key === 'Home') {
+      choose(s.here)
+      map.reset()
+    }
+    if (e.code === 'KeyO') action('orbits')
+    if (e.code === 'KeyY') open('yard')
+    if (e.code === 'KeyB') open('foundry')
+    if (e.code === 'KeyL') open('lab')
+    if (e.code === 'KeyF') open('fleet')
+    if (e.code === 'KeyV') open('inspect')
+    if (e.code === 'KeyN') next()
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault()
+      const i = sites.findIndex((n) => n.id === selected)
+      choose(sites[(i + sites.length + (e.key === 'ArrowRight' ? 1 : -1)) % sites.length].id)
+    }
+  }
+  const pause = () => mission?.autoPause()
+  window.addEventListener('blur', pause)
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pause()
+  })
+  function show() {
+    sol.hidden = false
+    update()
+    map.resize()
+    audioIcons()
+  }
+  show()
+  if (
+    workshopActive &&
+    location.hash === '#workshop/breach' &&
+    trialState(s, null, fromPlan(s, null, showcase[1]))
+  ) {
+    design = { id: null, fit: fromPlan(s, null, showcase[1]) }
+    planAttack('trial')
+  } else if (workshopActive) openYard(workshopEntry(s))
+  else {
+    if (location.hash === '#breach' && encounter(s) && !availableSalvage(s, s.here)) {
+      planAttack()
+    }
+    if (location.hash === '#shipyard') openYard()
+    if (location.hash === '#build') open('foundry')
+    if (location.hash === '#asteria') openYard({ id: null, fit: fromPlan(s, null, asteria) })
+  }
+  return {
+    show,
+    key,
+    get active() {
+      return !sol.hidden
+    },
+  }
+}

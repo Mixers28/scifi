@@ -1,0 +1,337 @@
+{
+  "version": 1,
+  "day": 451,
+  "here": "jupiter",
+  "alloy": 724,
+  "cores": 17,
+  "hull": 4,
+  "escort": 0,
+  "owned": [
+    0,
+    4
+  ],
+  "tech": [
+    "ion",
+    "coil",
+    "fab",
+    "screen",
+    "fusion"
+  ],
+  "cleared": [
+    "earth",
+    "l1",
+    "mars",
+    "venus",
+    "vesta",
+    "ceres",
+    "jupiter"
+  ],
+  "visited": [
+    "earth",
+    "l1",
+    "luna",
+    "bennu",
+    "mars",
+    "venus",
+    "mercury",
+    "phobos",
+    "vesta",
+    "psyche",
+    "ceres",
+    "jupiter"
+  ],
+  "wreck": {},
+  "mined": {
+    "luna": 1,
+    "bennu": 1,
+    "mercury": 1,
+    "phobos": 1,
+    "psyche": 1
+  },
+  "bases": [
+    "luna",
+    "mercury"
+  ],
+  "raiders": [
+    {
+      "id": "mercury",
+      "eta": 562,
+      "grade": 3
+    }
+  ],
+  "battles": 5,
+  "patrols": 0,
+  "drops": 32,
+  "log": [
+    {
+      "day": 451,
+      "text": "Pioneer IV refitted in Jupiter orbit. 62 alloy and 2 cores spent."
+    },
+    {
+      "day": 449,
+      "text": "Recovered 55 alloy and 8 alien cores at Jupiter."
+    },
+    {
+      "day": 447,
+      "text": "The cruiser’s capacitors can feed a second railgun. Its emitter offers another option, a particle lance."
+    },
+    {
+      "day": 447,
+      "text": "Storm front complete. Repairs took 1 day."
+    },
+    {
+      "day": 447,
+      "text": "Attack detected at Mercury. Intercept by 26 Oct 2033 or fund the defense grid."
+    },
+    {
+      "day": 446,
+      "text": "Arrived at Jupiter from Ceres after 39 days. Outposts delivered 70 alloy."
+    },
+    {
+      "day": 407,
+      "text": "Research complete. Fusion drive installed on the fleet."
+    },
+    {
+      "day": 393,
+      "text": "Recovered 44 alloy and 7 alien cores at Ceres."
+    },
+    {
+      "day": 391,
+      "text": "The depot holds a compact fusion chamber. Reverse-engineering its magnetic bottle puts Jupiter within reach."
+    },
+    {
+      "day": 391,
+      "text": "The blockade complete. Repairs took 1 day."
+    },
+    {
+      "day": 390,
+      "text": "Arrived at Ceres from Psyche after 53 days. Outposts delivered 98 alloy."
+    },
+    {
+      "day": 337,
+      "text": "Mining drones refined 70 alloy at Psyche."
+    },
+    {
+      "day": 332,
+      "text": "Arrived at Psyche from Vesta after 54 days. Outposts delivered 112 alloy."
+    },
+    {
+      "day": 278,
+      "text": "Recovered 20 alloy and 3 alien cores at Vesta."
+    },
+    {
+      "day": 278,
+      "text": "The drill was cutting through basalt in search of nickel deposits. A vein leads into the crater wall."
+    },
+    {
+      "day": 276,
+      "text": "Arrived at Vesta from Phobos after 50 days. Outposts delivered 98 alloy."
+    },
+    {
+      "day": 226,
+      "text": "Research complete. Plasma screen installed on the fleet."
+    },
+    {
+      "day": 216,
+      "text": "Research complete. Drone foundry installed on the fleet."
+    },
+    {
+      "day": 207,
+      "text": "Mining drones refined 61 alloy at Phobos."
+    },
+    {
+      "day": 202,
+      "text": "Arrived at Phobos from Mercury after 36 days. Outposts delivered 50 alloy."
+    },
+    {
+      "day": 166,
+      "text": "Commissioned an automated mine at Mercury."
+    },
+    {
+      "day": 160,
+      "text": "Mining drones refined 64 alloy at Mercury."
+    },
+    {
+      "day": 155,
+      "text": "Arrived at Mercury from Venus after 18 days. Outposts delivered 15 alloy."
+    },
+    {
+      "day": 137,
+      "text": "Pioneer III refitted in Venus orbit. 28 alloy and 0 cores spent."
+    },
+    {
+      "day": 135,
+      "text": "Recovered 34 alloy and 4 alien cores at Venus."
+    },
+    {
+      "day": 133,
+      "text": "Aerostats are back on station. Their radar can see every ship crossing the cloud tops."
+    },
+    {
+      "day": 133,
+      "text": "Cloud hunters complete. Repairs took 1 day."
+    },
+    {
+      "day": 132,
+      "text": "Arrived at Venus from Mars after 41 days. Outposts delivered 25 alloy."
+    },
+    {
+      "day": 91,
+      "text": "Pioneer II refitted in Mars orbit. 25 alloy and 0 cores spent."
+    },
+    {
+      "day": 89,
+      "text": "Local defenses at Luna destroyed the incoming raiders."
+    },
+    {
+      "day": 89,
+      "text": "Recovered 37 alloy and 5 alien cores at Mars."
+    },
+    {
+      "day": 87,
+      "text": "The Martian yard has our Phalanx plans. Decrypted telemetry marks a staging post at Ceres."
+    },
+    {
+      "day": 87,
+      "text": "Break the siege complete. Repairs took 1 day."
+    },
+    {
+      "day": 87,
+      "text": "Attack detected at Luna. Intercept by 06 Oct 2032 or fund the defense grid."
+    },
+    {
+      "day": 86,
+      "text": "Arrived at Mars from Bennu after 16 days. Outposts delivered 10 alloy."
+    },
+    {
+      "day": 70,
+      "text": "Research complete. Railgun installed on the fleet."
+    },
+    {
+      "day": 64,
+      "text": "Research complete. Ion drive installed on the fleet."
+    },
+    {
+      "day": 55,
+      "text": "Mining drones refined 64 alloy at Bennu."
+    },
+    {
+      "day": 50,
+      "text": "Arrived at Bennu from Luna after 19 days. Outposts delivered 15 alloy."
+    },
+    {
+      "day": 31,
+      "text": "Commissioned an automated mine at Luna."
+    },
+    {
+      "day": 25,
+      "text": "Mining drones refined 61 alloy at Luna."
+    },
+    {
+      "day": 20,
+      "text": "Arrived at Luna from L1 Array after 2 days."
+    },
+    {
+      "day": 18,
+      "text": "Recovered 12 alloy and 2 alien cores at L1 Array."
+    },
+    {
+      "day": 18,
+      "text": "The recovered recording contains a handshake between two alien ships. A second force is already at Mars."
+    },
+    {
+      "day": 16,
+      "text": "Arrived at L1 Array from Earth after 4 days. Outposts delivered 2 alloy."
+    },
+    {
+      "day": 12,
+      "text": "Pioneer I built in Earth orbit. 30 alloy and 0 cores spent."
+    },
+    {
+      "day": 4,
+      "text": "Recovered 24 alloy and 3 alien cores at Earth."
+    },
+    {
+      "day": 2,
+      "text": "The launch sites survived. Inside the wrecks, engineers found a material that carries current without heat."
+    },
+    {
+      "day": 2,
+      "text": "Defend Earth complete. Repairs took 2 days."
+    },
+    {
+      "day": 0,
+      "text": "An unknown fleet broke lunar radar contact. Earth has one modular carrier ready for launch."
+    }
+  ],
+  "yard": {
+    "ships": {
+      "4": {
+        "frame": 0,
+        "name": "Pioneer IV",
+        "paint": 1,
+        "grid": "Pea0PkoWR-iZS4h5S4mWS53WSB12SHT2UQnZUWvbUXOaUdRYWtC1Wyw5Wz0XWzM1WzWXWzw4X3jXZPL1ZPr1",
+        "gun": "spinal",
+        "engine": "vector",
+        "bay": "hive",
+        "power": "core",
+        "extra": "veil"
+      }
+    },
+    "made": {
+      "drill": 1,
+      "bastion": 1,
+      "radiator": 1,
+      "double": 1,
+      "armor": 1,
+      "ring": 1,
+      "veil": 1
+    },
+    "plans": [
+      {
+        "frame": 0,
+        "name": "Pioneer I",
+        "paint": 1,
+        "grid": "PeYWS4mWUQnZUWo5UXOaUdQ2WzM1",
+        "gun": "battery",
+        "engine": "vector",
+        "bay": "drill",
+        "power": "solar",
+        "extra": "bare"
+      },
+      {
+        "frame": 0,
+        "name": "Pioneer II",
+        "paint": 1,
+        "grid": "PeYWR-iZS4g5S4mWS53WSB12UQnZUWvbUXOaUdQ2WzM1",
+        "gun": "bastion",
+        "engine": "vector",
+        "bay": "hive",
+        "power": "solar",
+        "extra": "radiator"
+      },
+      {
+        "frame": 0,
+        "name": "Pioneer III",
+        "paint": 1,
+        "grid": "Pea0PkoWR-iZS4h5S4mWS53WSB12UQnZUWvbUXOaUdQ2WtC1WzM1",
+        "gun": "spinal",
+        "engine": "vector",
+        "bay": "hive",
+        "power": "double",
+        "extra": "radiator"
+      },
+      {
+        "frame": 0,
+        "name": "Pioneer IV",
+        "paint": 1,
+        "grid": "Pea0PkoWR-iZS4h5S4mWS53WSB12SHT2UQnZUWvbUXOaUdRYWtC1Wyw5Wz0XWzM1WzWXWzw4X3jXZPL1ZPr1",
+        "gun": "spinal",
+        "engine": "vector",
+        "bay": "hive",
+        "power": "core",
+        "extra": "veil"
+      }
+    ]
+  }
+}

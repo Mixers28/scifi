@@ -1,0 +1,1421 @@
+/* Solar command. The only framed surface on the bridge is the chart itself. */
+.sol {
+  --pad: clamp(32px, 4.2vw, 106px);
+  --headerH: clamp(60px, 8.9dvh, 100px);
+  --toolsH: clamp(50px, 7.6dvh, 83px);
+  --deckH: clamp(209px, min(31.3dvh, 19vw), 355px);
+  --gutter: clamp(21px, 4.3dvh, 70px);
+  --txt: clamp(14px, 1.14vw, 22px);
+  --caption: clamp(11px, 0.94vw, 18px);
+  --cyan: #7adeff;
+  --pearl: #deebfc;
+  --good: #7debbb;
+  --bad: #ff7268;
+  --lilac: #c19bff;
+  --gold: #ffc674;
+  --frame: rgba(150, 185, 221, 0.24);
+  font-size: var(--txt);
+}
+#sol,
+#strategy,
+#chart,
+#orbits,
+#bodies,
+#transfer,
+#sortie {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+#sol {
+  background: #01060e;
+}
+#strategy {
+  isolation: isolate;
+  background-position: 50% 50%;
+  background-size: cover;
+}
+#strategy:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    linear-gradient(to bottom, #02060dce, #03071036 calc(var(--headerH) + var(--toolsH)), transparent 28%),
+    linear-gradient(
+      to top,
+      #01050bef 0%,
+      #030811e0 calc(var(--deckH) * 0.58 + var(--gutter)),
+      #030811b3 calc(var(--deckH) + var(--gutter)),
+      transparent calc(var(--deckH) + var(--gutter) + 10%)
+    );
+}
+.sol .danger,
+.sol .danger svg {
+  color: var(--bad);
+}
+.sol .violet {
+  color: var(--lilac);
+}
+.sol .good {
+  color: var(--good);
+}
+.sol .gold {
+  color: var(--gold);
+}
+.sol .muted {
+  color: #8798ad;
+}
+.sol .accent {
+  color: var(--accent);
+}
+.sol button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.57em;
+}
+.sol button:focus-visible {
+  outline-offset: 1px;
+}
+.sol button[disabled] {
+  opacity: 0.5;
+}
+#solHead,
+#chartBar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 4;
+  padding: 0 var(--pad);
+}
+#solHead {
+  border-bottom: 1px solid #9db8d02d;
+  height: var(--headerH);
+  background: #04091183;
+}
+#solHead .wordmark {
+  font-size: clamp(14px, 1.27vw, 26px);
+  gap: 0.68em;
+  letter-spacing: 0.065em;
+}
+#solHead .wordmark > svg {
+  width: 2.32em;
+}
+.solTabs,
+.solTools,
+#resources,
+#mapKeys,
+#campaignAlerts,
+.missionActions,
+.nearList,
+.amounts,
+.amounts > span,
+.eta {
+  display: flex;
+  align-items: center;
+}
+.solTabs {
+  gap: clamp(16px, 2.1vw, 58px);
+  height: 100%;
+}
+.solTabs button,
+.solTools button,
+#chartBar button,
+.solAlt,
+.missionLink,
+.raidLink,
+.sol .skirmishLink,
+.sectionLabel,
+.eta {
+  color: #bccad9;
+  font: 650 var(--caption) / 1 var(--display);
+  letter-spacing: 0.105em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.solTabs button {
+  position: relative;
+  height: 100%;
+  gap: 0.61em;
+  color: #d4dfeb;
+}
+.solTabs button span,
+.solTools button span,
+#mapKeys button span,
+.solAlt span {
+  padding-top: 0.18em;
+}
+.solTabs button:after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 2px;
+  left: 0;
+  background: currentColor;
+  opacity: 0;
+}
+.solTabs button.hasNotice {
+  padding-right: 10px;
+  margin-right: -10px;
+}
+.solTabs button.hasNotice:before {
+  content: '';
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  right: 0;
+  top: 26%;
+  box-shadow: 0 0 8px #f86e12;
+}
+.solTabs button.active,
+.sol .solTabs button:hover,
+.sol .solTools button:hover,
+.sol #chartBar button:hover,
+.sol #chartBar button:hover svg,
+.sol .sectionLabel:hover,
+.solAlt:hover,
+.sol .solIcon:hover,
+.sol button.eta:hover,
+.eta button:hover {
+  color: var(--accent);
+}
+.solTabs button.active:after {
+  opacity: 1;
+  box-shadow: 0 -1px 14px #ff731960;
+}
+.solTools {
+  gap: 0.15vw;
+  margin-right: -0.73vw;
+}
+.solTools > i,
+#chartBar i {
+  height: 1.55em;
+  width: 1px;
+  background: var(--frame);
+  margin: 0 0.69vw;
+}
+.solIcon {
+  height: clamp(36px, 3vw, 60px);
+  min-width: clamp(36px, 3vw, 60px);
+  color: var(--pearl);
+}
+.solIcon svg,
+.solTabs svg,
+.solTools svg,
+#chartBar svg {
+  width: clamp(17px, 1.5vw, 27px);
+  height: auto;
+}
+.solTools .skirmishLink {
+  margin-right: 0.5vw;
+  min-height: 40px;
+  color: #cdd9e7;
+}
+#chartBar {
+  height: var(--toolsH);
+  pointer-events: none;
+}
+#chartBar button {
+  pointer-events: all;
+  color: #bfccdb;
+  font-size: clamp(11px, 0.915vw, 18px);
+  height: 36px;
+}
+#resources {
+  gap: clamp(10px, 1.5vw, 32px);
+}
+#resources svg {
+  width: clamp(15px, 1.42vw, 28px);
+  color: #c6d6e5;
+}
+#resources .cores svg {
+  color: var(--lilac);
+}
+#resources button strong {
+  font: 500 1.22em/1.1 var(--mono);
+  letter-spacing: 0.035em;
+  color: #f4f8fc;
+}
+#resources button:first-child strong {
+  font-size: 1.1em;
+  color: inherit;
+  letter-spacing: 0.055em;
+}
+#resources button span {
+  padding-top: 0.18em;
+  color: #a6bace;
+}
+#resources i {
+  margin: 0 0.1vw;
+  height: 1.16em;
+}
+#mapKeys {
+  margin-right: -0.72vw;
+  gap: 0.1vw;
+}
+#mapKeys .chartList {
+  margin-right: 0.4vw;
+}
+#mapKeys svg {
+  width: clamp(16px, 1.32vw, 24px);
+}
+#campaignAlerts {
+  position: absolute;
+  top: calc(var(--toolsH) + var(--headerH) - 0.18em);
+  left: var(--pad);
+  right: var(--pad);
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 4;
+}
+#campaignAlerts button {
+  pointer-events: all;
+  font-size: clamp(10px, 0.87vw, 17px);
+  gap: 0.55em;
+  height: 2.4em;
+  background: linear-gradient(90deg, #030710d9, #03071055);
+  color: #ffd2af;
+  text-shadow: 0 2px 6px black;
+}
+#campaignAlerts button svg {
+  color: var(--accent);
+}
+#campaignAlerts .raidLink,
+#campaignAlerts .raidLink svg {
+  color: var(--bad);
+}
+#campaignAlerts button:hover {
+  color: white;
+}
+#chart {
+  touch-action: none;
+  cursor: grab;
+}
+#chart.dragging,
+#chart.dragging * {
+  cursor: grabbing;
+}
+#orbits,
+#transfer {
+  pointer-events: none;
+}
+#transfer {
+  z-index: 4;
+}
+#bodies {
+  overflow: visible;
+}
+#chart.inTransit {
+  pointer-events: none;
+}
+#strategy .bodyMark {
+  position: absolute;
+  display: block;
+  width: max(42px, var(--d));
+  height: max(40px, var(--d));
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  font: 640 clamp(10px, 0.87vw, 17px) / 1 var(--display);
+  letter-spacing: 0.105em;
+  text-transform: uppercase;
+  color: #ced9e6;
+  transition:
+    opacity 0.2s,
+    color 0.2s;
+}
+#strategy .bodyMark * {
+  pointer-events: none;
+}
+#strategy .primaryBody {
+  font-size: clamp(11px, 1.04vw, 21px);
+  font-weight: 680;
+  letter-spacing: 0.116em;
+  color: #f6fafc;
+}
+.bodyMark img,
+.bodyMark > .ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--d) * 1.09);
+  height: auto;
+  transform: translate(-50%, -50%);
+  transition: filter 0.25s;
+}
+.bodyMark.ringed img {
+  width: calc(var(--d) * 2.38);
+}
+.bodyMark > .ring {
+  border: 1px solid #a6efff70;
+  border-radius: 100%;
+  width: calc(var(--d) + var(--gap) * 1.65);
+  height: calc(var(--d) + var(--gap) * 1.65);
+  opacity: 0;
+}
+.bodyMark:not(.selected):hover .ring,
+.bodyMark:focus-visible .ring {
+  opacity: 1;
+}
+.bodyMark .markLabel {
+  position: absolute;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5em;
+  left: 50%;
+  top: calc(50% + var(--d) * 0.5 + var(--gap));
+  transform: translateX(-50%);
+  font-style: normal;
+  white-space: nowrap;
+  text-shadow:
+    0 2px 3px #010812,
+    0 1px 12px #010812,
+    0 3px 4px #010812;
+}
+.bodyMark .markLabel > span:empty {
+  display: none;
+}
+.bodyMark .markLabel svg {
+  width: 1.1em;
+  height: auto;
+  filter: drop-shadow(0 1px 2px #030910);
+}
+.bodyMark:hover img {
+  filter: brightness(1.18);
+}
+#strategy .bodyMark.selected,
+#strategy .bodyMark:hover {
+  color: var(--accent);
+  z-index: 3;
+}
+#strategy .bodyMark.selected {
+  font-size: clamp(12px, 1.19vw, 22px);
+  font-weight: 760;
+}
+#strategy .bodyMark.selected .markLabel {
+  margin-top: 0.65em;
+}
+.bodyMark.selected > .ring {
+  opacity: 1;
+  border: 1px solid #ffab5ec4;
+  box-shadow:
+    0 0 15px #fd863130,
+    inset 0 0 12px #fd86311c;
+}
+.bodyMark.selected > .ring:before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  padding: 2px;
+  background: conic-gradient(
+    from 25deg,
+    var(--accent) 0deg 38deg,
+    transparent 38deg 90deg,
+    var(--accent) 90deg 128deg,
+    transparent 128deg 180deg,
+    var(--accent) 180deg 218deg,
+    transparent 218deg 270deg,
+    var(--accent) 270deg 308deg,
+    transparent 308deg 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  animation: scan 60s linear infinite;
+}
+.bodyMark.selected img {
+  filter: drop-shadow(0 0 12px #67b4ff55);
+}
+.bodyMark .fleetFlag {
+  position: absolute;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  top: calc(50% - var(--d) * 0.5 - var(--gap) * 0.75);
+  left: 50%;
+  transform: translate(-50%, -80%);
+  background: var(--accent);
+  width: 2em;
+  height: 2.23em;
+  color: #100a05;
+  clip-path: polygon(0 0, 100% 0, 100% 73%, 50% 100%, 0 73%);
+  padding-bottom: 0.47em;
+}
+.bodyMark .fleetFlag svg {
+  width: 1.24em;
+  height: 1.24em;
+  stroke-width: 2;
+}
+.bodyMark.here .fleetFlag {
+  display: flex;
+}
+.bodyMark.dimLabel .markLabel,
+.bodyMark.compact:not(.primaryBody) .markLabel {
+  display: none;
+}
+@keyframes scan {
+  to {
+    transform: rotate(360deg);
+  }
+}
+#commandDeck {
+  position: absolute;
+  bottom: var(--gutter);
+  left: var(--pad);
+  right: var(--pad);
+  height: var(--deckH);
+  display: grid;
+  grid-template-columns: 42.5% 21% 30%;
+  justify-content: space-between;
+  align-items: end;
+  z-index: 3;
+}
+#briefing {
+  min-width: 0;
+}
+.missionTag {
+  font-size: var(--caption);
+  letter-spacing: 0.16em;
+  gap: 0.8em;
+  white-space: nowrap;
+}
+.missionTag span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  letter-spacing: 0.08em;
+  color: #c8d6e6;
+  font-family: var(--mono);
+  font-weight: 500;
+}
+.missionTag span:before {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  background: #8198ae;
+  margin-right: 0.26em;
+}
+.missionTag b {
+  color: #99acbd;
+}
+#briefing h1 {
+  font-size: clamp(37px, min(4.05vw, 7.4dvh), 86px);
+  font-weight: 740;
+  margin: 0.2em 0 0.11em;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+}
+#briefing h1.long {
+  font-size: clamp(29px, min(3.43vw, 6.45dvh), 71px);
+}
+#briefing p {
+  color: #becdde;
+  line-height: 1.47;
+  max-width: 34em;
+  min-height: 2.94em;
+  font-size: var(--txt);
+  text-wrap: pretty;
+}
+.missionActions {
+  gap: 1.2em;
+  margin-top: clamp(15px, 2.55dvh, 36px);
+}
+.sol .solLaunch {
+  font-size: clamp(14px, 1.26vw, 25px);
+  height: clamp(47px, min(4.34vw, 7.55dvh), 87px);
+  min-width: clamp(220px, 20.5vw, 480px);
+  width: max-content;
+  padding: 0.08em 1.41em 0;
+  justify-content: space-between;
+  gap: 1.6em;
+}
+.solLaunch svg {
+  width: 1.37em;
+  height: auto;
+}
+.sol .solAlt {
+  min-height: 42px;
+}
+#neighborhood {
+  padding-bottom: 0.12em;
+}
+.sectionLabel {
+  font: 690 var(--caption) / 1.2 var(--display);
+  color: #a7bacd;
+  letter-spacing: 0.16em;
+}
+.sol button.sectionLabel {
+  justify-content: space-between;
+  width: 100%;
+  padding-bottom: 0.91em;
+}
+.nearList {
+  flex-direction: column;
+}
+.sol .nearList button {
+  width: 100%;
+  border-top: 1px solid var(--frame);
+  justify-content: flex-start;
+  gap: 0.8em;
+  height: clamp(34px, min(3.18vw, 5.55dvh), 68px);
+  position: relative;
+  font: 640 1em var(--display);
+  letter-spacing: 0.015em;
+  color: #f1f5f9;
+}
+.nearList button strong {
+  padding-top: 0.12em;
+  font-weight: 620;
+}
+.nearList i {
+  height: 0.46em;
+  width: 0.46em;
+  transform: rotate(45deg);
+  border: 1px solid #8296ac;
+  margin: 0 0.05em 0 0.16em;
+}
+.nearList button > span {
+  margin-left: auto;
+  display: inline-flex;
+  gap: 0.47em;
+  align-items: center;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.81em;
+}
+.nearList button > span svg {
+  width: 1.34em;
+  height: auto;
+}
+.nearList button.active i {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.sol .nearList button.active,
+.sol .nearList button:hover {
+  color: var(--accent);
+}
+#flagship {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0;
+  position: relative;
+  height: 100%;
+  width: 100%;
+  min-width: 0;
+}
+#flagship img {
+  position: absolute;
+  bottom: 12%;
+  width: 95%;
+  height: 92%;
+  object-fit: contain;
+  filter: drop-shadow(6px 6px 12px #020508aa);
+  transition:
+    filter 0.3s,
+    transform 0.3s;
+}
+#flagName {
+  display: flex;
+  align-items: center;
+  gap: 0.66em;
+  justify-content: center;
+  white-space: nowrap;
+  font: 700 1.05em var(--display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding-bottom: 0.45em;
+}
+#flagName .sectionLabel {
+  display: inline-flex;
+  gap: 0.63em;
+  align-items: center;
+  color: #8da6c0;
+  font-size: 0.76em;
+  letter-spacing: 0.11em;
+}
+#flagship:hover img {
+  transform: translateY(-3%);
+  filter: brightness(1.12);
+}
+#flagship:hover #flagName {
+  color: var(--accent);
+}
+#flightInfo {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  bottom: calc(var(--gutter) + 1.45em);
+  left: 50%;
+  transform: translateX(-50%);
+  width: clamp(320px, 37vw, 700px);
+  max-width: 88vw;
+}
+#flightInfo h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font: 720 min(2.94vw, 5.2dvh) var(--display);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  text-transform: uppercase;
+  margin-top: 0.36em;
+}
+#flightInfo h2 svg {
+  color: var(--accent);
+  width: 0.84em;
+}
+#flightInfo .progress {
+  height: 4px;
+  background: var(--frame);
+  margin: 0.7em 0 1.3em;
+}
+#flightInfo .progress i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+}
+.eta {
+  justify-content: space-between;
+  font-family: var(--mono);
+}
+.eta button {
+  padding: 0.35em;
+  color: white;
+}
+#strategy.transferring #commandDeck,
+#strategy.transferring #campaignAlerts,
+#strategy.transferring .fleetFlag {
+  visibility: hidden;
+}
+#strategy.transferring #solHead,
+#strategy.transferring #chartBar {
+  opacity: 0.55;
+}
+#solToast,
+#saveWarning {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.8em 1.4em;
+  background: #0b1523f7;
+  box-shadow: 0 6px 25px #000b;
+  border: 1px solid #7295b9ab;
+  color: var(--pearl);
+  font: 600 0.99em var(--display);
+  z-index: 8;
+  pointer-events: none;
+  max-width: 90vw;
+  text-align: center;
+}
+#solToast {
+  top: calc(var(--headerH) + 0.62em);
+  animation: toastIn 0.16s ease-out;
+}
+@keyframes toastIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+#saveWarning {
+  bottom: 0;
+  padding: 4px;
+  background: #040910;
+  color: #ffb373;
+  font-size: 11px;
+  width: max-content;
+}
+#toSol {
+  gap: 0.45em;
+}
+#toSol span {
+  color: var(--accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sol * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media (max-width: 1080px), (max-height: 640px) {
+  .sol {
+    --pad: 3.35vw;
+    --caption: 11px;
+    --gutter: 3dvh;
+    --txt: 13px;
+    --headerH: 56px;
+    --toolsH: 47px;
+    --deckH: 197px;
+  }
+  #solHead .wordmark {
+    font-size: 13px;
+  }
+  .solTabs {
+    gap: 1.75vw;
+  }
+  .solTools button {
+    min-width: 32px;
+  }
+  .solLaunch svg {
+    width: 1.28em;
+  }
+  #briefing h1 {
+    font-size: min(4vw, 7.45dvh);
+  }
+  .sol .solLaunch {
+    min-width: 186px;
+    font-size: 13px;
+    height: 44px;
+    gap: 1.02em;
+    padding-inline: 1.1em;
+  }
+  .missionActions {
+    gap: 1em;
+  }
+}
+@media (max-width: 930px) {
+  .solTools .skirmishLink span,
+  .solTools > i {
+    display: none;
+  }
+  .solTools .skirmishLink {
+    margin: 0;
+  }
+  .solTabs {
+    gap: 1.5vw;
+  }
+  .solTabs button,
+  .solTools button {
+    gap: 0.4em;
+    letter-spacing: 0.07em;
+  }
+  #flagName .sectionLabel {
+    display: none;
+  }
+  #flagship img {
+    width: 100%;
+    height: auto;
+    max-height: calc(100% - 24px);
+    bottom: 15%;
+  }
+  #solHead .wordmark {
+    font-size: clamp(11px, 1.52vw, 14px);
+  }
+  .missionActions {
+    gap: 0.82em;
+  }
+  .sol .solAlt {
+    letter-spacing: 0.065em;
+    gap: 0.45em;
+    font-size: 10px;
+  }
+  .sol .solLaunch {
+    min-width: 170px;
+    font-size: 12px;
+  }
+  #mapKeys .chartList {
+    font-size: 10px;
+  }
+  #briefing h1.long {
+    font-size: 3.3vw;
+  }
+  #commandDeck {
+    grid-template-columns: 45% 21% 28%;
+  }
+  #neighborhood .sectionLabel {
+    letter-spacing: 0.09em;
+  }
+  .nearList button > span {
+    font-size: 10px;
+  }
+  .sol .nearList button {
+    font-size: 12px;
+  }
+}
+@media (min-width: 681px) and (max-width: 815px) {
+  .solTabs svg,
+  .solTools [data-cmd='help'],
+  #resources button span {
+    display: none;
+  }
+  .solTabs {
+    gap: 2.4vw;
+  }
+  .sol {
+    --caption: 10.5px;
+    --pad: 3vw;
+  }
+  .missionTag {
+    letter-spacing: 0.1em;
+  }
+  .missionTag .bars:before {
+    width: 14px;
+  }
+  .sol .solLaunch {
+    min-width: 150px;
+    gap: 0.8em;
+  }
+  .nearList button > span span {
+    display: none;
+  }
+  #commandDeck {
+    grid-template-columns: 47% 20% 27%;
+  }
+}
+@media (max-height: 570px) and (orientation: landscape) {
+  .sol {
+    --pad: 3vw;
+    --txt: 12px;
+    --caption: 10px;
+    --deckH: clamp(110px, 32dvh, 160px);
+    --gutter: 3dvh;
+    --headerH: clamp(34px, 10.5dvh, 46px);
+    --toolsH: clamp(28px, 8.75dvh, 40px);
+  }
+  #solHead .wordmark {
+    font-size: 12px;
+  }
+  #solHead .wordmark > svg {
+    width: 2.1em;
+  }
+  .solTools .skirmishLink {
+    min-height: 32px;
+  }
+  .solIcon,
+  #chartBar button {
+    min-width: 30px;
+    height: 29px;
+    font-size: 10px;
+  }
+  #mapKeys .chartList {
+    font-size: 10px;
+  }
+  #solHead svg:not(.wordmark > svg),
+  #chartBar svg {
+    width: 15px;
+  }
+  #commandDeck {
+    grid-template-columns: 47% 20% 29%;
+  }
+  #strategy .bodyMark {
+    font-size: 9px;
+  }
+  #strategy .primaryBody {
+    font-size: 10px;
+  }
+  #strategy .bodyMark.selected {
+    font-size: 11px;
+  }
+  .bodyMark .markLabel {
+    top: calc(50% + var(--d) * 0.5 + 6px);
+  }
+  .bodyMark .fleetFlag {
+    font-size: 9px;
+  }
+  .sol .nearList button {
+    height: clamp(21px, 6.6dvh, 32px);
+    font-size: 11.5px;
+  }
+  .nearList button > span {
+    font-size: 9px;
+  }
+  .sol button.sectionLabel {
+    padding-bottom: 0.42em;
+  }
+  #briefing h1,
+  #briefing h1.long {
+    font-size: min(3.34vw, 6.8dvh);
+    margin: 0.12em 0;
+  }
+  #briefing p {
+    line-height: 1.29;
+    min-height: 0;
+    font-size: clamp(10.5px, 1.37vw, 13.7px);
+    max-width: 40em;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .missionActions {
+    margin-top: 1.7dvh;
+  }
+  .missionActions .solLaunch,
+  .missionActions .solAlt {
+    height: clamp(30px, 8.54dvh, 40px);
+    min-height: 0;
+  }
+  .missionActions .solLaunch {
+    min-width: 160px;
+    font-size: 11.3px;
+  }
+  #flagship img {
+    bottom: 15%;
+    height: 90%;
+  }
+  #flagName {
+    font-size: 11px;
+    padding-bottom: 0;
+  }
+  #flagName .sectionLabel {
+    display: none;
+  }
+  .missionTag {
+    font-size: 9.5px;
+  }
+  #campaignAlerts button {
+    font-size: 9px;
+    height: 2em;
+  }
+  #campaignAlerts svg {
+    width: 14px;
+  }
+  .missionTag.bars:before {
+    height: 9px;
+    width: 16px;
+  }
+  #flightInfo {
+    bottom: var(--gutter);
+  }
+  #flightInfo h2 {
+    font-size: 21px;
+  }
+}
+@media (max-width: 680px) and (orientation: landscape) {
+  #solHead .wordmark {
+    font-size: 11px;
+  }
+  #solHead .wordmark > div,
+  #resources button span,
+  .solTabs svg,
+  #mapKeys i,
+  .solTools [data-cmd='help'],
+  .nearList button > span span,
+  #mapKeys .chartList span {
+    display: none;
+  }
+  .solTabs {
+    gap: 3vw;
+  }
+  .sol .solTabs button {
+    font-size: 10.5px;
+  }
+  #commandDeck {
+    grid-template-columns: 54% 17% 23%;
+  }
+  #flagName {
+    font-size: 10px;
+  }
+  .missionActions .solLaunch {
+    min-width: 140px;
+  }
+  .solTabs button:after {
+    width: 100%;
+    left: 0;
+  }
+  .sectionLabel svg {
+    display: none;
+  }
+  .sol .sectionLabel {
+    font-size: 9px;
+  }
+  .sol .nearList button {
+    font-size: 10px;
+  }
+  .sol .solAlt {
+    font-size: 9.5px;
+  }
+}
+@media (orientation: portrait) and (max-width: 900px),
+  (orientation: landscape) and (min-height: 571px) and (max-width: 680px) {
+  .sol {
+    --headerH: clamp(79px, 11dvh, 110px);
+    --toolsH: clamp(39px, 5.9dvh, 60px);
+    --deckH: clamp(216px, 30dvh, 323px);
+    --gutter: 3dvh;
+    --caption: clamp(10px, 2.7vw, 15px);
+    --pad: 4.7vw;
+    --txt: clamp(13px, 3.54vw, 17px);
+  }
+  #solHead {
+    display: grid;
+    grid-template-columns: 1fr max-content;
+    grid-template-rows: 55% 45%;
+  }
+  #solHead .wordmark {
+    font-size: clamp(11px, 3.08vw, 19px);
+    letter-spacing: 0.06em;
+  }
+  #solHead .wordmark > svg {
+    width: 2.2em;
+  }
+  .solTools {
+    grid-column: 2;
+    grid-row: 1;
+    margin-right: -7px;
+  }
+  .solTools [data-cmd='help'],
+  .solTools [data-cmd='audio'] {
+    display: inline-flex;
+  }
+  .solTools .skirmishLink,
+  .solTools > i {
+    display: none;
+  }
+  .sol .solTabs {
+    grid-row: 2;
+    grid-column: 1 / 3;
+    gap: 0;
+    justify-content: space-between;
+  }
+  .solTabs button {
+    letter-spacing: 0.075em;
+    gap: 1.25vw;
+    font-size: var(--caption);
+  }
+  .solTabs button:after {
+    width: 100%;
+    left: 0;
+  }
+  .solTabs svg {
+    display: block;
+    width: 1.5em;
+  }
+  #chartBar button {
+    font-size: clamp(9px, 2.37vw, 13.5px);
+  }
+  #resources {
+    gap: 2.6vw;
+  }
+  #resources svg {
+    width: 1.5em;
+  }
+  #mapKeys {
+    margin-right: -2.3vw;
+    gap: 0;
+  }
+  #mapKeys .chartList {
+    margin: 0;
+  }
+  #mapKeys button {
+    min-width: clamp(29px, 8.15vw, 45px);
+    height: 35px;
+  }
+  #mapKeys svg {
+    width: clamp(16px, 4.4vw, 24px);
+  }
+  #resources button span,
+  #mapKeys i,
+  #mapKeys .chartList span,
+  #resources > i {
+    display: none;
+  }
+  #resources button span {
+    font-size: 0.94em;
+  }
+  #commandDeck {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr max-content;
+    gap: clamp(11px, 2dvh, 30px);
+  }
+  #briefing h1 {
+    font-size: clamp(28px, 8.15vw, 59px);
+    margin: 0.24em 0 0.11em;
+  }
+  #briefing h1.long {
+    font-size: clamp(20px, 6.4vw, 48px);
+  }
+  #briefing p {
+    font-size: var(--txt);
+    line-height: 1.39;
+    min-height: 0;
+    max-width: 100%;
+    text-wrap: initial;
+  }
+  #flagship {
+    position: absolute;
+    width: 26%;
+    height: 24%;
+    right: 0;
+    top: 3%;
+    z-index: 2;
+  }
+  #flagship img {
+    width: 100%;
+    max-height: 100%;
+    height: 100%;
+    bottom: auto;
+    top: 0;
+  }
+  #flagName {
+    display: none;
+  }
+  #neighborhood {
+    grid-row: 2;
+  }
+  .sol button.sectionLabel {
+    display: none;
+  }
+  .nearList {
+    flex-direction: row;
+    gap: 2.7vw;
+  }
+  .sol .nearList button {
+    height: 4.3dvh;
+    min-height: 31px;
+    max-height: 50px;
+    justify-content: center;
+    gap: 0.5em;
+    white-space: nowrap;
+    font-size: clamp(10px, 3.12vw, 18px);
+  }
+  .nearList button > span {
+    margin: 0;
+    display: inline-flex;
+  }
+  .nearList button > span span,
+  .nearList button > i {
+    display: none;
+  }
+  .sol .nearList button.active {
+    border-color: var(--accent);
+  }
+  .missionActions {
+    gap: 4.2vw;
+    margin-top: clamp(10px, 1.9dvh, 22px);
+  }
+  .missionActions .solLaunch {
+    min-width: 52vw;
+    max-width: 87vw;
+    font-size: clamp(12px, 3.45vw, 18px);
+    height: clamp(42px, 5.85dvh, 68px);
+    gap: 0.9em;
+    padding-inline: 1.35em;
+  }
+  .missionTag {
+    font-size: clamp(9px, 2.6vw, 15px);
+    letter-spacing: 0.12em;
+    gap: 0.7em;
+  }
+  .missionTag.bars:before {
+    width: 1.5em;
+  }
+  .missionTag span {
+    letter-spacing: 0;
+    gap: 0.38em;
+  }
+  .sol .solAlt {
+    font-size: clamp(10px, 2.7vw, 16px);
+  }
+  .solAlt svg {
+    width: 1.6em;
+  }
+  #flightInfo h2 {
+    font-size: clamp(18px, 5.7vw, 36px);
+  }
+  #campaignAlerts button {
+    font-size: clamp(9px, 2.35vw, 15px);
+    letter-spacing: 0.055em;
+  }
+  #campaignAlerts button svg {
+    width: 1.46em;
+  }
+  #solToast {
+    width: max-content;
+    white-space: normal;
+  }
+  #strategy .bodyMark.compact.primaryBody:not(.selected):not(.here) {
+    font-size: 9px;
+  }
+}
+@media (orientation: portrait) and (max-width: 510px) {
+  #strategy .bodyMark.compact:not(.selected):not(.here) .markLabel {
+    display: none;
+  }
+}
+@media (orientation: portrait) and (max-width: 370px), (orientation: portrait) and (max-height: 675px) {
+  .sol {
+    --pad: 4vw;
+    --deckH: 203px;
+    --headerH: 76px;
+    --toolsH: 37px;
+    --gutter: 1.65dvh;
+    --txt: 12px;
+  }
+  .solTools button {
+    min-width: 29px;
+  }
+  .solTabs svg {
+    width: 1.35em;
+  }
+  .missionActions .solLaunch {
+    min-width: 51vw;
+    padding-inline: 1em;
+    font-size: 11.5px;
+  }
+  .sol .nearList button {
+    font-size: 10.5px;
+  }
+  #campaignAlerts button {
+    font-size: 8.5px;
+  }
+  .missionTag {
+    letter-spacing: 0.085em;
+  }
+  #flagship {
+    width: 23%;
+  }
+  #strategy .bodyMark {
+    font-size: 10px;
+  }
+  #strategy .bodyMark.selected {
+    font-size: 11px;
+  }
+}
+@media (orientation: portrait) and (min-width: 790px) and (max-width: 900px) {
+  #resources button span {
+    display: inline;
+  }
+}
+@media (orientation: portrait) and (min-width: 635px) and (max-width: 900px) {
+  #mapKeys .chartList span {
+    display: inline;
+  }
+  #mapKeys .chartList {
+    margin-right: 1em;
+  }
+}
+@media (orientation: portrait) and (min-width: 580px) and (max-width: 900px) {
+  #flagship {
+    height: 36%;
+    top: -6%;
+  }
+  #briefing p {
+    max-width: 79%;
+  }
+}
+@media (max-width: 1080px) {
+  #toSol span {
+    display: none;
+  }
+  #toSol {
+    min-width: 30px;
+  }
+}
+@media (max-width: 560px) {
+  #top nav {
+    gap: 2px;
+  }
+  #top .wordmark {
+    font-size: clamp(10px, 2.8vw, 15px);
+  }
+  #top nav b {
+    display: none;
+  }
+  #top .tool {
+    min-width: 29px;
+  }
+}
+
+@keyframes showBrief {
+  from {
+    opacity: 0.52;
+  }
+  to {
+    opacity: 1;
+  }
+}
+#briefing h1,
+#briefing p {
+  animation: showBrief 0.16s ease-out;
+}
+
+#orrery,
+#orrery canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#orrery {
+  touch-action: none;
+  cursor: grab;
+}
+#orrery:active {
+  cursor: grabbing;
+}
+#orrery canvas {
+  pointer-events: none;
+}
+#mapKeys #orbitToggle {
+  font-weight: 770;
+  letter-spacing: 0.025em;
+}
+#mapKeys #orbitToggle[aria-pressed='true'] {
+  color: var(--accent);
+}
+#mapKeys #orbitToggle span {
+  padding: 0.28em 0.33em 0.15em;
+  border: 1px solid #71869f7a;
+  line-height: 1;
+}
+#mapKeys #orbitToggle[aria-pressed='true'] span {
+  border-color: var(--accent);
+}
+
+/* Keep the resource strip legible against a sunlit planet at short range. */
+#orrery::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    #01050c54 var(--headerH),
+    #030810b3 calc(var(--headerH) + var(--toolsH) * 0.68),
+    transparent calc(var(--headerH) + var(--toolsH) * 1.53)
+  );
+}
+@media (max-width: 395px) {
+  #resources {
+    gap: 1.75vw;
+  }
+  #resources button {
+    gap: 0.31em;
+  }
+  #resources button:first-child svg {
+    display: none;
+  }
+}
+@media (max-width: 355px) {
+  #resources button:first-child strong {
+    letter-spacing: 0;
+  }
+  #mapKeys button {
+    min-width: 28px;
+  }
+}

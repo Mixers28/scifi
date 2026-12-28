@@ -1,0 +1,113 @@
+.ydShield > section:has(.shopLibrary) {
+  width: min(94vw, 56em);
+}
+.ydShield .shopLibrary {
+  width: auto;
+  max-height: none;
+  padding: 0;
+  margin-top: 1.1em;
+  border: none;
+  overflow: visible;
+  background: none;
+  box-shadow: none;
+}
+.shopLibrary header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.2em 0.7em;
+  margin-bottom: 0.7em;
+}
+.shopLibrary header strong {
+  font: 650 1.05em var(--display);
+}
+.shopLibrary small {
+  color: #a9c2d4;
+  font: 500 0.8em var(--mono);
+}
+.shopLibrary > div {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.72em;
+}
+.yardPanel .shopLibrary button {
+  display: grid;
+  width: 100%;
+  gap: 0;
+  align-items: start;
+  border: var(--hair);
+  overflow: hidden;
+  text-align: left;
+  justify-items: stretch;
+  padding: 0;
+  background: #0a1524;
+  transition: border-color 120ms;
+}
+.yardPanel .shopLibrary button:hover,
+.yardPanel .shopLibrary button:focus-visible {
+  color: #ffb67f;
+  border-color: var(--accent);
+  background: #192536;
+}
+.shopLibrary img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  pointer-events: none;
+}
+.yardPanel .shopLibrary button span {
+  display: grid;
+  gap: 0.3em;
+  min-width: 0;
+  padding: 0.6em 0.78em;
+}
+.shopLibrary button strong {
+  font: 650 1.05em var(--display);
+  letter-spacing: 0.02em;
+}
+.shopLibrary small {
+  white-space: normal;
+  letter-spacing: normal;
+  line-height: 1.42;
+  text-transform: none;
+}
+@media (max-width: 760px) {
+  .shopLibrary > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .yardPanel .shopLibrary button span {
+    padding: 0.55em;
+  }
+}
+@media (max-width: 380px) {
+  .ydShield > section:has(.shopLibrary) {
+    padding: 1em;
+  }
+  .shopLibrary button small {
+    font-size: 0.76em;
+  }
+}
+.yardPanel .shopLibrary em {
+  color: #ffa769;
+  font: 600 0.73em var(--display);
+  font-style: normal;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.yardPanel .shopLibrary button:focus-visible {
+  outline: 2px solid #ffbf7a;
+  outline-offset: 2px;
+}
+#solPanel .menuList button[data-cmd='switchProfile'] {
+  color: #84dbf6;
+  border-color: #347489;
+}
+@media (max-width: 736px) {
+  #solPanel .menuList button[data-cmd='switchProfile'] span {
+    white-space: normal;
+    line-height: 1.2;
+    text-align: left;
+  }
+}

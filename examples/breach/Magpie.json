@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "day": 4,
+  "here": "earth",
+  "alloy": 24,
+  "cores": 3,
+  "hull": 0,
+  "escort": null,
+  "owned": [
+    0
+  ],
+  "tech": [],
+  "cleared": [
+    "earth"
+  ],
+  "visited": [
+    "earth"
+  ],
+  "wreck": {},
+  "mined": {},
+  "bases": [],
+  "raiders": [],
+  "battles": 1,
+  "patrols": 0,
+  "drops": 3,
+  "log": [
+    {
+      "day": 4,
+      "text": "Stored intact modules · Torch cluster, Strike deck."
+    },
+    {
+      "day": 4,
+      "text": "Recovered 14 alloy and 3 alien cores at Earth."
+    },
+    {
+      "day": 2,
+      "text": "The launch sites survived. Inside the wrecks, engineers found a material that carries current without heat."
+    },
+    {
+      "day": 2,
+      "text": "Defend Earth complete. Repairs took 2 days."
+    },
+    {
+      "day": 0,
+      "text": "An unknown fleet broke lunar radar contact. Earth has one modular carrier ready for launch."
+    }
+  ],
+  "yard": {
+    "ships": {},
+    "made": {
+      "boost": 1,
+      "strike": 1
+    },
+    "plans": [
+      {
+        "frame": 0,
+        "name": "Magpie",
+        "paint": 3,
+        "grid": "PeYWS4-0UWw5UXGaWzUXWze4ZPbX",
+        "gun": "battery",
+        "engine": "boost",
+        "bay": "strike",
+        "power": "solar",
+        "extra": "bare"
+      }
+    ]
+  }
+}

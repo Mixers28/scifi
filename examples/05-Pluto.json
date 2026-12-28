@@ -1,0 +1,401 @@
+{
+  "version": 1,
+  "day": 749,
+  "here": "pluto",
+  "alloy": 1402,
+  "cores": 44,
+  "hull": 1,
+  "escort": 0,
+  "owned": [
+    0,
+    1
+  ],
+  "tech": [
+    "ion",
+    "coil",
+    "fab",
+    "screen",
+    "fusion",
+    "twin",
+    "fold",
+    "sink"
+  ],
+  "cleared": [
+    "earth",
+    "l1",
+    "mars",
+    "venus",
+    "vesta",
+    "ceres",
+    "jupiter",
+    "io",
+    "europa",
+    "saturn",
+    "uranus",
+    "miranda",
+    "neptune"
+  ],
+  "visited": [
+    "earth",
+    "l1",
+    "luna",
+    "bennu",
+    "mars",
+    "venus",
+    "mercury",
+    "phobos",
+    "vesta",
+    "psyche",
+    "ceres",
+    "jupiter",
+    "io",
+    "europa",
+    "saturn",
+    "titan",
+    "uranus",
+    "miranda",
+    "neptune",
+    "triton",
+    "pluto"
+  ],
+  "wreck": {},
+  "mined": {
+    "luna": 1,
+    "bennu": 1,
+    "mercury": 1,
+    "phobos": 1,
+    "psyche": 1,
+    "titan": 1,
+    "triton": 1
+  },
+  "bases": [
+    "luna",
+    "mercury"
+  ],
+  "raiders": [],
+  "battles": 9,
+  "patrols": 0,
+  "drops": 72,
+  "log": [
+    {
+      "day": 749,
+      "text": "Arrived at Pluto from Triton after 79 days. Outposts delivered 168 alloy."
+    },
+    {
+      "day": 670,
+      "text": "Mining drones refined 58 alloy at Triton."
+    },
+    {
+      "day": 665,
+      "text": "Arrived at Triton from Neptune after 2 days. Outposts delivered 14 alloy."
+    },
+    {
+      "day": 663,
+      "text": "Recovered 95 alloy and 11 alien cores at Neptune."
+    },
+    {
+      "day": 661,
+      "text": "The transmission ended mid-pulse. From Neptune to Earth, the navigation bands belong to humanity again."
+    },
+    {
+      "day": 661,
+      "text": "Last signal complete. Repairs took 3 days."
+    },
+    {
+      "day": 658,
+      "text": "Arrived at Neptune from Miranda after 46 days. Outposts delivered 41 alloy."
+    },
+    {
+      "day": 652,
+      "text": "Luna is blockaded. Liberate the site to restore alloy production."
+    },
+    {
+      "day": 612,
+      "text": "Recovered 20 alloy and 4 alien cores at Miranda."
+    },
+    {
+      "day": 612,
+      "text": "The courier held a reserve of alien cores. The cliff face is safe for extraction."
+    },
+    {
+      "day": 610,
+      "text": "Arrived at Miranda from Uranus after 2 days. Outposts delivered 6 alloy."
+    },
+    {
+      "day": 608,
+      "text": "Recovered 70 alloy and 8 alien cores at Uranus."
+    },
+    {
+      "day": 606,
+      "text": "The final signal came from Neptune. A command vessel is summoning reinforcements from beyond the Sun."
+    },
+    {
+      "day": 606,
+      "text": "Silent relay complete. Repairs took 1 day."
+    },
+    {
+      "day": 605,
+      "text": "Arrived at Uranus from Titan after 37 days. Outposts delivered 33 alloy."
+    },
+    {
+      "day": 568,
+      "text": "Mining drones refined 55 alloy at Titan."
+    },
+    {
+      "day": 563,
+      "text": "Arrived at Titan from Saturn after 2 days."
+    },
+    {
+      "day": 561,
+      "text": "Research complete. Heat sinks installed on the fleet."
+    },
+    {
+      "day": 561,
+      "text": "Mercury is blockaded. Liberate the site to restore alloy production."
+    },
+    {
+      "day": 549,
+      "text": "Research complete. Inertial drive installed on the fleet."
+    },
+    {
+      "day": 529,
+      "text": "Recovered 68 alloy and 8 alien cores at Saturn."
+    },
+    {
+      "day": 527,
+      "text": "The command wreck contains field coils. Fit them to a fusion drive and the ice giants are within reach."
+    },
+    {
+      "day": 527,
+      "text": "Ring ambush complete. Repairs took 2 days."
+    },
+    {
+      "day": 527,
+      "text": "Attack detected at Luna. Intercept by 24 Jan 2034 or fund the defense grid."
+    },
+    {
+      "day": 525,
+      "text": "Arrived at Saturn from Europa after 54 days. Outposts delivered 112 alloy."
+    },
+    {
+      "day": 471,
+      "text": "Recovered 15 alloy and 3 alien cores at Europa."
+    },
+    {
+      "day": 471,
+      "text": "The crew extracted three alien cores. The impact also exposed metal-rich debris under the ice."
+    },
+    {
+      "day": 469,
+      "text": "Arrived at Europa from Io after 2 days. Outposts delivered 14 alloy."
+    },
+    {
+      "day": 467,
+      "text": "Recovered 49 alloy and 6 alien cores at Io."
+    },
+    {
+      "day": 465,
+      "text": "With the pickets gone, our ships can slip through Jupiter’s radiation belts unnoticed."
+    },
+    {
+      "day": 465,
+      "text": "Fire watchers complete. Repairs took 2 days."
+    },
+    {
+      "day": 463,
+      "text": "Arrived at Io from Jupiter after 2 days. Outposts delivered 14 alloy."
+    },
+    {
+      "day": 461,
+      "text": "Research complete. Twin railgun installed on the fleet."
+    },
+    {
+      "day": 448,
+      "text": "Recovered 55 alloy and 8 alien cores at Jupiter."
+    },
+    {
+      "day": 446,
+      "text": "The cruiser’s capacitors can feed a second railgun. Its emitter offers another option, a particle lance."
+    },
+    {
+      "day": 446,
+      "text": "Storm front complete. Repairs took 2 days."
+    },
+    {
+      "day": 446,
+      "text": "Attack detected at Mercury. Intercept by 25 Oct 2033 or fund the defense grid."
+    },
+    {
+      "day": 444,
+      "text": "Arrived at Jupiter from Ceres after 36 days. Outposts delivered 70 alloy."
+    },
+    {
+      "day": 408,
+      "text": "Research complete. Fusion drive installed on the fleet."
+    },
+    {
+      "day": 394,
+      "text": "Recovered 44 alloy and 7 alien cores at Ceres."
+    },
+    {
+      "day": 392,
+      "text": "The depot holds a compact fusion chamber. Reverse-engineering its magnetic bottle puts Jupiter within reach."
+    },
+    {
+      "day": 392,
+      "text": "The blockade complete. Repairs took 1 day."
+    },
+    {
+      "day": 391,
+      "text": "Arrived at Ceres from Psyche after 49 days. Outposts delivered 98 alloy."
+    },
+    {
+      "day": 342,
+      "text": "Mining drones refined 58 alloy at Psyche."
+    },
+    {
+      "day": 337,
+      "text": "Arrived at Psyche from Vesta after 51 days. Outposts delivered 112 alloy."
+    },
+    {
+      "day": 286,
+      "text": "Recovered 20 alloy and 3 alien cores at Vesta."
+    },
+    {
+      "day": 286,
+      "text": "The drill was cutting through basalt in search of nickel deposits. A vein leads into the crater wall."
+    },
+    {
+      "day": 284,
+      "text": "Arrived at Vesta from Phobos after 46 days. Outposts delivered 84 alloy."
+    },
+    {
+      "day": 238,
+      "text": "Research complete. Plasma screen installed on the fleet."
+    },
+    {
+      "day": 228,
+      "text": "Research complete. Drone foundry installed on the fleet."
+    },
+    {
+      "day": 219,
+      "text": "Mining drones refined 49 alloy at Phobos."
+    },
+    {
+      "day": 214,
+      "text": "Arrived at Phobos from Mercury after 36 days. Outposts delivered 50 alloy."
+    },
+    {
+      "day": 178,
+      "text": "Commissioned an automated mine at Mercury."
+    },
+    {
+      "day": 172,
+      "text": "Mining drones refined 52 alloy at Mercury."
+    },
+    {
+      "day": 167,
+      "text": "Arrived at Mercury from Venus after 18 days. Outposts delivered 10 alloy."
+    },
+    {
+      "day": 149,
+      "text": "Recovered 34 alloy and 4 alien cores at Venus."
+    },
+    {
+      "day": 147,
+      "text": "Aerostats are back on station. Their radar can see every ship crossing the cloud tops."
+    },
+    {
+      "day": 147,
+      "text": "Cloud hunters complete. Repairs took 1 day."
+    },
+    {
+      "day": 146,
+      "text": "Arrived at Venus from Mars after 44 days. Outposts delivered 30 alloy."
+    },
+    {
+      "day": 102,
+      "text": "Phalanx commissioned as flagship. Leviathan-L assigned to escort."
+    },
+    {
+      "day": 92,
+      "text": "Local defenses at Luna destroyed the incoming raiders."
+    },
+    {
+      "day": 92,
+      "text": "Recovered 37 alloy and 5 alien cores at Mars."
+    },
+    {
+      "day": 90,
+      "text": "The Martian yard has our Phalanx plans. Decrypted telemetry marks a staging post at Ceres."
+    },
+    {
+      "day": 90,
+      "text": "Break the siege complete. Repairs took 2 days."
+    },
+    {
+      "day": 90,
+      "text": "Attack detected at Luna. Intercept by 09 Oct 2032 or fund the defense grid."
+    },
+    {
+      "day": 88,
+      "text": "Arrived at Mars from Bennu after 20 days. Outposts delivered 15 alloy."
+    },
+    {
+      "day": 68,
+      "text": "Research complete. Railgun installed on the fleet."
+    },
+    {
+      "day": 62,
+      "text": "Research complete. Ion drive installed on the fleet."
+    },
+    {
+      "day": 53,
+      "text": "Mining drones refined 49 alloy at Bennu."
+    },
+    {
+      "day": 48,
+      "text": "Arrived at Bennu from Luna after 24 days. Outposts delivered 15 alloy."
+    },
+    {
+      "day": 24,
+      "text": "Commissioned an automated mine at Luna."
+    },
+    {
+      "day": 18,
+      "text": "Mining drones refined 46 alloy at Luna."
+    },
+    {
+      "day": 13,
+      "text": "Arrived at Luna from L1 Array after 3 days."
+    },
+    {
+      "day": 10,
+      "text": "Recovered 12 alloy and 2 alien cores at L1 Array."
+    },
+    {
+      "day": 10,
+      "text": "The recovered recording contains a handshake between two alien ships. A second force is already at Mars."
+    },
+    {
+      "day": 8,
+      "text": "Arrived at L1 Array from Earth after 4 days. Outposts delivered 2 alloy."
+    },
+    {
+      "day": 4,
+      "text": "Recovered 24 alloy and 3 alien cores at Earth."
+    },
+    {
+      "day": 2,
+      "text": "The launch sites survived. Inside the wrecks, engineers found a material that carries current without heat."
+    },
+    {
+      "day": 2,
+      "text": "Defend Earth complete. Repairs took 2 days."
+    },
+    {
+      "day": 0,
+      "text": "An unknown fleet broke lunar radar contact. Earth has one modular carrier ready for launch."
+    }
+  ]
+}

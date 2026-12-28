@@ -1,0 +1,310 @@
+# Orbital Vanguard · Breach
+
+You command the only human drone carrier ready to launch. Break the attack on Earth, recover captured hardware and build a route through the Solar System. Build a carrier in orbit, fit it with parts from the last wreck, and lead a two-ship formation to Neptune. The campaign has 21 destinations and nine research projects. Start a hull with a single command core, or refit one of four classic carrier frames. Skirmish is a separate three-wave game.
+
+**[Try a spine shot](dist/index.html#workshop/breach)** · **[3D ship library](dist/library/index.html)** · **[Snap a hull together](dist/index.html#workshop/build)** · **[Defend Earth](dist/index.html)** · **[Fly a heavy carrier](dist/index.html#workshop/longbow)** · **[See the flight tests](game-dev/slices/breach/review.html)** · **[Edit the 3D models](models/breach/README.md)**
+
+## Launch
+
+Open `dist/index.html` in a current desktop browser. The file contains the entire game, including images, fonts, effects and a synthesized score. A WebGL 2 browser with hardware acceleration gives you the detailed carrier assemblies and lit planets. Devices without it get simpler 3D flight and ship inspection. The game also accepts touch input.
+
+For a local web server, run `python3 -m http.server 3000 --bind 127.0.0.1 --directory dist` and open [the local game](http://127.0.0.1:3000/). The optional `npm start` command binds all network interfaces for a hosted preview. Gameplay makes no external asset requests.
+
+The separate design download includes the same game under the name `Play.html`. Extract the whole archive and open `Open Workshop.html` for the illustrated ship library. Choose the command core or a preset for the practice save. For the older Pathfinder design, use **Plans → Open file → Pathfinder.ovhull**. The GLBs and the Blender projects are for external editing.
+
+To add the illustrated ship library to a local server, run `npm run build:library` and open [/library/](http://127.0.0.1:3000/library/). It uses the same game and saves as the home page when hosted on the same origin. Building the library requires Python 3.11 or newer and FFmpeg with libwebp. The optional `Orbital-Vanguard-Breach-Gameplay.mp4` adds the captioned demonstration to the guide. Run `npm run test:library` to check the hosted layout, game links and downloads with Chromium.
+
+## Try a controlled hit
+
+[Open a Breakwater trial](dist/index.html#workshop/breach) to start paused with the enemy spine selected. This practice flight spends no resources and earns no salvage. [Plan a campaign attack](dist/index.html#breach) to earn equipment at the current encounter. If your fleet is somewhere safe or a wreck is waiting, the link opens the map.
+
+1. Press **I** or choose **Fire control**. Pick the enemy ship with the arrows. Drag the ship to rotate and select a part on the mesh or in the list. **Separate** exposes hidden mounts on WebGL. Choose **Track target** to watch the shot. Return to the battle and launch **Recon**, **Salvo** and **Strike** with 5, 1 and 2.
+2. Take out the **Spine** to separate the engines and drone bay without shooting either. The ship coasts and cannot launch fresh drones. A direct hit on **Weapons** stops cannons, missiles and charging beams. **Radar** loss disrupts defensive fire and gun tracking. Disable weapons and engines on a surviving hull to capture it for an extra core, up to three per battle.
+3. Check **Fire control → Flagship** or **Escort**. Each custom part has its own integrity. Standard frames use one structural group plus the fitted systems. **Repair first** prioritizes a damaged, attached part and queues drones when available. Once a part breaks off it stays gone for the rest of the fight. Losing the command core or exhausting the hull destroys the ship.
+4. Victory opens the damage report. For a custom hull, select an incident to revisit that joint in the editor. The yard restores your design after combat. Normal repairs use one day plus up to five for hull damage, then one more day per group of up to three lost modules. Defeat or retreat restores the last preflight checkpoint.
+5. The wreck keeps the guns, engines and bays that still have full integrity. Recover them once by piloting to the wreck or sending drones. The yard adapts each to a compatible pattern using your technology. A recovered part pays for the equipment itself. A new grid mount still costs two alloy. Fitting a spare in an existing mount can cost zero alloy.
+
+### Build a second ship from the first wreck
+
+[Inspect Magpie](dist/library/index.html#first-wreck), a design you can build with launch-day technology. Recover a **Torch cluster** and a **Strike deck** intact over Earth. The 10 starting alloy and 14 from recovery cover a second ship. Those two pieces would cost another 15 alloy to fabricate. Keep the three cores for research.
+
+Open **Build hull → Plans → Open file**, choose [Magpie.ovhull](examples/breach/Magpie.ovhull) and preview the quote. To try the same campaign moment, save your current game and import [the optional checkpoint](examples/breach/Magpie.json) or its [save code](examples/breach/Magpie.txt). The parts are in storage and the blueprint is in **Shipyard → Plans → Magpie → New ship**. Construction takes eight days.
+
+## Evolving a hull
+
+Select **Hull style** above the ship. It changes construction, mass and protection without moving the sockets. **Plans** includes an example of each. A locked draft can be previewed, saved or tested. To commission it, unlock the style and all fitted parts.
+
+| Research | Style and example | Change |
+|---|---|---|
+| Starting equipment | [Orbital · Calypso](dist/index.html#workshop/calypso) | Exposed trusses, pressure drums and spheres. Standard mass and protection. |
+| Drone foundry | [Rampart · Breakwater](dist/index.html#workshop/breakwater) | Tapered prows and armored decks. 22% more hull and 12% more mass. |
+| Fusion drive | [Delta · Javelin](dist/index.html#workshop/javelin) | Swept wings. 16% less mass and 10% less hull, with a 20% turn bonus before limits. |
+| Inertial drive | [Halo · Orrery](dist/index.html#workshop/orrery) | Curved shells. Extra shield capacity equal to 18% of hull strength and a 12% turn bonus before limits. |
+
+### Check your own hull for weak spots
+
+1. In **Hull builder**, select a fitted part and press **B** for **Stress test**. The numbers show how many other parts each joint supports. Choose **Test hit** or press **K**. If you start at the command core, the test preselects the largest vulnerable branch and waits for your shot.
+2. The simulation fires an unshielded hit that breaks one module. Each unsupported branch separates. Guns, engines, bays and power update immediately. Rotate the hull, select a second part on the ship or in the list, then fire again. **Reset** starts over. **Close** returns to your original layout.
+3. Choose **Rebuild hull** to take the surviving sections into your draft. Reconnect an engine, add a second support, or change the design. One **Undo** immediately after the cut brings everything back. The test and the draft spend no supplies. The yard charges for the final build or refit when you confirm it.
+4. To test a file outside the game, choose **Test my blueprint** in the [3D library](dist/library/index.html) and open an `.ovhull`. It stays on your device. **Edit blueprint** opens the full layout in the practice yard. **Rebuild hull** takes only the connected parts. The blueprint is in the local address fragment, so links you share can include the layout and its name.
+
+**Try the same hit on two ships.** In the [3D library](dist/library/index.html), select Calypso and choose the sphere at 1 / 0 / 0. A test hit releases nine other modules and removes the only drive. **Reset** brings the whole ship back. To experiment with reinforcement, open the design and press **B** in the builder. Select a numbered joint to highlight every part that depends on it. Select the core and add a truss on **Port**. Put another truss **Aft** of the first one. That second path holds the stern. You can also [open Calypso II](dist/index.html#workshop/calypso-ii) directly. The two extra trusses cost four alloy.
+
+## Practice workshop
+
+[Start with the command core](dist/index.html#workshop/build), [open a modular frigate](dist/index.html#workshop/harrier) or [choose a standard frame](dist/index.html#workshop/new). From the game, open **Menu → Practice workshop**, then **Build hull** for the modular editor. On your first visit you’ll have 981 alloy, 28 cores, all four frames available and all nine research projects complete. These resources came from a campaign run that reached Neptune. The shipyard still enforces the power budget, inventory and fabrication costs. You can design and launch immediately.
+
+The hull builder has nine editable starting designs in **Plans**. The classic shipyard includes eight additional designs. Select a ship to open its draft. The examples leave all eight of your own blueprint slots free. After building, close the yard and choose **Engage hostiles** to fly against the invasion flagship above Neptune. A workshop battle only affects workshop progress.
+
+Choose **Menu → Return to campaign** on the map to return to your own story. The workshop stores its progress separately, including across reloads when storage is available. **Menu → Reset workshop** starts over at Neptune after confirmation. A normal campaign begins over Earth with the early human equipment.
+
+## Build from a single core
+
+Choose **Build hull** on the chart, in **Fleet** or in the shipyard. On desktop press **B** from the map. [Start a campaign draft](dist/index.html#build) uses your current save. [Practice at Neptune](dist/index.html#workshop/build) has a separate inventory.
+
+1. **Extend the hull.** Select a truss and tap **+ Bow** on the command core. The new truss becomes the active section. Attach a weapon to its bow. You can also drag a part from the palette directly onto an empty socket. The preview shows where the part will land and the change in cost and power.
+2. **Branch in three dimensions.** Select the core. Enable **Mirror** and attach a bay at **Port**. The matching bay appears at **Starboard**. Add an engine aft of the selected bay for a matched pair. Turn off Mirror when you want one part. Add a power source on top. **Fit basics** fills missing functions.
+3. **Check the layout.** Add as many connected branches as the grid permits. Click the part count to pick a hidden module from the installed list. **Rotate** changes its facing and **Roll** turns it in 90° steps. Use the target icon by the stats to see mass center, exhaust, guns and bay directions. **Clear lanes** tries to rotate obstructed parts.
+4. **Revise.** Drag a fitted module to a different free port, or choose **Move**, pick the destination module and tap a face. To replace a module, select it, choose a different part in the palette and use **Swap**. The trash button removes a part. An edit that would sever a branch, overlap another module or leave the grid is refused. Use undo to recover previous layouts.
+5. **Save and try it.** Give the design a name. **Save** keeps even an unfinished blueprint. **Plans → Save file** downloads a portable `.ovhull` layout. **Plans → Open file** loads a draft without changing your fleet or campaign. **Test flight** runs a complete, powered design for free, including locked hardware. Returning from the trial restores the draft.
+6. **Commission.** **Build ship** shows the quote. Confirm to start the assembly. Your new ship takes command and your previous flagship becomes its escort. Close the editor to fly. Press **Y** from the chart to refit the same ship. Replace a system, add a branch or move the drives before choosing **Refit ship**.
+
+The command core costs 10 alloy. Each additional occupied cell costs 2 alloy plus its equipment. The shipyard uses installed and stored copies first. Refitting to fewer occupied cells returns 1 alloy per removed mount. Moving an installed module costs no materials. A fresh build takes eight campaign days, structural and equipment changes take two, and renaming or repainting takes none.
+
+### What placement changes
+
+- Each hull fits 48 modules including its command core. A module snaps to one of six orthogonal faces on a 20 m grid, up to 12 cells from the origin on each axis. The design can branch above, below, to either side and along its length.
+- Flight needs a weapon, at least one aft-facing drive, a bay and enough power. Leave the entire exhaust line clear. The next cell along every gun or bay opening must be empty. The editor can save a blocked draft.
+- Moving heavy components farther out slows turns. A thrust line offset from the mass center consumes forward thrust in trim. Additional drives aimed away from aft aid attitude control. Fuel tanks shorten trips. Cargo holds and Prospector bays improve mining.
+- Turrets track targets in flight. Guns and fighters use the positions of actual mounts. Multiple weapons share fire control. More bays increase capacity up to 16 fighters. A shot uses a simplified contact radius and a module impact position. Shields absorb damage before the structure is hit. Branches drift free when they lose their last connection to the core.
+
+| Hull builder controls | Action |
+|---|---|
+| Drag empty space or the command core | Orbit the ship |
+| Wheel, pinch, + or − | Zoom |
+| Right drag or Shift + drag | Pan |
+| Home | Reset camera and guides |
+| 1 through 6 | Hull, weapons, engines, drone bays, power, utility |
+| [ and ] | Select the preceding or following module |
+| R, T | Rotate facing or roll about that axis |
+| M, G | Toggle mirror placement or move mode |
+| B | Show the stress test and check a joint |
+| K | Simulate a direct hit on the selected module, or choose a target when the core is selected |
+| H | Hide or show guides |
+| Delete or Backspace | Remove the selected module |
+| Ctrl or Cmd + Z, with Shift to redo | Undo or redo |
+| Ctrl or Cmd + S | Save blueprint |
+
+For a carrier that grows with the campaign, try [Pioneer](examples/README.md). The first layout costs 30 alloy after recovering the drive over Earth. Three refits lead to a 22-module ship with a mass driver, a captured reactor and three engines.
+
+
+## First flight
+
+1. On the chart, select **Engage hostiles**. Press **Space** to pause and queue orders. Send **Recon** with 5, **Salvo** with 1 and **Strike** with 2. Resume with Space. Aim by selecting a contact. Autocannons lead moving targets and point defense tracks missiles.
+2. Watch for the flak warning. Press **F** to burst shells across an inbound salvo. When a beam locks on, change altitude or launch the jammer with **4**. Repair with **3**. A lost fight returns to the pre-launch checkpoint.
+3. After victory, **Pilot recovery** and use **Approach**. Stop close enough to dock. Piloting earns ten extra alloy and one extra core. **Send drones** recovers the base reward. Both methods bring home intact equipment.
+4. Visit the L1 Array and fly to Luna or Bennu. Mine three deposits, then build an outpost if you want weekly income. Cargo adds mass on each pickup. Study the ion drive to open the route to Mars. Patrol cleared worlds for more alien cores.
+5. The next order on the chart points to an achievable objective. Decide which nearby raids to intercept, which to pay the local grid to defend and which to retake later. Blockaded outposts stop producing alloy. Commissioning a new carrier turns the old flagship into an escort.
+
+For a practice flight with no campaign consequences, choose **Menu → Free flight**. For a late-game trial, use one of the [included checkpoints](examples/README.md) after exporting your own save.
+
+## Refit a standard carrier
+
+Open **Shipyard** on the chart or press **Y** to refit the flagship. If you are editing a modular ship, choose **Frames** in the hull builder for a new classic design. On a small screen, look in **Fleet**. To jump straight to the yard, open [Shipyard](dist/index.html#shipyard).
+
+1. **Start with a frame.** Refit the selected ship or choose **New ship**. Give it a unique name and choose a paint color. The four carrier designs each have a fixed truss. Select **Explode** in the full game to see the parts that attach to it.
+2. **Select a mount.** Click a part or its label, or press 1–5 for weapons, engines, drone bay, power and utility. Use [ and ] to switch mounts. Drag to rotate, scroll or pinch to zoom and press Home to reset. The minus button beside the mount name removes a part. **Fit basics** fills empty mounts.
+3. **Check power and mass.** Weapons, engines, a drone bay and a power source are required. The utility collar can stay open. Choose the arrow by the gauges to compare all changes against the installed or standard build. Larger arrays can run a heavier load but the extra mass reduces acceleration.
+4. **Test the design.** Save an unfinished build in **Plans**. A complete, powered design can take a **Test flight** even if some parts are locked or expensive. Trials preserve your resources, fleet and campaign clock. In the campaign, choose **Plans → Asteria → Test flight** to try the example immediately. The Page labels this choice **Try Asteria**.
+5. **Commit the order.** **Build ship** or **Apply refit** shows the cost and any raid due during construction. Confirm to spend the materials. Your new ship takes command and the previous flagship flies as escort. The full game shows drones welding the modules in place. Skipping that sequence keeps the new ship.
+
+### Parts from wrecks
+
+These four milestone parts supplement individual systems recovered intact. The first copy of each is free. Thresholds use all the cores you’ve ever recovered, even those already spent on research. This also works with older campaign saves.
+
+| Cores recovered | Part | Why fit it |
+|---:|---|---|
+| 2 | Vector drive | Adds 25% thrust and reduces transfer time by 12% before mass adjustment. |
+| 6 | Swarm forge | Sends two more fighters per launch and shortens drone cooldowns by 24%. |
+| 12 | Mass driver | Hits 36% harder with piercing slugs. Twin railgun research adds a second barrel. |
+| 20 | Flux reactor | Supplies 18 units of power at much lower mass than split arrays. |
+
+For a first mining ship, dock with the Earth wreck. Select **New ship → Fit basics**. Fit a **Flak battery**, **Vector drive** and **Prospector bay**. This first build costs 34 alloy with the recovered engine. It earns four additional alloy per deposit. Try replacing the bay with a **Strike deck** before the next patrol.
+
+A stored module fits one ship at a time. To move one, replace it on the donor ship and confirm that refit first. Open **Storage** on the other ship to fit the spare. The quote includes fabrication costs for extra copies. Fleet batteries and engines follow your research. A specialized weapon replaces that battery and changes which firing commands are available.
+
+### Keep a fleet
+
+| Frame | Available after | New frame price |
+|---|---|---:|
+| Leviathan-L | Start | 20 alloy |
+| Phalanx | Mars | 42 alloy |
+| Nomad | Ceres | 68 alloy |
+| Colossus | Jupiter | 106 alloy |
+
+Custom hulls take eight days. Equipment swaps take two days. Changing only the name or paint is free and instant. The fleet has eight custom berths in addition to the four standard carrier slots and remembers up to eight blueprints. A blueprint reserves no parts. From **Fleet**, assign one escort, select a new flagship or recycle a reserve custom hull for half the base frame cost and all its modules.
+
+In the full game, **GLB** downloads a powered design with its named assemblies and editable mounts, including the gun pivot. The [workshop](models/shipyard/README.md) contains eight real exports and a Blender project with animated assemblies. GLBs are for 3D editing. Use a save or blueprint in the game to fly the corresponding ship.
+
+## Exploring in three dimensions
+
+- **System map** — Choose **3D** or press **O**. Drag to rotate and pinch, scroll or use + and − to zoom. Select a body, then tap it again to center and enlarge it. A route ends at the destination's projected arrival position. Use **Home** to find your ship and **O** to return to the fixed navigation chart. The destination list includes small moons and asteroids at every zoom.
+- **3D inspection** — Click the flagship on the chart or press **V**. Switch carriers with the previous and next buttons. Drag or use arrow keys to inspect the hull. Choose **Exploded view** to separate the modules. Click an assembly, use [ and ] to step through parts, or choose **Isolate** to see a single part. The `models/Orbital-Vanguard.blend` project includes a fleet scene and four individual cameras. Use the four GLBs to import carriers separately.
+- **Flight** — Use **V** to cycle the 3D orbit, follow and overhead tactical views. Drag to rotate the 3D camera. Pinch or scroll to zoom, **Home** to reset. **H** hides the controls for a clean view. Tap or press **H** again to restore them. Switching cameras preserves the same positions, velocities, targets and orders.
+
+| Carrier | Length in the exported model | Modules | Tactical strength |
+|---|---:|---:|---|
+| Leviathan-L | 120 m | 12 | Fast launch cycles |
+| Phalanx | 250 m | 14 | Double repairs and longer jamming |
+| Colossus | 500 m | 15 | Heavy armor and extra strike drones |
+| Nomad | 200 m | 15 | Fast burns and cooling |
+
+## Controls
+
+| In flight | Keyboard or pointer |
+|---|---|
+| Plot a burn with automatic braking | Tap open space |
+| Thrust in the current camera frame | WASD or arrow keys |
+| Coast, boost, flip and brake | Release thrust, hold Shift, press X |
+| Descend, ascend, return to the orbital plane | Q, E, Z |
+| Select a contact or deposit | Tap it or press T to cycle |
+| Cycle hull, weapons, engines, radar, drone bay and spine | C |
+| Pause to inspect a target or a friendly ship | I |
+| Toggle the close camera on the selected target | J |
+| Launch guided missiles, strike, repair, jammer or recon | 1, 2, 3, 4, 5 |
+| Fire flak or a researched railgun | F or R |
+| Fire the optional particle lance | 6 after research |
+| Change escort formation | G |
+| Approach a wreck or deposit | Approach button or Enter |
+| Pause and queue orders | Space |
+| Change speed | Speed button or Tab with the playfield focused |
+| Flight menu, mute | Esc or P, M |
+
+On the map, use **B** to start a hull, **Y** for the shipyard, **N** for the next order, **L** for research, **F** for the fleet and the arrow keys to browse destinations. Click **?** for the flight manual. Touch controls expose flight orders, altitude, camera changes, pause, braking and boost.
+
+Gun heat, projectile speed and recoil matter. Use a rock as cover, then climb until the line of fire clears. Slugs inherit the firing ship's velocity. Disabling a ship's engines and weapons before destroying its hull lets the boarding team recover additional cores. The twin railgun and the optional particle lance offer different ways to finish the campaign. It is possible to reach Pluto without firing the lance.
+
+## Saves and the compact Page
+
+The campaign autosaves after completed actions in browser storage, separately from Skirmish scores. A reload during a sortie returns you to the last campaign checkpoint. A committed transfer saves its arrival immediately. Some browsers restrict storage for a directly opened HTML file. Export a save before changing browser, location or device.
+
+- **JSON** — Use **Menu → Export save**. To restore, use **Menu → Import save**, inspect the proposed checkpoint and choose **Load campaign**.
+- **Save code** — Use **Menu → Save codes** in the full game or **Log → Save codes** in the Page. Copy the complete `OV1.` code, paste it into the other copy, then review and confirm the import. The code includes campaign progress and up to 15 recent log entries. It also carries your ships, spares, hull styles, plans and uncollected wreck inventory. Transfers are manual. The two versions have separate storage. Use Breach for new hull styles, round parts, tapered or wing pieces and uncollected module crates. Earlier campaigns and fixed-frame ships can still be opened here.
+- **Page edition** — `page/orbital-vanguard.html` is a fragment for the Page host. It shares the shipyard, flight and campaign logic, with lower-detail software 3D, a smaller interface and a schematic map. It has the nine modular hull examples, the Asteria trial and eight player blueprint slots. Tap a part on the ship or choose it in the fitted module list. Select a joint for its risk count. **Test hit** keeps the surviving parts in the draft. Choose **Undo** to reverse it. In combat, use **Fire control** to pause, choose a target or prioritize repairs. Choose a module and a **+** button to attach it. The illustrated bank of eight fixed examples, drag-and-drop editor, local design files, GLB export and separate practice save are in the full game. The full game includes the detailed 3D system map, exploded assemblies, sound and the separate Skirmish. If the Page host cannot store progress, use save codes.
+
+## Skirmish
+
+Select **Skirmish** from the chart or menu, or open `dist/index.html#skirmish`. Pick a carrier and Standard or Veteran. Hold or drag on a target to fire. Holding Space uses slower assisted targeting. Release fire to cool down. Use 1 for strike, 2 for repair, 3 for jammer and 4 for recon. Choose a refit after each of the first two waves. Jam the dreadnought when the beam begins charging. This mode has separate controls and a fixed orbital defense position.
+
+## Simulation choices
+
+Flight uses a 60 Hz simulation, finite thrust, braking, six signed directions of motion and automatic attitude control. The orbital plane is X/Y. Altitude is Z. A bounded arena, speed limits, automatic stabilization and forgiving docking thresholds keep engagements playable. Combat lengths, time, ship capacities and weapon effects use game scales. A wing command represents more craft than are visible at once.
+
+The system view uses circular orbits with chosen starting phases and approximate periods. Planet sizes, moon separation, orbital radii, travel days and transfer curves are adjusted for readability and pace. Local transit costs use simplified distances. The campaign date is fictional. The planets are illustrative and the routes do not implement a real-world trajectory solver.
+
+## Rebuild
+
+This project was tested with Node.js 24 and Python 3.12. To edit the game, work from the root of the extracted folder.
+
+```sh
+npm ci
+npm test
+npm run build
+npm run tour
+node tools/sol-tour.js --energy
+python3 tools/rebuild.py
+```
+
+`npm run build:game` rebuilds the offline game. `npm run build:page` rebuilds the compact fragment. Set `OUT` to a separate directory for alternate outputs. Build inputs are already present. No planetary downloads or Blender installation are needed for a normal build.
+
+| Source | Role |
+|---|---|
+| `src/sol/atlas.js`, `campaign.js`, `portable.js` | Sites, research, routes, events, storage validation and checkpoint codes |
+| `src/sol/chart.js`, `ephemeris.js`, `orrery.js` | Schematic chart, common planetary positions and the 3D map |
+| `src/sol/damage.js`, `grid.js` | Health by section, support graph, breakage, motion, loss of capability, repair and salvage |
+| `src/sol/impact.js`, `impactView.js` | Isolated damage tests, surviving layouts, transfer to the practice yard |
+| `src/sol/fireControl.js`, `scope.js`, `watch.js` | Targeting, model picking, shot tracking and damage control |
+| `src/sol/library.js`, `tools/breach_library.py` | Offline and hosted model viewer with a live test hit |
+| `src/sol/flight.js`, `sortie.js` | Simulation, flight commands, time controls and instrumentation |
+| `src/sol/volume.js`, `orbitSky.js`, `bodies.js` | Perspective cameras, planetary shaders, ships, drones, rocks and arrays |
+| `src/sol/tactical.js`, `lite.js` | Tactical projection, graphic overlays and software 3D |
+| `src/model.js`, `surface.js`, `showroom.js` | Carrier geometry, materials and inspection renderer |
+| `src/sol/yard.js`, `shipyard.js`, `yard.css` | Parts, storage, blueprint rules, pricing, fleet validation and the full editor |
+| `src/sol/grid.js`, `drafting.js`, `ships.js` | Six faces, 24 orientations, compact layouts, connection rules, history and sample hulls |
+| `src/sol/foundry.js`, `foundry.css`, `snapView.js`, `projection.js`, `handles.js` | Hull builder, guides, ports, camera, pointer and touch input |
+| `src/sol/modules3d.js`, `forge3d.js` | Procedural module meshes, lights, adaptive detail and ray picking |
+| `src/sol/balance.js` | Mass, inertia, thrust alignment, performance and weapon or bay positions |
+| `src/sol/workshop.js`, `workshop.css` | Practice profile, earned starting snapshot and preset gallery |
+| `src/sol/fittings.js`, `yardView.js`, `construction.js`, `glb.js` | 3D mounts, assembly and transfer animation, picking and export |
+| `src/sol/blueprint.js`, `miniature.js` | Bridge portraits and compact ship models |
+| `src/sol/inspector.js`, `assembly.js` | Module picking, exploded positions and isolation |
+| `src/sol/index.js`, `dashboard.js`, `panels.js` | Campaign interface and transitions |
+| `src/sol/widget.*`, `widgetHull.js` | Page interface and host integration |
+| `src/main.js`, `battle.js`, `battle-view.js`, `fleet.js` | Mode switching, Skirmish and shared carrier stats |
+| `src/sound.js` | Synthesized music and effects |
+
+## Optional verification
+
+For browser checks install `playwright==1.62.0` for Python and a Chromium executable. Set `CHROMIUM` if it differs from `/usr/bin/chromium`. The scripts start temporary loopback HTTP servers. Run performance sampling with other tests stopped.
+
+```sh
+npm run build:library
+npm run test:breach
+npm run test:library
+npm run test:foundry
+npm run test:exchange
+npm run test:motion
+npm run test:offline
+npm run test:breach-glb
+npm run test:magpie-glb
+npm run test:examples
+npm run test:career
+npm run test:campaign
+python3 tools/sol-devices.py layouts mobile navigation assembly desktop offline
+python3 tools/sol-devices.py measure
+node tools/yard-combinations.js
+node tools/yard-trials.js
+npm run test:yard
+python3 tools/yard-browser.py measure
+python3 tools/yard-offline.py firefox webkit
+npm run test:models
+python3 tools/inspection.py
+python3 tools/touch.py
+npm run test:skirmish
+npm run test:rebuild
+```
+
+The optional direct-file checks need Playwright’s Firefox and WebKit runtimes with their host libraries. To install both browser runtimes, use `python3 -m playwright install firefox webkit`. Those tests open a new profile, load the local game with network requests unavailable, test a draft, commit a ship, save, reload and switch to the main campaign.
+
+The browser test for the opening engagement exports the wreck as a save code. `node tools/breach-starter.js --verify` compares this with a fresh simulation and tries the same opening orders on six different targets. It also verifies the Magpie build and the cost when a component is missing. `MAGPIE_ONLY=1 python3 tools/check-widget.py` checks just this checkpoint in the compact game. Both Blender tests take their GLBs from the browser exports in `scratch/breach/exported`.
+
+The campaign test operates the visible game from Earth through Pluto. The `--foundry` route commissions one player-built ship after Earth and upgrades the same ship three times. `node tools/foundry-career.js` regenerates the four paired blueprints and checkpoints in `examples/breach`. `tools/sol-tour.js` can also write earned saves with `CHECKPOINTS=scratch/checkpoints node tools/sol-tour.js`. The Page test uses a local script-only host when the official developer frame is absent. Neither test writes to a live Page.
+
+To regenerate artwork, use `python3 tools/get-maps.py` for optional source maps. It verifies the downloads against `game-dev/slices/sol/planet-inputs.sha256`. For a local audit run `python3 tools/get-maps.py --verify-only`. With the maps installed, run the following from the project root.
+
+```sh
+python3 tools/render.py --verify
+python3 tools/worlds.py --verify
+python3 tools/worlds.py --surfaces --verify
+```
+
+Omit the verification flag to replace the rendered assets. `python3 tools/compact.py` rebuilds the Page artwork. `python3 tools/export-fleet.py` exports the GLB files. `blender --background --factory-startup --python-exit-code 1 --python tools/check-fleet.py` reimports and measures them. For the Blender workshop, run `blender -b --factory-startup --python-exit-code 1 --python tools/workshop.py` and then `blender -b --factory-startup models/Orbital-Vanguard.blend --python-exit-code 1 --python tools/check-workshop.py`. Results may vary between graphics drivers. The original Earth backdrop is a saved input.
+
+For the four main designs, see the [Breach model notes](models/breach/README.md). The separate [Magpie scene](examples/breach/Orbital-Vanguard-Magpie.blend) marks the two acquired components in **Earth · Recovered intact**. Its [GLB](examples/breach/Magpie.glb) is the export from the commissioned ship. The six [Foundry ships](models/foundry/README.md) use the same part scale. The [classic workshop](models/shipyard/README.md) contains the eight earlier fixed-frame designs. **python3 tools/foundry-thumbs.py** redraws the module palette from the game models. This can vary with the graphics driver. Keep the provided assets for a byte-identical build.
+
+Read the [test report](game-dev/slices/breach/report.md) for run conditions and limitations. The following commands regenerate the captioned gameplay movie, the review board and the release archives from the verified game and its evidence. The recording uses a stepped browser clock to let each rendered frame finish. Use Chromium, FFmpeg with libx264 and drawtext, and about 1 GB of free space in `scratch`.
+
+```sh
+python3 tools/breach-record.py
+python3 tools/yard-score.py --breach
+python3 tools/breach-film.py
+npm run build:library
+npm run release
+npm run verify:release
+```
+
+The source archive includes the checked inputs, exported designs, review board and test evidence. The last two commands work independently of movie capture. Packaging checks the recorded builds and the evidence for this release. It rechecks a changed workshop archive with Firefox and WebKit. The packaging step includes the movie in its manifest if it is present. Install the browser test dependencies and FFmpeg before packaging. The verifier extracts both archives, checks the models and links, installs dependencies in a temporary directory, rebuilds the games and exercises the offline library with desktop and touch controls in WebKit. All sixteen blueprints are opened in Firefox.
+
+## Credits
+
+The supplied Drone Carrier diagram informed the four original meshes. The scenario and encounters are original. Solar System Scope provided the source maps under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [image credits](assets/NOTICE.txt) for adaptations. Three.js and the Space Grotesk, Oxanium, Orbitron and IBM Plex Mono font licenses are embedded in the full HTML.

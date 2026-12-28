@@ -1,0 +1,48 @@
+{
+  "name": "orbital-vanguard",
+  "private": true,
+  "version": "5.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.js && node tools/build-widget.js",
+    "build:game": "node tools/build.js",
+    "build:page": "node tools/build-widget.js",
+    "start": "python3 -m http.server 3000 -b 0.0.0.0 -d dist",
+    "test": "node --test --test-isolation=none tests/*.test.js",
+    "tour": "node tools/sol-tour.js",
+    "test:devices": "python3 tools/sol-devices.py",
+    "test:campaign": "python3 tools/sol-browser.py",
+    "test:career": "node tools/foundry-career.js --verify && python3 tools/sol-browser.py --foundry",
+    "test:skirmish": "python3 tools/playthrough.py",
+    "test:rebuild": "python3 tools/rebuild.py",
+    "release": "npm run build:library && python3 tools/breach-package.py",
+    "verify:release": "python3 tools/breach-verify.py",
+    "test:page": "python3 tools/check-widget.py",
+    "test:yard": "python3 tools/yard-browser.py layout plans launch portable touch journey artist shared models gallery workshop",
+    "test:models": "blender -b --factory-startup --python-exit-code 1 --python tools/check-yard-glb.py",
+    "test:foundry": "python3 tools/foundry-browser.py edit gestures touch touch3d layout journey models formation",
+    "test:exchange": "python3 tools/check-widget.py && python3 tools/foundry-browser.py exchange",
+    "test:motion": "python3 tools/foundry-browser.py metrics software",
+    "test:offline": "python3 tools/foundry-offline.py",
+    "test:foundry-glb": "YARD_WORK=scratch/breach/exported; export YARD_WORK; blender -b --factory-startup --python-exit-code 1 -P tools/check-foundry-glb.py && blender -b --factory-startup models/foundry/Orbital-Vanguard-Foundry.blend --python-exit-code 1 -P tools/check-foundry-scenes.py && NO_RENDER=1 blender -b --factory-startup models/foundry/Orbital-Vanguard-Foundry.blend --python-exit-code 1 -P tools/check-foundry-scenes.py",
+    "build:library": "python3 tools/breach_library.py",
+    "test:library": "python3 tools/breach-library-check.py",
+    "test:breach": "python3 tools/breach-browser.py combat combat-phone-lite target target-lite clicks clicks-phone clicks-phone-lite wounds wounds-lite stress stress-phone-lite style style-phone-lite brace brace-lite starter starter-phone-lite impact impact-phone impact-phone-lite-bounds models screens-lite",
+    "test:examples": "node tools/examples.js --verify && node tools/foundry-career.js --verify && node tools/breach-starter.js --verify",
+    "test:breach-glb": "ASSEMBLY=breach; export ASSEMBLY; blender -b --factory-startup -t 2 --python-exit-code 1 -P tools/check-foundry-glb.py && blender -b --factory-startup models/breach/Orbital-Vanguard-Breach.blend -t 2 --python-exit-code 1 -P tools/check-foundry-scenes.py && NO_RENDER=1 blender -b --factory-startup models/breach/Orbital-Vanguard-Breach.blend -t 2 --python-exit-code 1 -P tools/check-foundry-scenes.py",
+    "test:magpie-glb": "ASSEMBLY=magpie; export ASSEMBLY; blender -b --factory-startup -t 2 --python-exit-code 1 -P tools/check-foundry-glb.py && blender -b --factory-startup examples/breach/Orbital-Vanguard-Magpie.blend -t 2 --python-exit-code 1 -P tools/check-foundry-scenes.py && NO_RENDER=1 blender -b --factory-startup examples/breach/Orbital-Vanguard-Magpie.blend -t 2 --python-exit-code 1 -P tools/check-foundry-scenes.py",
+    "review": "node tools/breach-parts.js && python3 tools/breach-review.py"
+  },
+  "dependencies": {
+    "@fontsource-variable/oxanium": "6.0.0",
+    "@fontsource-variable/space-grotesk": "6.0.1",
+    "@fontsource/ibm-plex-mono": "6.0.1",
+    "@fontsource/orbitron": "6.0.0",
+    "esbuild": "0.28.2",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "prettier": "3.6.2"
+  },
+  "description": "Orbital Vanguard · Breach, a 3D orbital shipyard and Solar System campaign with modular combat damage and salvage"
+}

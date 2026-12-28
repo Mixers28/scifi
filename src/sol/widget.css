@@ -1,0 +1,135 @@
+#orbital-vanguard-sol {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  width: 100%;
+  isolation: isolate;
+  color: var(--foreground);
+  font-family: var(--font-sans, system-ui, sans-serif);
+}
+#orbital-vanguard-sol [hidden] {
+  display: none;
+}
+#ov-stock {
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+#ov-tabs {
+  padding-inline-end: 80px;
+}
+#ov-scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2.16;
+  touch-action: manipulation;
+  border-radius: 10px;
+}
+#orbital-vanguard-sol #ov-scene.sortie {
+  aspect-ratio: 1.88;
+}
+#ov-details,
+#orbital-vanguard-sol .ov-pane {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+}
+#ov-feedback:empty {
+  display: none;
+}
+#orbital-vanguard-sol .ov-rule {
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+#orbital-vanguard-sol .ov-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+#orbital-vanguard-sol .ov-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+#orbital-vanguard-sol .ov-head img {
+  width: 128px;
+  height: 68px;
+  object-fit: contain;
+}
+#orbital-vanguard-sol .ov-stats {
+  display: grid;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+#orbital-vanguard-sol .ov-figure {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+#orbital-vanguard-sol .ov-caption {
+  font-size: var(--font-size-base, 14px);
+  line-height: 1.4;
+}
+#orbital-vanguard-sol .ov-caption strong {
+  font-weight: 620;
+}
+#ov-details .ov-tools {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+#ov-details .ov-rate {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+#ov-details .ov-order-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(99px, 1fr));
+  gap: 7px;
+  align-items: stretch;
+}
+#ov-details .ov-order-grid > div {
+  display: grid;
+  gap: 4px;
+  text-align: center;
+}
+@media (max-width: 620px) {
+  #ov-tabs {
+    padding-inline-end: 0;
+  }
+  #ov-scene {
+    aspect-ratio: 1.24;
+  }
+  #orbital-vanguard-sol #ov-scene.sortie {
+    aspect-ratio: 1;
+  }
+}
+@media (max-width: 480px) {
+  #orbital-vanguard-sol #ov-scene.sortie {
+    aspect-ratio: 0.86;
+  }
+  #ov-details .ov-order-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+}
+#ov-scene.rotates {
+  touch-action: none;
+  cursor: grab;
+}
+#ov-scene.rotates:active {
+  cursor: grabbing;
+}
+#ov-scope {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 2px 0 9px;
+  border-bottom: 1px solid var(--border);
+}

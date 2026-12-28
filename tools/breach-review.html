@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbital Vanguard · Breach | Ship design and combat</title>
+<link rel="icon" href="evidence/assembly-calypso-001.png">
+<style>
+/*FONTS*/
+:root{color-scheme:dark;--cyan:#8dddff;--ink:#e8f1f7;--dull:#a6bdcd;--hair:1px solid #243b4e;--orange:#ff9d59;--panel:#091824;--mono:Plex,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#050d16;color:var(--ink);font:500 clamp(15px,1.13vw,19px)/1.6 Space,sans-serif}
+main{max-width:1720px;margin:auto}
+h1,h2,h3,figure,p{margin:0}
+h1,h2,h3{font:730 2.5em/1.08 Oxanium,sans-serif;letter-spacing:-.015em}
+h2{font-size:clamp(25px,2.68vw,45px)}
+h3{font-size:1.32em;line-height:1.25}
+a{color:var(--cyan);text-decoration:none}
+a:hover{color:var(--orange)}
+p{max-width:81ch;color:#c8d8e3}
+img{display:block;width:100%;height:auto;background:#02070d}
+header,section,footer{padding:clamp(22px,4.2vw,68px) clamp(18px,4vw,64px)}
+header{padding-block:23px;display:flex;align-items:center;gap:2em;flex-wrap:wrap;border-bottom:var(--hair)}
+header>a:first-of-type{color:#07121b;background:var(--orange);padding:.55em 1.25em;margin-right:auto}
+header>a:first-of-type:hover{background:#ffbe87}
+section{border-bottom:var(--hair)}
+#poster{background:linear-gradient(145deg,#10253a,#07131e 28%,#060d16 55%,#091c2d);padding-block:clamp(26px,3.1vw,51px)}
+.stamp{font:500 .81em var(--mono);letter-spacing:.105em;text-transform:uppercase;color:var(--orange);display:flex;align-items:center;gap:.95em}
+.stamp:before{content:"";width:24px;height:.9em;background:repeating-linear-gradient(to right,var(--orange) 0 4px,transparent 4px 8px);transform:skew(-23deg)}
+.posterhead{display:flex;align-items:flex-end;justify-content:space-between;column-gap:1em;row-gap:.45em;flex-wrap:wrap;margin-bottom:1.6em}
+h1{font-size:clamp(31px,4.25vw,75px);letter-spacing:-.035em;margin-top:.22em}
+.legend,.kicker,.index,.data,.mark{font:500 .83em/1.4 var(--mono);letter-spacing:.07em;text-transform:uppercase}
+.legend{color:var(--dull);margin-bottom:.4em}
+.cards,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(15px,1.6vw,24px)}
+.cards article{position:relative;display:grid;grid-template-rows:1fr auto;border:1px solid #27435b;background:linear-gradient(100deg,#0f2436,#081723)}
+.cards article>a{display:block;position:relative}
+.cards article>a:hover img{filter:brightness(1.14)}
+.index{position:absolute;left:4.2%;top:5%;color:#94e2ff;background:#07121bbb;padding:.16em .53em .21em;font-size:.78em;border-left:2px solid var(--cyan)}
+.facts,.spec{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.42em}
+.facts{padding:1.14em 1.42em 1.07em;border-top:var(--hair)}
+.facts h3{font:710 clamp(23px,2.06vw,36px) Oxanium,sans-serif;letter-spacing:-.018em}
+.kicker{color:var(--orange)}
+.data{font-size:.81em;color:var(--dull)}
+.data b{color:white;font-weight:500}
+.spec{margin-top:.35em;color:#b6cbdc;letter-spacing:.01em;font-size:.93em}
+.spec strong{color:var(--cyan);font-weight:560}
+section>h2{margin:.4em 0 .55em}
+section>p{margin:0 0 1.64em}
+.pair figure,.steps figure{background:var(--panel);border:var(--hair)}
+figcaption{padding:1.05em 1.25em 1.23em}
+figcaption h3{margin-bottom:.42em}
+figcaption p{font-size:.97em}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1em}
+.steps figure{min-width:0}
+.steps figcaption{padding-bottom:1.5em}
+.check{display:grid;grid-template-columns:6em 1fr 11em;gap:1em;padding:1.15em 0;border-top:var(--hair);align-items:start}
+.mark{color:#72e3bb;font-size:.89em}
+.mark.pending{color:var(--orange)}
+.check small{font-size:.9em;color:var(--dull)}
+.check a{font:500 .86em var(--mono)}
+.check span:last-child{display:flex;flex-direction:column;gap:.3em}
+footer{color:var(--dull);font-size:.9em}
+@media(max-width:1000px){
+ .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .facts{padding:1em}
+}
+@media(max-width:780px){
+ header{gap:1.1em;font-size:14px}
+ .cards,.pair,.steps{grid-template-columns:1fr}
+ .check{grid-template-columns:1fr;gap:.5em}
+ .check span:last-child{flex-direction:row;flex-wrap:wrap;gap:1em}
+ .spec{row-gap:0}
+}
+</style>
+</head>
+<body><main>
+<header><a href="../../../dist/index.html#workshop/breach">Play a practice battle ↗</a><a href="../../../dist/index.html#breach">Campaign</a><a href="../../../dist/index.html#workshop/build">Build a hull</a><a href="#tests">Verification</a></header>
+<section id="poster">
+ <div class="posterhead">
+   <div><div class="stamp">Orbital Vanguard &nbsp; / &nbsp; Breach</div>
+   <h1>Four generations of ships</h1></div>
+   <div class="legend">20 m grid &nbsp; • &nbsp; Individual views to fit</div>
+ </div>
+ <div class="cards"><!--SHIPS--></div>
+</section>
+<section>
+ <div class="stamp">01 &nbsp; / &nbsp; Structural test</div>
+ <h2>Can two trusses save the engine?</h2>
+ <p>Both ships take a 138-point hit to the sphere behind the command core with shields down. Calypso II has an extra path along the port side. The two trusses cost four alloy and add six units of mass. Select a picture to inspect the joint, or follow the ship name to open the design.</p>
+ <div class="pair"><!--CUT--></div>
+</section>
+<section>
+ <div class="stamp">02 &nbsp; / &nbsp; Earth orbit</div>
+ <h2>Recover an engine and fly it home</h2>
+ <p>Choose <b>Plan attack</b> at Earth to fight for salvage. The separate Breach trial spends no resources and keeps no captured parts.</p>
+ <div class="steps"><!--SORTIE--></div>
+ <h2>Build a second ship from the same wreck</h2>
+ <p>Use the parts from step four for a new hull. We replayed the opening volley against six targets over Earth. A hull shot left no equipment intact. Targeting the engines saved the strike deck. Only the spine shot recovered both parts. Different timing can change what survives.</p>
+ <div class="pair"><!--STARTER--></div>
+ <p><a href="../../../examples/breach/Magpie.ovhull" download>Blueprint ↓</a> &nbsp; <a href="../../../examples/breach/Magpie.glb" download>Static GLB ↓</a> &nbsp; <a href="../../../examples/breach/Orbital-Vanguard-Magpie.blend" download>Blender scene ↓</a> &nbsp; <a href="evidence/first-salvo.json">Six runs ↗</a></p>
+</section>
+<section>
+ <div class="stamp">03 &nbsp; / &nbsp; Fleet</div>
+ <h2>Keep the ship flying</h2>
+ <p>Shields absorb incoming damage first. A disabled mount changes what your ship can do. Losing all main drives leaves maneuvering jets. Losing the last bay stops new launches. Repair drones can only recover attached hardware. The shipyard replaces missing parts after victory.</p>
+ <div class="pair"><!--REPAIR--></div>
+</section>
+<section id="tests">
+ <div class="stamp">04 &nbsp; / &nbsp; Test record</div>
+ <h2>What was checked</h2>
+ <p>These checks cover the simulation, game controls, saves, model exports and downloads. The <a href="report.md">report</a> gives the run conditions and limitations. The <a href="parts.json">assembly record</a> lists every module and its connections.</p>
+ <div class="results"><!--CHECKS--></div>
+</section>
+<footer>Original spacecraft inspired by the supplied drone carrier concept. Sky and planet texture credits appear in <a href="../../../assets/NOTICE.txt">the art notices</a>. Game lengths and travel times are compressed. Turn, cost and weapon values are gameplay parameters.</footer>
+</main>
+<!--NOTICES-->
+</body></html>
