@@ -1,0 +1,262 @@
+{
+  "schema_version": 1,
+  "provenance": "Original local meshes and effects. Solar System Scope map adaptations are listed in assets/NOTICE.txt.",
+  "parts": [
+    {
+      "id": "calypso",
+      "parent": null,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "axis": null,
+      "motion": "rigid assembly",
+      "notes": "The command core anchors 18 grid cells. The bow points towards −X. The GLB uses metres, Y up and +Z to port.",
+      "references": [
+        "User-supplied Drone Carrier diagram",
+        "Orbital Vanguard flight models"
+      ],
+      "source": {
+        "path": "models/recovery/Calypso-Torch.glb",
+        "sha256": "4981f8d4441401221c0e8c245fbf3cf2ed6a9bab99a7b0822e8d8671cf3f45df",
+        "status": "accepted"
+      }
+    },
+    {
+      "id": "layout",
+      "parent": "calypso",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "axis": null,
+      "motion": "fixed grid",
+      "notes": "Twenty metre pitch. This is the commissioned plan after the drill.",
+      "references": [
+        "User-supplied Drone Carrier diagram",
+        "Orbital Vanguard flight models"
+      ],
+      "source": {
+        "path": "models/recovery/Calypso-Torch.ovhull",
+        "sha256": "585b4e8fdedd0e736d2f8c450013a9a260b36dd8d99951156956da5aa8b0f88a",
+        "status": "accepted"
+      }
+    },
+    {
+      "id": "drive",
+      "parent": "calypso",
+      "pivot": [
+        80,
+        0,
+        0
+      ],
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "motion": "translation",
+      "notes": "Torch cluster fitted to the original axial engine mount.",
+      "references": [
+        "User-supplied Drone Carrier diagram",
+        "Orbital Vanguard flight models"
+      ],
+      "source": {
+        "path": "src/sol/modules3d.js",
+        "sha256": "5dd81da36c6b3bf5578a2142d7f4e04548f00a44c8521f9ca64bc63b72927864",
+        "status": "accepted"
+      }
+    },
+    {
+      "id": "joints",
+      "parent": "calypso",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "axis": null,
+      "motion": "structural links",
+      "notes": "Sections share a face on the assembly grid. Detached branches no longer have a path to the command core.",
+      "references": [
+        "User-supplied Drone Carrier diagram",
+        "Orbital Vanguard flight models"
+      ],
+      "source": {
+        "path": "src/sol/grid.js",
+        "sha256": "d1a675c4ddd718c7dc3fc2a214a844331318e2d46678336eae018632af023c05",
+        "status": "accepted"
+      }
+    },
+    {
+      "id": "breach",
+      "parent": "calypso",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "axis": null,
+      "motion": "separation",
+      "notes": "The shot disables a specific mounted part and releases any severed branch with a velocity.",
+      "references": [
+        "User-supplied Drone Carrier diagram",
+        "Orbital Vanguard flight models"
+      ],
+      "source": {
+        "path": "src/sol/damage.js",
+        "sha256": "8cea4882900d8e7083089643dd64846e27b7675433677ee34caf1513df2b8db5",
+        "status": "accepted"
+      }
+    },
+    {
+      "id": "condition",
+      "parent": "calypso",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "axis": null,
+      "motion": "saved ratios",
+      "notes": "Hull and canonical section health are recorded in millionths. Zero is missing.",
+      "references": [
+        "User-supplied Drone Carrier diagram",
+        "Orbital Vanguard flight models"
+      ],
+      "source": {
+        "path": "src/sol/integrity.js",
+        "sha256": "07277ffa560d1baa5fd9e6134ee7af9f5fa219dd55a7af4e7b8f8dca2dca3bdf",
+        "status": "accepted"
+      }
+    },
+    {
+      "id": "work-orders",
+      "parent": null,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "axis": null,
+      "motion": "simulation",
+      "notes": "The yard quotes exact parts and materials before applying orders.",
+      "references": [
+        "User-supplied Drone Carrier diagram",
+        "Orbital Vanguard flight models"
+      ],
+      "source": {
+        "path": "src/sol/recovery.js",
+        "sha256": "5193669f6e509e00dde4a337f89387999e42740ec14f1017d73c744cb231cb90",
+        "status": "accepted"
+      }
+    },
+    {
+      "id": "vega",
+      "parent": null,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "axis": null,
+      "motion": "rigid translation",
+      "notes": "The 30 m support craft has separate port and starboard winch pivots.",
+      "references": [
+        "User-supplied Drone Carrier diagram",
+        "Orbital Vanguard flight models"
+      ],
+      "source": {
+        "path": "models/recovery/Vega.glb",
+        "sha256": "215fa844cdc193e2669848b72dfdef0416ad3381841d369f8e5aeadc7f68b8de",
+        "status": "accepted"
+      }
+    },
+    {
+      "id": "drone",
+      "parent": null,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "axis": null,
+      "motion": "approach and tracking",
+      "notes": "The 8 m support craft has one named tool origin. Two instances patch the damaged carrier.",
+      "references": [
+        "User-supplied Drone Carrier diagram",
+        "Orbital Vanguard flight models"
+      ],
+      "source": {
+        "path": "models/recovery/Repair-Drone.glb",
+        "sha256": "f58e232e3f633ea29147f68dee575a715e18f4c4e1d87123e79722d356ad4bed",
+        "status": "accepted"
+      }
+    },
+    {
+      "id": "service-lines",
+      "parent": null,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "axis": null,
+      "motion": "follow attachment points",
+      "notes": "Each line extends from a ship or tool origin and follows a target.",
+      "references": [
+        "User-supplied Drone Carrier diagram",
+        "Orbital Vanguard flight models"
+      ],
+      "source": {
+        "path": "src/sol/rescueRig.js",
+        "sha256": "7a8e14c49ff719e3f1dc1de1062d7896b5bec848f8e5b148ee06d8321f66b51b",
+        "status": "accepted"
+      }
+    },
+    {
+      "id": "timeline",
+      "parent": null,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "axis": null,
+      "motion": "keyframes and constraints",
+      "notes": "Two patch arcs, two hawsers, one drive refit and two textured planet spheres. Distances and time compressed.",
+      "references": [
+        "User-supplied Drone Carrier diagram",
+        "Orbital Vanguard flight models"
+      ],
+      "source": {
+        "path": "models/recovery/Orbital-Vanguard-Recovery.blend",
+        "sha256": "bee1a36821c0efe25bbc75d58287760ec5c9a013c209f17746e2dde72315a078",
+        "status": "accepted"
+      }
+    },
+    {
+      "id": "setup",
+      "parent": "timeline",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "axis": null,
+      "motion": "procedural rig",
+      "notes": "Rebuilds the timeline from the three model exports and verifies the saved shot.",
+      "references": [
+        "User-supplied Drone Carrier diagram",
+        "Orbital Vanguard flight models"
+      ],
+      "source": {
+        "path": "tools/recovery-scene.py",
+        "sha256": "eab80ecaaea52f9aa86dfa09f5e36903f25a82673b708063a9b6316f1b65012f",
+        "status": "accepted"
+      }
+    }
+  ]
+}

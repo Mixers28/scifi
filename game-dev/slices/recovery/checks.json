@@ -1,0 +1,243 @@
+{
+  "schema_version": 1,
+  "build": "e605a63907c803de10cefb046b214cef80eda8195500fdcce2c7dfb51483cee1",
+  "page": "617dcd451ed642eb4abafc89670a394bad18902557c5b18d23256123324c04d5",
+  "checks": [
+    {
+      "id": "core",
+      "criterion": "Preserve existing flight rules and saves",
+      "type": "simulation",
+      "status": "pass",
+      "result": "112 tests passed, up from 98 before Recovery. Zero failed or skipped. The example replays include seven new recovery saves.",
+      "evidence": [
+        "evidence/baseline.txt",
+        "evidence/tests.txt",
+        "evidence/examples.txt"
+      ]
+    },
+    {
+      "id": "build",
+      "criterion": "Recreate both game files",
+      "type": "rebuild",
+      "status": "pass",
+      "result": "Two fresh builds of each file matched the shipped bytes. 193 art and model inputs checked.",
+      "evidence": [
+        "evidence/rebuild.json",
+        "evidence/rebuild.txt"
+      ]
+    },
+    {
+      "id": "losses",
+      "criterion": "Restore every playable plan after a forced loss",
+      "type": "simulation",
+      "status": "pass",
+      "result": "369 cuts across 17 plans, including 78 lost branches and 17 command cores. 888 individual replacements and 2,012 paired JSON and OV1 save checks.",
+      "evidence": [
+        "evidence/sweep.json"
+      ]
+    },
+    {
+      "id": "spares",
+      "criterion": "Fit alternate weapons, drives and drone bays",
+      "type": "simulation",
+      "status": "pass",
+      "result": "1,404 attempts on 21 ships. The yard installed 158 weapons, 151 engines and 152 bays. All rejected orders left inventory and health intact.",
+      "evidence": [
+        "evidence/sweep.json"
+      ]
+    },
+    {
+      "id": "drill",
+      "criterion": "Patch, tow, replace, fly and reset in a separate profile",
+      "type": "browser",
+      "status": "pass",
+      "result": "Followed Calypso in Chromium with WebGL and Canvas. The local file ran on Firefox and WebKit with web traffic blocked. Desktop and touch viewports both reached Mars again.",
+      "evidence": [
+        "evidence/drill.json",
+        "evidence/drill-phone.json",
+        "evidence/drill-phone-lite.json",
+        "evidence/drill-offline-firefox.json",
+        "evidence/drill-offline-webkit.json",
+        "evidence/drill-offline-phone-firefox.json",
+        "evidence/drill-offline-phone-webkit.json",
+        "evidence/drill-in-orbit.png",
+        "evidence/drill-ready.png",
+        "evidence/drill-redeployed.png"
+      ]
+    },
+    {
+      "id": "continued",
+      "criterion": "Enter the next fight with the same damage",
+      "type": "browser",
+      "status": "pass",
+      "result": "After the Earth victory, looting and reloading still left 874 of 1,200 hull points at the start of patrol. A separate refit tested replacing the engine before patching.",
+      "evidence": [
+        "evidence/campaign-lite.json",
+        "evidence/campaign-phone-lite.json",
+        "evidence/campaign-lite-after-action.png",
+        "evidence/campaign-lite-patrol.png"
+      ]
+    },
+    {
+      "id": "convoy",
+      "criterion": "Move two damaged ships, then repair them independently",
+      "type": "browser",
+      "status": "pass",
+      "result": "A staged two-ship convoy chose the Luna outpost from two available ports. It retained both damage records during the tow. Servicing the escort left Calypso untouched.",
+      "evidence": [
+        "evidence/convoy-lite.json",
+        "evidence/convoy-phone-lite.json",
+        "evidence/convoy-phone-lite-luna.png"
+      ]
+    },
+    {
+      "id": "defeat",
+      "criterion": "Recover from a loss with no supplies",
+      "type": "browser",
+      "status": "pass",
+      "result": "A staged carrier starting at 0.9% hull and zero alloy lost the real Earth fight. The derelict survived reload. Reserve crews returned it to flight in 18 days.",
+      "evidence": [
+        "evidence/defeat-lite.json",
+        "evidence/defeat-phone-lite.json",
+        "evidence/defeat-lite-derelict.png",
+        "evidence/defeat-lite-retry.png"
+      ]
+    },
+    {
+      "id": "layout",
+      "criterion": "Keep inspection and orders usable on narrow screens",
+      "type": "browser",
+      "status": "pass",
+      "result": "Checked 17 sizes at three stages, from 320 to 1,920 pixels wide. The measured panel bounds contained all controls and images.",
+      "evidence": [
+        "evidence/layout-lite.json",
+        "evidence/drill-phone-in-orbit.png",
+        "evidence/drill-phone-lite-ready.png"
+      ]
+    },
+    {
+      "id": "page",
+      "criterion": "Move a damaged ship between both editions",
+      "type": "integration",
+      "status": "pass",
+      "result": "A full-game OV1 code loaded in the compact host. The drill made no profile writes. Campaign service survived reload and the return transfer.",
+      "evidence": [
+        "evidence/page.json",
+        "evidence/exchange-lite.json",
+        "evidence/exchange-lite-page-drill.png",
+        "evidence/exchange-lite-roundtrip.png"
+      ]
+    },
+    {
+      "id": "combat",
+      "criterion": "Target an enemy joint, salvage hardware and prioritize a repair",
+      "type": "browser",
+      "status": "pass",
+      "result": "A spine hit preserved a drive and strike deck. The drive worked on Leviathan-L. Calypso lost nine attached sections after a test cut. The test left the campaign alone.",
+      "evidence": [
+        "evidence/combat-lite.json",
+        "evidence/combat-phone-lite.json",
+        "evidence/wounds-lite.json",
+        "evidence/impact-phone-lite-bounds.json",
+        "evidence/target-lite.json",
+        "evidence/screens-lite.json",
+        "evidence/starter-phone-lite.json",
+        "evidence/wounds-lite-priority.png",
+        "evidence/combat-phone-lite-severed.png"
+      ]
+    },
+    {
+      "id": "routes",
+      "criterion": "Finish both research routes with service costs",
+      "type": "simulation",
+      "status": "pass",
+      "result": "The kinetic and energy routes each reached 21 locations, won ten battles and completed all nine projects. Each called two tugs.",
+      "evidence": [
+        "evidence/kinetic.json",
+        "evidence/energy.json"
+      ]
+    },
+    {
+      "id": "campaign",
+      "criterion": "Finish both continuous browser campaigns and reload",
+      "type": "browser",
+      "status": "pass",
+      "result": "The classic fleet completed 69 route actions. Pioneer completed 67 with four construction stages. Both campaigns reached Pluto and reloaded with matching state.",
+      "evidence": [
+        "evidence/browser.json",
+        "evidence/all-sites.ov",
+        "evidence/pioneer/browser.json",
+        "evidence/pioneer/all-sites.ov",
+        "evidence/all-sites.png",
+        "evidence/pioneer/all-hulls.png"
+      ]
+    },
+    {
+      "id": "rig",
+      "criterion": "Reopen all service models and inspect their moving attachments",
+      "type": "3D",
+      "status": "pass",
+      "result": "Reopened the 18-part refit in Blender 4.3.2. The tool and tow lines followed their anchors at all 16 sampled pairs. The recovered drive seats at x = 80 m.",
+      "evidence": [
+        "evidence/service-craft.json",
+        "evidence/recovery-scene.json",
+        "evidence/recovery-042.png",
+        "evidence/recovery-136.png",
+        "evidence/recovery-224.png",
+        "evidence/recovery-264.png"
+      ]
+    },
+    {
+      "id": "film",
+      "criterion": "Capture the actual recovery and return to combat",
+      "type": "recording",
+      "status": "pass",
+      "result": "1079 game frames with a stepped clock, 44.958 seconds at 24 fps. Five campaign states matched the saved drill. The new engagement started at full hull.",
+      "evidence": [
+        "evidence/film.json"
+      ]
+    },
+    {
+      "id": "workshop",
+      "criterion": "Launch from the model library and load the surviving layout",
+      "type": "browser",
+      "status": "pass",
+      "result": "Checked 10 viewport sizes, two local imports, the five recovery downloads, the captioned walkthrough and the direct game links.",
+      "evidence": [
+        "evidence/library-player.json",
+        "evidence/library-open.png",
+        "evidence/library-phone-service.png",
+        "evidence/library-phone-launch-row.png",
+        "evidence/library-phone-open.png",
+        "evidence/library-service.png"
+      ]
+    },
+    {
+      "id": "timing",
+      "criterion": "Sample display intervals and WebGL draw workload",
+      "type": "profiling",
+      "status": "pass",
+      "result": "Measured three jobs with a live clock on this Cloud machine. Results describe this virtual graphics environment only.",
+      "evidence": [
+        "evidence/measure.json",
+        "evidence/measure-lite.json"
+      ]
+    },
+    {
+      "id": "physical",
+      "criterion": "Check the game on a real phone and desktop GPU",
+      "type": "device",
+      "status": "pending",
+      "result": "Physical hardware has not been tested.",
+      "evidence": []
+    },
+    {
+      "id": "human",
+      "criterion": "Check repair clarity and pacing with players",
+      "type": "playtest",
+      "status": "pending",
+      "result": "Player feedback is pending. Use the playtest in the report.",
+      "evidence": []
+    }
+  ]
+}

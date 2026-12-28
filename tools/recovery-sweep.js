@@ -7,8 +7,8 @@ import { breach, vessel } from '../src/sol/damage.js'
 import { Flight } from '../src/sol/flight.js'
 import { condition, healthOf, needed } from '../src/sol/integrity.js'
 import { packSave, portable, unpackSave } from '../src/sol/portable.js'
-import { canReach, priorityPart } from '../src/sol/recovery.js'
-import { fitFor, modules, order, spare } from '../src/sol/yard.js'
+import { canReach, donorParts, priorityPart, repairOrder } from '../src/sol/recovery.js'
+import { fitFor, locked, modules, order, parts, spare } from '../src/sol/yard.js'
 
 const plans = ['models/foundry', 'models/breach', 'examples/breach', 'models/recovery'].flatMap((dir) =>
   readdirSync(dir)
@@ -27,16 +27,91 @@ function roundtrip(s) {
   tally.checkpoints++
   return copy
 }
-function inspect(file) {
-  const plan = JSON.parse(readFileSync(file))
+function homePort() {
   const original = readSave(readFileSync('examples/07-Shipyard.json', 'utf8'))
   // A fully researched late save, moved home so all ships can use one yard.
   Object.assign(original, { alloy: 8000, cores: 300, bases: [], raiders: [], here: 'earth' })
+  return original
+}
+const gear = {
+  accept: { gun: 0, engine: 0, bay: 0 },
+  wrongSlot: 0,
+  power: 0,
+  total: 0,
+  hulls: 0,
+  checks: 0,
+}
+function interchange(base) {
+  // A staged crate contains one copy of every permitted nonstandard
+  // weapon, drive and bay. Use the same inventory path as combat loot.
+  const slots = Object.keys(gear.accept)
+  const cargo = modules.filter((p) => slots.includes(p.slot) && p.alloy && !locked(base, p))
+  const bag = Object.fromEntries(cargo.map((p) => [p.id, 1]))
+  const id = base.hull
+  function inspectSave(s) {
+    assert.deepEqual(saved(s), s)
+    assert.deepEqual(unpackSave(packSave(s)), portable(s))
+    gear.checks++
+  }
+  Object.assign(base, { wreck: { earth: [1, 0] }, crates: { earth: bag } })
+  inspectSave(base)
+  assert.deepEqual(act(base, 'recover').intact, bag)
+  inspectSave(base)
+  gear.hulls++
+  for (const target of vessel(base).sections.filter((p) => slots.includes(p.slot))) {
+    const i = target.i
+    const damaged = structuredClone(base)
+    const g = new Flight(damaged)
+    g.ship.shield = 0
+    g.hit(g.ship, g.ship.sections[i].max, i)
+    assert(act(damaged, 'withdraw', g))
+    inspectSave(damaged)
+    const offered = donorParts(damaged, vessel(damaged).sections[i])
+    assert.deepEqual(
+      offered,
+      cargo.filter((p) => p.slot === target.slot && p.id !== target.k),
+    )
+    for (const { id: k, slot } of cargo) {
+      const s = structuredClone(damaged)
+      const request = { id, mode: 'part', i, k }
+      const quote = repairOrder(s, request)
+      const initial = spare(s, parts[k])
+      const billed = act(s, 'service', request)
+      gear.total++
+      if (quote.error) {
+        if (slot === target.slot) {
+          assert.match(quote.error, /power/)
+          gear.power++
+        } else gear.wrongSlot++
+        assert.equal(billed, null)
+        assert.deepEqual(s, damaged)
+        continue
+      }
+      assert.equal(slot, target.slot)
+      assert.equal(billed.spares[k], 1)
+      assert.equal(billed.alloy + billed.cores, 0)
+      assert.equal(spare(s, parts[k]), initial - 1)
+      assert.equal(needed(s, id), needed(damaged, id) - 1)
+      const replacement = new Flight(s).ship.sections[i]
+      assert.equal(replacement.k, k)
+      assert.deepEqual(replacement.links, target.links)
+      const complete = structuredClone(s)
+      assert.equal(act(s, 'service', request), null)
+      assert.deepEqual(complete, s)
+      inspectSave(s)
+      gear.accept[slot]++
+    }
+  }
+}
+function inspect(file) {
+  const plan = JSON.parse(readFileSync(file))
+  const original = homePort()
   assert.equal(order(original, null, plan).error, '', file)
   assert(act(original, 'outfit', { id: null, fit: plan }))
   const id = original.hull
   assert.deepEqual(fitFor(original), plan)
   const base = roundtrip(original)
+  interchange(structuredClone(base))
   const clean = vessel(base)
   const stock = store(base)
   function ready(s) {
@@ -111,4 +186,10 @@ for (const path of plans) {
     throw e
   }
 }
-console.log(JSON.stringify(tally, null, 2))
+for (const id of [0, 1, 2, 3]) {
+  const s = homePort()
+  if (!s.owned.includes(id)) assert(act(s, 'commission', id))
+  if (s.hull !== id) assert(act(s, 'flag', id))
+  interchange(s)
+}
+console.log(JSON.stringify({ ...tally, gear }, null, 2))

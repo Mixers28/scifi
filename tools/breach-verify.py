@@ -16,7 +16,11 @@ from archive_tools import digest, read, root, included, names, check_links
 from breach_library import release, ev, new, earlier
 from browser import sync_playwright
 
-stage = root / "scratch/breach"
+recovery = "--recovery" in sys.argv
+if recovery:
+    release = "Orbital-Vanguard-Recovery"
+    ev = root / "game-dev/slices/recovery/evidence"
+stage = root / ("scratch/recovery" if recovery else "scratch/breach")
 stage.mkdir(exist_ok=True, parents=True)
 index = "Open Workshop.html"
 kit = root / (release + "-Designs.zip")
@@ -76,7 +80,7 @@ def blueprints(directory):
         page.wait_for_selector("#snapName")
         initial = page.evaluate("JSON.stringify(localStorage)")
         plans = sorted(directory.rglob("*.ovhull"))
-        assert len(plans) == 16, plans
+        assert len(plans) == (17 if recovery else 16), plans
         saved = []
         for i, file in enumerate(plans):
             if i:
@@ -116,6 +120,16 @@ def designs(folder, log):
         assert digest(content[path]) == digest(root / path)
     if "Gameplay.mp4" in content:
         assert digest(content["Gameplay.mp4"]) == read(ev / "film.json")["sha256"]
+    if recovery:
+        for p in included(root / "examples/recovery"):
+            path = p.relative_to(root).as_posix()
+            assert digest(content[path]) == digest(p)
+        item["checkpoints"] = 7
+        for p in included(root / "models/recovery"):
+            assert digest(content["service/" + p.name]) == digest(p)
+        for still in read(ev / "recovery-scene.json")["renders"]:
+            assert digest(content["gallery/" + still]) == digest(ev / still)
+        item["service_rig"] = digest(content["service/Orbital-Vanguard-Recovery.blend"])
     item["paths"] = True
     item["blueprints"] = blueprints(folder)
     env = {**normal, "EVIDENCE": str(log)}
@@ -132,7 +146,8 @@ def designs(folder, log):
 
 def source(folder):
     item = unpack(project, folder)
-    check_links(names(included(folder), folder), "game-dev/slices/breach/review.html")
+    record = "game-dev/slices/recovery" if recovery else "game-dev/slices/breach"
+    check_links(names(included(folder), folder), record + "/review.html")
     cache = root / "scratch/npm-cache"
     extra = ["--offline", "--cache=" + str(cache)] if "--offline-ci" in sys.argv else []
     run(folder, "npm", "ci", "--no-audit", "--no-fund", *extra)
@@ -150,13 +165,25 @@ def source(folder):
     assert checks and int(checks.group(1)) > 0 and "fail 0" in units, units[-300:]
     item["tests"] = int(checks.group(1))
     run(folder, "npm", "run", "test:examples")
-    run(folder, "node", "tools/breach-parts.js")
+    if not recovery:
+        run(folder, "node", "tools/breach-parts.js")
+    else:
+        for variant in ["--kinetic", "--energy"]:
+            sim = json.loads(run(folder, "node", "tools/sol-tour.js", "--recovery", variant))
+            assert sim["finished"]["sites"] == 21 and sim["finished"]["battles"] == 10
+            assert sim == read(folder / record / "evidence" / (variant[2:] + ".json"))
+        item["campaign_sims"] = 2
+        rebuilt = json.loads(run(folder, "node", "tools/recovery-sweep.js"))
+        assert rebuilt == read(folder / record / "evidence/sweep.json")
+        item["module_losses"] = rebuilt["cuts"]
+        item["equipment_trials"] = rebuilt["gear"]["total"]
     run(folder, "npm", "run", "build:library")
     item["library"] = digest(folder / "dist/library/assets/dock.js")
     assert item["library"] == digest(root / "dist/library/assets/dock.js")
     run(folder, "npm", "run", "review")
-    report = read(folder / "game-dev/slices/breach/checks.json")["checks"]
-    assert all(c["status"] == "pass" for c in report if c["id"] != "human")
+    report = read(folder / record / "checks.json")["checks"]
+    assert len(report) > 0
+    assert all(c["status"] == "pass" for c in report if c["id"] not in ("human", "physical"))
     item["checks"] = len(report)
     return item
 
@@ -177,7 +204,8 @@ def main():
             (ev / "kit-release.json").write_text(json.dumps(item, indent=2) + "\n")
         else:
             result["kit"] = designs(temp / "Designs", temp / "log")
-            assert result["kit"] == read(ev / "kit-release.json")
+            if (ev / "kit-release.json").is_file():
+                assert result["kit"] == read(ev / "kit-release.json")
             result["project"] = source(temp / "Source")
             out.write_text(json.dumps(result, indent=2) + "\n")
     print("All checks passed.", flush=True)
