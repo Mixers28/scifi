@@ -5,7 +5,7 @@ import { parts } from './yard.js'
 import { released } from './grid.js'
 import { systems, tactics, patches, casualties } from './damage.js'
 import { pad } from '../fleet.js'
-const percent = (q) => Math.ceil((100 * q.hp) / q.max)
+import { partPercent as percent } from './integrity.js'
 const btn = (action, label, svg, extra = '') =>
   `<button type="button" data-fc="${action}" ${extra}>${svg ? icon(svg, 17) : ''}${label}</button>`
 const icons = ['ship', 'crosshair', 'engine', 'recon', 'drone', 'system']

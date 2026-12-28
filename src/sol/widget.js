@@ -31,7 +31,7 @@ import {
 import { Flight, STEP, statusNames, systems, speed } from './flight.js'
 import { Plane } from './tactical.js'
 import disabledDrill from '../../examples/recovery/adrift.json'
-import { condition, needed, disabledHull, hullPercent, wounded } from './integrity.js'
+import { condition, needed, disabledHull, hullPercent, wounded, partPercent } from './integrity.js'
 import {
   barred,
   canReach,
@@ -619,11 +619,7 @@ function servicePanel() {
       ' · ' +
       serviceName(p) +
       ' · ' +
-      (p.lost
-        ? 'Missing'
-        : p.hp === p.max
-          ? 'Intact'
-          : min(99, max(1, Math.round((p.hp * 100) / p.max))) + '%'),
+      (p.lost ? 'Missing' : p.hp === p.max ? 'Intact' : partPercent(p) + '%'),
   ])
   const choose =
     '<div class="viz-controls">' +
@@ -1526,8 +1522,7 @@ function showScope(a, i) {
   if (!a.human && !p.lost) g.part = i
   const r = el('scope')
   r.hidden = false
-  const status = (q) =>
-    !a.hp ? 'Lost' : q.lost ? (q.hp ? 'Detached' : 'Lost') : Math.ceil((q.hp / q.max) * 100) + '%'
+  const status = (q) => (!a.hp ? 'Lost' : q.lost ? (q.hp ? 'Detached' : 'Lost') : partPercent(q) + '%')
   const repair = a.human && a.hp && !p.lost && p.hp < p.max
   const label = (q) => (a.human ? q.i + 1 + ' · ' : '') + q.label + ' · ' + status(q)
   r.innerHTML =

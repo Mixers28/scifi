@@ -14,6 +14,9 @@ export const needed = (s, id) =>
     ?.slice(1)
     .filter((n) => n === 0).length || 0
 export const percent = (v) => Math.min(99, Math.max(1, Math.round((v * 100) / full)))
+// Keep the same readout in tactical pause, after action and service.
+export const partPercent = (q) =>
+  q.lost || !q.hp ? 0 : q.hp >= q.max ? 100 : percent((q.hp / q.max) * full)
 export const hullPercent = (s, id) => {
   const h = condition(s, id)?.[0] ?? full
   return h === full ? 100 : h ? percent(h) : 0

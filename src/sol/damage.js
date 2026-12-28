@@ -3,8 +3,8 @@
 import { linked, loadPaths, slotsById, structure } from './grid.js'
 import { attitude, rotateBody, gridProfile } from './balance.js'
 import { gunSeats, anchors, extraSeats } from './fittings.js'
-import { condition, points, frameSlots as slots } from './integrity.js'
-import { parts, locked, fitFor, hardware, profile } from './yard.js'
+import { condition, points, partPercent, frameSlots as slots } from './integrity.js'
+import { parts, partName, locked, fitFor, hardware, profile } from './yard.js'
 const { min, max, round, sqrt, hypot, sin, cos } = Math
 export const systems = ['Hull', 'Weapons', 'Engines', 'Radar', 'Drone bay', 'Spine']
 export const tactics = [
@@ -62,7 +62,7 @@ function frame(s, a) {
   for (const [i, key] of slots.entries()) {
     const k = i ? f[key] : 'bridge'
     if (!k || k === 'bare') continue
-    const label = parts[k]?.name || structure[k].name
+    const label = parts[k] ? partName(s, parts[k]) : structure[k].name
     result.push(
       section(
         i,
@@ -77,7 +77,7 @@ function frame(s, a) {
   }
   return result
 }
-function custom(a) {
+function custom(s, a) {
   const { cells, center, span } = a.stats.grid
   const network = loadPaths(cells)
   const factor =
@@ -91,7 +91,7 @@ function custom(a) {
         p.hp ||
         { gun: 170, engine: 157, bay: 189, power: 126, extra: 96 }[slotsById[k]]) * factor
     const links = network[i].links
-    return section(i, k, p.name, local, hp, links, c)
+    return section(i, k, parts[k] ? partName(s, p) : p.name, local, hp, links, c)
   })
 }
 export function commission(s, a) {
@@ -99,7 +99,7 @@ export function commission(s, a) {
   a.bus = 1
   a.disabled = systems.map(() => false)
   a.parts = systems.map(() => 0)
-  a.sections = !a.human ? hostile(s, a) : a.stats.grid ? custom(a) : frame(s, a)
+  a.sections = !a.human ? hostile(s, a) : a.stats.grid ? custom(s, a) : frame(s, a)
 }
 // One authoritative read of an owned hull for a sortie, fleet inspection or
 // field job. Applying old damage never emits a fresh explosion or extra loot.
@@ -297,7 +297,7 @@ export function incidentLog(g) {
             ? 'Destroyed'
             : q.hp === q.max
               ? 'Repaired'
-              : Math.ceil((q.hp / q.max) * 100) + '% remaining'
+              : partPercent(q) + '% remaining'
       rows.push({ side, a, q, t, cause, state })
     }
   }

@@ -4,7 +4,7 @@ from pathlib import Path
 import base64, sys
 from browser import chrome, serve, sync_playwright
 
-foundry = "--foundry" in sys.argv
+foundry = "--foundry" in sys.argv or "--page" in sys.argv
 target = Path("assets/snap" if foundry else "assets/compact")
 target.mkdir(parents=True, exist_ok=True)
 with sync_playwright() as pw:

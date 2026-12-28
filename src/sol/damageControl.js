@@ -7,7 +7,7 @@ import { availableSalvage, towRoutes, date, manifest } from './campaign.js'
 import { vessel, patches, casualties } from './damage.js'
 import { cmd, control } from './dashboard.js'
 import { parts, shipName, partName, spare } from './yard.js'
-import { condition, hullPercent, wounded, needed } from './integrity.js'
+import { condition, hullPercent, wounded, needed, partPercent } from './integrity.js'
 import { canReach, donorParts, port, priorityPart, repairOrder, role, stranded } from './recovery.js'
 import { scope } from './scope.js'
 import { rescueRig } from './rescueRig.js'
@@ -17,12 +17,7 @@ const pad = (i) => String(i + 1).padStart(2, '0')
 const dname = (s, k) => (parts[k] ? partName(s, parts[k]) : '')
 const label = (s, p) => dname(s, p.k) || p.label
 const severity = (p) => (p.lost ? 'gone' : p.hp < p.max ? 'hurt' : 'ok')
-const status = (p) =>
-  p.lost
-    ? 'Missing'
-    : p.hp === p.max
-      ? 'Intact'
-      : Math.max(1, Math.min(99, Math.round((100 * p.hp) / p.max))) + '%'
+const status = (p) => (p.lost ? 'Missing' : p.hp === p.max ? 'Intact' : partPercent(p) + '%')
 const button = (key, title, ic, cls = '', attrs = '') =>
   `<button type="button" data-dc="${key}" class="${cls}" ${attrs}>${ic ? icon(ic, 17) : ''}${title}</button>`
 const subhead = (ic, title, other = '') =>

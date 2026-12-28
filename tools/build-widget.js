@@ -20,6 +20,7 @@ const js = (
     minify: true,
     legalComments: 'none',
     target: 'es2020',
+    charset: 'utf8',
   })
 ).outputFiles[0].text
 const css = (await transform(file('src/sol/widget.css', 'utf8'), { loader: 'css', minify: true })).code
@@ -34,7 +35,7 @@ const output = file('src/sol/widget.html', 'utf8')
       js.replaceAll('</script', '<\\/script') +
       '})();</script>',
   )
-if (Buffer.byteLength(output) > 1_000_000) throw Error('Embed too large: ' + Buffer.byteLength(output))
+if (Buffer.byteLength(output) > 256 * 1024) throw Error('Embed too large: ' + Buffer.byteLength(output))
 const target = process.env.OUT || 'page'
 mkdir(target, { recursive: true })
 write(target + '/orbital-vanguard.html', output)

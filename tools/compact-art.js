@@ -37,20 +37,22 @@ window.compact = async (small = false) => {
       { galaxy: 710, sun: 160, earth: 128, saturn: 214, jupiter: 158, venus: 92, mercury: 56, uranus: 85 }[
         name
       ] || (name.startsWith('rock') ? 88 : 106)
+    // Keep the full set of distinct worlds. In the Page map they are
+    // small icons. Preserve the Earth's wide first-flight background.
     const size = small
-      ? { sun: 96, earth: 115, galaxy: 650, saturn: 188, jupiter: 145 }[name] ||
-        Math.round(width * (name.startsWith('rock') ? 0.79 : 0.92))
+      ? { sun: 80, earth: 108, galaxy: 610, saturn: 164, jupiter: 120 }[name] ||
+        Math.round(width * (name.startsWith('rock') ? 0.61 : 0.85))
       : width
     files['world_' + name] = await draw(
       'worlds/' + name + '.webp',
       size,
-      name === 'galaxy' ? 0.7 : small ? 0.625 : 0.68,
+      name === 'galaxy' ? 0.7 : small ? 0.59 : 0.68,
     )
   }
   files.earth = await draw('earth.png', small ? 520 : 606, 0.62)
   for (const i of [0, 1, 2, 3]) {
     files['hero' + i] = await draw('hero' + i + '.webp', small ? 154 : 171, small ? 0.66 : 0.72)
   }
-  files.foe4 = await draw('foe4.webp', small ? 104 : 118, small ? 0.71 : 0.75)
+  files.foe4 = await draw('foe4.webp', small ? 88 : 118, small ? 0.66 : 0.75)
   return files
 }

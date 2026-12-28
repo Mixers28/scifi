@@ -584,6 +584,12 @@ test('A full eight-ship fleet and eight 48-module plans stay inside the Page sta
   }
   check(s)
   assert.equal(plans(s).length, 8)
+  // Keep every commissioned copy at partial health to exercise the
+  // largest possible condition vector, including 48 connected parts.
+  s.damage = Object.fromEntries(
+    Array.from({ length: 8 }, (_, i) => [i + 4, [998877, ...Array(48).fill(1_000_000)]]),
+  )
+  check(s)
   const payload = JSON.stringify({
     privateContent: { campaign: portable(s) },
     modelContent: { objective: 'Defense', day: s.day },
