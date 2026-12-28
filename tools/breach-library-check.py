@@ -8,7 +8,7 @@ from browser import chrome, serve, sync_playwright
 from archive_tools import digest
 
 base = Path(os.getenv("GAME_DIR", "dist")).resolve()
-ev = Path(os.getenv("EVIDENCE", "game-dev/slices/breach/evidence"))
+ev = Path(os.getenv("EVIDENCE", "game-dev/slices/recovery/evidence"))
 ev.mkdir(parents=True, exist_ok=True)
 offline = len(sys.argv) > 1
 index = Path(sys.argv[1]) if offline else base / "library/index.html"
@@ -59,7 +59,9 @@ def run(b, phone):
         page.goto(url, wait_until="domcontentloaded")
         page.wait_for_selector("#dock.ready canvas")
         page.evaluate("document.fonts.ready")
-        assert page.locator("#shipName").text_content() == "Breakwater"
+        assert page.locator("#shipName").text_content() == "Calypso"
+        assert page.get_attribute(".hero .actions a.primary", "href").endswith("#recovery")
+        assert page.locator("h1").text_content() == "Recovery"
         shot("open")
 
         def click(key):
@@ -129,6 +131,17 @@ def run(b, phone):
                 shot("video")
             click("#formation summary")
             assert page.locator("#formation .cards article").count() == 6
+        if phone:
+            page.locator(".launchRow").first.evaluate("e=>e.scrollIntoView({block:'center'})")
+            shot("launch-row")
+        rig = page.locator("#service")
+        rig.evaluate("e=>e.scrollIntoView({block:'center'})")
+        rig.locator("img").evaluate("e=>e.decode()")
+        assert rig.locator("img").evaluate("i=>i.naturalWidth===1920 && i.naturalHeight===1080")
+        files = rig.locator("a[download]").evaluate_all("as=>as.map(a=>a.getAttribute('href'))")
+        assert len(files) == 5 and all((index.parent / path).is_file() for path in files)
+        report.setdefault("service", []).append(files)
+        shot("service")
         sizes = (
             [(320, 568), (360, 640), (430, 932), (540, 780), (768, 1024)]
             if phone
@@ -141,9 +154,15 @@ def run(b, phone):
             extra = page.evaluate("document.documentElement.scrollWidth-innerWidth")
             assert extra <= 1, (w, h, extra)
             sectionOverflow = page.evaluate("""() => Array.from(document.querySelectorAll(
-                '#first-wreck, #first-wreck table, #first-wreck .downloads, #first-wreck details'
+                '#service, #service .downloads, #first-wreck, #first-wreck table, #first-wreck .downloads, #first-wreck details'
             )).filter(el=>el.clientWidth>0&&el.scrollWidth>el.clientWidth+2).map(el=>el.className||el.tagName)""")
             assert not sectionOverflow, (w, h, sectionOverflow)
+            links = page.evaluate("""() => [...document.querySelectorAll(
+              '#service .launchRow a, #service .downloads a, #film .launchRow a, #film .downloads a'
+            )].map(a => ({h:a.getBoundingClientRect().height, w:a.scrollWidth-a.clientWidth}))""")
+            assert links and all(
+                z["h"] >= (44 if w <= 600 or phone else 36) and z["w"] <= 1 for z in links
+            ), (w, h, links)
             report["checks"].append([tag, w, h])
         page.locator("#salvo").evaluate("node=>node.open=false")
         page.evaluate("window.scrollTo(0,0)")
@@ -154,6 +173,13 @@ def run(b, phone):
             assert page.input_value("#snapName") == "Orrery"
         else:
             click(".intro a.primary")
+            page.wait_for_selector("#dcScene .scopeRender")
+            assert "Mars orbit" in page.text_content("#dcLabel")
+            assert "Drive offline" in page.inner_text("#dcIdentity")
+            shot("drill")
+            page.goto(url)
+            page.wait_for_selector("#dock.ready canvas")
+            click('.intro a[href$="#workshop/breach"]')
             page.wait_for_selector("#fireControl[open]")
             assert "spine" in page.inner_text(".fcRead").lower()
         shot("launch")
@@ -171,9 +197,10 @@ def run(b, phone):
                 {"name": "My design.ovhull", "mimeType": "application/json", "buffer": raw}
             )
 
+        selected_before = page.text_content("#shipName")
         choose(b"{}")
         page.wait_for_function("document.getElementById('dockStatus').textContent.includes('.ovhull')")
-        assert page.text_content("#shipName") == "Breakwater"
+        assert page.text_content("#shipName") == selected_before == "Calypso"
         fit = json.loads((index.parent / "Calypso.ovhull").read_text())
         fit.update(name="Aster's Étoile", made={"boost": 55555})
         raw = json.dumps(fit).encode()

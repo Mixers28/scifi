@@ -217,7 +217,7 @@ footer {
   transform: skew(-25deg);
 }
 h1 {
-  font-size: clamp(4rem, 8.3vw, 8.6rem);
+  font-size: clamp(3rem, 6.7vw, 6.8rem);
   font-weight: 780;
   text-transform: uppercase;
   letter-spacing: -0.047em;
@@ -647,7 +647,7 @@ footer span {
     margin-bottom: 1.1em;
   }
   h1 {
-    font-size: clamp(3.85rem, 13vw, 5.3rem);
+    font-size: clamp(2.4rem, 11.4vw, 5.3rem);
   }
   .previews {
     grid-template-columns: 1fr 1fr;
@@ -999,5 +999,59 @@ footer span {
     grid-template-columns: 1fr 1fr;
     gap: 1.1em;
     justify-content: start;
+  }
+}
+
+/* Separate the main action from individual files, even at phone widths. */
+.launchRow {
+  margin: 1.15em 0 0.65em;
+  gap: 0.7em;
+}
+.launchRow a {
+  min-height: 44px;
+  padding-inline: 1.2em;
+  font-size: 0.98rem;
+  height: 3em;
+  gap: 0.65em;
+}
+#film .downloads,
+#service .downloads {
+  row-gap: 0;
+  column-gap: 1.15em;
+}
+#film .downloads a,
+#service .downloads a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+}
+#service .firstModel .downloads {
+  padding-block: 0.46em;
+}
+@media (max-width: 600px), (pointer: coarse) {
+  #film .downloads a,
+  #service .downloads a {
+    min-height: 44px;
+  }
+  .launchRow {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .launchRow a {
+    padding-inline: 0.38em;
+    gap: 0.28em;
+    font-size: 0.92rem;
+  }
+  #service .downloads:last-child {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 359px) {
+  .launchRow .primary span {
+    display: none;
+  }
+  .launchRow a {
+    font-size: 0.86rem;
   }
 }

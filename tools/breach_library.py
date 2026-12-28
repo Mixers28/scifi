@@ -13,6 +13,8 @@ slice_dir = root / "game-dev/slices/breach"
 ev = slice_dir / "evidence"
 old = root / "game-dev/slices/freeform/evidence"
 release = "Orbital-Vanguard-Breach"
+recovery = root / "game-dev/slices/recovery/evidence"
+movie = root / "Orbital-Vanguard-Recovery.mp4"
 gallery = root / "tools/breach-library.html"
 new = {
     "Calypso": (
@@ -58,7 +60,7 @@ def page(game, video=True):
 
     def picker(name):
         key = name.lower()
-        active = str(name == "Breakwater").lower()
+        active = str(name == "Calypso").lower()
         return f'<button data-preview="{key}" aria-pressed="{active}"><img src="assets/{key}.webp" alt=""><span><span class="eyetag">{new[name][0]}</span><strong>{name}</strong></span></button>'
 
     def card(name, specs, folder):
@@ -105,12 +107,12 @@ def page(game, video=True):
     )
     if not video:
         html = re.sub(
-            "<video .*?</video>", '<img src="gallery/battle.webp" alt="A frigate under railgun fire">', html
+            "<video .*?</video>", '<img src="gallery/battle.webp" alt="Calypso in tow near Mars">', html
         )
         html = re.sub('<a class="build" href="Gameplay.mp4".*?</a>', "", html)
-        html = html.replace("<!--RUNTIME-->", "").replace("Walkthrough", "First battle")
+        html = html.replace("<!--RUNTIME-->", "").replace("Walkthrough", "Recovery drill")
     else:
-        m, s = divmod(round(read(ev / "film.json")["duration"]), 60)
+        m, s = divmod(round(read(recovery / "film.json")["duration"]), 60)
         html = html.replace("<!--RUNTIME-->", f" &nbsp; / &nbsp; {m:02d}:{s:02d}")
     return html.replace("PLAY", game)
 
@@ -134,6 +136,13 @@ def build(destination):
                 fn = f"assembly-{name.lower()}-{frame}.png"
                 copy(src / fn, art / fn)
     copy(root / "models/breach/README.md", destination / "README.md")
+    service = destination / "service"
+    service.mkdir(exist_ok=True)
+    for file in included(root / "models/recovery"):
+        copy(file, service / file.name)
+    for frame in ("042", "136", "224", "264"):
+        image = f"recovery-{frame}.png"
+        copy(recovery / image, art / image)
     for frame in ["001", "060"]:
         fn = f"assembly-magpie-{frame}.png"
         copy(ev / fn, art / fn)
@@ -173,6 +182,10 @@ def build(destination):
         dst = destination / "examples/breach" / p.name
         dst.parent.mkdir(exist_ok=True, parents=True)
         copy(p, dst)
+    for p in included(root / "examples/recovery"):
+        dst = destination / "examples/recovery" / p.name
+        dst.parent.mkdir(exist_ok=True, parents=True)
+        copy(p, dst)
     subprocess.run(
         [
             "ffmpeg",
@@ -180,7 +193,7 @@ def build(destination):
             "error",
             "-y",
             "-i",
-            str(ev / "target-pieces.png"),
+            str(recovery / "drill-in-tow.png"),
             "-frames:v",
             "1",
             "-c:v",
@@ -209,7 +222,7 @@ def build(destination):
         ],
         check=True,
     )
-    video = root / (release + "-Gameplay.mp4")
+    video = movie
     if video.exists():
         copy(video, destination / "Gameplay.mp4")
     (destination / "index.html").write_text(page("../index.html", video.exists()), encoding="utf8")

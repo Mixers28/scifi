@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#050d17">
-<title>Orbital Vanguard · Breach | Orbital shipyard</title>
+<title>Orbital Vanguard · Recovery | Orbital shipyard</title>
 <link rel="icon" href="assets/badge.svg">
 <link rel="stylesheet" href="assets/library.css">
 <script src="assets/dock.js" defer></script>
@@ -24,14 +24,14 @@
  <section class="hero">
   <div class="bound heroInner">
    <div class="intro">
-    <div class="over"><span class="bars"></span> Solar campaign &nbsp; / &nbsp; 05</div>
-    <h1>Breach</h1>
-    <p>Cut through an enemy’s spine to free its engines and drone bay. Recover the intact modules and build them into your next ship.</p>
+    <div class="over"><span class="bars"></span> Solar campaign &nbsp; / &nbsp; 06</div>
+    <h1>Recovery</h1>
+    <p>An ion drive is missing. Two sections are damaged. Bring Calypso home from Mars and fit an engine salvaged over Earth.</p>
     <div class="actions">
-      <a class="primary" href="PLAY#workshop/breach">Play the trial <span>→</span></a>
+      <a class="primary" href="PLAY#recovery">Recovery drill <span>→</span></a>
       <a class="secondary" href="PLAY#breach">Defend Earth</a>
     </div>
-    <div class="note">The trial uses a separate practice fleet.</div>
+    <div class="note">The drill uses a separate save. <a href="PLAY#workshop/breach">Play the combat trial ↗</a></div>
     <div class="userShips">
     <a class="build" href="PLAY#workshop/build"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m12 2 9 5v10l-9 5-9-5V7ZM3 7l9 5 9-5m-9 5v10"/></svg> Build a ship <span>↗</span></a>
     <button type="button" id="loadHull" title="Load an .ovhull file from Hull builder → Plans → Save file">Test my blueprint ↑</button>
@@ -41,11 +41,11 @@
    <section id="dock" aria-label="Interactive 3D damage test">
     <span id="calypso" aria-hidden="true"></span><span id="magpie" aria-hidden="true"></span>
     <div class="dockBar">
-     <div class="identity"><small id="shipTier">Rampart / Drone foundry</small><h2 id="shipName">Breakwater</h2></div>
+     <div class="identity"><small id="shipTier">Orbital / Starting technology</small><h2 id="shipName">Calypso</h2></div>
      <div class="tools"><button id="reinforce" aria-pressed="false" hidden>Add brace</button><button id="separate" aria-pressed="false" hidden>Separate</button><button id="restoreHull" title="Restore all parts and reset the camera">Reset</button></div>
     </div>
-    <div id="dockModel"><img src="gallery/assembly-breakwater-001.png" alt="Breakwater, an armored orbital carrier with a tapered bow, twin flight decks and exposed engines"></div>
-    <div class="modelInfo"><span id="partCount">44 modules</span><div id="equipment" aria-label="Operational systems"></div><a id="rebuildShip" hidden title="Open the surviving parts in a new practice draft">Rebuild hull ↗</a><a id="editShip" data-game="PLAY" href="PLAY#workshop/breakwater">Edit Breakwater ↗</a></div>
+    <div id="dockModel"><img src="gallery/assembly-calypso-001.png" alt="Calypso, an orbital craft with pressure spheres and exposed trusses"></div>
+    <div class="modelInfo"><span id="partCount">18 modules</span><div id="equipment" aria-label="Operational systems"></div><a id="rebuildShip" hidden title="Open the surviving parts in a new practice draft">Rebuild hull ↗</a><a id="editShip" data-game="PLAY" href="PLAY#workshop/calypso">Edit Calypso ↗</a></div>
     <div class="test">
      <div><select id="mount" aria-label="Select a module"><option>Choose a module</option></select><button id="testHit" disabled>Test hit</button></div>
      <p id="dockStatus" aria-live="polite"></p>
@@ -60,19 +60,33 @@
  <div class="bound">
    <section class="chapter" id="film">
     <div class="reel">
-      <video controls playsinline preload="none" width="1440" height="900" poster="gallery/battle.webp" aria-label="A subtitled battle, recovery and shipyard walkthrough" src="Gameplay.mp4"></video>
+      <video controls playsinline preload="none" width="1440" height="900" poster="gallery/battle.webp" aria-label="Calypso loses its main drive over Mars, requests a tow, fits a captured engine and returns to battle" src="Gameplay.mp4"></video>
       <div>
-       <div class="over"><span class="bars"></span> First battle<!--RUNTIME--></div>
-       <h2>Bring the drive home</h2>
+       <div class="over"><span class="bars"></span> Recovery drill<!--RUNTIME--></div>
+       <h2>Bring Calypso home</h2>
        <ol>
-         <li>Choose <b>Plan attack</b> or press <kbd>I</kbd> in battle. Target the <b>Spine</b>. Switch on <b>Track target</b> to follow the hit.</li>
-         <li>Resume and launch recon, a salvo and strike drones with <kbd>5</kbd> <kbd>1</kbd> <kbd>2</kbd>. Watch for green rings around intact parts.</li>
-         <li>After victory, pilot recovery or send drones. Fit the recovered drive from <b>Shipyard → Storage</b>.</li>
-         <li>Select a joint in your hull and press <kbd>K</kbd>. Rebuild with the survivors or undo and reinforce the joint.</li>
+         <li>Press <kbd>D</kbd> on the map for <b>Damage control</b>. Select the damaged sphere at section 17.</li>
+         <li><b>Deploy drones</b> from the reserve carrier. The hull is sound again. The main drive is still missing.</li>
+         <li>Choose <b>Tow to Earth</b>. The 30-day trip costs no alloy.</li>
+         <li>Select section 18 and <b>Fit Torch cluster</b>. Return to Mars and check the new engine in <b>Fire control → Flagship</b>.</li>
        </ol>
-       <a class="build" href="Gameplay.mp4" download>Save walkthrough ↓</a>
-       <a class="build" href="#first-wreck">Build with the recovered parts ↓</a>
+       <div class="actions launchRow"><a class="primary" href="PLAY#recovery">Start the drill <span>→</span></a><a class="secondary" href="PLAY#damage">Service my fleet</a></div>
+       <div class="downloads"><a class="build" href="Gameplay.mp4" download>Save walkthrough ↓</a><a href="#service">3D models ↓</a></div>
+       <div class="downloads"><a href="examples/recovery/before.json" download>Before battle ↓</a><a href="examples/recovery/adrift.txt">Page save code</a><a href="examples/recovery/fixed.json" download>After refit ↓</a></div>
       </div>
+    </div>
+   </section>
+   <section class="chapter reel" id="service">
+    <div class="firstModel">
+     <a href="gallery/recovery-136.png"><img loading="lazy" src="gallery/recovery-136.png" width="1920" height="1080" alt="The Vega tug tows Calypso on two lines over Mars"></a>
+     <div class="downloads"><a href="gallery/recovery-042.png">Patch</a><a href="gallery/recovery-136.png">Tow</a><a href="gallery/recovery-224.png">Fit engine</a><a href="gallery/recovery-264.png">Ready</a></div>
+    </div>
+    <div>
+     <div class="over"><span class="bars"></span> 3D models &nbsp; / &nbsp; Recovery</div>
+     <h2>Inside the tow</h2>
+     <p>Open the recovery scene in Blender and press <kbd>Space</kbd>. Scrub back to frame 42 to follow both repair drones. At frame 136, move the tug and watch the lines follow the winches. At 243 the new engine locks into section 18.</p>
+     <div class="actions launchRow"><a class="primary" download href="service/Orbital-Vanguard-Recovery.blend">Blender scene ↓</a><a class="secondary" href="service/README.md">Scene guide</a></div>
+     <div class="downloads"><a href="service/Vega.glb" download>Vega tug ↓</a><a href="service/Repair-Drone.glb" download>Repair drone ↓</a><a href="service/Calypso-Torch.glb" download>Calypso ↓</a><a href="service/Calypso-Torch.ovhull" download>Refit plan ↓</a></div>
     </div>
    </section>
    <section class="chapter reel" id="first-wreck">
@@ -124,11 +138,11 @@
      <article><h3>01 &nbsp; / &nbsp; Assemble</h3><p>Choose a module, then a plus sign on any free face. Use <kbd>R</kbd> to rotate, <kbd>T</kbd> to roll and <kbd>M</kbd> to mirror. Leave exhausts, barrels and bay doors clear.</p></article>
      <article><h3>02 &nbsp; / &nbsp; Reinforce</h3><p>Use <kbd>B</kbd> for the stress test. Orange numbers show how many other parts would come off. Try <a href="#calypso">Calypso</a> and hit the selected sphere. Add a brace and repeat. Two trusses at (0, 0, 1) and (1, 0, 1) keep the drive attached.</p></article>
      <article><h3>03 &nbsp; / &nbsp; Fight</h3><p>Use <kbd>T</kbd> to cycle enemies, <kbd>C</kbd> to cycle systems and <kbd>J</kbd> for a tracking shot. Disable weapons and engines to capture a ship. Destroying a bay halts new launches.</p></article>
-     <article><h3>04 &nbsp; / &nbsp; Repair</h3><p>Open <b>Fire control → Flagship</b>, select a damaged module and choose <b>Repair first</b>. Drones repair attached parts. The yard rebuilds lost sections after victory.</p></article>
+     <article><h3>04 &nbsp; / &nbsp; Repair</h3><p>Open <b>Fire control → Flagship</b>, select a damaged module and choose <b>Repair first</b>. Drones patch attached parts. Damage carries into your next fight. Replace missing sections at a shipyard or let reserve crews rebuild for free.</p></article>
     </div>
-    <div class="actions"><a href="PLAY#workshop/build" class="primary">Build a hull <span>→</span></a><a href="PLAY" class="secondary" download="Orbital-Vanguard-Breach.html">Save offline game ↓</a></div>
+    <div class="actions"><a href="PLAY#workshop/build" class="primary">Build a hull <span>→</span></a><a href="PLAY" class="secondary" download="Orbital-Vanguard-Recovery.html">Save offline game ↓</a></div>
    </section>
  </div>
 </main>
-<footer class="bound"><span>Orbital Vanguard &nbsp; / &nbsp; Breach 5.0</span><a href="assets/NOTICE.txt">Art credits</a><a href="#top">Back to top ↑</a></footer>
+<footer class="bound"><span>Orbital Vanguard &nbsp; / &nbsp; Recovery 6.0</span><a href="assets/NOTICE.txt">Art credits</a><a href="#top">Back to top ↑</a></footer>
 </body></html>

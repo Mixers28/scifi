@@ -76,7 +76,7 @@ function openLink() {
 }
 el('dock').classList.add('ready')
 openLink()
-if (!design) selectShip('breakwater')
+if (!design) selectShip('calypso')
 window.addEventListener('hashchange', openLink)
 for (const a of document.querySelectorAll('a[href="#calypso"],a[href="#magpie"]'))
   a.addEventListener('click', () => {
