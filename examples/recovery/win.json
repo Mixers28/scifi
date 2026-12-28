@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "day": 1,
+  "here": "earth",
+  "alloy": 10,
+  "cores": 0,
+  "hull": 0,
+  "escort": null,
+  "owned": [
+    0
+  ],
+  "tech": [],
+  "cleared": [
+    "earth"
+  ],
+  "visited": [
+    "earth"
+  ],
+  "wreck": {
+    "earth": [
+      14,
+      3
+    ]
+  },
+  "mined": {},
+  "bases": [],
+  "raiders": [],
+  "battles": 1,
+  "patrols": 0,
+  "drops": 0,
+  "log": [
+    {
+      "day": 1,
+      "text": "The launch sites survived. Inside the wrecks, engineers found a material that carries current without heat."
+    },
+    {
+      "day": 1,
+      "text": "Defend Earth complete. Damage control reports 1 damaged ship."
+    },
+    {
+      "day": 0,
+      "text": "An unknown fleet broke lunar radar contact. Earth has one modular carrier ready for launch."
+    }
+  ],
+  "damage": {
+    "0": [
+      727883,
+      995833,
+      611667,
+      1000000,
+      1000000,
+      1000000
+    ]
+  },
+  "drift": {
+    "earth": {
+      "frames": 1,
+      "returns": {}
+    }
+  },
+  "crates": {
+    "earth": {
+      "boost": 1,
+      "strike": 1
+    }
+  }
+}

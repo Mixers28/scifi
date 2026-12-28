@@ -1,6 +1,7 @@
 // One equipment ledger for the campaign, the 3D yard, live flight and the
 // portable edition. Hull ids 0–3 are the original carriers. A commissioned
 // custom ship owns an independent id, even on the same type of truss.
+import { condition, mounts } from './integrity.js'
 import { fleet } from '../fleet.js'
 import {
   isGrid,
@@ -225,7 +226,20 @@ export const sameFit = (a, b) =>
   a.paint === b.paint &&
   sockets.every(({ id }) => a[id] === b[id])
 const isSlot = (p, id) => typeof p === 'string' && Object.hasOwn(parts, p) && parts[p].slot === id
-const ownedPieces = (s, p) => (s.yard?.made[p.id] || 0) + recovered(s, p)
+// 'made' counts purchased and recovered hardware. The first example
+// awarded at a research threshold exists once, even after it is destroyed.
+const ownedPieces = (s, p) =>
+  (s.yard?.made[p.id] || 0) + (s.yard?.retired?.includes(p.id) ? 0 : recovered(s, p))
+export function writeOff(s, k) {
+  if (!parts[k]?.alloy) return
+  const y = s.yard
+  if (y.made[k]) {
+    if (!--y.made[k]) delete y.made[k]
+  } else {
+    y.retired ??= []
+    y.retired.push(k)
+  }
+}
 // The palette, bill and hover preview query every item against the same
 // few layouts. Count each immutable grid string once, keeping the cache bounded.
 const manifests = new Map()
@@ -242,7 +256,16 @@ export function carried(f, p) {
 }
 export function spare(s, p) {
   if (!p.alloy) return 0
-  return ownedPieces(s, p) - Object.values(s.yard?.ships || {}).reduce((sum, f) => sum + carried(f, p), 0)
+  let n = ownedPieces(s, p)
+  for (const [id, f] of Object.entries(s.yard?.ships || {})) {
+    const h = condition(s, id)
+    if (!h) n -= carried(f, p)
+    else
+      mounts(f).forEach((k, i) => {
+        if (k === p.id && h[i + 1]) n--
+      })
+  }
+  return n
 }
 // Blueprints only describe a design. They may be unfinished or include tech
 // still to be found. They reserve neither a berth nor any actual parts.
@@ -447,7 +470,8 @@ function gridBill(s, id, f, old, invalid) {
   else if (nameTaken(s, f.name, id)) error = 'Name already in fleet'
   const trial = !error
   if (!error) {
-    if (old && sameFit(old, f)) error = 'No changes to apply'
+    if (!build && condition(s, id)) error = 'Repair this ship in Damage control'
+    else if (old && sameFit(old, f)) error = 'No changes to apply'
     else if (build && emptyId(s) == null) error = 'All 8 custom berths occupied'
     else if (locks.length) error = locks[0]
     else if (alloy > s.alloy + refund || cores > s.cores)
@@ -529,7 +553,8 @@ export function order(s, id, f) {
   else if (nameTaken(s, f.name, id)) error = 'Name already in fleet'
   const trial = !error
   if (!error) {
-    if (make.some((k) => (s.yard?.made[k] || 0) >= limit)) error = 'Fleet module limit reached'
+    if (!build && condition(s, id)) error = 'Repair this ship in Damage control'
+    else if (make.some((k) => (s.yard?.made[k] || 0) >= limit)) error = 'Fleet module limit reached'
     else if (old && sameFit(old, f)) error = 'Select a module to refit'
     else if (build && emptyId(s) == null) error = 'All 8 custom berths occupied'
     else if (locks.length) error = locks[0]
@@ -586,6 +611,19 @@ export function readYard(s) {
   )
     return null
   const yard = { ships: {}, made: {} }
+  if ('retired' in src) {
+    if (
+      !Array.isArray(src.retired) ||
+      new Set(src.retired).size !== src.retired.length ||
+      !src.retired.every((k) => typeof k === 'string' && Object.hasOwn(parts, k) && recovered(s, parts[k]))
+    )
+      return null
+    yard.retired = [...src.retired]
+  }
+  if ('frames' in src) {
+    if (!Number.isInteger(src.frames) || src.frames < 1 || src.frames > limit) return null
+    yard.frames = src.frames
+  }
   if ('plans' in src) {
     if (!Array.isArray(src.plans) || src.plans.length > maxPlans || !src.plans.every(validPlan)) return null
     if (new Set(src.plans.map((f) => f.name.toUpperCase())).size !== src.plans.length) return null

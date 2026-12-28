@@ -3,7 +3,8 @@
 import { linked, loadPaths, slotsById, structure } from './grid.js'
 import { attitude, rotateBody, gridProfile } from './balance.js'
 import { gunSeats, anchors, extraSeats } from './fittings.js'
-import { parts, locked, fitFor, profile } from './yard.js'
+import { condition, points, frameSlots as slots } from './integrity.js'
+import { parts, locked, fitFor, hardware, profile } from './yard.js'
 const { min, max, round, sqrt, hypot, sin, cos } = Math
 export const systems = ['Hull', 'Weapons', 'Engines', 'Radar', 'Drone bay', 'Spine']
 export const tactics = [
@@ -28,7 +29,6 @@ function section(i, k, label, local, hp, links, cell, loot) {
   const max = Math.round(hp)
   return { i, k, label, slot: slotsById[k], local, hp: max, max, links, cell, loot, lost: false }
 }
-const slots = ['structure', 'gun', 'engine', 'power', 'bay', 'extra']
 function hostile(s, a) {
   // Recovered gear is converted to the best compatible yard pattern.
   const heavy = a.beam
@@ -101,6 +101,45 @@ export function commission(s, a) {
   a.parts = systems.map(() => 0)
   a.sections = !a.human ? hostile(s, a) : a.stats.grid ? custom(a) : frame(s, a)
 }
+// One authoritative read of an owned hull for a sortie, fleet inspection or
+// field job. Applying old damage never emits a fresh explosion or extra loot.
+export function vessel(s, id = s.hull, escort = id === s.escort, pristine = false) {
+  const f = fitFor(s, id),
+    stats = profile(s, f)
+  const hp = round(stats.hull * (escort ? 0.62 : 1))
+  const shield = round(stats.shield * hp)
+  const a = {
+    human: true,
+    index: f.frame,
+    fleetId: id,
+    escort,
+    fit: s.yard?.ships[id] ? hardware(s, f) : null,
+    stats,
+    name: f.name,
+    hp,
+    max: hp,
+    shield,
+    maxShield: shield,
+  }
+  commission(s, a)
+  const h = !pristine && condition(s, id)
+  if (h) {
+    a.hp = points(a, h[0])
+    for (const q of a.sections) {
+      q.hp = points(q, h[q.i + 1])
+      q.lost = !q.hp
+    }
+    if (a.sections.some((q) => q.lost)) {
+      a.revision++
+      if (a.hp) recompute({ state: s }, a)
+      else {
+        a.disabled.fill(true)
+        a.shield = a.maxShield = a.bus = 0
+      }
+    }
+  }
+  return a
+}
 export function location(a, section, t) {
   if (!section) return a
   const v = rotateBody(section.local, attitude(a, t))
@@ -161,8 +200,9 @@ function recompute(g, a) {
     if (!stats.grid.axial) a.disabled[2] = true
   } else {
     const f = fitFor(g.state, a.fleetId)
-    stats = profile(g.state, has('extra') ? f : { ...f, extra: 'bare' })
-    if (a.disabled[3]) stats.supply = 0
+    const functioning = { ...f }
+    for (const q of a.sections) if (q.lost) functioning[q.slot] = null
+    stats = profile(g.state, functioning)
   }
   if (a.disabled[1]) {
     stats.rail = stats.lance = stats.flak = stats.twin = false
@@ -172,7 +212,7 @@ function recompute(g, a) {
     stats.flight = 0.105
     stats.thrust = 14
   }
-  if (a.disabled[4]) stats.fighters = 0
+  if (a.disabled[4]) stats.fighters = stats.mining = 0
   a.bus = min(1, max(0.32, stats.supply / max(1, stats.draw)))
   stats.thrust *= sqrt(a.bus)
   stats.cooling *= sqrt(a.bus)

@@ -1,5 +1,16 @@
 import { byId, sites, gates, hullPlans, techs, research, campaign } from './atlas.js'
 import { fleet } from '../fleet.js'
+import { condition, disabledHull, wounded } from './integrity.js'
+import {
+  activeStats,
+  barred,
+  servicePorts,
+  port,
+  recordLosses,
+  validFleet,
+  performRepair,
+  jobLog,
+} from './recovery.js'
 import {
   recordPlan,
   forgetPlan,
@@ -80,17 +91,19 @@ export const BASE_COST = 26
 export const DEFENSE_COST = 28
 export const NAV_DAYS = 7
 export const drive = (s) =>
-  fitFor(s).engine !== 'main'
-    ? parts[fitFor(s).engine].name
-    : has(s, 'fold')
-      ? 'Inertial drive'
-      : has(s, 'fusion')
-        ? 'Fusion drive'
-        : has(s, 'ion')
-          ? 'Ion drive'
-          : 'Chemical rockets'
+  condition(s) && activeStats(s).grid?.engines.length
+    ? parts[activeStats(s).grid.engines.find((c) => c.d % 6 === 1)?.k]?.name || 'Maneuvering jets'
+    : fitFor(s).engine !== 'main'
+      ? parts[fitFor(s).engine].name
+      : has(s, 'fold')
+        ? 'Inertial drive'
+        : has(s, 'fusion')
+          ? 'Fusion drive'
+          : has(s, 'ion')
+            ? 'Ion drive'
+            : 'Chemical rockets'
 export const yieldRange = (s, id) => {
-  const base = 7 + byId[id].rich + profile(s).mining
+  const base = 7 + byId[id].rich + sailingStats(s).mining
   return [base * 3, (base + 9) * 3]
 }
 export function yieldFor(id, quality) {
@@ -100,6 +113,7 @@ export const orbitalAngle = (s, n) =>
   (n.phase ?? byId[n.group]?.phase ?? 0) + (s.day * 2 * Math.PI) / (365.256 * n.au ** 1.5)
 // Circular orbit separation at departure. Time is intentionally compressed.
 // Each drive can always reach an unlocked destination. No fuel softlocks.
+const sailingStats = (s) => (condition(s) ? activeStats(s) : profile(s))
 export function route(s, id) {
   const a = byId[s.here],
     b = byId[id]
@@ -112,8 +126,22 @@ export function route(s, id) {
             a.au * a.au + b.au * b.au - 2 * a.au * b.au * Math.cos(orbitalAngle(s, a) - orbitalAngle(s, b)),
           )
   const factor = has(s, 'fold') ? 10 : has(s, 'fusion') ? 18 : has(s, 'ion') ? 30 : 64
-  const days = au ? Math.ceil(1 + Math.sqrt(au) * factor * profile(s).transit) : 0
+  const days = au ? Math.ceil(1 + Math.sqrt(au) * factor * sailingStats(s).transit) : 0
   return { au, days, quick: Math.ceil(0.54 * days), cost: Math.ceil(au * 1.1 + 3) }
+}
+// A tug uses the fleet's drive research and its own engines. The disabled
+// carrier and its consorts travel together. The order never spends alloy.
+export function towRoutes(s) {
+  if (!s.damage || port(s)) return []
+  const factor = has(s, 'fold') ? 10 : has(s, 'fusion') ? 18 : has(s, 'ion') ? 30 : 64
+  return servicePorts(s)
+    .filter((id) => !gate(s, id))
+    .map((id) => {
+      const { au } = route(s, id)
+      return { from: s.here, to: id, au, days: 2 + Math.ceil(Math.sqrt(au) * factor * 1.25) }
+    })
+    .filter((r) => r.to === 'earth' || !(raid(s, r.to)?.eta <= s.day + r.days))
+    .sort((a, b) => a.days - b.days)
 }
 export function distance(au) {
   return au < 0.01 ? Math.round(au * 149597870.7).toLocaleString('en-US') + ' km' : au.toFixed(2) + ' AU'
@@ -205,11 +233,19 @@ function validCargo(s, bag) {
   )
 }
 function unload(s, id) {
-  const bag = s.crates?.[id]
+  const debris = s.drift?.[id]
+  const bag = { ...s.crates?.[id] }
+  for (const [k, n] of Object.entries(debris?.returns || {})) bag[k] = (bag[k] || 0) + n
+  const frames = Math.min(debris?.frames || 0, 48 - (s.yard?.frames || 0))
   const intact = {}
-  let scrap = 0
-  if (bag) {
+  let scrap = (debris?.frames || 0) - frames
+  if (debris) {
+    delete s.drift[id]
+    if (!Object.keys(s.drift).length) delete s.drift
+  }
+  if (frames || Object.keys(bag).length) {
     s.yard ??= { ships: {}, made: {} }
+    if (frames) s.yard.frames = (s.yard.frames || 0) + frames
     for (const [k, n] of Object.entries(bag)) {
       const have = s.yard.made[k] || 0,
         keep = Math.min(n, 48 - have)
@@ -217,17 +253,47 @@ function unload(s, id) {
       s.yard.made[k] = have + keep
       scrap += n - keep
     }
-    delete s.crates[id]
-    if (!Object.keys(s.crates).length) delete s.crates
+    if (s.crates) {
+      delete s.crates[id]
+      if (!Object.keys(s.crates).length) delete s.crates
+    }
   }
-  return { intact, scrap }
+  return { intact, scrap, frames }
 }
 // Commands are synchronous. Long animations consume display time only. In
 // particular closing a tab in transit cannot spend twice or change the arrival.
 export function act(s, type, arg) {
   const id = s.here,
     n = byId[id]
+  if (type === 'service') {
+    const order = performRepair(s, arg)
+    if (!order) return null
+    const income = tick(s, order.days)
+    event(s, jobLog(order))
+    return { ...order, ...income }
+  }
+  if (type === 'tow') {
+    if (!s.owned.includes(arg?.id) || !condition(s, arg.id)) return null
+    const quote = towRoutes(s).find((d) => d.to === arg.dest)
+    if (!quote) return null
+    const income = tick(s, quote.days)
+    const to = quote.to
+    s.here = to
+    event(
+      s,
+      shipName(s, arg.id) +
+        ' under tow from ' +
+        n.name +
+        ' to ' +
+        byId[to].name +
+        ' with the fleet. Transit took ' +
+        quote.days +
+        ' days.',
+    )
+    return { ...quote, ...income, tow: arg.id }
+  }
   if (type === 'fly') {
+    if (barred(s, 'fly')) return null
     const dest = arg?.id
     if (!Object.hasOwn(byId, dest) || dest === id || gate(s, dest)) return null
     const plan = route(s, dest)
@@ -252,12 +318,55 @@ export function act(s, type, arg) {
     )
     return { from: id, to: dest, days, ...income }
   }
+  if (type === 'battle' || type === 'withdraw') {
+    const g = arg
+    const leaving = type === 'withdraw'
+    if (
+      g?.state !== s ||
+      g.site !== n ||
+      g.mode !== 'fight' ||
+      g.resolved ||
+      !encounter(s) ||
+      availableSalvage(s, id) ||
+      !(leaving ? g.phase === 'active' : g.phase === 'victory' || g.phase === 'defeat') ||
+      !validCargo(s, g.prizes) ||
+      g.ship.fleetId !== s.hull ||
+      disabledHull(s)
+    )
+      return null
+    const loss = recordLosses(s, g)
+    if (!loss) return null
+    g.resolved = true
+    if (g.phase === 'victory') {
+      if (loss.frames || Object.keys(loss.returns).length) {
+        s.drift ??= {}
+        s.drift[id] = { frames: loss.frames, returns: loss.returns }
+      }
+      const victory = act(s, 'win', {
+        sortie: true,
+        prizes: g.prizes,
+        boarded: g.boarded,
+        lost: loss.missing,
+      })
+      return { ...victory, ...loss }
+    }
+    const income = tick(s, 1)
+    event(
+      s,
+      leaving
+        ? 'Withdrew from ' + n.name + '. Damage recorded.'
+        : shipName(s) + ' disabled over ' + n.name + '. Request shipyard recovery.',
+    )
+    return { ...income, ...loss, days: 1 }
+  }
   if (type === 'win') {
     const battle = encounter(s)
     if (!battle || s.wreck[id]) return null
     const losses = Math.max(0, Math.min(1, Number(arg?.loss ?? arg) || 0))
     const lost = Number.isInteger(arg?.lost) ? Math.max(0, Math.min(96, arg.lost)) : 0
-    const days = 1 + Math.round(losses * 5) + Math.ceil(lost / 3)
+    // Historical campaigns recorded only totals, with repair time baked
+    // in. Preserve their timeline for replays. Actual flights use 'battle'.
+    const days = arg?.sortie ? 1 : 1 + Math.round(losses * 5) + Math.ceil(lost / 3)
     if (arg?.prizes && !validCargo(s, arg.prizes)) return null
     const income = tick(s, days)
     s.battles++
@@ -273,14 +382,27 @@ export function act(s, type, arg) {
     const ending = battle.type === 'siege' && id === 'neptune'
     if (ending) s.raiders = []
     if (battle.type === 'siege') warn(s, id)
-    event(s, battle.title + ' complete. Repairs took ' + days + (days === 1 ? ' day.' : ' days.'))
+    event(
+      s,
+      arg?.sortie
+        ? battle.title +
+            ' complete.' +
+            (wounded(s).length
+              ? ' Damage control reports ' +
+                wounded(s).length +
+                ' damaged ship' +
+                (wounded(s).length === 1 ? '' : 's') +
+                '.'
+              : ' Fleet intact.')
+        : battle.title + ' complete. Repairs took ' + days + (days === 1 ? ' day.' : ' days.'),
+    )
     if (battle.type === 'siege') event(s, n.after)
     return { battle, ending, days, lost, ...income }
   }
   if (type === 'recover' || type === 'dock') {
     const raw = availableSalvage(s, id)
     if (!raw) return null
-    const { intact, scrap } = unload(s, id)
+    const { intact, scrap, frames } = unload(s, id)
     const gain = type === 'dock' ? [raw[0] + 10 + scrap, raw[1] + 1] : [raw[0] + scrap, raw[1]]
     const income = tick(s, 2)
     if (s.wreck[id]) delete s.wreck[id]
@@ -293,6 +415,8 @@ export function act(s, type, arg) {
     const loot = newLoot(s.drops - gain[1], s.drops).map((p) => p.id)
     event(s, 'Recovered ' + received(gain) + ' at ' + n.name + '.')
     if (Object.keys(intact).length) event(s, 'Stored intact modules · ' + manifest(intact) + '.')
+    if (frames)
+      event(s, 'Salvaged ' + frames + ' hull kit' + (frames === 1 ? '' : 's') + ' for drydock repairs.')
     if (scrap) event(s, 'Storage full. Recycled ' + scrap + ' spare parts for alloy.')
     return {
       gain,
@@ -300,11 +424,13 @@ export function act(s, type, arg) {
       unlocks: loot,
       intact,
       scrap,
+      frames,
       ...income,
     }
   }
   if (type === 'extract') {
     if (
+      barred(s, 'extract') ||
       !n.ore ||
       hostile(s, id) ||
       !Array.isArray(arg) ||
@@ -312,7 +438,7 @@ export function act(s, type, arg) {
       !arg.every((k) => [0, 1, 2].includes(k))
     )
       return null
-    const bonus = profile(s).mining
+    const bonus = sailingStats(s).mining
     const amount = arg.reduce((a, q) => a + yieldFor(id, q) + bonus, 0)
     s.mined[id] = (s.mined[id] || 0) + 1
     const income = tick(s, 5)
@@ -366,7 +492,14 @@ export function act(s, type, arg) {
     return { ...bill, ...income }
   }
   if (type === 'recycle') {
-    if (!Number.isInteger(arg) || arg < 4 || arg === s.hull || arg === s.escort || !s.owned.includes(arg))
+    if (
+      condition(s, arg) ||
+      !Number.isInteger(arg) ||
+      arg < 4 ||
+      arg === s.hull ||
+      arg === s.escort ||
+      !s.owned.includes(arg)
+    )
       return null
     const f = fitFor(s, arg)
     const amount = Math.floor(chassisCost(f) / 2)
@@ -392,13 +525,19 @@ export function act(s, type, arg) {
     return income
   }
   if (type === 'flag') {
-    if (!s.owned.includes(arg) || arg === s.hull) return null
+    if (!s.owned.includes(arg) || arg === s.hull || disabledHull(s, arg)) return null
     if (s.escort === arg) s.escort = s.hull
     s.hull = arg
     return {}
   }
   if (type === 'escort') {
-    if (arg === s.hull || arg === s.escort || !(arg === null || s.owned.includes(arg))) return null
+    if (
+      arg === s.hull ||
+      arg === s.escort ||
+      disabledHull(s, arg) ||
+      !(arg === null || s.owned.includes(arg))
+    )
+      return null
     s.escort = arg
     return {}
   }
@@ -498,10 +637,34 @@ export function readSave(raw) {
         return null
       clean.crates = s.crates
     }
+    if ('drift' in s) {
+      if (
+        Object.getPrototypeOf(s.drift) !== Object.prototype ||
+        !Object.entries(s.drift).every(
+          ([k, o]) =>
+            Object.hasOwn(s.wreck, k) &&
+            Object.getPrototypeOf(o) === Object.prototype &&
+            Object.keys(o).length === 2 &&
+            uint(o.frames, 103) &&
+            Object.getPrototypeOf(o.returns) === Object.prototype &&
+            Object.entries(o.returns).every(
+              ([p, n]) =>
+                Object.hasOwn(parts, p) && parts[p].alloy && !locked(s, parts[p]) && uint(n, 96) && n,
+            ) &&
+            Object.values(o.returns).reduce((a, b) => a + b, 0) <= 96,
+        )
+      )
+        return null
+      clean.drift = s.drift
+    }
     if ('yard' in s) {
       clean.yard = readYard(s)
       if (!clean.yard) return null
     } else if (s.owned.some((i) => i >= 4)) return null
+    if ('damage' in s) {
+      clean.damage = s.damage
+      if (!validFleet(clean)) return null
+    }
     return clean
   } catch {
     return null

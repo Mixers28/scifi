@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "day": 73,
+  "here": "mars",
+  "alloy": 24,
+  "cores": 1,
+  "hull": 4,
+  "escort": null,
+  "owned": [
+    0,
+    4
+  ],
+  "tech": [
+    "ion"
+  ],
+  "cleared": [
+    "earth"
+  ],
+  "visited": [
+    "earth",
+    "luna",
+    "mars"
+  ],
+  "wreck": {},
+  "mined": {
+    "luna": 3
+  },
+  "bases": [],
+  "raiders": [],
+  "battles": 1,
+  "patrols": 0,
+  "drops": 3,
+  "log": [
+    {
+      "day": 73,
+      "text": "Arrived at Mars from Luna after 32 days. Outposts delivered 10 alloy."
+    },
+    {
+      "day": 41,
+      "text": "Calypso built in Luna orbit. 44 alloy and 0 cores spent."
+    },
+    {
+      "day": 33,
+      "text": "Research complete. Ion drive installed on the fleet."
+    },
+    {
+      "day": 24,
+      "text": "Mining drones refined 24 alloy at Luna."
+    },
+    {
+      "day": 19,
+      "text": "Mining drones refined 24 alloy at Luna."
+    },
+    {
+      "day": 14,
+      "text": "Mining drones refined 24 alloy at Luna."
+    },
+    {
+      "day": 9,
+      "text": "Arrived at Luna from Earth after 5 days. Outposts delivered 2 alloy."
+    },
+    {
+      "day": 4,
+      "text": "Shipyard restored Leviathan-L in 1 day."
+    },
+    {
+      "day": 3,
+      "text": "Salvaged 1 hull kit for drydock repairs."
+    },
+    {
+      "day": 3,
+      "text": "Stored intact modules · Torch cluster, Strike deck."
+    },
+    {
+      "day": 3,
+      "text": "Recovered 14 alloy and 3 alien cores at Earth."
+    },
+    {
+      "day": 1,
+      "text": "The launch sites survived. Inside the wrecks, engineers found a material that carries current without heat."
+    },
+    {
+      "day": 1,
+      "text": "Defend Earth complete. Damage control reports 1 damaged ship."
+    },
+    {
+      "day": 0,
+      "text": "An unknown fleet broke lunar radar contact. Earth has one modular carrier ready for launch."
+    }
+  ],
+  "yard": {
+    "ships": {
+      "4": {
+        "frame": 0,
+        "name": "Calypso",
+        "paint": 0,
+        "grid": "Km2WNCU0Pek0S4gNS4mWS5AAUQtZWzUWZPANZPGbZPWWZPmaZQAAbrkWbr-0bsEWeI51",
+        "gun": "battery",
+        "engine": "main",
+        "bay": "mixed",
+        "power": "solar",
+        "extra": "bare"
+      }
+    },
+    "made": {
+      "boost": 1,
+      "strike": 1
+    },
+    "frames": 1
+  }
+}

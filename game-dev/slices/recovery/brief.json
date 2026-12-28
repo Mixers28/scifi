@@ -1,0 +1,20 @@
+{
+  "name": "Recovery",
+  "title": "Orbital Vanguard · Recovery",
+  "engine": "Three.js r180, Canvas, JavaScript ES2020",
+  "platform": "Desktop and mobile browser, self-contained portable Page",
+  "loop": "Survive with a damaged ship. Assess the gaps, patch attached modules, recover the wreck, tow to an orbital yard and fit a recovered module. Fly the result. Reset the separate drill to compare choices.",
+  "feeling": "A surviving drone bay and the right captured engine should turn a crippled carrier into a useful ship again. The player should be able to tell what is missing before spending anything.",
+  "direction": "Reuse the navy flight console, inset orange actions, metric 3D models and the tactical pause camera. Mark holes in red with a distinct wireframe. Move repair drones, tow rig and new sections independently.",
+  "coordinates": "Same 20 m modular grid, bow toward −X, Y up and port +Z. The flight simulation uses altitude Z. Model space and navigation are separate.",
+  "budget": 0,
+  "scope": "Campaign and practice saves. Preserve existing combat abilities, models, trial isolation, three-wave skirmish and old saves. No separate real-time economy.",
+  "acceptance": [
+    "Verify an actual engagement leaves the same hull and detached parts in the next engagement after a save round trip. Include both fleet roles.",
+    "Drones need a surviving bay. Enable priority patches. Show cost and result. No drone action can replace an absent part.",
+    "Recover a disabled fleet even with no alloy. Towing changes location and time. A missing drive blocks normal transfers.",
+    "Replacements draw from stock once, honor mount, tech, power and connectivity, and appear in the next flight. Do not refund broken mounts.",
+    "Review the desktop and touch interactions including a visible repair and tow. Verify trial and drill isolation and both save formats.",
+    "Compare two builds, run automated and campaign regressions. Keep human impressions separate."
+  ]
+}

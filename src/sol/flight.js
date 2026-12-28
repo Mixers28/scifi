@@ -7,6 +7,7 @@ import { axes } from './grid.js'
 import {
   systems,
   commission,
+  vessel,
   aim,
   location,
   exposed,
@@ -16,7 +17,7 @@ import {
   patches,
   casualties,
 } from './damage.js'
-import { fitFor, hardware, profile } from './yard.js'
+import { disabledHull } from './integrity.js'
 import { byId } from './atlas.js'
 import { has, encounter, yieldFor } from './campaign.js'
 export const STEP = 1 / 60
@@ -194,24 +195,13 @@ function rock(id, x, y, r, design = 0, quality = -1) {
   const z = [0, 24, -33, 58, -62, 21, 74, -84][id] || 0
   return { id, ...setPos(x, y, z), r, design, quality, progress: 0, taken: false }
 }
-function friendly(s, id, escort) {
-  const f = fitFor(s, id),
-    stats = profile(s, f)
-  const hp = Math.round(stats.hull * (escort ? 0.62 : 1))
-  const maxShield = Math.round(stats.shield * hp)
+function friendly(s, id, escort, trial) {
+  const base = vessel(s, id, escort, trial)
+  const stats = base.stats
   return {
+    ...base,
     id: escort ? 'escort' : 'flag',
-    human: true,
-    index: f.frame,
-    fleetId: id,
-    fit: s.yard?.ships[id] ? hardware(s, f) : null,
-    stats,
-    name: f.name,
     ...setPos(escort ? -490 : -415, escort ? 162 : 0, escort ? -36 : 0),
-    hp,
-    max: hp,
-    shield: maxShield,
-    maxShield,
     since: 20,
     angle: 0,
     gunTimer: 0.35,
@@ -219,7 +209,6 @@ function friendly(s, id, escort) {
     pdTimer: 0,
     r: (escort ? 29 : 38) * (stats.grid?.rating || 1),
     d: (escort ? 100 : 133) * (stats.grid?.rating || 1),
-    escort,
     stance: 'guard',
   }
 }
@@ -277,8 +266,11 @@ export class Flight {
     this.boost = 100
     this.hot = false
     this.mass = 1
-    this.ship = friendly(s, s.hull, false)
-    this.wing = s.escort !== null && this.combat ? friendly(s, s.escort, true) : null
+    this.ship = friendly(s, s.hull, false, this.test)
+    this.wing =
+      s.escort !== null && this.combat && !disabledHull(s, s.escort)
+        ? friendly(s, s.escort, true, this.test)
+        : null
     const spec = this.ship.stats
     this.tech = {
       twin: spec.twin,
@@ -294,7 +286,7 @@ export class Flight {
     this.part = 0
     this.craft = this.humans.concat(this.enemies)
     this.state = s
-    for (const a of this.craft) commission(s, a)
+    for (const a of this.enemies) commission(s, a)
     this.debris = []
     this.prizes = {}
     this.swarm = []

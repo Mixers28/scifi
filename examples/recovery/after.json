@@ -1,0 +1,185 @@
+{
+  "version": 1,
+  "day": 146,
+  "here": "mars",
+  "alloy": 70,
+  "cores": 5,
+  "hull": 4,
+  "escort": null,
+  "owned": [
+    0,
+    4
+  ],
+  "tech": [
+    "ion"
+  ],
+  "cleared": [
+    "earth",
+    "mars"
+  ],
+  "visited": [
+    "earth",
+    "luna",
+    "mars"
+  ],
+  "wreck": {},
+  "mined": {
+    "luna": 3
+  },
+  "bases": [],
+  "raiders": [
+    {
+      "id": "earth",
+      "eta": 234,
+      "grade": 2
+    }
+  ],
+  "battles": 2,
+  "patrols": 0,
+  "drops": 7,
+  "log": [
+    {
+      "day": 146,
+      "text": "Salvaged 1 hull kit for drydock repairs."
+    },
+    {
+      "day": 146,
+      "text": "Stored intact modules · Torch cluster, Strike deck."
+    },
+    {
+      "day": 146,
+      "text": "Recovered 27 alloy and 4 alien cores at Mars."
+    },
+    {
+      "day": 144,
+      "text": "The Martian yard has our Phalanx plans. Decrypted telemetry marks a staging post at Ceres."
+    },
+    {
+      "day": 144,
+      "text": "Break the siege complete. Damage control reports 1 damaged ship."
+    },
+    {
+      "day": 144,
+      "text": "Attack detected at Earth. Intercept by 02 Dec 2032 or fund the defense grid."
+    },
+    {
+      "day": 143,
+      "text": "Arrived at Mars from Earth after 37 days. Outposts delivered 10 alloy."
+    },
+    {
+      "day": 106,
+      "text": "Replaced a section on Calypso with Torch cluster in 1 day using 1 spare."
+    },
+    {
+      "day": 105,
+      "text": "Calypso under tow from Mars to Earth with the fleet. Transit took 30 days."
+    },
+    {
+      "day": 75,
+      "text": "Leviathan-L drones patched Calypso in 1 day."
+    },
+    {
+      "day": 74,
+      "text": "Withdrew from Mars. Damage recorded."
+    },
+    {
+      "day": 73,
+      "text": "Arrived at Mars from Luna after 32 days. Outposts delivered 10 alloy."
+    },
+    {
+      "day": 41,
+      "text": "Calypso built in Luna orbit. 44 alloy and 0 cores spent."
+    },
+    {
+      "day": 33,
+      "text": "Research complete. Ion drive installed on the fleet."
+    },
+    {
+      "day": 24,
+      "text": "Mining drones refined 24 alloy at Luna."
+    },
+    {
+      "day": 19,
+      "text": "Mining drones refined 24 alloy at Luna."
+    },
+    {
+      "day": 14,
+      "text": "Mining drones refined 24 alloy at Luna."
+    },
+    {
+      "day": 9,
+      "text": "Arrived at Luna from Earth after 5 days. Outposts delivered 2 alloy."
+    },
+    {
+      "day": 4,
+      "text": "Shipyard restored Leviathan-L in 1 day."
+    },
+    {
+      "day": 3,
+      "text": "Salvaged 1 hull kit for drydock repairs."
+    },
+    {
+      "day": 3,
+      "text": "Stored intact modules · Torch cluster, Strike deck."
+    },
+    {
+      "day": 3,
+      "text": "Recovered 14 alloy and 3 alien cores at Earth."
+    },
+    {
+      "day": 1,
+      "text": "The launch sites survived. Inside the wrecks, engineers found a material that carries current without heat."
+    },
+    {
+      "day": 1,
+      "text": "Defend Earth complete. Damage control reports 1 damaged ship."
+    },
+    {
+      "day": 0,
+      "text": "An unknown fleet broke lunar radar contact. Earth has one modular carrier ready for launch."
+    }
+  ],
+  "yard": {
+    "ships": {
+      "4": {
+        "name": "Calypso",
+        "paint": 0,
+        "frame": 0,
+        "gun": "battery",
+        "engine": "boost",
+        "bay": "mixed",
+        "power": "solar",
+        "extra": "bare",
+        "grid": "Km2WNCU0Pek0S4gNS4mWS5AAUQtZWzUWZPANZPGbZPWWZPmaZQAAbrkWbr-0bsEWeI5X"
+      }
+    },
+    "made": {
+      "boost": 2,
+      "strike": 2
+    },
+    "frames": 2
+  },
+  "damage": {
+    "4": [
+      568762,
+      474691,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      652002,
+      1000000,
+      853108,
+      1000000,
+      1000000,
+      1000000,
+      965053,
+      1000000,
+      1000000,
+      963768,
+      968153
+    ]
+  }
+}
