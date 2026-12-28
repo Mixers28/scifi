@@ -8,7 +8,7 @@ import hashlib
 from browser import chrome, serve, sync_playwright
 
 root = Path(os.getenv("GAME_DIR", "dist"))
-ev = Path(os.getenv("EVIDENCE", "game-dev/slices/breach/evidence"))
+ev = Path(os.getenv("EVIDENCE", "game-dev/slices/recovery/evidence"))
 work = Path(os.getenv("YARD_WORK", "scratch/breach/exported"))
 for path in (ev, work):
     path.mkdir(exist_ok=True, parents=True)
@@ -147,6 +147,11 @@ def run(browser, mode):
             cmd("recover")
             p.wait_for_function("!JSON.parse(localStorage.getItem('ov-sol-v1')).wreck.earth")
             shot("collected")
+            cmd("repairs:0")
+            p.locator('[data-dc="dock"]').click()
+            p.locator('[data-dc="skip"]').click()
+            assert "damage" not in state()
+            cmd("close")
             cmd("yard")
             click(
                 "#yardInventory button"
@@ -161,6 +166,11 @@ def run(browser, mode):
             p.wait_for_selector("#solDialog[open]", timeout=48000)
             shot("recovered")
             cmd("yard:fit-boost")
+            if p.locator(".dcRoom").count():
+                p.locator('[data-dc="dock"]').click()
+                p.locator('[data-dc="skip"]').click()
+                assert "damage" not in state()
+                cmd("yard:fit-boost")
         p.wait_for_selector("#yardApply")
         recovered = state()
         assert "crates" not in recovered and "earth" not in recovered["wreck"]

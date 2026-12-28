@@ -12,7 +12,7 @@ def digest(p):
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
-dest = base / os.environ.get("EVIDENCE", "game-dev/slices/breach/evidence")
+dest = base / os.environ.get("EVIDENCE", "game-dev/slices/recovery/evidence")
 dest.mkdir(exist_ok=True, parents=True)
 items = [("tools/build.js", "dist/index.html"), ("tools/build-widget.js", "page/orbital-vanguard.html")]
 inputs = ["assets", "models"]

@@ -2,10 +2,14 @@
 
 from browser import chrome, serve, sync_playwright
 from pathlib import Path
-import json, os, hashlib, subprocess, sys
+import json
+import os
+import hashlib
+import subprocess
+import sys
 
 base = Path(os.environ.get("GAME_DIR", "dist"))
-evidence = Path(os.environ.get("EVIDENCE", "game-dev/slices/breach/evidence"))
+evidence = Path(os.environ.get("EVIDENCE", "game-dev/slices/recovery/evidence"))
 foundry = "--foundry" in sys.argv
 if foundry:
     evidence = evidence / "pioneer"
@@ -13,6 +17,7 @@ evidence.mkdir(exist_ok=True, parents=True)
 route = ["node", "tools/foundry-career.js", "--json"] if foundry else ["node", "tools/sol-tour.js"]
 steps = json.loads(subprocess.check_output(route))["steps"]
 ship_actions = []
+services = []
 log = []
 errors = []
 external = []
@@ -114,7 +119,7 @@ def browser_run(pw):
             p.wait_for_timeout(890)
             snap(site + "-battle")
         result = complete()
-        assert "lost" not in result, site + " " + result
+        assert "lost" not in result and "disabled" not in result, site + " " + result
         if site in ["earth", "neptune", "pluto"]:
             snap(site + "-won")
         assert state()["wreck"][site]
@@ -178,6 +183,61 @@ def browser_run(pw):
         assert state() == after
         snap("ready-" + item["site"])
 
+    def service():
+        # Respond to the actual state, since combat timing and hit locations
+        # can differ from the headless reference on a slow or fast renderer.
+        before = state()
+        if not before.get("damage"):
+            return
+        origin = before["here"]
+        close()
+        press("d")
+        p.wait_for_selector("#dcOrders")
+        for count in range(60):
+            current = state()
+            if not current.get("damage"):
+                break
+            target = int(p.get_attribute("#solPanel", "data-ship"))
+            if str(target) not in current["damage"]:
+                p.locator("#dcChoose").select_option(next(iter(current["damage"])))
+                continue
+            opts = p.locator("#dcOrders [data-dc]:enabled").evaluate_all("xs=>xs.map(x=>x.dataset.dc)")
+            action = next((k for k in ["dock", "reserve", "drones", "tow"] if k in opts), None)
+            if not action:
+                action = next((k for k in opts if k.startswith("part:")), None)
+            assert action, (opts, p.inner_text("#dcOrders"))
+            p.locator('[data-dc="' + action + '"]').click()
+            # A completed job hides the progress row. Test the skip button
+            # and click it within one browser task, as for map transfers.
+            p.evaluate("""()=>{
+                const btn=document.querySelector('#dcProgress:not([hidden]) [data-dc=skip]')
+                if(btn?.getClientRects().length)btn.click()
+            }""")
+            p.wait_for_selector("#dcProgress[hidden]", state="attached")
+            after = state()
+            assert after["day"] > current["day"]
+            services.append(
+                dict(
+                    ship=target,
+                    job=action,
+                    origin=current["here"],
+                    at=after["here"],
+                    days=after["day"] - current["day"],
+                )
+            )
+        assert not state().get("damage")
+        close()
+        if state()["here"] != origin:
+            cmd("atlas")
+            cmd("select:" + origin)
+            cmd("fly")
+            p.evaluate("""()=>{
+                const btn=document.querySelector('#flightInfo [data-cmd=skip]')
+                if(btn?.getClientRects().length)btn.click()
+            }""")
+            p.wait_for_selector("#flightInfo", state="hidden")
+            assert state()["here"] == origin
+
     def run_step(item):
         site = item["site"]
         k = item["type"]
@@ -196,8 +256,10 @@ def browser_run(pw):
             assert "recovered" in complete()
             assert site not in state()["wreck"]
             close()
+            service()
         elif k == "recover":
             cmd("recover")
+            service()
         elif k == "fly":
             close()
             if site in ("jupiter", "neptune"):
@@ -314,6 +376,7 @@ def browser_run(pw):
             "browser": b.version,
             "actions": log,
             "hull_changes": ship_actions,
+            "service_orders": services,
             "final": saved,
             "screens": images,
             "errors": errors,

@@ -15,7 +15,7 @@ import subprocess
 
 root = Path("scratch/widget")
 root.mkdir(parents=True, exist_ok=True)
-target = Path(os.environ.get("EVIDENCE", "game-dev/slices/breach/evidence"))
+target = Path(os.environ.get("EVIDENCE", "game-dev/slices/recovery/evidence"))
 target.mkdir(parents=True, exist_ok=True)
 fragment = Path(os.environ.get("WIDGET_DIR", "page")) / "orbital-vanguard.html"
 official = Path("scratch/viz/scripts/render.py")
@@ -697,11 +697,17 @@ with sync_playwright() as pw:
         finish()
         assert "Wreck recovered" in text()
         print("Page docked")
+        assert "damage" in states[0]["privateContent"]["campaign"]
+        assert writes()[-1]["privateContent"]["campaign"]["damage"] == states[0]["privateContent"]["campaign"]["damage"]
+        cmd("install:vector")
+        assert "Damage control" in text()
+        cmd("serviceJob:dock")
+        assert "damage" not in writes()[-1]["privateContent"]["campaign"]
         cmd("install:vector")
         assert f.locator("#ov-part").input_value() == "vector"
         cmd("map")
         cmd("discard")
-        assert len(writes()) == 2
+        assert len(writes()) == 3
         choose("luna")
         cmd("fly")
         cmd("skip")
