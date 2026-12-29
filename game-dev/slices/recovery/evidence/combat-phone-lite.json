@@ -1,0 +1,31 @@
+{
+  "mode": "combat-phone-lite",
+  "sha256": "e605a63907c803de10cefb046b214cef80eda8195500fdcce2c7dfb51483cee1",
+  "engine": "156.0.8078.79",
+  "captures": [
+    "combat-phone-lite-fire-control",
+    "combat-phone-lite-flagship",
+    "combat-phone-lite-severed",
+    "combat-phone-lite-victory",
+    "combat-phone-lite-wreck-save",
+    "combat-phone-lite-collected",
+    "combat-phone-lite-storage",
+    "combat-phone-lite-refitted"
+  ],
+  "errors": [],
+  "intact": {
+    "boost": 1,
+    "strike": 1
+  },
+  "spare_used": "boost",
+  "first_ship": {
+    "frame": 0,
+    "name": "Leviathan-L",
+    "paint": 0,
+    "gun": "battery",
+    "engine": "boost",
+    "bay": "mixed",
+    "power": "solar",
+    "extra": "bare"
+  }
+}

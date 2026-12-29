@@ -1,0 +1,28 @@
+{
+  "mode": "drill",
+  "game": "e605a63907c803de10cefb046b214cef80eda8195500fdcce2c7dfb51483cee1",
+  "browser": "156.0.8078.79",
+  "captures": [
+    "drill-in-orbit",
+    "drill-separated",
+    "drill-patching",
+    "drill-patched",
+    "drill-in-tow",
+    "drill-drydock",
+    "drill-fitting",
+    "drill-ready",
+    "drill-redeployed"
+  ],
+  "errors": [],
+  "renderer": "webgl",
+  "milestones": [
+    "adrift",
+    "patched",
+    "berthed",
+    "fixed",
+    "relaunch",
+    "reset",
+    "exit"
+  ],
+  "passed": true
+}

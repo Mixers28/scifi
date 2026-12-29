@@ -1,0 +1,674 @@
+{
+  "mode": "layout-lite",
+  "game": "e605a63907c803de10cefb046b214cef80eda8195500fdcce2c7dfb51483cee1",
+  "browser": "156.0.8078.79",
+  "captures": [],
+  "errors": [],
+  "renderer": "canvas",
+  "measurements": [
+    [
+      320,
+      568,
+      "orbit",
+      {
+        "overflow": {},
+        "scene": [
+          305,
+          142
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      360,
+      740,
+      "orbit",
+      {
+        "overflow": {},
+        "scene": [
+          344,
+          166
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      390,
+      844,
+      "orbit",
+      {
+        "overflow": {},
+        "scene": [
+          372,
+          205
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      414,
+      896,
+      "orbit",
+      {
+        "overflow": {},
+        "scene": [
+          395,
+          224
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      540,
+      720,
+      "orbit",
+      {
+        "overflow": {},
+        "scene": [
+          516,
+          159
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      590,
+      360,
+      "orbit",
+      {
+        "overflow": {},
+        "scene": [
+          564,
+          133
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      591,
+      350,
+      "orbit",
+      {
+        "overflow": {},
+        "scene": [
+          287,
+          106
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      667,
+      375,
+      "orbit",
+      {
+        "overflow": {},
+        "scene": [
+          360,
+          130
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      740,
+      360,
+      "orbit",
+      {
+        "overflow": {},
+        "scene": [
+          425,
+          116
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      812,
+      375,
+      "orbit",
+      {
+        "overflow": {},
+        "scene": [
+          467,
+          130
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      844,
+      390,
+      "orbit",
+      {
+        "overflow": {},
+        "scene": [
+          485,
+          144
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      768,
+      1024,
+      "orbit",
+      {
+        "overflow": {},
+        "scene": [
+          735,
+          247
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      860,
+      1080,
+      "orbit",
+      {
+        "overflow": {},
+        "scene": [
+          474,
+          394
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      1024,
+      768,
+      "orbit",
+      {
+        "overflow": {},
+        "scene": [
+          629,
+          298
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      1280,
+      720,
+      "orbit",
+      {
+        "overflow": {},
+        "scene": [
+          829,
+          247
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      1440,
+      900,
+      "orbit",
+      {
+        "overflow": {},
+        "scene": [
+          861,
+          368
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      1920,
+      1080,
+      "orbit",
+      {
+        "overflow": {},
+        "scene": [
+          861,
+          298
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      320,
+      568,
+      "yard",
+      {
+        "overflow": {},
+        "scene": [
+          305,
+          142
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      360,
+      740,
+      "yard",
+      {
+        "overflow": {},
+        "scene": [
+          344,
+          166
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      390,
+      844,
+      "yard",
+      {
+        "overflow": {},
+        "scene": [
+          372,
+          205
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      414,
+      896,
+      "yard",
+      {
+        "overflow": {},
+        "scene": [
+          395,
+          224
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      540,
+      720,
+      "yard",
+      {
+        "overflow": {},
+        "scene": [
+          516,
+          159
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      590,
+      360,
+      "yard",
+      {
+        "overflow": {},
+        "scene": [
+          564,
+          133
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      591,
+      350,
+      "yard",
+      {
+        "overflow": {},
+        "scene": [
+          287,
+          106
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      667,
+      375,
+      "yard",
+      {
+        "overflow": {},
+        "scene": [
+          360,
+          130
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      740,
+      360,
+      "yard",
+      {
+        "overflow": {},
+        "scene": [
+          425,
+          116
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      812,
+      375,
+      "yard",
+      {
+        "overflow": {},
+        "scene": [
+          467,
+          130
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      844,
+      390,
+      "yard",
+      {
+        "overflow": {},
+        "scene": [
+          485,
+          144
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      768,
+      1024,
+      "yard",
+      {
+        "overflow": {},
+        "scene": [
+          735,
+          247
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      860,
+      1080,
+      "yard",
+      {
+        "overflow": {},
+        "scene": [
+          474,
+          394
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      1024,
+      768,
+      "yard",
+      {
+        "overflow": {},
+        "scene": [
+          629,
+          298
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      1280,
+      720,
+      "yard",
+      {
+        "overflow": {},
+        "scene": [
+          829,
+          247
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      1440,
+      900,
+      "yard",
+      {
+        "overflow": {},
+        "scene": [
+          861,
+          368
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      1920,
+      1080,
+      "yard",
+      {
+        "overflow": {},
+        "scene": [
+          861,
+          298
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      320,
+      568,
+      "full",
+      {
+        "overflow": {},
+        "scene": [
+          305,
+          142
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      360,
+      740,
+      "full",
+      {
+        "overflow": {},
+        "scene": [
+          344,
+          166
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      390,
+      844,
+      "full",
+      {
+        "overflow": {},
+        "scene": [
+          372,
+          205
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      414,
+      896,
+      "full",
+      {
+        "overflow": {},
+        "scene": [
+          395,
+          224
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      540,
+      720,
+      "full",
+      {
+        "overflow": {},
+        "scene": [
+          516,
+          159
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      590,
+      360,
+      "full",
+      {
+        "overflow": {},
+        "scene": [
+          564,
+          133
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      591,
+      350,
+      "full",
+      {
+        "overflow": {},
+        "scene": [
+          287,
+          114
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      667,
+      375,
+      "full",
+      {
+        "overflow": {},
+        "scene": [
+          360,
+          137
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      740,
+      360,
+      "full",
+      {
+        "overflow": {},
+        "scene": [
+          425,
+          123
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      812,
+      375,
+      "full",
+      {
+        "overflow": {},
+        "scene": [
+          467,
+          137
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      844,
+      390,
+      "full",
+      {
+        "overflow": {},
+        "scene": [
+          485,
+          152
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      768,
+      1024,
+      "full",
+      {
+        "overflow": {},
+        "scene": [
+          735,
+          247
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      860,
+      1080,
+      "full",
+      {
+        "overflow": {},
+        "scene": [
+          474,
+          409
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      1024,
+      768,
+      "full",
+      {
+        "overflow": {},
+        "scene": [
+          629,
+          312
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      1280,
+      720,
+      "full",
+      {
+        "overflow": {},
+        "scene": [
+          829,
+          261
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      1440,
+      900,
+      "full",
+      {
+        "overflow": {},
+        "scene": [
+          861,
+          383
+        ],
+        "broken": 0
+      }
+    ],
+    [
+      1920,
+      1080,
+      "full",
+      {
+        "overflow": {},
+        "scene": [
+          861,
+          314
+        ],
+        "broken": 0
+      }
+    ]
+  ],
+  "passed": true
+}

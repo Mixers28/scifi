@@ -1,0 +1,15 @@
+{
+  "mode": "wounds-lite",
+  "sha256": "e605a63907c803de10cefb046b214cef80eda8195500fdcce2c7dfb51483cee1",
+  "engine": "156.0.8078.79",
+  "captures": [
+    "wounds-lite-wound",
+    "wounds-lite-priority",
+    "wounds-lite-repairing",
+    "wounds-lite-repair-status",
+    "wounds-lite-report",
+    "wounds-lite-return"
+  ],
+  "errors": [],
+  "mount": "Pressure drum"
+}

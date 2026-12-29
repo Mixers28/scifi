@@ -1,0 +1,42 @@
+{
+  "mode": "measure-lite",
+  "game": "e605a63907c803de10cefb046b214cef80eda8195500fdcce2c7dfb51483cee1",
+  "browser": "156.0.8078.79",
+  "captures": [],
+  "errors": [],
+  "renderer": "canvas",
+  "viewport": [
+    1280,
+    720
+  ],
+  "timing": {
+    "drones": {
+      "samples": 111,
+      "medianMs": 33.2,
+      "p95Ms": 33.4,
+      "fps": 38.5
+    },
+    "tow": {
+      "samples": 145,
+      "medianMs": 33.3,
+      "p95Ms": 50.0,
+      "fps": 34.1
+    },
+    "part:boost": {
+      "samples": 99,
+      "medianMs": 33.3,
+      "p95Ms": 33.4,
+      "fps": 38.1
+    }
+  },
+  "clock": "realtime",
+  "graphics": {
+    "driver": "Canvas2D",
+    "resolution": [
+      829,
+      247
+    ],
+    "dpr": 1
+  },
+  "passed": true
+}

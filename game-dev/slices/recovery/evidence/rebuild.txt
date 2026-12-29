@@ -1,0 +1,9 @@
+
+> orbital-vanguard@6.0.0 test:rebuild
+> python3 tools/rebuild.py
+
+Built /workspace/scratch/tmpe_4frxxf/index.html • 15201 KiB • 93 images
+Built /workspace/scratch/tmpcwyub34r/index.html • 15201 KiB • 93 images
+259102 bytes · 171689 JS · 19 sprites
+259102 bytes · 171689 JS · 19 sprites
+Matched full game and Page builds. Recorded 193 input files.

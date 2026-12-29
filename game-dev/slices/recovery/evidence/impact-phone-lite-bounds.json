@@ -1,0 +1,121 @@
+{
+  "mode": "impact-phone-lite-bounds",
+  "sha256": "e605a63907c803de10cefb046b214cef80eda8195500fdcce2c7dfb51483cee1",
+  "engine": "156.0.8078.79",
+  "captures": [
+    "impact-phone-lite-bounds-selected",
+    "impact-phone-lite-bounds-break",
+    "impact-phone-lite-bounds-reset",
+    "impact-phone-lite-bounds-close",
+    "impact-phone-lite-bounds-1920",
+    "impact-phone-lite-bounds-1280",
+    "impact-phone-lite-bounds-1024",
+    "impact-phone-lite-bounds-834",
+    "impact-phone-lite-bounds-844",
+    "impact-phone-lite-bounds-700",
+    "impact-phone-lite-bounds-568",
+    "impact-phone-lite-bounds-640",
+    "impact-phone-lite-bounds-390",
+    "impact-phone-lite-bounds-360",
+    "impact-phone-lite-bounds-320",
+    "impact-phone-lite-bounds-rebuild",
+    "impact-phone-lite-bounds-critical",
+    "impact-phone-lite-bounds-restored"
+  ],
+  "errors": [],
+  "layouts": [
+    [
+      1920,
+      1080,
+      {
+        "overflow": [],
+        "scroll": 0
+      }
+    ],
+    [
+      1280,
+      720,
+      {
+        "overflow": [],
+        "scroll": 0
+      }
+    ],
+    [
+      1024,
+      768,
+      {
+        "overflow": [],
+        "scroll": 0
+      }
+    ],
+    [
+      834,
+      1194,
+      {
+        "overflow": [],
+        "scroll": 0
+      }
+    ],
+    [
+      844,
+      390,
+      {
+        "overflow": [],
+        "scroll": 0
+      }
+    ],
+    [
+      700,
+      375,
+      {
+        "overflow": [],
+        "scroll": 0
+      }
+    ],
+    [
+      568,
+      320,
+      {
+        "overflow": [],
+        "scroll": 0
+      }
+    ],
+    [
+      640,
+      320,
+      {
+        "overflow": [],
+        "scroll": 0
+      }
+    ],
+    [
+      390,
+      844,
+      {
+        "overflow": [],
+        "scroll": 0
+      }
+    ],
+    [
+      360,
+      720,
+      {
+        "overflow": [],
+        "scroll": 0
+      }
+    ],
+    [
+      320,
+      568,
+      {
+        "overflow": [],
+        "scroll": 0
+      }
+    ]
+  ],
+  "undo": true,
+  "closed": true,
+  "branch": 9,
+  "rebuilt": 8,
+  "no_write": true
+}

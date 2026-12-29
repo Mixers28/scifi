@@ -1,0 +1,91 @@
+{
+  "scenario": "Earth",
+  "commands": [
+    5,
+    1,
+    2
+  ],
+  "tick": 0,
+  "recovery": "drones",
+  "design": "Magpie",
+  "alloy": 24,
+  "shots": [
+    {
+      "target": "Hull",
+      "seconds": 13.57,
+      "hp": 873,
+      "captures": 0,
+      "cores": 2,
+      "intact": [],
+      "price": 39,
+      "affordable": false
+    },
+    {
+      "target": "Weapons",
+      "seconds": 13.85,
+      "hp": 868,
+      "captures": 0,
+      "cores": 2,
+      "intact": [],
+      "price": 39,
+      "affordable": false
+    },
+    {
+      "target": "Engines",
+      "seconds": 13.57,
+      "hp": 873,
+      "captures": 0,
+      "cores": 2,
+      "intact": [
+        {
+          "key": "strike",
+          "name": "Strike deck",
+          "count": 1
+        }
+      ],
+      "price": 31,
+      "affordable": false
+    },
+    {
+      "target": "Radar",
+      "seconds": 13.57,
+      "hp": 893,
+      "captures": 0,
+      "cores": 2,
+      "intact": [],
+      "price": 39,
+      "affordable": false
+    },
+    {
+      "target": "Drone bay",
+      "seconds": 13.57,
+      "hp": 873,
+      "captures": 0,
+      "cores": 2,
+      "intact": [],
+      "price": 39,
+      "affordable": false
+    },
+    {
+      "target": "Spine",
+      "seconds": 13.57,
+      "hp": 873,
+      "captures": 1,
+      "cores": 3,
+      "intact": [
+        {
+          "key": "boost",
+          "name": "Torch cluster",
+          "count": 1
+        },
+        {
+          "key": "strike",
+          "name": "Strike deck",
+          "count": 1
+        }
+      ],
+      "price": 24,
+      "affordable": true
+    }
+  ]
+}

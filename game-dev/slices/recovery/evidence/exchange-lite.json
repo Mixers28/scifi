@@ -1,0 +1,26 @@
+{
+  "mode": "exchange-lite",
+  "game": "e605a63907c803de10cefb046b214cef80eda8195500fdcce2c7dfb51483cee1",
+  "browser": "156.0.8078.79",
+  "captures": [
+    "exchange-lite-page-drill",
+    "exchange-lite-page-wounds",
+    "exchange-lite-page-spares",
+    "exchange-lite-page-dock",
+    "exchange-lite-page-ready",
+    "exchange-lite-page-flight",
+    "exchange-lite-roundtrip"
+  ],
+  "errors": [],
+  "renderer": "canvas",
+  "widget": "617dcd451ed642eb4abafc89670a394bad18902557c5b18d23256123324c04d5",
+  "frame": "official",
+  "writeBytes": [
+    2081,
+    2038,
+    2057,
+    1841
+  ],
+  "drillIsolation": true,
+  "passed": true
+}

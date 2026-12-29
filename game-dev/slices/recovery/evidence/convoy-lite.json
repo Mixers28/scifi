@@ -1,0 +1,20 @@
+{
+  "mode": "convoy-lite",
+  "game": "e605a63907c803de10cefb046b214cef80eda8195500fdcce2c7dfb51483cee1",
+  "browser": "156.0.8078.79",
+  "captures": [
+    "convoy-lite-choose",
+    "convoy-lite-luna",
+    "convoy-lite-ready"
+  ],
+  "errors": [],
+  "renderer": "canvas",
+  "roles": [
+    4,
+    0
+  ],
+  "shipyard": "luna",
+  "towDays": 30,
+  "days": 33,
+  "passed": true
+}

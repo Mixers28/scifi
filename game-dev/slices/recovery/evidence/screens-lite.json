@@ -1,0 +1,228 @@
+{
+  "mode": "screens-lite",
+  "sha256": "e605a63907c803de10cefb046b214cef80eda8195500fdcce2c7dfb51483cee1",
+  "engine": "156.0.8078.79",
+  "captures": [
+    "screens-lite-flight-1280x720",
+    "screens-lite-scope-1280x720",
+    "screens-lite-flight-780x340",
+    "screens-lite-scope-780x340",
+    "screens-lite-flight-390x844",
+    "screens-lite-scope-390x844",
+    "screens-lite-flight-320x568",
+    "screens-lite-scope-320x568"
+  ],
+  "errors": [],
+  "bounds": [
+    {
+      "tag": "flight1440x900",
+      "overlaps": [],
+      "clipped": []
+    },
+    {
+      "tag": "scope1440x900",
+      "overlaps": [],
+      "clipped": []
+    },
+    {
+      "tag": "damage1440x900",
+      "overlaps": [],
+      "clipped": []
+    },
+    {
+      "tag": "flight1280x720",
+      "overlaps": [],
+      "clipped": []
+    },
+    {
+      "tag": "scope1280x720",
+      "overlaps": [],
+      "clipped": []
+    },
+    {
+      "tag": "damage1280x720",
+      "overlaps": [],
+      "clipped": []
+    },
+    {
+      "tag": "flight1100x603",
+      "overlaps": [],
+      "clipped": []
+    },
+    {
+      "tag": "scope1100x603",
+      "overlaps": [],
+      "clipped": []
+    },
+    {
+      "tag": "damage1100x603",
+      "overlaps": [],
+      "clipped": []
+    },
+    {
+      "tag": "flight1024x768",
+      "overlaps": [],
+      "clipped": []
+    },
+    {
+      "tag": "scope1024x768",
+      "overlaps": [],
+      "clipped": []
+    },
+    {
+      "tag": "damage1024x768",
+      "overlaps": [],
+      "clipped": []
+    },
+    {
+      "tag": "flight900x600",
+      "overlaps": [],
+      "clipped": []
+    },
+    {
+      "tag": "scope900x600",
+      "overlaps": [],
+      "clipped": []
+    },
+    {
+      "tag": "damage900x600",
+      "overlaps": [],
+      "clipped": []
+    },
+    {
+      "tag": "flight850x372",
+      "overlaps": [],
+      "clipped": []
+    },
+    {
+      "tag": "scope850x372",
+      "overlaps": [],
+      "clipped": []
+    },
+    {
+      "tag": "damage850x372",
+      "overlaps": [],
+      "clipped": []
+    },
+    {
+      "tag": "flight780x340",
+      "overlaps": [],
+      "clipped": []
+    },
+    {
+      "tag": "scope780x340",
+      "overlaps": [],
+      "clipped": []
+    },
+    {
+      "tag": "damage780x340",
+      "overlaps": [],
+      "clipped": []
+    },
+    {
+      "tag": "flight568x320",
+      "overlaps": [],
+      "clipped": []
+    },
+    {
+      "tag": "scope568x320",
+      "overlaps": [],
+      "clipped": []
+    },
+    {
+      "tag": "damage568x320",
+      "overlaps": [],
+      "clipped": []
+    },
+    {
+      "tag": "flight736x860",
+      "overlaps": [],
+      "clipped": []
+    },
+    {
+      "tag": "scope736x860",
+      "overlaps": [],
+      "clipped": []
+    },
+    {
+      "tag": "damage736x860",
+      "overlaps": [],
+      "clipped": []
+    },
+    {
+      "tag": "flight680x770",
+      "overlaps": [],
+      "clipped": []
+    },
+    {
+      "tag": "scope680x770",
+      "overlaps": [],
+      "clipped": []
+    },
+    {
+      "tag": "damage680x770",
+      "overlaps": [],
+      "clipped": []
+    },
+    {
+      "tag": "flight430x932",
+      "overlaps": [],
+      "clipped": []
+    },
+    {
+      "tag": "scope430x932",
+      "overlaps": [],
+      "clipped": []
+    },
+    {
+      "tag": "damage430x932",
+      "overlaps": [],
+      "clipped": []
+    },
+    {
+      "tag": "flight390x844",
+      "overlaps": [],
+      "clipped": []
+    },
+    {
+      "tag": "scope390x844",
+      "overlaps": [],
+      "clipped": []
+    },
+    {
+      "tag": "damage390x844",
+      "overlaps": [],
+      "clipped": []
+    },
+    {
+      "tag": "flight360x720",
+      "overlaps": [],
+      "clipped": []
+    },
+    {
+      "tag": "scope360x720",
+      "overlaps": [],
+      "clipped": []
+    },
+    {
+      "tag": "damage360x720",
+      "overlaps": [],
+      "clipped": []
+    },
+    {
+      "tag": "flight320x568",
+      "overlaps": [],
+      "clipped": []
+    },
+    {
+      "tag": "scope320x568",
+      "overlaps": [],
+      "clipped": []
+    },
+    {
+      "tag": "damage320x568",
+      "overlaps": [],
+      "clipped": []
+    }
+  ]
+}

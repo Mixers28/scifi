@@ -1,0 +1,94 @@
+{
+  "sha256": "85329328c54ac1d255f817ef80716429513352e032f89edf04216dd697fd47b8",
+  "checks": [
+    [
+      "library",
+      1280,
+      720
+    ],
+    [
+      "library",
+      1100,
+      660
+    ],
+    [
+      "library",
+      881,
+      690
+    ],
+    [
+      "library",
+      1920,
+      1080
+    ],
+    [
+      "library",
+      844,
+      390
+    ],
+    [
+      "library-phone",
+      320,
+      568
+    ],
+    [
+      "library-phone",
+      360,
+      640
+    ],
+    [
+      "library-phone",
+      430,
+      932
+    ],
+    [
+      "library-phone",
+      540,
+      780
+    ],
+    [
+      "library-phone",
+      768,
+      1024
+    ]
+  ],
+  "errors": [],
+  "assets": {
+    "dock.js": "b22efa1c8750f741712fb50756accc2670c13907dd5f045fed3283b195fd428b",
+    "library.css": "ef8f57e9c464eaeb86579957c21cb8adfd853720fb3ede3f9360d4438432512c"
+  },
+  "walkthrough": true,
+  "browser": "156.0.8078.79",
+  "service": [
+    [
+      "service/Orbital-Vanguard-Recovery.blend",
+      "service/Vega.glb",
+      "service/Repair-Drone.glb",
+      "service/Calypso-Torch.glb",
+      "service/Calypso-Torch.ovhull"
+    ],
+    [
+      "service/Orbital-Vanguard-Recovery.blend",
+      "service/Vega.glb",
+      "service/Repair-Drone.glb",
+      "service/Calypso-Torch.glb",
+      "service/Calypso-Torch.ovhull"
+    ]
+  ],
+  "imports": [
+    {
+      "touch": false,
+      "surviving_parts": 8,
+      "no_save": true
+    },
+    {
+      "touch": true,
+      "surviving_parts": 18,
+      "no_save": true
+    }
+  ],
+  "magpie": [
+    8,
+    8
+  ]
+}

@@ -1,0 +1,1325 @@
+{
+  "energy": true,
+  "steps": [
+    {
+      "day": 1,
+      "site": "earth",
+      "type": "battle",
+      "arg": {
+        "wounded": [
+          0
+        ],
+        "missing": 0
+      },
+      "alloy": 10,
+      "cores": 0,
+      "days": 1,
+      "seconds": 10.2,
+      "hull": 990,
+      "kills": 3,
+      "intercepted": 3,
+      "events": {
+        "entry": 1,
+        "launch": 5,
+        "gun": 46,
+        "droneFire": 26,
+        "impact": 67,
+        "burst": 10,
+        "disabled": 3,
+        "kill": 3,
+        "flak": 1,
+        "shrapnel": 9,
+        "swarm": 1,
+        "victory": 1
+      }
+    },
+    {
+      "day": 3,
+      "site": "earth",
+      "type": "dock",
+      "alloy": 34,
+      "cores": 3,
+      "days": 2
+    },
+    {
+      "day": 4,
+      "site": "earth",
+      "type": "service",
+      "arg": {
+        "id": 0,
+        "mode": "dock"
+      },
+      "alloy": 33,
+      "cores": 3,
+      "days": 1,
+      "spent": 1,
+      "spares": {},
+      "kits": 0,
+      "hp": 211,
+      "sections": 1
+    },
+    {
+      "day": 8,
+      "site": "l1",
+      "type": "fly",
+      "arg": {
+        "id": "l1",
+        "fast": false
+      },
+      "alloy": 35,
+      "cores": 3,
+      "days": 4
+    },
+    {
+      "day": 10,
+      "site": "l1",
+      "type": "recover",
+      "alloy": 47,
+      "cores": 5,
+      "days": 2
+    },
+    {
+      "day": 13,
+      "site": "luna",
+      "type": "fly",
+      "arg": {
+        "id": "luna",
+        "fast": false
+      },
+      "alloy": 47,
+      "cores": 5,
+      "days": 3
+    },
+    {
+      "day": 18,
+      "site": "luna",
+      "type": "extract",
+      "arg": [
+        1,
+        2,
+        2
+      ],
+      "alloy": 95,
+      "cores": 5,
+      "days": 5
+    },
+    {
+      "day": 24,
+      "site": "luna",
+      "type": "build",
+      "alloy": 71,
+      "cores": 5,
+      "days": 6
+    },
+    {
+      "day": 48,
+      "site": "bennu",
+      "type": "fly",
+      "arg": {
+        "id": "bennu",
+        "fast": false
+      },
+      "alloy": 86,
+      "cores": 5,
+      "days": 24
+    },
+    {
+      "day": 53,
+      "site": "bennu",
+      "type": "extract",
+      "arg": [
+        1,
+        2,
+        2
+      ],
+      "alloy": 140,
+      "cores": 5,
+      "days": 5
+    },
+    {
+      "day": 62,
+      "site": "bennu",
+      "type": "research",
+      "arg": "ion",
+      "alloy": 99,
+      "cores": 3,
+      "days": 9
+    },
+    {
+      "day": 68,
+      "site": "bennu",
+      "type": "research",
+      "arg": "coil",
+      "alloy": 74,
+      "cores": 1,
+      "days": 6
+    },
+    {
+      "day": 88,
+      "site": "mars",
+      "type": "fly",
+      "arg": {
+        "id": "mars",
+        "fast": false
+      },
+      "alloy": 89,
+      "cores": 1,
+      "days": 20
+    },
+    {
+      "day": 89,
+      "site": "mars",
+      "type": "battle",
+      "arg": {
+        "wounded": [
+          0
+        ],
+        "missing": 0
+      },
+      "alloy": 89,
+      "cores": 1,
+      "days": 1,
+      "seconds": 7.83,
+      "hull": 1009,
+      "kills": 4,
+      "intercepted": 3,
+      "events": {
+        "entry": 1,
+        "launch": 6,
+        "spool": 2,
+        "gun": 39,
+        "rail": 2,
+        "disabled": 4,
+        "impact": 50,
+        "kill": 4,
+        "droneFire": 25,
+        "spark": 10,
+        "burst": 7,
+        "flak": 1,
+        "shrapnel": 9,
+        "victory": 1
+      }
+    },
+    {
+      "day": 91,
+      "site": "mars",
+      "type": "dock",
+      "alloy": 131,
+      "cores": 6,
+      "days": 2
+    },
+    {
+      "day": 92,
+      "site": "mars",
+      "type": "service",
+      "arg": {
+        "id": 0,
+        "mode": "dock"
+      },
+      "alloy": 130,
+      "cores": 6,
+      "days": 1,
+      "spent": 1,
+      "spares": {},
+      "kits": 0,
+      "hp": 192,
+      "sections": 1
+    },
+    {
+      "day": 92,
+      "site": "mars",
+      "type": "defend",
+      "arg": "luna",
+      "alloy": 102,
+      "cores": 6,
+      "days": 0
+    },
+    {
+      "day": 102,
+      "site": "mars",
+      "type": "commission",
+      "arg": 1,
+      "alloy": 65,
+      "cores": 6,
+      "days": 10
+    },
+    {
+      "day": 146,
+      "site": "venus",
+      "type": "fly",
+      "arg": {
+        "id": "venus",
+        "fast": false
+      },
+      "alloy": 95,
+      "cores": 6,
+      "days": 44
+    },
+    {
+      "day": 147,
+      "site": "venus",
+      "type": "battle",
+      "arg": {
+        "wounded": [
+          0,
+          1
+        ],
+        "missing": 0
+      },
+      "alloy": 100,
+      "cores": 6,
+      "days": 1,
+      "seconds": 7.82,
+      "hull": 1405,
+      "kills": 4,
+      "intercepted": 3,
+      "events": {
+        "entry": 1,
+        "launch": 6,
+        "spool": 2,
+        "gun": 65,
+        "rail": 2,
+        "disabled": 4,
+        "impact": 64,
+        "kill": 4,
+        "droneFire": 27,
+        "spark": 10,
+        "burst": 7,
+        "flak": 1,
+        "shrapnel": 9,
+        "victory": 1
+      }
+    },
+    {
+      "day": 149,
+      "site": "venus",
+      "type": "dock",
+      "alloy": 134,
+      "cores": 10,
+      "days": 2
+    },
+    {
+      "day": 150,
+      "site": "venus",
+      "type": "service",
+      "arg": {
+        "id": 0,
+        "mode": "drones"
+      },
+      "alloy": 133,
+      "cores": 10,
+      "days": 1,
+      "spent": 1,
+      "hp": 93,
+      "sections": 1
+    },
+    {
+      "day": 151,
+      "site": "venus",
+      "type": "service",
+      "arg": {
+        "id": 1,
+        "mode": "drones"
+      },
+      "alloy": 132,
+      "cores": 10,
+      "days": 1,
+      "spent": 1,
+      "hp": 96,
+      "sections": 1
+    },
+    {
+      "day": 169,
+      "site": "mercury",
+      "type": "fly",
+      "arg": {
+        "id": "mercury",
+        "fast": true
+      },
+      "alloy": 142,
+      "cores": 10,
+      "days": 18
+    },
+    {
+      "day": 174,
+      "site": "mercury",
+      "type": "extract",
+      "arg": [
+        1,
+        2,
+        2
+      ],
+      "alloy": 194,
+      "cores": 10,
+      "days": 5
+    },
+    {
+      "day": 180,
+      "site": "mercury",
+      "type": "build",
+      "alloy": 173,
+      "cores": 10,
+      "days": 6
+    },
+    {
+      "day": 217,
+      "site": "phobos",
+      "type": "fly",
+      "arg": {
+        "id": "phobos",
+        "fast": false
+      },
+      "alloy": 233,
+      "cores": 10,
+      "days": 37
+    },
+    {
+      "day": 222,
+      "site": "phobos",
+      "type": "extract",
+      "arg": [
+        1,
+        2,
+        2
+      ],
+      "alloy": 282,
+      "cores": 10,
+      "days": 5
+    },
+    {
+      "day": 231,
+      "site": "phobos",
+      "type": "research",
+      "arg": "fab",
+      "alloy": 258,
+      "cores": 8,
+      "days": 9
+    },
+    {
+      "day": 241,
+      "site": "phobos",
+      "type": "research",
+      "arg": "screen",
+      "alloy": 220,
+      "cores": 5,
+      "days": 10
+    },
+    {
+      "day": 287,
+      "site": "vesta",
+      "type": "fly",
+      "arg": {
+        "id": "vesta",
+        "fast": false
+      },
+      "alloy": 318,
+      "cores": 5,
+      "days": 46
+    },
+    {
+      "day": 289,
+      "site": "vesta",
+      "type": "dock",
+      "alloy": 338,
+      "cores": 8,
+      "days": 2
+    },
+    {
+      "day": 340,
+      "site": "psyche",
+      "type": "fly",
+      "arg": {
+        "id": "psyche",
+        "fast": false
+      },
+      "alloy": 436,
+      "cores": 8,
+      "days": 51
+    },
+    {
+      "day": 345,
+      "site": "psyche",
+      "type": "extract",
+      "arg": [
+        1,
+        2,
+        2
+      ],
+      "alloy": 508,
+      "cores": 8,
+      "days": 5
+    },
+    {
+      "day": 394,
+      "site": "ceres",
+      "type": "fly",
+      "arg": {
+        "id": "ceres",
+        "fast": false
+      },
+      "alloy": 606,
+      "cores": 8,
+      "days": 49
+    },
+    {
+      "day": 395,
+      "site": "ceres",
+      "type": "battle",
+      "arg": {
+        "wounded": [],
+        "missing": 0
+      },
+      "alloy": 606,
+      "cores": 8,
+      "days": 1,
+      "seconds": 14.12,
+      "hull": 1500,
+      "kills": 4,
+      "intercepted": 3,
+      "events": {
+        "entry": 1,
+        "launch": 9,
+        "spool": 3,
+        "gun": 123,
+        "rail": 3,
+        "impact": 144,
+        "spark": 22,
+        "droneFire": 40,
+        "disabled": 4,
+        "burst": 11,
+        "kill": 4,
+        "flak": 1,
+        "shrapnel": 9,
+        "swarm": 2,
+        "victory": 1
+      }
+    },
+    {
+      "day": 397,
+      "site": "ceres",
+      "type": "dock",
+      "alloy": 650,
+      "cores": 15,
+      "days": 2
+    },
+    {
+      "day": 411,
+      "site": "ceres",
+      "type": "research",
+      "arg": "fusion",
+      "alloy": 599,
+      "cores": 11,
+      "days": 14
+    },
+    {
+      "day": 447,
+      "site": "jupiter",
+      "type": "fly",
+      "arg": {
+        "id": "jupiter",
+        "fast": false
+      },
+      "alloy": 669,
+      "cores": 11,
+      "days": 36
+    },
+    {
+      "day": 448,
+      "site": "jupiter",
+      "type": "battle",
+      "arg": {
+        "wounded": [
+          0,
+          1
+        ],
+        "missing": 0
+      },
+      "alloy": 683,
+      "cores": 11,
+      "days": 1,
+      "seconds": 18.27,
+      "hull": 1355,
+      "kills": 5,
+      "intercepted": 9,
+      "events": {
+        "entry": 1,
+        "launch": 13,
+        "spool": 3,
+        "gun": 179,
+        "rail": 3,
+        "spark": 12,
+        "impact": 242,
+        "droneFire": 74,
+        "intercept": 2,
+        "burst": 23,
+        "flak": 2,
+        "shrapnel": 18,
+        "disabled": 5,
+        "swarm": 5,
+        "kill": 5,
+        "victory": 1
+      }
+    },
+    {
+      "day": 450,
+      "site": "jupiter",
+      "type": "dock",
+      "alloy": 738,
+      "cores": 19,
+      "days": 2
+    },
+    {
+      "day": 451,
+      "site": "jupiter",
+      "type": "service",
+      "arg": {
+        "id": 0,
+        "mode": "dock"
+      },
+      "alloy": 737,
+      "cores": 19,
+      "days": 1,
+      "spent": 1,
+      "spares": {},
+      "kits": 0,
+      "hp": 118,
+      "sections": 3
+    },
+    {
+      "day": 452,
+      "site": "jupiter",
+      "type": "service",
+      "arg": {
+        "id": 1,
+        "mode": "dock"
+      },
+      "alloy": 736,
+      "cores": 19,
+      "days": 1,
+      "spent": 1,
+      "spares": {},
+      "kits": 0,
+      "hp": 146,
+      "sections": 4
+    },
+    {
+      "day": 467,
+      "site": "jupiter",
+      "type": "research",
+      "arg": "beam",
+      "alloy": 674,
+      "cores": 14,
+      "days": 15
+    },
+    {
+      "day": 469,
+      "site": "io",
+      "type": "fly",
+      "arg": {
+        "id": "io",
+        "fast": false
+      },
+      "alloy": 688,
+      "cores": 14,
+      "days": 2
+    },
+    {
+      "day": 470,
+      "site": "io",
+      "type": "battle",
+      "arg": {
+        "wounded": [
+          1
+        ],
+        "missing": 0
+      },
+      "alloy": 688,
+      "cores": 14,
+      "days": 1,
+      "seconds": 16.8,
+      "hull": 1320,
+      "kills": 5,
+      "intercepted": 6,
+      "events": {
+        "entry": 1,
+        "launch": 13,
+        "spool": 3,
+        "impact": 191,
+        "lance": 1,
+        "gun": 147,
+        "rail": 3,
+        "spark": 10,
+        "disabled": 5,
+        "droneFire": 53,
+        "burst": 17,
+        "flak": 2,
+        "shrapnel": 18,
+        "kill": 5,
+        "intercept": 1,
+        "hot": 20,
+        "swarm": 2,
+        "victory": 1
+      }
+    },
+    {
+      "day": 472,
+      "site": "io",
+      "type": "dock",
+      "alloy": 737,
+      "cores": 20,
+      "days": 2
+    },
+    {
+      "day": 473,
+      "site": "io",
+      "type": "service",
+      "arg": {
+        "id": 1,
+        "mode": "drones"
+      },
+      "alloy": 736,
+      "cores": 20,
+      "days": 1,
+      "spent": 1,
+      "hp": 181,
+      "sections": 3
+    },
+    {
+      "day": 475,
+      "site": "europa",
+      "type": "fly",
+      "arg": {
+        "id": "europa",
+        "fast": false
+      },
+      "alloy": 736,
+      "cores": 20,
+      "days": 2
+    },
+    {
+      "day": 477,
+      "site": "europa",
+      "type": "recover",
+      "alloy": 765,
+      "cores": 23,
+      "days": 2
+    },
+    {
+      "day": 531,
+      "site": "saturn",
+      "type": "fly",
+      "arg": {
+        "id": "saturn",
+        "fast": false
+      },
+      "alloy": 863,
+      "cores": 23,
+      "days": 54
+    },
+    {
+      "day": 532,
+      "site": "saturn",
+      "type": "battle",
+      "arg": {
+        "wounded": [
+          0,
+          1
+        ],
+        "missing": 0
+      },
+      "alloy": 877,
+      "cores": 23,
+      "days": 1,
+      "seconds": 27.92,
+      "hull": 1205,
+      "kills": 6,
+      "intercepted": 10,
+      "events": {
+        "entry": 1,
+        "launch": 19,
+        "spool": 4,
+        "impact": 301,
+        "lance": 2,
+        "gun": 238,
+        "rail": 4,
+        "disabled": 7,
+        "spark": 34,
+        "droneFire": 79,
+        "burst": 34,
+        "flak": 2,
+        "shrapnel": 18,
+        "swarm": 6,
+        "kill": 6,
+        "charging": 1,
+        "intercept": 5,
+        "hot": 42,
+        "blocked": 1,
+        "victory": 1
+      }
+    },
+    {
+      "day": 534,
+      "site": "saturn",
+      "type": "dock",
+      "alloy": 945,
+      "cores": 31,
+      "days": 2
+    },
+    {
+      "day": 535,
+      "site": "saturn",
+      "type": "service",
+      "arg": {
+        "id": 0,
+        "mode": "dock"
+      },
+      "alloy": 944,
+      "cores": 31,
+      "days": 1,
+      "spent": 1,
+      "spares": {},
+      "kits": 0,
+      "hp": 267,
+      "sections": 3
+    },
+    {
+      "day": 537,
+      "site": "saturn",
+      "type": "service",
+      "arg": {
+        "id": 1,
+        "mode": "dock"
+      },
+      "alloy": 942,
+      "cores": 31,
+      "days": 2,
+      "spent": 2,
+      "spares": {},
+      "kits": 0,
+      "hp": 296,
+      "sections": 5
+    },
+    {
+      "day": 557,
+      "site": "saturn",
+      "type": "research",
+      "arg": "fold",
+      "alloy": 874,
+      "cores": 25,
+      "days": 20
+    },
+    {
+      "day": 569,
+      "site": "saturn",
+      "type": "research",
+      "arg": "sink",
+      "alloy": 823,
+      "cores": 21,
+      "days": 12
+    },
+    {
+      "day": 571,
+      "site": "titan",
+      "type": "fly",
+      "arg": {
+        "id": "titan",
+        "fast": false
+      },
+      "alloy": 823,
+      "cores": 21,
+      "days": 2
+    },
+    {
+      "day": 576,
+      "site": "titan",
+      "type": "extract",
+      "arg": [
+        1,
+        2,
+        2
+      ],
+      "alloy": 885,
+      "cores": 21,
+      "days": 5
+    },
+    {
+      "day": 613,
+      "site": "uranus",
+      "type": "fly",
+      "arg": {
+        "id": "uranus",
+        "fast": false
+      },
+      "alloy": 917,
+      "cores": 21,
+      "days": 37
+    },
+    {
+      "day": 614,
+      "site": "uranus",
+      "type": "battle",
+      "arg": {
+        "wounded": [
+          0
+        ],
+        "missing": 0
+      },
+      "alloy": 917,
+      "cores": 21,
+      "days": 1,
+      "seconds": 16.5,
+      "hull": 1500,
+      "kills": 6,
+      "intercepted": 0,
+      "events": {
+        "entry": 1,
+        "launch": 15,
+        "spool": 4,
+        "impact": 180,
+        "lance": 3,
+        "gun": 143,
+        "rail": 4,
+        "disabled": 6,
+        "spark": 15,
+        "droneFire": 46,
+        "burst": 12,
+        "kill": 6,
+        "swarm": 2,
+        "intercept": 1,
+        "charging": 1,
+        "blocked": 1,
+        "hot": 4,
+        "victory": 1
+      }
+    },
+    {
+      "day": 616,
+      "site": "uranus",
+      "type": "dock",
+      "alloy": 994,
+      "cores": 29,
+      "days": 2
+    },
+    {
+      "day": 617,
+      "site": "uranus",
+      "type": "service",
+      "arg": {
+        "id": 0,
+        "mode": "drones"
+      },
+      "alloy": 993,
+      "cores": 29,
+      "days": 1,
+      "spent": 1,
+      "hp": 219,
+      "sections": 2
+    },
+    {
+      "day": 619,
+      "site": "miranda",
+      "type": "fly",
+      "arg": {
+        "id": "miranda",
+        "fast": false
+      },
+      "alloy": 993,
+      "cores": 29,
+      "days": 2
+    },
+    {
+      "day": 621,
+      "site": "miranda",
+      "type": "recover",
+      "alloy": 1013,
+      "cores": 33,
+      "days": 2
+    },
+    {
+      "day": 667,
+      "site": "neptune",
+      "type": "fly",
+      "arg": {
+        "id": "neptune",
+        "fast": false
+      },
+      "alloy": 1049,
+      "cores": 33,
+      "days": 46
+    },
+    {
+      "day": 668,
+      "site": "neptune",
+      "type": "battle",
+      "arg": {
+        "wounded": [
+          0,
+          1
+        ],
+        "missing": 1
+      },
+      "alloy": 1049,
+      "cores": 33,
+      "days": 1,
+      "seconds": 32.02,
+      "hull": 961,
+      "kills": 7,
+      "intercepted": 21,
+      "events": {
+        "entry": 1,
+        "launch": 29,
+        "spool": 7,
+        "impact": 405,
+        "lance": 5,
+        "gun": 286,
+        "rail": 7,
+        "spark": 24,
+        "droneFire": 112,
+        "intercept": 7,
+        "burst": 48,
+        "flak": 3,
+        "shrapnel": 27,
+        "disabled": 8,
+        "swarm": 7,
+        "charging": 2,
+        "kill": 7,
+        "blocked": 1,
+        "hot": 17,
+        "beam": 1,
+        "victory": 1
+      }
+    },
+    {
+      "day": 670,
+      "site": "neptune",
+      "type": "dock",
+      "alloy": 1144,
+      "cores": 44,
+      "days": 2
+    },
+    {
+      "day": 671,
+      "site": "neptune",
+      "type": "service",
+      "arg": {
+        "id": 0,
+        "mode": "drones"
+      },
+      "alloy": 1143,
+      "cores": 44,
+      "days": 1,
+      "spent": 1,
+      "hp": 475,
+      "sections": 0
+    },
+    {
+      "day": 741,
+      "site": "earth",
+      "type": "tow",
+      "arg": {
+        "id": 0,
+        "dest": "earth"
+      },
+      "alloy": 1283,
+      "cores": 44,
+      "days": 70
+    },
+    {
+      "day": 742,
+      "site": "earth",
+      "type": "service",
+      "arg": {
+        "id": 0,
+        "mode": "dock"
+      },
+      "alloy": 1295,
+      "cores": 44,
+      "days": 1,
+      "spent": 2,
+      "spares": {},
+      "kits": 0,
+      "hp": 0,
+      "sections": 1
+    },
+    {
+      "day": 744,
+      "site": "earth",
+      "type": "service",
+      "arg": {
+        "id": 1,
+        "mode": "dock"
+      },
+      "alloy": 1293,
+      "cores": 44,
+      "days": 2,
+      "spent": 2,
+      "spares": {},
+      "kits": 0,
+      "hp": 540,
+      "sections": 5
+    },
+    {
+      "day": 800,
+      "site": "neptune",
+      "type": "fly",
+      "arg": {
+        "id": "neptune",
+        "fast": false
+      },
+      "alloy": 1405,
+      "cores": 44,
+      "days": 56
+    },
+    {
+      "day": 802,
+      "site": "triton",
+      "type": "fly",
+      "arg": {
+        "id": "triton",
+        "fast": false
+      },
+      "alloy": 1405,
+      "cores": 44,
+      "days": 2
+    },
+    {
+      "day": 807,
+      "site": "triton",
+      "type": "extract",
+      "arg": [
+        1,
+        2,
+        2
+      ],
+      "alloy": 1477,
+      "cores": 44,
+      "days": 5
+    },
+    {
+      "day": 886,
+      "site": "pluto",
+      "type": "fly",
+      "arg": {
+        "id": "pluto",
+        "fast": false
+      },
+      "alloy": 1631,
+      "cores": 44,
+      "days": 79
+    },
+    {
+      "day": 887,
+      "site": "pluto",
+      "type": "battle",
+      "arg": {
+        "wounded": [
+          0,
+          1
+        ],
+        "missing": 1
+      },
+      "alloy": 1631,
+      "cores": 44,
+      "days": 1,
+      "seconds": 35.82,
+      "hull": 770,
+      "kills": 7,
+      "intercepted": 25,
+      "events": {
+        "entry": 1,
+        "launch": 30,
+        "spool": 8,
+        "impact": 451,
+        "lance": 5,
+        "gun": 315,
+        "rail": 8,
+        "spark": 17,
+        "droneFire": 124,
+        "intercept": 14,
+        "burst": 64,
+        "flak": 3,
+        "shrapnel": 27,
+        "disabled": 9,
+        "kill": 7,
+        "swarm": 11,
+        "charging": 4,
+        "blocked": 1,
+        "hot": 18,
+        "beam": 1,
+        "victory": 1
+      }
+    },
+    {
+      "day": 889,
+      "site": "pluto",
+      "type": "dock",
+      "alloy": 1785,
+      "cores": 59,
+      "days": 2
+    },
+    {
+      "day": 890,
+      "site": "pluto",
+      "type": "service",
+      "arg": {
+        "id": 0,
+        "mode": "drones"
+      },
+      "alloy": 1784,
+      "cores": 59,
+      "days": 1,
+      "spent": 1,
+      "hp": 480,
+      "sections": 2
+    },
+    {
+      "day": 891,
+      "site": "pluto",
+      "type": "service",
+      "arg": {
+        "id": 0,
+        "mode": "drones"
+      },
+      "alloy": 1783,
+      "cores": 59,
+      "days": 1,
+      "spent": 1,
+      "hp": 443,
+      "sections": 0
+    },
+    {
+      "day": 967,
+      "site": "jupiter",
+      "type": "tow",
+      "arg": {
+        "id": 0,
+        "dest": "jupiter"
+      },
+      "alloy": 1937,
+      "cores": 59,
+      "days": 76
+    },
+    {
+      "day": 968,
+      "site": "jupiter",
+      "type": "service",
+      "arg": {
+        "id": 0,
+        "mode": "dock"
+      },
+      "alloy": 1935,
+      "cores": 59,
+      "days": 1,
+      "spent": 2,
+      "spares": {},
+      "kits": 0,
+      "hp": 0,
+      "sections": 1
+    },
+    {
+      "day": 970,
+      "site": "jupiter",
+      "type": "service",
+      "arg": {
+        "id": 1,
+        "mode": "dock"
+      },
+      "alloy": 1932,
+      "cores": 59,
+      "days": 2,
+      "spent": 3,
+      "spares": {},
+      "kits": 0,
+      "hp": 731,
+      "sections": 5
+    },
+    {
+      "day": 1030,
+      "site": "pluto",
+      "type": "fly",
+      "arg": {
+        "id": "pluto",
+        "fast": false
+      },
+      "alloy": 2058,
+      "cores": 59,
+      "days": 60
+    },
+    {
+      "day": 1043,
+      "site": "pluto",
+      "type": "research",
+      "arg": "twin",
+      "alloy": 2001,
+      "cores": 54,
+      "days": 13
+    },
+    {
+      "day": 1053,
+      "site": "pluto",
+      "type": "commission",
+      "arg": 2,
+      "alloy": 1909,
+      "cores": 54,
+      "days": 10
+    },
+    {
+      "day": 1063,
+      "site": "pluto",
+      "type": "commission",
+      "arg": 3,
+      "alloy": 1855,
+      "cores": 54,
+      "days": 10
+    },
+    {
+      "day": 1063,
+      "site": "pluto",
+      "type": "flag",
+      "arg": 1,
+      "alloy": 1855,
+      "cores": 54,
+      "days": 0
+    },
+    {
+      "day": 1063,
+      "site": "pluto",
+      "type": "escort",
+      "arg": null,
+      "alloy": 1855,
+      "cores": 54,
+      "days": 0
+    },
+    {
+      "day": 1063,
+      "site": "pluto",
+      "type": "escort",
+      "arg": 2,
+      "alloy": 1855,
+      "cores": 54,
+      "days": 0
+    }
+  ],
+  "finished": {
+    "day": 1063,
+    "sites": 21,
+    "tech": [
+      "ion",
+      "coil",
+      "fab",
+      "screen",
+      "fusion",
+      "beam",
+      "fold",
+      "sink",
+      "twin"
+    ],
+    "hulls": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "battles": 10
+  }
+}

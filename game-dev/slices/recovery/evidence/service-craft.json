@@ -1,0 +1,24 @@
+{
+  "game": "e605a63907c803de10cefb046b214cef80eda8195500fdcce2c7dfb51483cee1",
+  "meshes": {
+    "Calypso-Torch": {
+      "bytes": 5326104,
+      "sha256": "4981f8d4441401221c0e8c245fbf3cf2ed6a9bab99a7b0822e8d8671cf3f45df",
+      "meshes": 40,
+      "name": "Calypso"
+    },
+    "Vega": {
+      "bytes": 93524,
+      "sha256": "215fa844cdc193e2669848b72dfdef0416ad3381841d369f8e5aeadc7f68b8de",
+      "meshes": 2,
+      "name": "Vega assembly"
+    },
+    "Repair-Drone": {
+      "bytes": 43808,
+      "sha256": "f58e232e3f633ea29147f68dee575a715e18f4c4e1d87123e79722d356ad4bed",
+      "meshes": 2,
+      "name": "Repair drone assembly"
+    }
+  },
+  "browser": "156.0.8078.79"
+}

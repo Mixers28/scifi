@@ -1,0 +1,26 @@
+{
+  "mode": "defeat-phone-lite",
+  "game": "e605a63907c803de10cefb046b214cef80eda8195500fdcce2c7dfb51483cee1",
+  "browser": "156.0.8078.79",
+  "captures": [
+    "defeat-phone-lite-down",
+    "defeat-phone-lite-derelict",
+    "defeat-phone-lite-restored",
+    "defeat-phone-lite-retry"
+  ],
+  "errors": [],
+  "renderer": "canvas",
+  "destroyed": {
+    "0": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "rebuildDays": 18,
+  "retryHP": "1,200 / 1,200",
+  "passed": true
+}

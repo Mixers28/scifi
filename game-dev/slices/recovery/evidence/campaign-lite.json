@@ -1,0 +1,40 @@
+{
+  "mode": "campaign-lite",
+  "game": "e605a63907c803de10cefb046b214cef80eda8195500fdcce2c7dfb51483cee1",
+  "browser": "156.0.8078.79",
+  "captures": [
+    "campaign-lite-after-action",
+    "campaign-lite-wreck",
+    "campaign-lite-alert",
+    "campaign-lite-patrol",
+    "campaign-lite-fleet",
+    "campaign-lite-restored",
+    "campaign-lite-adrift-map",
+    "campaign-lite-yard-map"
+  ],
+  "errors": [],
+  "firstFight": {
+    "day": 1,
+    "damage": {
+      "0": [
+        727883,
+        995833,
+        611667,
+        1000000,
+        1000000,
+        1000000
+      ]
+    },
+    "cargo": {
+      "earth": {
+        "boost": 1,
+        "strike": 1
+      }
+    }
+  },
+  "renderer": "canvas",
+  "nextFightHP": "874/1200",
+  "stayedDamagedDespiteWreckCollection": true,
+  "spareFittedBeforePatching": true,
+  "passed": true
+}

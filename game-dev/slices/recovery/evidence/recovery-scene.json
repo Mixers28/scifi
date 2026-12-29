@@ -1,0 +1,16 @@
+{
+  "version": "4.3.2",
+  "sha256": "bee1a36821c0efe25bbc75d58287760ec5c9a013c209f17746e2dde72315a078",
+  "reopened": true,
+  "fps": 24,
+  "frames": 264,
+  "sections": 18,
+  "tests": 16,
+  "maxErrorMeters": 9.008044660314642e-06,
+  "renders": [
+    "recovery-042.png",
+    "recovery-136.png",
+    "recovery-224.png",
+    "recovery-264.png"
+  ]
+}

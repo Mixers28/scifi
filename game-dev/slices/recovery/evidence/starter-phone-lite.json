@@ -1,0 +1,25 @@
+{
+  "mode": "starter-phone-lite",
+  "sha256": "e605a63907c803de10cefb046b214cef80eda8195500fdcce2c7dfb51483cee1",
+  "engine": "156.0.8078.79",
+  "captures": [
+    "starter-phone-lite-draft",
+    "starter-phone-lite-price",
+    "starter-phone-lite-launched"
+  ],
+  "errors": [],
+  "quote": "8 days \u00b7 24 alloy \u00b7 0 cores",
+  "parts": 8,
+  "ship": {
+    "name": "Magpie",
+    "paint": 3,
+    "frame": 0,
+    "gun": "battery",
+    "engine": "boost",
+    "bay": "strike",
+    "power": "solar",
+    "extra": "bare",
+    "grid": "PeYWS4-0UWw5UXGaWzUXWze4ZPbX"
+  },
+  "preserved": 3
+}

@@ -1,0 +1,339 @@
+{
+  "game": "e605a63907c803de10cefb046b214cef80eda8195500fdcce2c7dfb51483cee1",
+  "fps": 24,
+  "proof": false,
+  "chapters": [
+    {
+      "frame": 0,
+      "label": "MARS",
+      "caption": "Calypso is taking fire over Mars. Watch the stern."
+    },
+    {
+      "frame": 114,
+      "label": "CONTACT",
+      "caption": "Incoming rounds are tearing into the ship\u2019s only drive."
+    },
+    {
+      "frame": 190,
+      "label": "DAMAGE",
+      "caption": "The drive breaks loose. Withdraw with the damage on record."
+    },
+    {
+      "frame": 284,
+      "label": "TRIAGE",
+      "caption": "The red outline marks a gap. Two amber sections can be patched."
+    },
+    {
+      "frame": 376,
+      "label": "DRONES",
+      "caption": "A reserve carrier sends drones to repair the pressure sphere first."
+    },
+    {
+      "frame": 476,
+      "label": "TOW",
+      "caption": "The hull is sound. The engine is gone. Call a tug to Earth."
+    },
+    {
+      "frame": 605,
+      "label": "SPARES",
+      "caption": "This Torch cluster came from an enemy ship over Earth."
+    },
+    {
+      "frame": 668,
+      "label": "REFIT",
+      "caption": "Fit the salvaged engine in section 18. One day, zero alloy."
+    },
+    {
+      "frame": 738,
+      "label": "READY",
+      "caption": "All 18 sections are back online. Thrust has risen from 14 to 92."
+    },
+    {
+      "frame": 833,
+      "label": "TRANSFER",
+      "caption": "Set course for Mars with the repaired carrier."
+    },
+    {
+      "frame": 960,
+      "label": "RETURN",
+      "caption": "Back in combat with a captured drive and a full hull."
+    }
+  ],
+  "checks": [
+    {
+      "frame": 0,
+      "stage": "before",
+      "day": 73,
+      "site": "mars",
+      "alloy": 24,
+      "damage": null
+    },
+    {
+      "frame": 284,
+      "stage": "adrift",
+      "day": 74,
+      "site": "mars",
+      "alloy": 24,
+      "damage": {
+        "4": [
+          891609,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          848095,
+          1000000,
+          1000000,
+          722609,
+          0
+        ]
+      }
+    },
+    {
+      "frame": 454,
+      "stage": "patched",
+      "day": 75,
+      "site": "mars",
+      "alloy": 23,
+      "damage": {
+        "4": [
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          0
+        ]
+      }
+    },
+    {
+      "frame": 605,
+      "stage": "berthed",
+      "day": 105,
+      "site": "earth",
+      "alloy": 33,
+      "damage": {
+        "4": [
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          0
+        ]
+      }
+    },
+    {
+      "frame": 738,
+      "stage": "fixed",
+      "day": 106,
+      "site": "earth",
+      "alloy": 33,
+      "damage": null
+    }
+  ],
+  "errors": [],
+  "browser": "156.0.8078.79",
+  "returnHP": "2,119 / 2,119",
+  "finalHP": "2,024 / 2,119",
+  "duration": 44.958,
+  "title": "Orbital Vanguard \u00b7 Recovery",
+  "description": "Mouse, keyboard and button inputs from the pre-battle Mars example with a stepped clock. Game effects, score stem and captions. Encoding rate is independent of measured rendering speed.",
+  "sha256": "f0bc288b56259930a06a819ed99665923015eb268b0157c5a7e843fc88501ee8",
+  "ffmpeg": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "media": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 1440,
+        "height": 900,
+        "r_frame_rate": "24/1",
+        "duration": "44.958333",
+        "nb_frames": "1079",
+        "side_data_list": [
+          {}
+        ]
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "sample_rate": "48000",
+        "r_frame_rate": "0/0",
+        "duration": "44.958000",
+        "nb_frames": "2109"
+      },
+      {
+        "codec_name": "bin_data",
+        "codec_type": "data",
+        "r_frame_rate": "0/0",
+        "duration": "44.958000",
+        "nb_frames": "11"
+      }
+    ],
+    "chapters": [
+      {
+        "id": 0,
+        "time_base": "1/1000",
+        "start": 0,
+        "start_time": "0.000000",
+        "end": 4750,
+        "end_time": "4.750000",
+        "tags": {
+          "title": "Mars"
+        }
+      },
+      {
+        "id": 1,
+        "time_base": "1/1000",
+        "start": 4750,
+        "start_time": "4.750000",
+        "end": 7917,
+        "end_time": "7.917000",
+        "tags": {
+          "title": "Contact"
+        }
+      },
+      {
+        "id": 2,
+        "time_base": "1/1000",
+        "start": 7917,
+        "start_time": "7.917000",
+        "end": 11833,
+        "end_time": "11.833000",
+        "tags": {
+          "title": "Damage"
+        }
+      },
+      {
+        "id": 3,
+        "time_base": "1/1000",
+        "start": 11833,
+        "start_time": "11.833000",
+        "end": 15667,
+        "end_time": "15.667000",
+        "tags": {
+          "title": "Triage"
+        }
+      },
+      {
+        "id": 4,
+        "time_base": "1/1000",
+        "start": 15667,
+        "start_time": "15.667000",
+        "end": 19833,
+        "end_time": "19.833000",
+        "tags": {
+          "title": "Drones"
+        }
+      },
+      {
+        "id": 5,
+        "time_base": "1/1000",
+        "start": 19833,
+        "start_time": "19.833000",
+        "end": 25208,
+        "end_time": "25.208000",
+        "tags": {
+          "title": "Tow"
+        }
+      },
+      {
+        "id": 6,
+        "time_base": "1/1000",
+        "start": 25208,
+        "start_time": "25.208000",
+        "end": 27833,
+        "end_time": "27.833000",
+        "tags": {
+          "title": "Spares"
+        }
+      },
+      {
+        "id": 7,
+        "time_base": "1/1000",
+        "start": 27833,
+        "start_time": "27.833000",
+        "end": 30750,
+        "end_time": "30.750000",
+        "tags": {
+          "title": "Refit"
+        }
+      },
+      {
+        "id": 8,
+        "time_base": "1/1000",
+        "start": 30750,
+        "start_time": "30.750000",
+        "end": 34708,
+        "end_time": "34.708000",
+        "tags": {
+          "title": "Ready"
+        }
+      },
+      {
+        "id": 9,
+        "time_base": "1/1000",
+        "start": 34708,
+        "start_time": "34.708000",
+        "end": 40000,
+        "end_time": "40.000000",
+        "tags": {
+          "title": "Transfer"
+        }
+      },
+      {
+        "id": 10,
+        "time_base": "1/1000",
+        "start": 40000,
+        "start_time": "40.000000",
+        "end": 44958,
+        "end_time": "44.958000",
+        "tags": {
+          "title": "Return"
+        }
+      }
+    ],
+    "format": {
+      "duration": "44.958333",
+      "size": "16169733"
+    }
+  }
+}

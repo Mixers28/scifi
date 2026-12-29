@@ -1,0 +1,17 @@
+ceres_fictional.jpg 1127678 https://www.solarsystemscope.com/textures/download/2k_ceres_fictional.jpg
+earth_clouds.jpg 965676 https://www.solarsystemscope.com/textures/download/2k_earth_clouds.jpg
+earth_daymap.jpg 463087 https://www.solarsystemscope.com/textures/download/2k_earth_daymap.jpg
+earth_nightmap.jpg 255287 https://www.solarsystemscope.com/textures/download/2k_earth_nightmap.jpg
+jupiter.jpg 498976 https://www.solarsystemscope.com/textures/download/2k_jupiter.jpg
+mars.jpg 750547 https://www.solarsystemscope.com/textures/download/2k_mars.jpg
+mercury.jpg 872555 https://www.solarsystemscope.com/textures/download/2k_mercury.jpg
+moon.jpg 1053869 https://www.solarsystemscope.com/textures/download/2k_moon.jpg
+neptune.jpg 241580 https://www.solarsystemscope.com/textures/download/2k_neptune.jpg
+rings.png 12119 https://www.solarsystemscope.com/textures/download/2k_saturn_ring_alpha.png
+saturn.jpg 199916 https://www.solarsystemscope.com/textures/download/2k_saturn.jpg
+stars_milky_way.jpg 251454 https://www.solarsystemscope.com/textures/download/2k_stars_milky_way.jpg
+sun.jpg 822427 https://www.solarsystemscope.com/textures/download/2k_sun.jpg
+uranus.jpg 77751 https://www.solarsystemscope.com/textures/download/2k_uranus.jpg
+venus_atmosphere.jpg 229696 https://www.solarsystemscope.com/textures/download/2k_venus_atmosphere.jpg
+clouds_detail.jpg 11619184 https://www.solarsystemscope.com/textures/download/8k_earth_clouds.jpg
+earth_detail.jpg 4565076 https://www.solarsystemscope.com/textures/download/8k_earth_daymap.jpg

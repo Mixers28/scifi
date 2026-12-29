@@ -1,0 +1,31 @@
+{
+  "mode": "combat-lite",
+  "sha256": "e605a63907c803de10cefb046b214cef80eda8195500fdcce2c7dfb51483cee1",
+  "engine": "156.0.8078.79",
+  "captures": [
+    "combat-lite-fire-control",
+    "combat-lite-flagship",
+    "combat-lite-severed",
+    "combat-lite-victory",
+    "combat-lite-wreck-save",
+    "combat-lite-recovered",
+    "combat-lite-storage",
+    "combat-lite-refitted"
+  ],
+  "errors": [],
+  "intact": {
+    "boost": 1,
+    "strike": 1
+  },
+  "spare_used": "boost",
+  "first_ship": {
+    "frame": 0,
+    "name": "Leviathan-L",
+    "paint": 0,
+    "gun": "battery",
+    "engine": "boost",
+    "bay": "mixed",
+    "power": "solar",
+    "extra": "bare"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "mode": "drill-offline-firefox",
+  "game": "e605a63907c803de10cefb046b214cef80eda8195500fdcce2c7dfb51483cee1",
+  "browser": "153.0",
+  "captures": [
+    "drill-offline-firefox-in-orbit",
+    "drill-offline-firefox-patching",
+    "drill-offline-firefox-patched",
+    "drill-offline-firefox-in-tow",
+    "drill-offline-firefox-drydock",
+    "drill-offline-firefox-fitting",
+    "drill-offline-firefox-ready",
+    "drill-offline-firefox-redeployed"
+  ],
+  "errors": [],
+  "source": "file URL with HTTP(S) blocked",
+  "renderer": "canvas",
+  "milestones": [
+    "adrift",
+    "patched",
+    "berthed",
+    "fixed",
+    "relaunch",
+    "reset",
+    "exit"
+  ],
+  "passed": true
+}

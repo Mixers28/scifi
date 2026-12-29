@@ -1,0 +1,1390 @@
+{
+  "steps": [
+    {
+      "type": "win",
+      "arg": {
+        "loss": 0.17545000000000077,
+        "boarded": 0,
+        "prizes": {},
+        "lost": 0
+      },
+      "events": {
+        "entry": 1,
+        "launch": 5,
+        "gun": 46,
+        "droneFire": 26,
+        "impact": 67,
+        "burst": 10,
+        "disabled": 3,
+        "kill": 3,
+        "flak": 1,
+        "shrapnel": 9,
+        "swarm": 1,
+        "victory": 1
+      },
+      "seconds": 10.2,
+      "armorRemaining": 82,
+      "day": 2,
+      "site": "earth",
+      "alloy": 10,
+      "cores": 0,
+      "drops": 0,
+      "flagship": 0,
+      "escort": null
+    },
+    {
+      "type": "dock",
+      "day": 4,
+      "site": "earth",
+      "alloy": 34,
+      "cores": 3,
+      "drops": 3,
+      "flagship": 0,
+      "escort": null,
+      "salvage": [
+        "vector"
+      ]
+    },
+    {
+      "type": "outfit",
+      "arg": {
+        "fit": {
+          "name": "Pioneer I",
+          "paint": 1,
+          "frame": 0,
+          "gun": "battery",
+          "engine": "vector",
+          "bay": "drill",
+          "power": "solar",
+          "extra": "bare",
+          "grid": "PeYWS4mWUQnZUWo5UXOaUdQ2WzM1"
+        },
+        "id": null
+      },
+      "buttons": [
+        "cat:structure",
+        "tool:truss",
+        "step:0",
+        "cat:gun",
+        "tool:battery",
+        "step:0",
+        "manifest",
+        "select:15855",
+        "cat:engine",
+        "tool:vector",
+        "step:1",
+        "manifest",
+        "select:15855",
+        "cat:bay",
+        "tool:drill",
+        "step:4",
+        "manifest",
+        "select:15855",
+        "cat:structure",
+        "tool:cargo",
+        "step:5",
+        "manifest",
+        "select:15855",
+        "cat:power",
+        "tool:solar",
+        "step:2",
+        "manifest",
+        "select:15855",
+        "cat:structure",
+        "tool:tank",
+        "step:3"
+      ],
+      "cost": 30,
+      "extraCores": 0,
+      "manufactured": [
+        "drill"
+      ],
+      "stowed": [],
+      "day": 12,
+      "site": "earth",
+      "alloy": 6,
+      "cores": 3,
+      "drops": 3,
+      "flagship": 4,
+      "escort": 0,
+      "parts": 8,
+      "draw": 8,
+      "supply": 10,
+      "hull": 1153,
+      "mining": 5
+    },
+    {
+      "type": "fly",
+      "arg": {
+        "id": "l1",
+        "fast": false
+      },
+      "day": 16,
+      "site": "l1",
+      "alloy": 8,
+      "cores": 3,
+      "drops": 3,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "recover",
+      "day": 18,
+      "site": "l1",
+      "alloy": 20,
+      "cores": 5,
+      "drops": 5,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "fly",
+      "arg": {
+        "id": "luna",
+        "fast": false
+      },
+      "day": 20,
+      "site": "luna",
+      "alloy": 20,
+      "cores": 5,
+      "drops": 5,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "extract",
+      "arg": [
+        1,
+        2,
+        2
+      ],
+      "cargo": 61,
+      "day": 25,
+      "site": "luna",
+      "alloy": 83,
+      "cores": 5,
+      "drops": 5,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "build",
+      "day": 31,
+      "site": "luna",
+      "alloy": 59,
+      "cores": 5,
+      "drops": 5,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "fly",
+      "arg": {
+        "id": "bennu",
+        "fast": false
+      },
+      "day": 50,
+      "site": "bennu",
+      "alloy": 74,
+      "cores": 5,
+      "drops": 5,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "extract",
+      "arg": [
+        1,
+        2,
+        2
+      ],
+      "cargo": 64,
+      "day": 55,
+      "site": "bennu",
+      "alloy": 138,
+      "cores": 5,
+      "drops": 5,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "research",
+      "arg": "ion",
+      "day": 64,
+      "site": "bennu",
+      "alloy": 102,
+      "cores": 3,
+      "drops": 5,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "research",
+      "arg": "coil",
+      "day": 70,
+      "site": "bennu",
+      "alloy": 77,
+      "cores": 1,
+      "drops": 5,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "fly",
+      "arg": {
+        "id": "mars",
+        "fast": false
+      },
+      "day": 86,
+      "site": "mars",
+      "alloy": 87,
+      "cores": 1,
+      "drops": 5,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "win",
+      "arg": {
+        "loss": 0.08300086730268907,
+        "boarded": 0,
+        "prizes": {
+          "boost": 3,
+          "strike": 2,
+          "hospital": 1
+        },
+        "lost": 0
+      },
+      "events": {
+        "entry": 1,
+        "launch": 6,
+        "spool": 2,
+        "gun": 64,
+        "rail": 2,
+        "disabled": 4,
+        "impact": 55,
+        "kill": 4,
+        "droneFire": 18,
+        "spark": 7,
+        "burst": 7,
+        "flak": 1,
+        "shrapnel": 9,
+        "victory": 1
+      },
+      "seconds": 7.77,
+      "armorRemaining": 92,
+      "day": 87,
+      "site": "mars",
+      "alloy": 87,
+      "cores": 1,
+      "drops": 5,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "dock",
+      "day": 89,
+      "site": "mars",
+      "alloy": 124,
+      "cores": 6,
+      "drops": 10,
+      "flagship": 4,
+      "escort": 0,
+      "salvage": [
+        "hive",
+        "boost",
+        "strike",
+        "hospital"
+      ]
+    },
+    {
+      "type": "defend",
+      "arg": "luna",
+      "day": 89,
+      "site": "mars",
+      "alloy": 96,
+      "cores": 6,
+      "drops": 10,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "outfit",
+      "arg": {
+        "fit": {
+          "name": "Pioneer II",
+          "paint": 1,
+          "frame": 0,
+          "gun": "bastion",
+          "engine": "vector",
+          "bay": "hive",
+          "power": "solar",
+          "extra": "radiator",
+          "grid": "PeYWR-iZS4g5S4mWS53WSB12UQnZUWvbUXOaUdQ2WzM1"
+        },
+        "id": 4
+      },
+      "buttons": [
+        "manifest",
+        "select:15854",
+        "cat:bay",
+        "tool:hive",
+        "swap",
+        "manifest",
+        "select:14831",
+        "cat:extra",
+        "tool:radiator",
+        "step:3",
+        "manifest",
+        "select:14831",
+        "cat:power",
+        "tool:solar",
+        "step:5",
+        "manifest",
+        "select:14831",
+        "cat:gun",
+        "tool:bastion",
+        "step:4",
+        "manifest",
+        "select:14831",
+        "cat:structure",
+        "tool:hull",
+        "step:2"
+      ],
+      "cost": 25,
+      "extraCores": 0,
+      "manufactured": [
+        "bastion",
+        "radiator"
+      ],
+      "stowed": [],
+      "day": 91,
+      "site": "mars",
+      "alloy": 76,
+      "cores": 6,
+      "drops": 10,
+      "flagship": 4,
+      "escort": 0,
+      "parts": 12,
+      "draw": 17,
+      "supply": 20,
+      "hull": 1539,
+      "mining": 4
+    },
+    {
+      "type": "fly",
+      "arg": {
+        "id": "venus",
+        "fast": false
+      },
+      "day": 132,
+      "site": "venus",
+      "alloy": 101,
+      "cores": 6,
+      "drops": 10,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "win",
+      "arg": {
+        "loss": 0.04974658869395743,
+        "boarded": 0,
+        "prizes": {
+          "boost": 2,
+          "strike": 1
+        },
+        "lost": 0
+      },
+      "events": {
+        "entry": 1,
+        "launch": 4,
+        "spool": 1,
+        "gun": 74,
+        "rail": 1,
+        "disabled": 3,
+        "impact": 79,
+        "kill": 4,
+        "droneFire": 47,
+        "spark": 9,
+        "burst": 6,
+        "victory": 1
+      },
+      "seconds": 6.38,
+      "armorRemaining": 95,
+      "day": 133,
+      "site": "venus",
+      "alloy": 106,
+      "cores": 6,
+      "drops": 10,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "dock",
+      "day": 135,
+      "site": "venus",
+      "alloy": 140,
+      "cores": 10,
+      "drops": 14,
+      "flagship": 4,
+      "escort": 0,
+      "salvage": [
+        "spinal",
+        "boost",
+        "strike"
+      ]
+    },
+    {
+      "type": "outfit",
+      "arg": {
+        "fit": {
+          "name": "Pioneer III",
+          "paint": 1,
+          "frame": 0,
+          "gun": "spinal",
+          "engine": "vector",
+          "bay": "hive",
+          "power": "double",
+          "extra": "radiator",
+          "grid": "Pea0PkoWR-iZS4h5S4mWS53WSB12UQnZUWvbUXOaUdQ2WtC1WzM1"
+        },
+        "id": 4
+      },
+      "buttons": [
+        "manifest",
+        "select:13807",
+        "cat:gun",
+        "tool:spinal",
+        "swap",
+        "manifest",
+        "select:14830",
+        "cat:power",
+        "tool:double",
+        "swap",
+        "manifest",
+        "select:14863",
+        "cat:gun",
+        "tool:battery",
+        "step:0",
+        "manifest",
+        "select:15823",
+        "cat:extra",
+        "tool:armor",
+        "step:1"
+      ],
+      "cost": 28,
+      "extraCores": 0,
+      "manufactured": [
+        "double",
+        "armor"
+      ],
+      "stowed": [],
+      "day": 137,
+      "site": "venus",
+      "alloy": 112,
+      "cores": 10,
+      "drops": 14,
+      "flagship": 4,
+      "escort": 0,
+      "parts": 14,
+      "draw": 23,
+      "supply": 25,
+      "hull": 2013,
+      "mining": 4
+    },
+    {
+      "type": "fly",
+      "arg": {
+        "id": "mercury",
+        "fast": true
+      },
+      "day": 155,
+      "site": "mercury",
+      "alloy": 122,
+      "cores": 10,
+      "drops": 14,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "extract",
+      "arg": [
+        1,
+        2,
+        2
+      ],
+      "cargo": 64,
+      "day": 160,
+      "site": "mercury",
+      "alloy": 186,
+      "cores": 10,
+      "drops": 14,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "build",
+      "day": 166,
+      "site": "mercury",
+      "alloy": 165,
+      "cores": 10,
+      "drops": 14,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "fly",
+      "arg": {
+        "id": "phobos",
+        "fast": false
+      },
+      "day": 202,
+      "site": "phobos",
+      "alloy": 215,
+      "cores": 10,
+      "drops": 14,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "extract",
+      "arg": [
+        1,
+        2,
+        2
+      ],
+      "cargo": 61,
+      "day": 207,
+      "site": "phobos",
+      "alloy": 286,
+      "cores": 10,
+      "drops": 14,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "research",
+      "arg": "fab",
+      "day": 216,
+      "site": "phobos",
+      "alloy": 252,
+      "cores": 8,
+      "drops": 14,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "research",
+      "arg": "screen",
+      "day": 226,
+      "site": "phobos",
+      "alloy": 228,
+      "cores": 5,
+      "drops": 14,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "fly",
+      "arg": {
+        "id": "vesta",
+        "fast": false
+      },
+      "day": 276,
+      "site": "vesta",
+      "alloy": 326,
+      "cores": 5,
+      "drops": 14,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "dock",
+      "day": 278,
+      "site": "vesta",
+      "alloy": 346,
+      "cores": 8,
+      "drops": 17,
+      "flagship": 4,
+      "escort": 0,
+      "salvage": []
+    },
+    {
+      "type": "fly",
+      "arg": {
+        "id": "psyche",
+        "fast": false
+      },
+      "day": 332,
+      "site": "psyche",
+      "alloy": 458,
+      "cores": 8,
+      "drops": 17,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "extract",
+      "arg": [
+        1,
+        2,
+        2
+      ],
+      "cargo": 70,
+      "day": 337,
+      "site": "psyche",
+      "alloy": 542,
+      "cores": 8,
+      "drops": 17,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "fly",
+      "arg": {
+        "id": "ceres",
+        "fast": false
+      },
+      "day": 390,
+      "site": "ceres",
+      "alloy": 640,
+      "cores": 8,
+      "drops": 17,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "win",
+      "arg": {
+        "loss": 0,
+        "boarded": 0,
+        "prizes": {
+          "vector": 1,
+          "hive": 1,
+          "strike": 1
+        },
+        "lost": 0
+      },
+      "events": {
+        "entry": 1,
+        "launch": 7,
+        "spool": 2,
+        "gun": 108,
+        "rail": 1,
+        "impact": 104,
+        "spark": 21,
+        "disabled": 3,
+        "droneFire": 50,
+        "kill": 4,
+        "burst": 9,
+        "flak": 1,
+        "shrapnel": 9,
+        "victory": 1
+      },
+      "seconds": 7.12,
+      "armorRemaining": 100,
+      "day": 391,
+      "site": "ceres",
+      "alloy": 640,
+      "cores": 8,
+      "drops": 17,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "dock",
+      "day": 393,
+      "site": "ceres",
+      "alloy": 698,
+      "cores": 15,
+      "drops": 24,
+      "flagship": 4,
+      "escort": 0,
+      "salvage": [
+        "core",
+        "vector",
+        "hive",
+        "strike"
+      ]
+    },
+    {
+      "type": "research",
+      "arg": "fusion",
+      "day": 407,
+      "site": "ceres",
+      "alloy": 647,
+      "cores": 11,
+      "drops": 24,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "fly",
+      "arg": {
+        "id": "jupiter",
+        "fast": false
+      },
+      "day": 446,
+      "site": "jupiter",
+      "alloy": 717,
+      "cores": 11,
+      "drops": 24,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "win",
+      "arg": {
+        "loss": 0,
+        "boarded": 0,
+        "prizes": {
+          "boost": 1,
+          "strike": 1
+        },
+        "lost": 0
+      },
+      "events": {
+        "entry": 1,
+        "launch": 10,
+        "spool": 2,
+        "gun": 153,
+        "rail": 2,
+        "spark": 11,
+        "impact": 201,
+        "disabled": 4,
+        "droneFire": 79,
+        "burst": 18,
+        "kill": 5,
+        "flak": 2,
+        "shrapnel": 18,
+        "victory": 1
+      },
+      "seconds": 9.55,
+      "armorRemaining": 100,
+      "day": 447,
+      "site": "jupiter",
+      "alloy": 717,
+      "cores": 11,
+      "drops": 24,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "dock",
+      "day": 449,
+      "site": "jupiter",
+      "alloy": 786,
+      "cores": 19,
+      "drops": 32,
+      "flagship": 4,
+      "escort": 0,
+      "salvage": [
+        "boost",
+        "strike"
+      ]
+    },
+    {
+      "type": "outfit",
+      "arg": {
+        "fit": {
+          "name": "Pioneer IV",
+          "paint": 1,
+          "frame": 0,
+          "gun": "spinal",
+          "engine": "vector",
+          "bay": "hive",
+          "power": "core",
+          "extra": "veil",
+          "grid": "Pea0PkoWR-iZS4h5S4mWS53WSB12SHT2UQnZUWvbUXOaUdRYWtC1Wyw5Wz0XWzM1WzWXWzw4X3jXZPL1ZPr1"
+        },
+        "id": 4
+      },
+      "buttons": [
+        "manifest",
+        "select:15887",
+        "cat:power",
+        "tool:core",
+        "swap",
+        "cat:extra",
+        "tool:veil",
+        "step:1",
+        "mirror",
+        "manifest",
+        "select:15856",
+        "cat:structure",
+        "tool:truss",
+        "step:1",
+        "cat:engine",
+        "tool:main",
+        "step:1",
+        "manifest",
+        "select:16880",
+        "cat:power",
+        "tool:solar",
+        "step:4",
+        "mirror",
+        "manifest",
+        "select:14863",
+        "cat:extra",
+        "tool:ring",
+        "step:2"
+      ],
+      "cost": 62,
+      "extraCores": 2,
+      "manufactured": [
+        "ring",
+        "veil"
+      ],
+      "stowed": [],
+      "day": 451,
+      "site": "jupiter",
+      "alloy": 724,
+      "cores": 17,
+      "drops": 32,
+      "flagship": 4,
+      "escort": 0,
+      "parts": 22,
+      "draw": 33,
+      "supply": 53,
+      "hull": 2647,
+      "mining": 4
+    },
+    {
+      "type": "research",
+      "arg": "twin",
+      "day": 464,
+      "site": "jupiter",
+      "alloy": 667,
+      "cores": 12,
+      "drops": 32,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "fly",
+      "arg": {
+        "id": "io",
+        "fast": false
+      },
+      "day": 466,
+      "site": "io",
+      "alloy": 667,
+      "cores": 12,
+      "drops": 32,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "win",
+      "arg": {
+        "loss": 0,
+        "boarded": 0,
+        "prizes": {
+          "vector": 1,
+          "hive": 1
+        },
+        "lost": 0
+      },
+      "events": {
+        "entry": 1,
+        "launch": 6,
+        "spool": 2,
+        "gun": 117,
+        "rail": 4,
+        "spark": 15,
+        "impact": 121,
+        "disabled": 4,
+        "kill": 5,
+        "droneFire": 56,
+        "burst": 6,
+        "victory": 1
+      },
+      "seconds": 7.68,
+      "armorRemaining": 100,
+      "day": 467,
+      "site": "io",
+      "alloy": 667,
+      "cores": 12,
+      "drops": 32,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "dock",
+      "day": 469,
+      "site": "io",
+      "alloy": 730,
+      "cores": 18,
+      "drops": 38,
+      "flagship": 4,
+      "escort": 0,
+      "salvage": [
+        "vector",
+        "hive"
+      ]
+    },
+    {
+      "type": "fly",
+      "arg": {
+        "id": "europa",
+        "fast": false
+      },
+      "day": 471,
+      "site": "europa",
+      "alloy": 730,
+      "cores": 18,
+      "drops": 38,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "recover",
+      "day": 473,
+      "site": "europa",
+      "alloy": 745,
+      "cores": 21,
+      "drops": 41,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "fly",
+      "arg": {
+        "id": "saturn",
+        "fast": false
+      },
+      "day": 526,
+      "site": "saturn",
+      "alloy": 857,
+      "cores": 21,
+      "drops": 41,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "win",
+      "arg": {
+        "loss": 0,
+        "boarded": 0,
+        "prizes": {
+          "vector": 1,
+          "hive": 1,
+          "boost": 2,
+          "strike": 1,
+          "hospital": 1
+        },
+        "lost": 0
+      },
+      "events": {
+        "entry": 1,
+        "launch": 9,
+        "spool": 2,
+        "gun": 209,
+        "rail": 4,
+        "impact": 244,
+        "disabled": 6,
+        "spark": 35,
+        "kill": 6,
+        "droneFire": 91,
+        "intercept": 2,
+        "burst": 18,
+        "flak": 1,
+        "shrapnel": 9,
+        "victory": 1
+      },
+      "seconds": 12.65,
+      "armorRemaining": 100,
+      "day": 527,
+      "site": "saturn",
+      "alloy": 857,
+      "cores": 21,
+      "drops": 41,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "dock",
+      "day": 529,
+      "site": "saturn",
+      "alloy": 925,
+      "cores": 29,
+      "drops": 49,
+      "flagship": 4,
+      "escort": 0,
+      "salvage": [
+        "vector",
+        "hive",
+        "boost",
+        "strike",
+        "hospital"
+      ]
+    },
+    {
+      "type": "research",
+      "arg": "fold",
+      "day": 549,
+      "site": "saturn",
+      "alloy": 857,
+      "cores": 23,
+      "drops": 49,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "research",
+      "arg": "sink",
+      "day": 561,
+      "site": "saturn",
+      "alloy": 814,
+      "cores": 19,
+      "drops": 49,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "fly",
+      "arg": {
+        "id": "titan",
+        "fast": false
+      },
+      "day": 563,
+      "site": "titan",
+      "alloy": 814,
+      "cores": 19,
+      "drops": 49,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "extract",
+      "arg": [
+        1,
+        2,
+        2
+      ],
+      "cargo": 67,
+      "day": 568,
+      "site": "titan",
+      "alloy": 887,
+      "cores": 19,
+      "drops": 49,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "fly",
+      "arg": {
+        "id": "uranus",
+        "fast": false
+      },
+      "day": 605,
+      "site": "uranus",
+      "alloy": 920,
+      "cores": 19,
+      "drops": 49,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "win",
+      "arg": {
+        "loss": 0,
+        "boarded": 0,
+        "prizes": {
+          "rift": 1,
+          "hive": 1,
+          "boost": 1,
+          "hospital": 1
+        },
+        "lost": 0
+      },
+      "events": {
+        "entry": 1,
+        "launch": 11,
+        "spool": 3,
+        "gun": 221,
+        "rail": 6,
+        "impact": 270,
+        "spark": 44,
+        "disabled": 6,
+        "droneFire": 122,
+        "kill": 6,
+        "burst": 15,
+        "flak": 1,
+        "shrapnel": 9,
+        "intercept": 1,
+        "swarm": 3,
+        "victory": 1
+      },
+      "seconds": 13.4,
+      "armorRemaining": 100,
+      "day": 606,
+      "site": "uranus",
+      "alloy": 920,
+      "cores": 19,
+      "drops": 49,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "dock",
+      "day": 608,
+      "site": "uranus",
+      "alloy": 990,
+      "cores": 27,
+      "drops": 57,
+      "flagship": 4,
+      "escort": 0,
+      "salvage": [
+        "rift",
+        "hive",
+        "boost",
+        "hospital"
+      ]
+    },
+    {
+      "type": "fly",
+      "arg": {
+        "id": "miranda",
+        "fast": false
+      },
+      "day": 610,
+      "site": "miranda",
+      "alloy": 996,
+      "cores": 27,
+      "drops": 57,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "recover",
+      "day": 612,
+      "site": "miranda",
+      "alloy": 1016,
+      "cores": 31,
+      "drops": 61,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "fly",
+      "arg": {
+        "id": "neptune",
+        "fast": false
+      },
+      "day": 658,
+      "site": "neptune",
+      "alloy": 1057,
+      "cores": 31,
+      "drops": 61,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "win",
+      "arg": {
+        "loss": 0,
+        "boarded": 0,
+        "prizes": {
+          "boost": 2
+        },
+        "lost": 0
+      },
+      "events": {
+        "entry": 1,
+        "launch": 16,
+        "spool": 4,
+        "gun": 288,
+        "rail": 8,
+        "impact": 421,
+        "spark": 25,
+        "disabled": 8,
+        "droneFire": 162,
+        "burst": 28,
+        "kill": 7,
+        "flak": 3,
+        "shrapnel": 27,
+        "swarm": 6,
+        "charging": 2,
+        "intercept": 3,
+        "victory": 1
+      },
+      "seconds": 16.05,
+      "armorRemaining": 100,
+      "day": 659,
+      "site": "neptune",
+      "alloy": 1057,
+      "cores": 31,
+      "drops": 61,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "dock",
+      "day": 661,
+      "site": "neptune",
+      "alloy": 1152,
+      "cores": 42,
+      "drops": 72,
+      "flagship": 4,
+      "escort": 0,
+      "salvage": [
+        "boost"
+      ]
+    },
+    {
+      "type": "fly",
+      "arg": {
+        "id": "triton",
+        "fast": false
+      },
+      "day": 663,
+      "site": "triton",
+      "alloy": 1152,
+      "cores": 42,
+      "drops": 72,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "extract",
+      "arg": [
+        1,
+        2,
+        2
+      ],
+      "cargo": 70,
+      "day": 668,
+      "site": "triton",
+      "alloy": 1236,
+      "cores": 42,
+      "drops": 72,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "fly",
+      "arg": {
+        "id": "pluto",
+        "fast": false
+      },
+      "day": 747,
+      "site": "pluto",
+      "alloy": 1390,
+      "cores": 42,
+      "drops": 72,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "win",
+      "arg": {
+        "loss": 0,
+        "boarded": 0,
+        "prizes": {
+          "vector": 1,
+          "hive": 1,
+          "boost": 1
+        },
+        "lost": 0
+      },
+      "events": {
+        "entry": 1,
+        "launch": 17,
+        "spool": 5,
+        "gun": 305,
+        "rail": 8,
+        "impact": 462,
+        "intercept": 5,
+        "burst": 36,
+        "spark": 24,
+        "disabled": 6,
+        "droneFire": 182,
+        "flak": 2,
+        "shrapnel": 18,
+        "kill": 7,
+        "swarm": 4,
+        "charging": 2,
+        "blocked": 1,
+        "victory": 1
+      },
+      "seconds": 18.5,
+      "armorRemaining": 100,
+      "day": 748,
+      "site": "pluto",
+      "alloy": 1390,
+      "cores": 42,
+      "drops": 72,
+      "flagship": 4,
+      "escort": 0
+    },
+    {
+      "type": "dock",
+      "day": 750,
+      "site": "pluto",
+      "alloy": 1544,
+      "cores": 57,
+      "drops": 87,
+      "flagship": 4,
+      "escort": 0,
+      "salvage": [
+        "vector",
+        "hive",
+        "boost"
+      ]
+    },
+    {
+      "type": "research",
+      "arg": "beam",
+      "day": 765,
+      "site": "pluto",
+      "alloy": 1482,
+      "cores": 52,
+      "drops": 87,
+      "flagship": 4,
+      "escort": 0
+    }
+  ],
+  "final": {
+    "visited": [
+      "earth",
+      "l1",
+      "luna",
+      "bennu",
+      "mars",
+      "venus",
+      "mercury",
+      "phobos",
+      "vesta",
+      "psyche",
+      "ceres",
+      "jupiter",
+      "io",
+      "europa",
+      "saturn",
+      "titan",
+      "uranus",
+      "miranda",
+      "neptune",
+      "triton",
+      "pluto"
+    ],
+    "tech": [
+      "ion",
+      "coil",
+      "fab",
+      "screen",
+      "fusion",
+      "twin",
+      "fold",
+      "sink",
+      "beam"
+    ],
+    "flagship": "Pioneer IV",
+    "battles": 10,
+    "alloy": 1482,
+    "cores": 52,
+    "day": 765
+  }
+}

@@ -1,0 +1,41 @@
+
+> orbital-vanguard@6.0.0 test:examples
+> node tools/examples.js --verify && node tools/foundry-career.js --verify && node tools/breach-starter.js --verify && node tools/recovery-drill.js --verify
+
+01-Luna luna 13
+02-Mars mars 88
+03-Saturn saturn 523
+04-Neptune neptune 659
+05-Pluto pluto 747
+06-Asteria saturn 531
+07-Shipyard neptune 672
+08-Fleet neptune 736
+09-Formation neptune 688
+earth Pioneer I 8 parts, 30 alloy, 0 cores
+mars Pioneer II 12 parts, 25 alloy, 0 cores
+venus Pioneer III 14 parts, 28 alloy, 0 cores
+jupiter Pioneer IV 22 parts, 62 alloy, 2 cores
+67 actions, 21 destinations, 10 battles, Pioneer IV in command on day 765
+Magpie · Earth · 8 modules · Torch cluster and Strike deck · 24 alloy · 3 cores retained
+┌─────────┬─────┬─────────┬────────────┬─────────┬───────────┬────────┬───────┐
+│ (index) │ day │ site    │ action     │ hp      │ drive     │ spares │ alloy │
+├─────────┼─────┼─────────┼────────────┼─────────┼───────────┼────────┼───────┤
+│ 0       │ 1   │ 'earth' │ 'battle'   │ 873.46  │ 'main'    │ 0      │ 10    │
+│ 1       │ 3   │ 'earth' │ 'recover'  │ 873.46  │ 'main'    │ 1      │ 24    │
+│ 2       │ 4   │ 'earth' │ 'service'  │ 1200    │ 'main'    │ 1      │ 22    │
+│ 3       │ 9   │ 'luna'  │ 'fly'      │ 1200    │ 'main'    │ 1      │ 24    │
+│ 4       │ 14  │ 'luna'  │ 'extract'  │ 1200    │ 'main'    │ 1      │ 50    │
+│ 5       │ 19  │ 'luna'  │ 'extract'  │ 1200    │ 'main'    │ 1      │ 74    │
+│ 6       │ 24  │ 'luna'  │ 'extract'  │ 1200    │ 'main'    │ 1      │ 100   │
+│ 7       │ 33  │ 'luna'  │ 'research' │ 1200    │ 'main'    │ 1      │ 56    │
+│ 8       │ 41  │ 'luna'  │ 'outfit'   │ 2119    │ 'main'    │ 1      │ 14    │
+│ 9       │ 41  │ 'luna'  │ 'escort'   │ 2119    │ 'main'    │ 1      │ 14    │
+│ 10      │ 73  │ 'mars'  │ 'fly'      │ 2119    │ 'main'    │ 1      │ 24    │
+│ 11      │ 74  │ 'mars'  │ 'withdraw' │ 1889.32 │ 'offline' │ 1      │ 24    │
+│ 12      │ 75  │ 'mars'  │ 'service'  │ 2119    │ 'offline' │ 1      │ 23    │
+│ 13      │ 105 │ 'earth' │ 'tow'      │ 2119    │ 'offline' │ 1      │ 33    │
+│ 14      │ 106 │ 'earth' │ 'service'  │ 2119    │ 'boost'   │ 0      │ 33    │
+│ 15      │ 143 │ 'mars'  │ 'fly'      │ 2119    │ 'boost'   │ 0      │ 43    │
+│ 16      │ 144 │ 'mars'  │ 'battle'   │ 1205.21 │ 'boost'   │ 0      │ 43    │
+│ 17      │ 146 │ 'mars'  │ 'recover'  │ 1205.21 │ 'boost'   │ 1      │ 70    │
+└─────────┴─────┴─────────┴────────────┴─────────┴───────────┴────────┴───────┘

@@ -1,0 +1,1375 @@
+{
+  "build": "e605a63907c803de10cefb046b214cef80eda8195500fdcce2c7dfb51483cee1",
+  "browser": "156.0.8078.79",
+  "actions": [
+    {
+      "day": 1,
+      "here": "earth",
+      "battles": 1,
+      "alloy": 10,
+      "cores": 0,
+      "hull": 0,
+      "escort": null,
+      "action": "win"
+    },
+    {
+      "day": 4,
+      "here": "earth",
+      "battles": 1,
+      "alloy": 33,
+      "cores": 3,
+      "hull": 0,
+      "escort": null,
+      "action": "dock"
+    },
+    {
+      "day": 12,
+      "here": "earth",
+      "battles": 1,
+      "alloy": 5,
+      "cores": 3,
+      "hull": 4,
+      "escort": 0,
+      "action": "outfit"
+    },
+    {
+      "day": 16,
+      "here": "l1",
+      "battles": 1,
+      "alloy": 7,
+      "cores": 3,
+      "hull": 4,
+      "escort": 0,
+      "action": "fly"
+    },
+    {
+      "day": 18,
+      "here": "l1",
+      "battles": 1,
+      "alloy": 19,
+      "cores": 5,
+      "hull": 4,
+      "escort": 0,
+      "action": "recover"
+    },
+    {
+      "day": 20,
+      "here": "luna",
+      "battles": 1,
+      "alloy": 19,
+      "cores": 5,
+      "hull": 4,
+      "escort": 0,
+      "action": "fly"
+    },
+    {
+      "day": 25,
+      "here": "luna",
+      "battles": 1,
+      "alloy": 82,
+      "cores": 5,
+      "hull": 4,
+      "escort": 0,
+      "action": "extract"
+    },
+    {
+      "day": 31,
+      "here": "luna",
+      "battles": 1,
+      "alloy": 58,
+      "cores": 5,
+      "hull": 4,
+      "escort": 0,
+      "action": "build"
+    },
+    {
+      "day": 50,
+      "here": "bennu",
+      "battles": 1,
+      "alloy": 73,
+      "cores": 5,
+      "hull": 4,
+      "escort": 0,
+      "action": "fly"
+    },
+    {
+      "day": 55,
+      "here": "bennu",
+      "battles": 1,
+      "alloy": 137,
+      "cores": 5,
+      "hull": 4,
+      "escort": 0,
+      "action": "extract"
+    },
+    {
+      "day": 64,
+      "here": "bennu",
+      "battles": 1,
+      "alloy": 101,
+      "cores": 3,
+      "hull": 4,
+      "escort": 0,
+      "action": "research"
+    },
+    {
+      "day": 70,
+      "here": "bennu",
+      "battles": 1,
+      "alloy": 76,
+      "cores": 1,
+      "hull": 4,
+      "escort": 0,
+      "action": "research"
+    },
+    {
+      "day": 86,
+      "here": "mars",
+      "battles": 1,
+      "alloy": 86,
+      "cores": 1,
+      "hull": 4,
+      "escort": 0,
+      "action": "fly"
+    },
+    {
+      "day": 87,
+      "here": "mars",
+      "battles": 2,
+      "alloy": 86,
+      "cores": 1,
+      "hull": 4,
+      "escort": 0,
+      "action": "win"
+    },
+    {
+      "day": 91,
+      "here": "mars",
+      "battles": 2,
+      "alloy": 126,
+      "cores": 6,
+      "hull": 4,
+      "escort": 0,
+      "action": "dock"
+    },
+    {
+      "day": 91,
+      "here": "mars",
+      "battles": 2,
+      "alloy": 98,
+      "cores": 6,
+      "hull": 4,
+      "escort": 0,
+      "action": "defend"
+    },
+    {
+      "day": 93,
+      "here": "mars",
+      "battles": 2,
+      "alloy": 73,
+      "cores": 6,
+      "hull": 4,
+      "escort": 0,
+      "action": "outfit"
+    },
+    {
+      "day": 134,
+      "here": "venus",
+      "battles": 2,
+      "alloy": 103,
+      "cores": 6,
+      "hull": 4,
+      "escort": 0,
+      "action": "fly"
+    },
+    {
+      "day": 135,
+      "here": "venus",
+      "battles": 3,
+      "alloy": 103,
+      "cores": 6,
+      "hull": 4,
+      "escort": 0,
+      "action": "win"
+    },
+    {
+      "day": 139,
+      "here": "venus",
+      "battles": 3,
+      "alloy": 135,
+      "cores": 10,
+      "hull": 4,
+      "escort": 0,
+      "action": "dock"
+    },
+    {
+      "day": 141,
+      "here": "venus",
+      "battles": 3,
+      "alloy": 112,
+      "cores": 10,
+      "hull": 4,
+      "escort": 0,
+      "action": "outfit"
+    },
+    {
+      "day": 159,
+      "here": "mercury",
+      "battles": 3,
+      "alloy": 117,
+      "cores": 10,
+      "hull": 4,
+      "escort": 0,
+      "action": "fly"
+    },
+    {
+      "day": 164,
+      "here": "mercury",
+      "battles": 3,
+      "alloy": 186,
+      "cores": 10,
+      "hull": 4,
+      "escort": 0,
+      "action": "extract"
+    },
+    {
+      "day": 170,
+      "here": "mercury",
+      "battles": 3,
+      "alloy": 165,
+      "cores": 10,
+      "hull": 4,
+      "escort": 0,
+      "action": "build"
+    },
+    {
+      "day": 207,
+      "here": "phobos",
+      "battles": 3,
+      "alloy": 215,
+      "cores": 10,
+      "hull": 4,
+      "escort": 0,
+      "action": "fly"
+    },
+    {
+      "day": 212,
+      "here": "phobos",
+      "battles": 3,
+      "alloy": 286,
+      "cores": 10,
+      "hull": 4,
+      "escort": 0,
+      "action": "extract"
+    },
+    {
+      "day": 221,
+      "here": "phobos",
+      "battles": 3,
+      "alloy": 252,
+      "cores": 8,
+      "hull": 4,
+      "escort": 0,
+      "action": "research"
+    },
+    {
+      "day": 231,
+      "here": "phobos",
+      "battles": 3,
+      "alloy": 228,
+      "cores": 5,
+      "hull": 4,
+      "escort": 0,
+      "action": "research"
+    },
+    {
+      "day": 281,
+      "here": "vesta",
+      "battles": 3,
+      "alloy": 326,
+      "cores": 5,
+      "hull": 4,
+      "escort": 0,
+      "action": "fly"
+    },
+    {
+      "day": 283,
+      "here": "vesta",
+      "battles": 3,
+      "alloy": 346,
+      "cores": 8,
+      "hull": 4,
+      "escort": 0,
+      "action": "dock"
+    },
+    {
+      "day": 337,
+      "here": "psyche",
+      "battles": 3,
+      "alloy": 458,
+      "cores": 8,
+      "hull": 4,
+      "escort": 0,
+      "action": "fly"
+    },
+    {
+      "day": 342,
+      "here": "psyche",
+      "battles": 3,
+      "alloy": 528,
+      "cores": 8,
+      "hull": 4,
+      "escort": 0,
+      "action": "extract"
+    },
+    {
+      "day": 395,
+      "here": "ceres",
+      "battles": 3,
+      "alloy": 640,
+      "cores": 8,
+      "hull": 4,
+      "escort": 0,
+      "action": "fly"
+    },
+    {
+      "day": 396,
+      "here": "ceres",
+      "battles": 4,
+      "alloy": 640,
+      "cores": 8,
+      "hull": 4,
+      "escort": 0,
+      "action": "win"
+    },
+    {
+      "day": 398,
+      "here": "ceres",
+      "battles": 4,
+      "alloy": 684,
+      "cores": 15,
+      "hull": 4,
+      "escort": 0,
+      "action": "dock"
+    },
+    {
+      "day": 412,
+      "here": "ceres",
+      "battles": 4,
+      "alloy": 633,
+      "cores": 11,
+      "hull": 4,
+      "escort": 0,
+      "action": "research"
+    },
+    {
+      "day": 451,
+      "here": "jupiter",
+      "battles": 4,
+      "alloy": 717,
+      "cores": 11,
+      "hull": 4,
+      "escort": 0,
+      "action": "fly"
+    },
+    {
+      "day": 452,
+      "here": "jupiter",
+      "battles": 5,
+      "alloy": 717,
+      "cores": 11,
+      "hull": 4,
+      "escort": 0,
+      "action": "win"
+    },
+    {
+      "day": 454,
+      "here": "jupiter",
+      "battles": 5,
+      "alloy": 772,
+      "cores": 19,
+      "hull": 4,
+      "escort": 0,
+      "action": "dock"
+    },
+    {
+      "day": 456,
+      "here": "jupiter",
+      "battles": 5,
+      "alloy": 724,
+      "cores": 17,
+      "hull": 4,
+      "escort": 0,
+      "action": "outfit"
+    },
+    {
+      "day": 469,
+      "here": "jupiter",
+      "battles": 5,
+      "alloy": 667,
+      "cores": 12,
+      "hull": 4,
+      "escort": 0,
+      "action": "research"
+    },
+    {
+      "day": 471,
+      "here": "io",
+      "battles": 5,
+      "alloy": 667,
+      "cores": 12,
+      "hull": 4,
+      "escort": 0,
+      "action": "fly"
+    },
+    {
+      "day": 472,
+      "here": "io",
+      "battles": 6,
+      "alloy": 667,
+      "cores": 12,
+      "hull": 4,
+      "escort": 0,
+      "action": "win"
+    },
+    {
+      "day": 474,
+      "here": "io",
+      "battles": 6,
+      "alloy": 716,
+      "cores": 18,
+      "hull": 4,
+      "escort": 0,
+      "action": "dock"
+    },
+    {
+      "day": 476,
+      "here": "europa",
+      "battles": 6,
+      "alloy": 730,
+      "cores": 18,
+      "hull": 4,
+      "escort": 0,
+      "action": "fly"
+    },
+    {
+      "day": 478,
+      "here": "europa",
+      "battles": 6,
+      "alloy": 745,
+      "cores": 21,
+      "hull": 4,
+      "escort": 0,
+      "action": "recover"
+    },
+    {
+      "day": 531,
+      "here": "saturn",
+      "battles": 6,
+      "alloy": 843,
+      "cores": 21,
+      "hull": 4,
+      "escort": 0,
+      "action": "fly"
+    },
+    {
+      "day": 532,
+      "here": "saturn",
+      "battles": 7,
+      "alloy": 857,
+      "cores": 21,
+      "hull": 4,
+      "escort": 0,
+      "action": "win"
+    },
+    {
+      "day": 535,
+      "here": "saturn",
+      "battles": 7,
+      "alloy": 924,
+      "cores": 29,
+      "hull": 4,
+      "escort": 0,
+      "action": "dock"
+    },
+    {
+      "day": 555,
+      "here": "saturn",
+      "battles": 7,
+      "alloy": 856,
+      "cores": 23,
+      "hull": 4,
+      "escort": 0,
+      "action": "research"
+    },
+    {
+      "day": 567,
+      "here": "saturn",
+      "battles": 7,
+      "alloy": 805,
+      "cores": 19,
+      "hull": 4,
+      "escort": 0,
+      "action": "research"
+    },
+    {
+      "day": 569,
+      "here": "titan",
+      "battles": 7,
+      "alloy": 805,
+      "cores": 19,
+      "hull": 4,
+      "escort": 0,
+      "action": "fly"
+    },
+    {
+      "day": 574,
+      "here": "titan",
+      "battles": 7,
+      "alloy": 879,
+      "cores": 19,
+      "hull": 4,
+      "escort": 0,
+      "action": "extract"
+    },
+    {
+      "day": 611,
+      "here": "uranus",
+      "battles": 7,
+      "alloy": 911,
+      "cores": 19,
+      "hull": 4,
+      "escort": 0,
+      "action": "fly"
+    },
+    {
+      "day": 612,
+      "here": "uranus",
+      "battles": 8,
+      "alloy": 911,
+      "cores": 19,
+      "hull": 4,
+      "escort": 0,
+      "action": "win"
+    },
+    {
+      "day": 615,
+      "here": "uranus",
+      "battles": 8,
+      "alloy": 980,
+      "cores": 27,
+      "hull": 4,
+      "escort": 0,
+      "action": "dock"
+    },
+    {
+      "day": 617,
+      "here": "miranda",
+      "battles": 8,
+      "alloy": 987,
+      "cores": 27,
+      "hull": 4,
+      "escort": 0,
+      "action": "fly"
+    },
+    {
+      "day": 619,
+      "here": "miranda",
+      "battles": 8,
+      "alloy": 1007,
+      "cores": 31,
+      "hull": 4,
+      "escort": 0,
+      "action": "recover"
+    },
+    {
+      "day": 665,
+      "here": "neptune",
+      "battles": 8,
+      "alloy": 1043,
+      "cores": 31,
+      "hull": 4,
+      "escort": 0,
+      "action": "fly"
+    },
+    {
+      "day": 666,
+      "here": "neptune",
+      "battles": 9,
+      "alloy": 1043,
+      "cores": 31,
+      "hull": 4,
+      "escort": 0,
+      "action": "win"
+    },
+    {
+      "day": 669,
+      "here": "neptune",
+      "battles": 9,
+      "alloy": 1137,
+      "cores": 42,
+      "hull": 4,
+      "escort": 0,
+      "action": "dock"
+    },
+    {
+      "day": 671,
+      "here": "triton",
+      "battles": 9,
+      "alloy": 1137,
+      "cores": 42,
+      "hull": 4,
+      "escort": 0,
+      "action": "fly"
+    },
+    {
+      "day": 676,
+      "here": "triton",
+      "battles": 9,
+      "alloy": 1221,
+      "cores": 42,
+      "hull": 4,
+      "escort": 0,
+      "action": "extract"
+    },
+    {
+      "day": 755,
+      "here": "pluto",
+      "battles": 9,
+      "alloy": 1375,
+      "cores": 42,
+      "hull": 4,
+      "escort": 0,
+      "action": "fly"
+    },
+    {
+      "day": 756,
+      "here": "pluto",
+      "battles": 10,
+      "alloy": 1389,
+      "cores": 42,
+      "hull": 4,
+      "escort": 0,
+      "action": "win"
+    },
+    {
+      "day": 759,
+      "here": "pluto",
+      "battles": 10,
+      "alloy": 1528,
+      "cores": 57,
+      "hull": 4,
+      "escort": 0,
+      "action": "dock"
+    },
+    {
+      "day": 774,
+      "here": "pluto",
+      "battles": 10,
+      "alloy": 1466,
+      "cores": 52,
+      "hull": 4,
+      "escort": 0,
+      "action": "research"
+    }
+  ],
+  "hull_changes": [
+    {
+      "site": "earth",
+      "kit": {
+        "name": "Pioneer I",
+        "paint": 1,
+        "frame": 0,
+        "gun": "battery",
+        "engine": "vector",
+        "bay": "drill",
+        "power": "solar",
+        "extra": "bare",
+        "grid": "PeYWS4mWUQnZUWo5UXOaUdQ2WzM1"
+      },
+      "actions": 31,
+      "parts": 8,
+      "day": 12,
+      "drops": 3,
+      "quote": "8 days · 30 alloy · 0 cores"
+    },
+    {
+      "site": "mars",
+      "kit": {
+        "name": "Pioneer II",
+        "paint": 1,
+        "frame": 0,
+        "gun": "bastion",
+        "engine": "vector",
+        "bay": "hive",
+        "power": "solar",
+        "extra": "radiator",
+        "grid": "PeYWR-iZS4g5S4mWS53WSB12UQnZUWvbUXOaUdQ2WzM1"
+      },
+      "actions": 25,
+      "parts": 12,
+      "day": 93,
+      "drops": 10,
+      "quote": "2 days · 25 alloy · 0 cores"
+    },
+    {
+      "site": "venus",
+      "kit": {
+        "name": "Pioneer III",
+        "paint": 1,
+        "frame": 0,
+        "gun": "spinal",
+        "engine": "vector",
+        "bay": "hive",
+        "power": "double",
+        "extra": "radiator",
+        "grid": "Pea0PkoWR-iZS4h5S4mWS53WSB12UQnZUWvbUXOaUdQ2WtC1WzM1"
+      },
+      "actions": 20,
+      "parts": 14,
+      "day": 141,
+      "drops": 14,
+      "quote": "2 days · 28 alloy · 0 cores"
+    },
+    {
+      "site": "jupiter",
+      "kit": {
+        "name": "Pioneer IV",
+        "paint": 1,
+        "frame": 0,
+        "gun": "spinal",
+        "engine": "vector",
+        "bay": "hive",
+        "power": "core",
+        "extra": "veil",
+        "grid": "Pea0PkoWR-iZS4h5S4mWS53WSB12SHT2UQnZUWvbUXOaUdRYWtC1Wyw5Wz0XWzM1WzWXWzw4X3jXZPL1ZPr1"
+      },
+      "actions": 28,
+      "parts": 22,
+      "day": 456,
+      "drops": 32,
+      "quote": "2 days · 62 alloy · 2 cores"
+    }
+  ],
+  "service_orders": [
+    {
+      "ship": 0,
+      "job": "dock",
+      "origin": "earth",
+      "at": "earth",
+      "days": 1
+    },
+    {
+      "ship": 4,
+      "job": "dock",
+      "origin": "mars",
+      "at": "mars",
+      "days": 1
+    },
+    {
+      "ship": 0,
+      "job": "dock",
+      "origin": "mars",
+      "at": "mars",
+      "days": 1
+    },
+    {
+      "ship": 4,
+      "job": "drones",
+      "origin": "venus",
+      "at": "venus",
+      "days": 1
+    },
+    {
+      "ship": 0,
+      "job": "drones",
+      "origin": "venus",
+      "at": "venus",
+      "days": 1
+    },
+    {
+      "ship": 0,
+      "job": "dock",
+      "origin": "saturn",
+      "at": "saturn",
+      "days": 1
+    },
+    {
+      "ship": 0,
+      "job": "drones",
+      "origin": "uranus",
+      "at": "uranus",
+      "days": 1
+    },
+    {
+      "ship": 0,
+      "job": "drones",
+      "origin": "neptune",
+      "at": "neptune",
+      "days": 1
+    },
+    {
+      "ship": 0,
+      "job": "drones",
+      "origin": "pluto",
+      "at": "pluto",
+      "days": 1
+    }
+  ],
+  "final": {
+    "version": 1,
+    "day": 774,
+    "here": "pluto",
+    "alloy": 1466,
+    "cores": 52,
+    "hull": 4,
+    "escort": 0,
+    "owned": [
+      0,
+      4
+    ],
+    "tech": [
+      "ion",
+      "coil",
+      "fab",
+      "screen",
+      "fusion",
+      "twin",
+      "fold",
+      "sink",
+      "beam"
+    ],
+    "cleared": [
+      "earth",
+      "l1",
+      "mars",
+      "venus",
+      "vesta",
+      "ceres",
+      "jupiter",
+      "io",
+      "europa",
+      "saturn",
+      "uranus",
+      "miranda",
+      "neptune",
+      "pluto"
+    ],
+    "visited": [
+      "earth",
+      "l1",
+      "luna",
+      "bennu",
+      "mars",
+      "venus",
+      "mercury",
+      "phobos",
+      "vesta",
+      "psyche",
+      "ceres",
+      "jupiter",
+      "io",
+      "europa",
+      "saturn",
+      "titan",
+      "uranus",
+      "miranda",
+      "neptune",
+      "triton",
+      "pluto"
+    ],
+    "wreck": {},
+    "mined": {
+      "luna": 1,
+      "bennu": 1,
+      "mercury": 1,
+      "phobos": 1,
+      "psyche": 1,
+      "titan": 1,
+      "triton": 1
+    },
+    "bases": [
+      "luna",
+      "mercury"
+    ],
+    "raiders": [],
+    "battles": 10,
+    "patrols": 0,
+    "drops": 87,
+    "log": [
+      {
+        "day": 774,
+        "text": "Research complete. Particle lance installed on the fleet."
+      },
+      {
+        "day": 759,
+        "text": "Pioneer IV drones patched Leviathan-L in 1 day."
+      },
+      {
+        "day": 758,
+        "text": "Stored intact modules · Vector drive, Swarm forge, 2× Torch cluster, Tender bay."
+      },
+      {
+        "day": 758,
+        "text": "Recovered 140 alloy and 15 alien cores at Pluto."
+      },
+      {
+        "day": 756,
+        "text": "The remnant is scattered. A permanent outpost here will watch the dark beyond the Kuiper belt."
+      },
+      {
+        "day": 756,
+        "text": "The remnant complete. Damage control reports 1 damaged ship."
+      },
+      {
+        "day": 755,
+        "text": "Arrived at Pluto from Triton after 79 days. Outposts delivered 154 alloy."
+      },
+      {
+        "day": 676,
+        "text": "Mining drones refined 70 alloy at Triton."
+      },
+      {
+        "day": 671,
+        "text": "Arrived at Triton from Neptune after 2 days."
+      },
+      {
+        "day": 669,
+        "text": "Pioneer IV drones patched Leviathan-L in 1 day."
+      },
+      {
+        "day": 668,
+        "text": "Stored intact modules · 2× Torch cluster, Strike deck."
+      },
+      {
+        "day": 668,
+        "text": "Recovered 95 alloy and 11 alien cores at Neptune."
+      },
+      {
+        "day": 666,
+        "text": "The transmission ended mid-pulse. From Neptune to Earth, the navigation bands belong to humanity again."
+      },
+      {
+        "day": 666,
+        "text": "Last signal complete. Damage control reports 1 damaged ship."
+      },
+      {
+        "day": 665,
+        "text": "Arrived at Neptune from Miranda after 46 days. Outposts delivered 36 alloy."
+      },
+      {
+        "day": 657,
+        "text": "Luna is blockaded. Liberate the site to restore alloy production."
+      },
+      {
+        "day": 619,
+        "text": "Recovered 20 alloy and 4 alien cores at Miranda."
+      },
+      {
+        "day": 619,
+        "text": "The courier held a reserve of alien cores. The cliff face is safe for extraction."
+      },
+      {
+        "day": 617,
+        "text": "Arrived at Miranda from Uranus after 2 days. Outposts delivered 7 alloy."
+      },
+      {
+        "day": 615,
+        "text": "Pioneer IV drones patched Leviathan-L in 1 day."
+      },
+      {
+        "day": 614,
+        "text": "Stored intact modules · Inertial core, Swarm forge, Torch cluster, Tender bay."
+      },
+      {
+        "day": 614,
+        "text": "Recovered 70 alloy and 8 alien cores at Uranus."
+      },
+      {
+        "day": 612,
+        "text": "The final signal came from Neptune. A command vessel is summoning reinforcements from beyond the Sun."
+      },
+      {
+        "day": 612,
+        "text": "Silent relay complete. Damage control reports 1 damaged ship."
+      },
+      {
+        "day": 611,
+        "text": "Arrived at Uranus from Titan after 37 days. Outposts delivered 32 alloy."
+      },
+      {
+        "day": 574,
+        "text": "Mining drones refined 67 alloy at Titan."
+      },
+      {
+        "day": 569,
+        "text": "Arrived at Titan from Saturn after 2 days."
+      },
+      {
+        "day": 567,
+        "text": "Research complete. Heat sinks installed on the fleet."
+      },
+      {
+        "day": 567,
+        "text": "Mercury is blockaded. Liberate the site to restore alloy production."
+      },
+      {
+        "day": 555,
+        "text": "Research complete. Inertial drive installed on the fleet."
+      },
+      {
+        "day": 535,
+        "text": "Shipyard restored Leviathan-L in 1 day."
+      },
+      {
+        "day": 534,
+        "text": "Stored intact modules · Vector drive, Swarm forge, 2× Torch cluster, Strike deck."
+      },
+      {
+        "day": 534,
+        "text": "Recovered 68 alloy and 8 alien cores at Saturn."
+      },
+      {
+        "day": 532,
+        "text": "The command wreck contains field coils. Fit them to a fusion drive and the ice giants are within reach."
+      },
+      {
+        "day": 532,
+        "text": "Ring ambush complete. Damage control reports 1 damaged ship."
+      },
+      {
+        "day": 532,
+        "text": "Attack detected at Luna. Intercept by 29 Jan 2034 or fund the defense grid."
+      },
+      {
+        "day": 531,
+        "text": "Arrived at Saturn from Europa after 53 days. Outposts delivered 98 alloy."
+      },
+      {
+        "day": 478,
+        "text": "Recovered 15 alloy and 3 alien cores at Europa."
+      },
+      {
+        "day": 478,
+        "text": "The crew extracted three alien cores. The impact also exposed metal-rich debris under the ice."
+      },
+      {
+        "day": 476,
+        "text": "Arrived at Europa from Io after 2 days. Outposts delivered 14 alloy."
+      },
+      {
+        "day": 474,
+        "text": "Stored intact modules · Vector drive, Swarm forge, Strike deck."
+      },
+      {
+        "day": 474,
+        "text": "Recovered 49 alloy and 6 alien cores at Io."
+      },
+      {
+        "day": 472,
+        "text": "With the pickets gone, our ships can slip through Jupiter’s radiation belts unnoticed."
+      },
+      {
+        "day": 472,
+        "text": "Fire watchers complete. Fleet intact."
+      },
+      {
+        "day": 471,
+        "text": "Arrived at Io from Jupiter after 2 days."
+      },
+      {
+        "day": 469,
+        "text": "Research complete. Twin railgun installed on the fleet."
+      },
+      {
+        "day": 456,
+        "text": "Pioneer IV refitted in Jupiter orbit. 62 alloy and 2 cores spent."
+      },
+      {
+        "day": 454,
+        "text": "Stored intact modules · Torch cluster, Strike deck."
+      },
+      {
+        "day": 454,
+        "text": "Recovered 55 alloy and 8 alien cores at Jupiter."
+      },
+      {
+        "day": 452,
+        "text": "The cruiser’s capacitors can feed a second railgun. Its emitter offers another option, a particle lance."
+      },
+      {
+        "day": 452,
+        "text": "Storm front complete. Fleet intact."
+      },
+      {
+        "day": 452,
+        "text": "Attack detected at Mercury. Intercept by 31 Oct 2033 or fund the defense grid."
+      },
+      {
+        "day": 451,
+        "text": "Arrived at Jupiter from Ceres after 39 days. Outposts delivered 84 alloy."
+      },
+      {
+        "day": 412,
+        "text": "Research complete. Fusion drive installed on the fleet."
+      },
+      {
+        "day": 398,
+        "text": "Stored intact modules · Vector drive, Swarm forge, Torch cluster, Strike deck."
+      },
+      {
+        "day": 398,
+        "text": "Recovered 44 alloy and 7 alien cores at Ceres."
+      },
+      {
+        "day": 396,
+        "text": "The depot holds a compact fusion chamber. Reverse-engineering its magnetic bottle puts Jupiter within reach."
+      },
+      {
+        "day": 396,
+        "text": "The blockade complete. Fleet intact."
+      },
+      {
+        "day": 395,
+        "text": "Arrived at Ceres from Psyche after 53 days. Outposts delivered 112 alloy."
+      },
+      {
+        "day": 342,
+        "text": "Mining drones refined 70 alloy at Psyche."
+      },
+      {
+        "day": 337,
+        "text": "Arrived at Psyche from Vesta after 54 days. Outposts delivered 112 alloy."
+      },
+      {
+        "day": 283,
+        "text": "Recovered 20 alloy and 3 alien cores at Vesta."
+      },
+      {
+        "day": 283,
+        "text": "The drill was cutting through basalt in search of nickel deposits. A vein leads into the crater wall."
+      },
+      {
+        "day": 281,
+        "text": "Arrived at Vesta from Phobos after 50 days. Outposts delivered 98 alloy."
+      },
+      {
+        "day": 231,
+        "text": "Research complete. Plasma screen installed on the fleet."
+      },
+      {
+        "day": 221,
+        "text": "Research complete. Drone foundry installed on the fleet."
+      },
+      {
+        "day": 212,
+        "text": "Mining drones refined 61 alloy at Phobos."
+      },
+      {
+        "day": 207,
+        "text": "Arrived at Phobos from Mercury after 37 days. Outposts delivered 50 alloy."
+      },
+      {
+        "day": 170,
+        "text": "Commissioned an automated mine at Mercury."
+      },
+      {
+        "day": 164,
+        "text": "Mining drones refined 64 alloy at Mercury."
+      },
+      {
+        "day": 159,
+        "text": "Arrived at Mercury from Venus after 18 days. Outposts delivered 10 alloy."
+      },
+      {
+        "day": 141,
+        "text": "Pioneer III refitted in Venus orbit. 28 alloy and 0 cores spent."
+      },
+      {
+        "day": 139,
+        "text": "Pioneer II drones patched Leviathan-L in 1 day."
+      },
+      {
+        "day": 138,
+        "text": "Pioneer II drones patched Pioneer II in 1 day."
+      },
+      {
+        "day": 137,
+        "text": "Stored intact modules · 2× Torch cluster, Strike deck."
+      },
+      {
+        "day": 137,
+        "text": "Recovered 34 alloy and 4 alien cores at Venus."
+      },
+      {
+        "day": 135,
+        "text": "Aerostats are back on station. Their radar can see every ship crossing the cloud tops."
+      },
+      {
+        "day": 135,
+        "text": "Cloud hunters complete. Damage control reports 2 damaged ships."
+      },
+      {
+        "day": 134,
+        "text": "Arrived at Venus from Mars after 41 days. Outposts delivered 30 alloy."
+      },
+      {
+        "day": 93,
+        "text": "Pioneer II refitted in Mars orbit. 25 alloy and 0 cores spent."
+      },
+      {
+        "day": 91,
+        "text": "Local defenses at Luna destroyed the incoming raiders."
+      },
+      {
+        "day": 91,
+        "text": "Shipyard restored Leviathan-L in 1 day."
+      },
+      {
+        "day": 90,
+        "text": "Shipyard restored Pioneer I in 1 day."
+      },
+      {
+        "day": 89,
+        "text": "Stored intact modules · 3× Torch cluster, 2× Strike deck, Tender bay."
+      },
+      {
+        "day": 89,
+        "text": "Recovered 37 alloy and 5 alien cores at Mars."
+      },
+      {
+        "day": 87,
+        "text": "The Martian yard has our Phalanx plans. Decrypted telemetry marks a staging post at Ceres."
+      },
+      {
+        "day": 87,
+        "text": "Break the siege complete. Damage control reports 2 damaged ships."
+      },
+      {
+        "day": 87,
+        "text": "Attack detected at Luna. Intercept by 06 Oct 2032 or fund the defense grid."
+      },
+      {
+        "day": 86,
+        "text": "Arrived at Mars from Bennu after 16 days. Outposts delivered 10 alloy."
+      },
+      {
+        "day": 70,
+        "text": "Research complete. Railgun installed on the fleet."
+      }
+    ],
+    "yard": {
+      "ships": {
+        "4": {
+          "frame": 0,
+          "name": "Pioneer IV",
+          "paint": 1,
+          "grid": "Pea0PkoWR-iZS4h5S4mWS53WSB12SHT2UQnZUWvbUXOaUdRYWtC1Wyw5Wz0XWzM1WzWXWzw4X3jXZPL1ZPr1",
+          "gun": "spinal",
+          "engine": "vector",
+          "bay": "hive",
+          "power": "core",
+          "extra": "veil"
+        }
+      },
+      "made": {
+        "drill": 1,
+        "boost": 14,
+        "strike": 8,
+        "hospital": 3,
+        "bastion": 1,
+        "radiator": 1,
+        "double": 1,
+        "armor": 1,
+        "vector": 4,
+        "hive": 5,
+        "ring": 1,
+        "veil": 1,
+        "rift": 1
+      },
+      "plans": [
+        {
+          "frame": 0,
+          "name": "Pioneer I",
+          "paint": 1,
+          "grid": "PeYWS4mWUQnZUWo5UXOaUdQ2WzM1",
+          "gun": "battery",
+          "engine": "vector",
+          "bay": "drill",
+          "power": "solar",
+          "extra": "bare"
+        },
+        {
+          "frame": 0,
+          "name": "Pioneer II",
+          "paint": 1,
+          "grid": "PeYWR-iZS4g5S4mWS53WSB12UQnZUWvbUXOaUdQ2WzM1",
+          "gun": "bastion",
+          "engine": "vector",
+          "bay": "hive",
+          "power": "solar",
+          "extra": "radiator"
+        },
+        {
+          "frame": 0,
+          "name": "Pioneer III",
+          "paint": 1,
+          "grid": "Pea0PkoWR-iZS4h5S4mWS53WSB12UQnZUWvbUXOaUdQ2WtC1WzM1",
+          "gun": "spinal",
+          "engine": "vector",
+          "bay": "hive",
+          "power": "double",
+          "extra": "radiator"
+        },
+        {
+          "frame": 0,
+          "name": "Pioneer IV",
+          "paint": 1,
+          "grid": "Pea0PkoWR-iZS4h5S4mWS53WSB12SHT2UQnZUWvbUXOaUdRYWtC1Wyw5Wz0XWzM1WzWXWzw4X3jXZPL1ZPr1",
+          "gun": "spinal",
+          "engine": "vector",
+          "bay": "hive",
+          "power": "core",
+          "extra": "veil"
+        }
+      ]
+    }
+  },
+  "screens": [
+    "campaign",
+    "earth-queue",
+    "earth-orbit",
+    "earth-follow",
+    "earth-tactical",
+    "earth-won",
+    "recovery",
+    "kit-earth",
+    "ready-earth",
+    "luna-map",
+    "asteroid-mining",
+    "transfer-to-mars",
+    "mars-battle",
+    "raids",
+    "kit-mars",
+    "ready-mars",
+    "kit-venus",
+    "ready-venus",
+    "transfer-to-jupiter",
+    "jupiter-map",
+    "jupiter-battle",
+    "kit-jupiter",
+    "ready-jupiter",
+    "tech",
+    "saturn-battle",
+    "transfer-to-neptune",
+    "neptune-battle",
+    "neptune-won",
+    "pluto-map",
+    "pluto-battle",
+    "pluto-won",
+    "all-sites",
+    "all-hulls"
+  ],
+  "errors": [],
+  "outbound": []
+}
