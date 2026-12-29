@@ -4,6 +4,19 @@ You command the only human drone carrier ready to launch. Break the attack on Ea
 
 ![Calypso under tow near Mars in the recovery drill](game-dev/slices/recovery/evidence/drill-in-tow.png)
 
+## Play from GitHub
+
+Once Pages is enabled, open the **[campaign](https://mixers28.github.io/scifi/)**, **[ship builder](https://mixers28.github.io/scifi/#workshop/build)** or **[recovery drill](https://mixers28.github.io/scifi/#recovery)**. Saves stay in the current browser. Use **Menu → Export save** and **Menu → Import save** to move a campaign between the downloaded game and Pages.
+
+While Pages is off, open the latest successful [Publish Orbital Vanguard run](https://github.com/Mixers28/scifi/actions/workflows/pages.yml), download **Orbital-Vanguard.html** and open it in a browser. Each download is available for seven days. Run the workflow again to refresh it.
+
+### Enable automatic publishing
+
+1. In [Settings → Pages](https://github.com/Mixers28/scifi/settings/pages), set **Build and deployment → Source** to **GitHub Actions**. The workflow is already installed. Private repositories require a plan that includes Pages. The published game is normally public.
+2. Open [Publish Orbital Vanguard](https://github.com/Mixers28/scifi/actions/workflows/pages.yml) and choose **Run workflow → main → Run workflow**. The **deploy** job links to the live game.
+
+Every push to `main` installs the locked dependencies, runs the tests and builds the full game with Node.js 24. Only the self-contained `index.html` goes to Pages. A failed test or build leaves the previous version online. Reload the game after a successful deployment to get the update.
+
 ## Play from a checkout
 
 Install Node.js 24, then run these commands from the project folder.
@@ -15,7 +28,7 @@ npm run build
 
 Open `dist/index.html` in a browser and choose **Menu → Recovery drill**. The game runs offline. To serve it locally with Python 3, run `python3 -m http.server 3000 --bind 127.0.0.1 --directory dist` and open [the campaign](http://127.0.0.1:3000/) or [the drill](http://127.0.0.1:3000/#recovery).
 
-The game shortcuts in this guide point to files on your computer after the build. For the optional illustrated ship library, install Python 3.11 or newer and FFmpeg with libwebp, then run `npm run build:library`.
+The game shortcuts below point to local files after the build. For the optional illustrated ship library, install Python 3.11 or newer and FFmpeg with libwebp, then run `npm run build:library`.
 
 **[Bring Calypso home](dist/index.html#recovery)** · **[Service your fleet](dist/index.html#damage)** · **[Try a spine shot](dist/index.html#workshop/breach)** · **[3D ship library](dist/library/index.html)** · **[Snap a hull together](dist/index.html#workshop/build)** · **[Defend Earth](dist/index.html)** · **[Fly a heavy carrier](dist/index.html#workshop/longbow)** · **[See the flight tests](game-dev/slices/recovery/review.html)** · **[Inspect the recovery rig](models/recovery/README.md)** · **[Edit the 3D models](models/breach/README.md)**
 
