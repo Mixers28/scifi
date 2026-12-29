@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
-from browser import serve, chrome, sync_playwright
+from browser import read_save, serve, chrome, sync_playwright
 
 ROOT = Path(os.environ.get("GAME_DIR", "dist"))
 OUT = Path(os.environ.get("EVIDENCE", "game-dev/slices/recovery/evidence"))
@@ -158,9 +158,7 @@ class Check:
         print(dest, flush=True)
 
     def value(self, k=SAVE):
-        return self.p.evaluate(
-            "k=>JSON.parse((k.includes('drill')?sessionStorage:localStorage).getItem(k))", k
-        )
+        return read_save(self.p, k)
 
     def transfer(self, data):
         self.cmd("menu")

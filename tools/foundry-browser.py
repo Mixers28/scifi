@@ -2,7 +2,7 @@
 
 import hashlib, json, os, sys, struct, statistics
 from pathlib import Path
-from browser import serve, chrome, sync_playwright
+from browser import read_save, serve, chrome, sync_playwright
 
 root = Path(os.getenv("GAME_DIR", "dist"))
 ev = Path(os.getenv("EVIDENCE", "game-dev/slices/breach/evidence"))
@@ -67,9 +67,7 @@ class Test:
     def state(self, workshop=None):
         if workshop is None:
             workshop = self.sandbox
-        return self.p.evaluate(
-            "key=>JSON.parse(localStorage.getItem(key))", "ov-sol-workshop-v1" if workshop else "ov-sol-v1"
-        )
+        return read_save(self.p, "ov-sol-workshop-v1" if workshop else "ov-sol-v1")
 
     def shot(self, name, ms=360):
         self.p.wait_for_timeout(ms)

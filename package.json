@@ -17,6 +17,8 @@
     "test:recovery-perf": "python3 tools/recovery-browser.py measure measure-lite",
     "test:devices": "python3 tools/sol-devices.py",
     "test:campaign": "python3 tools/sol-browser.py",
+    "test:loop": "python3 tools/sol-browser.py --loop && python3 tools/sol-browser.py --loop --foundry",
+    "test:continuity": "python3 tools/check-continuity.py",
     "test:career": "node tools/foundry-career.js --verify && python3 tools/sol-browser.py --foundry",
     "test:skirmish": "python3 tools/playthrough.py",
     "test:rebuild": "python3 tools/rebuild.py",

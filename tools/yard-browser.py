@@ -5,7 +5,7 @@ Tests never read an existing browser profile or an online campaign.
 """
 
 from pathlib import Path
-from browser import chrome, serve, sync_playwright
+from browser import read_save, chrome, serve, sync_playwright
 import base64, hashlib, json, os, statistics, struct, sys
 
 root = Path(os.environ.get("GAME_DIR", "dist"))
@@ -84,7 +84,7 @@ class Run:
         assert not self.errors, self.errors[:2]
 
     def state(self):
-        return self.p.evaluate("JSON.parse(localStorage.getItem('ov-sol-v1'))")
+        return read_save(self.p)
 
     def modal(self):
         return self.p.locator("#solDialog[open]").count() > 0
@@ -755,7 +755,7 @@ class Run:
         p = self.p
 
         def sandbox():
-            return p.evaluate("JSON.parse(localStorage.getItem('ov-sol-workshop-v1'))")
+            return read_save(p, "ov-sol-workshop-v1")
 
         def switch():
             self.c("menu")

@@ -5,7 +5,7 @@ import json
 import os
 import sys
 import hashlib
-from browser import chrome, serve, sync_playwright
+from browser import read_save, chrome, serve, sync_playwright
 
 root = Path(os.getenv("GAME_DIR", "dist"))
 ev = Path(os.getenv("EVIDENCE", "game-dev/slices/recovery/evidence"))
@@ -73,9 +73,7 @@ def run(browser, mode):
         shots.append(name)
 
     def state(sandbox=False):
-        return p.evaluate(
-            "key=>JSON.parse(localStorage.getItem(key))", "ov-sol-workshop-v1" if sandbox else "ov-sol-v1"
-        )
+        return read_save(p, "ov-sol-workshop-v1" if sandbox else "ov-sol-v1")
 
     def go(route):
         p.goto(url + "?check=" + mode + "_" + route.replace("/", "_") + "#" + route)

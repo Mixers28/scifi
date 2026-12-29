@@ -14,6 +14,14 @@ def chrome(pw, args=None):
     )
 
 
+def read_save(page, key="ov-sol-v1"):
+    """Check the persistent record only after any pending browser write finishes."""
+    page.locator('#saveWarning[aria-busy="true"]').wait_for(state="detached")
+    return page.evaluate(
+        "key => JSON.parse((key.includes('drill') ? sessionStorage : localStorage).getItem(key))", key
+    )
+
+
 def serve(folder="dist"):
     class Quiet(SimpleHTTPRequestHandler):
         def log_message(self, *args):

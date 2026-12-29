@@ -1,6 +1,6 @@
 """Play an entire campaign through visible controls, never writing game state."""
 
-from browser import chrome, serve, sync_playwright
+from browser import read_save, chrome, serve, sync_playwright
 from pathlib import Path
 import json
 import os
@@ -9,7 +9,9 @@ import subprocess
 import sys
 
 base = Path(os.environ.get("GAME_DIR", "dist"))
-evidence = Path(os.environ.get("EVIDENCE", "game-dev/slices/recovery/evidence"))
+loop = "--loop" in sys.argv
+default = "scratch/evidence/loop" if loop else "game-dev/slices/recovery/evidence"
+evidence = Path(os.environ.get("EVIDENCE", default))
 foundry = "--foundry" in sys.argv
 if foundry:
     evidence = evidence / "pioneer"
@@ -29,6 +31,8 @@ def browser_run(pw):
     b = chrome(pw)
     p = b.new_page(viewport={"width": 1280, "height": 720})
     p.set_default_timeout(21000)
+    navigations = []
+    p.on("framenavigated", lambda f: navigations.append(f.url) if f == p.main_frame else None)
     p.on("pageerror", lambda e: errors.append(e.stack))
     p.on("console", lambda m: errors.append(m.text[:550]) if m.type == "error" else None)
     p.on(
@@ -43,7 +47,7 @@ def browser_run(pw):
         images.append(tag)
 
     def state():
-        return p.evaluate("JSON.parse(localStorage.getItem('ov-sol-v1'))")
+        return read_save(p)
 
     def modal():
         return p.locator("#solDialog[open]").count() > 0
@@ -78,12 +82,12 @@ def browser_run(pw):
         p.wait_for_selector("#solDialog[open]", timeout=78000)
         return p.inner_text("#modalHeading").lower()
 
-    def play(site):
+    def play(site, patrol=False):
         # The commander reads cues from the HUD. The 2x button, pause and
         # weapons are the same controls a player can press on screen.
         cmd("fight")
         p.wait_for_timeout(225)
-        if site == "earth":
+        if site == "earth" and not patrol:
             press("Space")
             for k in ["5", "1", "2"]:
                 press(k)
@@ -105,7 +109,7 @@ def browser_run(pw):
            }
            const timer=setInterval(tick,210);tick()
         }""")
-        if site == "earth":
+        if site == "earth" and not patrol:
             p.wait_for_timeout(900)
             snap("earth-orbit")
             press("v")
@@ -120,7 +124,10 @@ def browser_run(pw):
             snap(site + "-battle")
         result = complete()
         assert "lost" not in result and "disabled" not in result, site + " " + result
-        if site in ["earth", "neptune", "pluto"]:
+        if patrol:
+            assert "patrol complete" in result, result
+            snap("patrol-" + str(state()["patrols"]))
+        elif site in ["earth", "neptune", "pluto"]:
             snap(site + "-won")
         assert state()["wreck"][site]
 
@@ -244,6 +251,20 @@ def browser_run(pw):
         arg = item.get("arg")
         if k == "win":
             play(site)
+        elif k == "patrol":
+            play(site, patrol=True)
+        elif k == "refit":
+            before = state()
+            cmd("fleet")
+            cmd("yard:0")
+            p.locator('[data-yd="slot:engine"]').click()
+            p.locator('[data-yd="equip:boost"]').click()
+            p.locator("#yardApply").click()
+            p.locator('[data-yd="confirm"]').click()
+            assert state()["yard"]["ships"]["0"]["engine"] == "boost"
+            assert state()["day"] == before["day"] + 2
+            snap("post-campaign-refit")
+            p.locator('[data-yd="exit"]').first.click()
         elif k == "outfit":
             upgrade(item)
         elif k == "dock":
@@ -344,6 +365,7 @@ def browser_run(pw):
     p.wait_for_timeout(450)
     snap("campaign")
     try:
+        assert state() is None, "Playthrough requires a fresh browser profile"
         for i, item in enumerate(steps):
             run_step(item)
         assert len(state()["visited"]) == 21 and "neptune" in state()["cleared"]
@@ -360,6 +382,26 @@ def browser_run(pw):
         cmd("fleet")
         snap("all-hulls")
         close()
+        if loop:
+            # Continue from the real Pluto recovery in the same document.
+            # No reload, save import, storage injection or direct game calls.
+            before = state()
+            assert "pluto" in before["cleared"] and not before["wreck"]
+            for action, arg in [
+                ("fly", {"id": "earth"}), ("patrol", None), ("recover", None),
+                ("refit", None), ("flag", 0), ("patrol", None), ("recover", None),
+            ]:
+                run_step({"type": action, "site": "earth", "arg": arg})
+            after = state()
+            assert after["battles"] == before["battles"] + 2
+            assert after["patrols"] == before["patrols"] + 2
+            assert after["drops"] > before["drops"] and not after["wreck"]
+            assert after["cleared"] == before["cleared"] and after["tech"] == before["tech"]
+            assert len(navigations) == 1, navigations
+            assert p.is_hidden("#saveWarning")
+            snap("continuous-return")
+            print("Continuous route complete. Checking persistence separately.", flush=True)
+        navigations_before_reload = len(navigations)
         saved = state()
         p.reload()
         p.wait_for_selector("#flagImage")
@@ -369,6 +411,18 @@ def browser_run(pw):
         code = p.locator("#solCode").input_value()
         assert code.startswith("OV1.")
         (evidence / "all-sites.ov").write_text(code)
+        if loop:
+            # Only reset the disposable profile after proving the completed
+            # campaign can be resumed. Free play itself must never reset it.
+            cmd("menu")
+            cmd("restart")
+            cmd("confirmRestart")
+            fresh = state()
+            assert fresh["day"] == fresh["battles"] == fresh["patrols"] == 0
+            assert fresh["visited"] == ["earth"] and fresh["owned"] == [0]
+            assert not fresh["cleared"] and not fresh["tech"] and not fresh.get("yard")
+            assert p.is_visible('#briefing [data-cmd="fight"]')
+            snap("new-campaign")
         print("Complete", len(log), "actions", len(saved["visited"]), "locations", flush=True)
         assert not external and not errors, (external, errors)
         proof = {
@@ -381,6 +435,8 @@ def browser_run(pw):
             "screens": images,
             "errors": errors,
             "outbound": external,
+            "continuous": loop,
+            "navigations_before_reload": navigations_before_reload,
         }
         (evidence / "browser.json").write_text(json.dumps(proof, indent=2, ensure_ascii=False))
     except Exception:

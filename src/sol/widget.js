@@ -1806,7 +1806,7 @@ function command(key) {
     if (action === 'fire') {
       if (!paused) g.command(+arg)
       else if (pending.has(+arg)) pending.delete(+arg)
-      else if (!g.cds[+arg]) pending.add(+arg)
+      else if (!g.orderBlock(+arg)) pending.add(+arg)
     }
     return
   }

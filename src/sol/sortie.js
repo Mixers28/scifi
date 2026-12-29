@@ -1,4 +1,14 @@
-import { Flight, STEP, orderIcons, statusNames, systems, speed, dist, clamp, orderReadout } from './flight.js'
+import {
+  Flight,
+  STEP,
+  orderIcons,
+  statusNames,
+  systems,
+  speed,
+  dist,
+  clamp,
+  orderReadout,
+} from './flight.js'
 import { Plane } from './tactical.js'
 import { fireControl } from './fireControl.js'
 import { patches, casualties } from './damage.js'
@@ -341,7 +351,7 @@ export function sortie(s, mode, { finish, menu, settle }) {
       if (!q('cmd' + i) || g.offline(i)) return
       if (planning) {
         if (pending.has(i)) pending.delete(i)
-        else if (g.cds[i] <= 0) pending.add(i)
+        else if (!g.orderBlock(i)) pending.add(i)
         sound('click')
       } else g.command(i)
     }

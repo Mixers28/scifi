@@ -57,6 +57,7 @@ def session(pw, engine):
         p.screenshot(path=ev / (engine + "-" + key + ".png"))
 
     def profile():
+        p.locator('#saveWarning[aria-busy="true"]').wait_for(state="detached")
         return p.evaluate(
             """() => {try{return JSON.parse(localStorage.getItem('ov-sol-workshop-v1'))}catch{return null}}"""
         )
