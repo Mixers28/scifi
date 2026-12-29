@@ -1,5 +1,7 @@
 // Monoline symbols share a 24-unit grid.
 const symbols = {
+  cloud:
+    '<path d="M7 19H6a5 5 0 0 1-.6-9.96 7 7 0 0 1 13.41-.57A5.5 5.5 0 0 1 19 19h-2M12 21V11m-4 4 4-4 4 4"/>',
   down: '<path d="m5 9 7 7 7-7"/>',
   pencil: '<path d="m17 3 4 4-13 13-5 1 1-5zM14 6l4 4"/>',
   yard: '<path d="M2 19h20M4 16V7l3-4h10l3 4v9M4 8h4m8 0h4M9 13l3-7 3 7v3l-3-1-3 1zM6 22v-3m12 3v-3"/>',

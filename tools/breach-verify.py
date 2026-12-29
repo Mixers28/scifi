@@ -93,7 +93,7 @@ def blueprints(directory):
             page.wait_for_selector("#snapDialog", state="hidden")
             assert page.is_enabled("#snapTest")
             count = int(page.inner_text("#snapCount").split("/")[0])
-            assert count == len(plan["grid"]) // 4 + 1
+            assert count == len(plan["grid"].partition(".")[0]) // 4 + 1
             assert page.evaluate("JSON.stringify(localStorage)") == initial
             saved.append({"file": file.name, "parts": count})
             print("Blueprint", file.name, count, flush=True)

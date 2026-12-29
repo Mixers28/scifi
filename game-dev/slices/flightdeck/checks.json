@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "build": "04f6fe3eee9ac4a73a01c3b6035828fd2338d7f6c74b095557c6a6aab1fe5d9c",
+  "page": "6c626504c67b997d7eb9fc5c7f2a7ac8b2e734621cb26eb11a0512b99aaaa09d",
+  "previous": "e605a63907c803de10cefb046b214cef80eda8195500fdcce2c7dfb51483cee1",
+  "checks": [
+    {
+      "id": "simulation",
+      "criterion": "Preserve existing saves and campaign balance",
+      "type": "simulation",
+      "status": "pass",
+      "result": "130 tests passed in Node 24.22.3, with zero skips and zero failures. The 112-test baseline and all four example replay groups passed.",
+      "evidence": []
+    },
+    {
+      "id": "construction",
+      "criterion": "Fit a launch port without adding a structural cell",
+      "type": "engine",
+      "status": "pass",
+      "result": "The keyboard and touch journeys grew a core into a five-part craft with a strike port inside a pressure drum. Five fighters launched in a weapons trial. A mirrored change on Vigil retained 47 sections.",
+      "evidence": [
+        "captures/vigil.webp",
+        "captures/launch.webp"
+      ]
+    },
+    {
+      "id": "geometry",
+      "criterion": "Cut a real opening through the hull",
+      "type": "geometry",
+      "status": "pass",
+      "result": "Raycasts checked 48 combinations of hull shape, exit face and detail level. Blender 4.3.2 imported 79 sections and six equipped ports across the three ships.",
+      "evidence": [
+        "captures/models.json",
+        "captures/flight-deck.webp"
+      ]
+    },
+    {
+      "id": "layout",
+      "criterion": "Keep mobile assembly and inspection accessible",
+      "type": "browser",
+      "status": "pass",
+      "result": "32 viewport sizes across four builder views passed all 128 checks. The flight-deck panel was measured at 14 sizes, including 320 by 568 and 568 by 320.",
+      "evidence": [
+        "captures/layout.json",
+        "captures/phone-plans.webp"
+      ]
+    },
+    {
+      "id": "revision",
+      "criterion": "Compare one unchanged design across two builds",
+      "type": "visual",
+      "status": "pass",
+      "result": "Breakwater uses the same layout and camera in both captures. Inspected continuity at the joints, tapered ends, reinforced sides, runway lights and clear openings.",
+      "evidence": [
+        "captures/prior-breakwater.webp",
+        "captures/breakwater.webp",
+        "captures/wayfarer.webp",
+        "captures/shearwater.webp"
+      ]
+    },
+    {
+      "id": "recovery",
+      "criterion": "Lose a fitted deck and recover intact equipment",
+      "type": "simulation",
+      "status": "pass",
+      "result": "448 forced hits, 1,073 replacements and 2,437 save comparisons. A focused in-flight test canceled the destroyed port's queue and let an airborne craft continue.",
+      "evidence": [
+        "captures/sweep.json"
+      ]
+    },
+    {
+      "id": "sync",
+      "criterion": "Resume from a clean device and handle competing orders",
+      "type": "browser",
+      "status": "pass",
+      "result": "Chromium 156.0.8078.79, WebKit 26.5 and Firefox 153.0 used separate profiles and synthetic gateway identities. A stale order returned 409. A later offline edit and upper repair port survived reload, reconnect and a new phone-sized tab. The unrelated account started empty.",
+      "evidence": [
+        "captures/transfer.json",
+        "captures/phone-ports.webp",
+        "captures/conflict.webp"
+      ]
+    },
+    {
+      "id": "gateway",
+      "criterion": "Require sign-in for real checkpoint data",
+      "type": "service",
+      "status": "pass",
+      "result": "The private Site deployed successfully. Browser navigation started sign-in. The service readiness check read D1 and returned 200. A request without a player identity received 401 at the saves endpoint.",
+      "evidence": []
+    },
+    {
+      "id": "page",
+      "criterion": "Preserve the compact edition",
+      "type": "browser",
+      "status": "pass",
+      "result": "The locally hosted 253,381-byte fragment reached Pluto, restored the original plans, tried all three new hulls and fitted and removed a port. The hosted backup was unchanged.",
+      "evidence": []
+    },
+    {
+      "id": "physical",
+      "criterion": "Play on actual devices with a personal login",
+      "type": "physical",
+      "status": "pending",
+      "result": "QA used simulated accounts and browser viewports. No personal campaign or credentials were used.",
+      "evidence": []
+    },
+    {
+      "id": "human",
+      "criterion": "Evaluate ease of finding a saved design and identifying launch groups",
+      "type": "playtest",
+      "status": "pending",
+      "result": "A human should try the two-device exercise in the report.",
+      "evidence": []
+    }
+  ]
+}

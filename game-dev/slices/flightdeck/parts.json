@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "provenance": "Original procedural meshes shaped around the supplied engineering concepts and the existing carrier game. Art credits remain in assets/NOTICE.txt. No new external models, textures or paid generation.",
+  "parts": [
+    {
+      "id": "pressure-shell",
+      "parent": null,
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "axis": null,
+      "motion": "Cell position and orientation",
+      "source": "src/sol/grid.js",
+      "notes": "Place an occupied pressure volume on the 20 m structural grid. Port direction remains independent of drum orientation."
+    },
+    {
+      "id": "plates",
+      "parent": "pressure-shell",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "axis": "+X",
+      "motion": "Fixed seam at each joint",
+      "source": "src/sol/plating.js",
+      "notes": "Lofted metal skins and recessed windows join neighboring armor while each section remains destructible."
+    },
+    {
+      "id": "launch-port",
+      "parent": "pressure-shell",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "axis": "+X",
+      "motion": "One of six exit bearings",
+      "source": "src/sol/hatch.js",
+      "notes": "A full-depth opening cut through solid and luminous geometry. Walls, rails and runway lights share the host batches."
+    },
+    {
+      "id": "wing",
+      "parent": "launch-port",
+      "pivot": [
+        9.8,
+        0,
+        0
+      ],
+      "axis": "+X",
+      "motion": "Ejection, clearance and powered flight",
+      "source": "src/sol/departure.js",
+      "notes": "The flight model emits a craft in the moving carrier’s frame. A queue stops when its launching section is lost."
+    },
+    {
+      "id": "preview",
+      "parent": "launch-port",
+      "pivot": [
+        10.8,
+        0,
+        0
+      ],
+      "axis": "+Y",
+      "motion": "Drag to orbit or step through the launch",
+      "source": "src/sol/deckView.js",
+      "notes": "The live builder and GLB exporter reuse the same mesh. Low-detail projection is available without WebGL."
+    },
+    {
+      "id": "fleets",
+      "parent": null,
+      "pivot": null,
+      "axis": null,
+      "motion": "Two independent checkpoint slots",
+      "source": "src/sol/cloud.js",
+      "notes": "Campaign and workshop use separate revisions. The private Site holds validated data under a site-scoped player ID."
+    }
+  ]
+}

@@ -7,7 +7,7 @@ import disabled from '../../examples/recovery/adrift.json'
 import neptune from '../../examples/07-Shipyard.json'
 import { readSave } from './campaign.js'
 import { fromPlan, sameFit, newGrid } from './yard.js'
-import { patterns as designs } from './ships.js'
+import { patterns as designs, deckPlans } from './ships.js'
 import { fleet } from '../fleet.js'
 
 export const workshopKey = 'ov-sol-workshop-v1'
@@ -44,12 +44,13 @@ export function workshopEntry(s) {
     const plan = readDraftRoute(location.hash)
     return { id: null, fit: plan ? fromPlan(s, null, plan) : newGrid(s) }
   }
+  if (requested === 'plans') return { id: null, fit: newGrid(s), library: true }
   if (requested === 'build') return { id: null, fit: newGrid(s) }
   if (requested === 'new') return { id: null }
   const plan =
     requested === 'calypso-ii'
       ? braced
-      : [...samples, ...designs].find((f) => requested === f.name.toLowerCase())
+      : [...samples, ...designs, ...deckPlans].find((f) => requested === f.name.toLowerCase())
   const fresh = s.here === neptune.here && s.day === neptune.day && !s.yard
   if (!plan && !fresh) return { id: s.hull }
   return { id: null, fit: fromPlan(s, null, plan || samples[0]) }

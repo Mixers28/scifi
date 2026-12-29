@@ -29,3 +29,12 @@ def serve(folder="dist"):
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=folder))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return "http://127.0.0.1:" + str(server.server_port) + "/"
+
+
+def game_browser(pw, lite=False):
+    """Allow the same user journeys to run on any installed Playwright engine."""
+    name = os.getenv("GAME_BROWSER", "chromium")
+    if name == "chromium":
+        return chrome(pw, ["--disable-webgl"] if lite else [])
+    runtime = {"webkit": pw.webkit, "firefox": pw.firefox}[name]
+    return runtime.launch(executable_path=runtime.executable_path)

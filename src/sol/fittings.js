@@ -130,56 +130,18 @@ export function fixtures(fit, ink, d) {
   function hangar(x, l, h, w, role = 'bay') {
     if (role !== 'bay') return pod(x, l, h, w, role)
     if (!fit.bay) return
-    if (fit.bay === 'mixed') return pod(x, l, h, w, role)
-    const k = fit.bay,
-      forge = k === 'hive',
-      miner = k === 'drill',
-      tender = k === 'hospital'
-    const tag = forge ? lilac : miner ? 0xffaf44 : tender ? 0x63ffb5 : ink
-    // Recessed doors with rails terminate at the original pressure flanges.
-    hull(x, 0, 0, l - 0.1, h, w, h * 0.18, iron)
-    for (const s of sides) {
-      collar(x + s * (l - 0.78) * 0.5, h + 0.51, w + 0.64, h * 0.2, 0.74)
-      local(x, 0, 0, s > 0 ? [0, 0, 0] : [Math.PI, 0, 0], () => {
-        const z = w * 0.5
-        box(0, h * 0.5 + 0.14, 0, l * 0.91, 0.57, w * 0.66, white)
-        box(0, h * 0.5 + 0.52, 0, l * 0.3, 0.24, w * 0.64, tag)
-        for (const a of sides) {
-          box(a * l * 0.405, h * 0.5 + 0.52, 0, 0.45, 0.15, w * 0.62, carbon)
-          box(0, a * h * 0.31, z, l * 0.93, h * 0.135, 1.38, white)
-          box(-l * 0.33, a * h * 0.31, z, 1.42, h * 0.14, 1.56, ink)
-          led(0, a * h * 0.232, z + 0.4, l * 0.8, 0.17, 0.16, tag)
-        }
-        box(0, 0, z, l * 0.9, h * 0.43, 0.56, carbon)
-        if (miner) {
-          for (let j = -1; j < 2; j++) {
-            const u = l * j * 0.278
-            box(u, 0, z + 1, l * 0.25, h * 0.49, 2.67, copper)
-            box(u, 0, z + 2.16, l * 0.18, h * 0.44, 0.66, carbon)
-            for (const m of sides) box(u + m * l * 0.055, 0, z + 2.7, l * 0.043, h * 0.4, 0.62, tag)
-          }
-        } else if (tender) {
-          box(0, 0, z + 1.1, l * 0.81, h * 0.54, 2.66, white)
-          led(0, 0, z + 2.6, h * 0.37, h * 0.116, 0.16, tag)
-          led(0, 0, z + 2.6, h * 0.116, h * 0.37, 0.16, tag)
-          for (const m of sides) rack(l * 0.257 * m, 0, z + 2.25, l * 0.23, h * 0.41, 0.79, 4)
-        } else {
-          const n = forge ? 6 : 4
-          for (let i = 0; i < n; i++) {
-            const u = ((i + 0.5 - n * 0.5) * l * 0.83) / n
-            box(u, 0, z + 0.81, (l * 0.73) / n, h * 0.41, 1.43, forge ? iron : silver)
-            box(u, 0, z + 1.52, (l * 0.55) / n, h * 0.33, 0.3, carbon)
-            if (forge) {
-              cyl(u, 0, z + 1.81, (l * 0.228) / n, 0.36, tag, zAxis, 6, (l * 0.228) / n, lamps())
-              lamp(u, 0, z + 2, 1.78, tag)
-            } else {
-              box(u, 0, z + 1.98, (l * 0.39) / n, 0.58, 1.3, tag)
-              for (const m of sides)
-                box(u + (m * l * 0.197) / n, -h * 0.18, z + 1.42, 0.18, 0.27, 2.58, white)
-            }
-          }
-        }
-      })
+    pod(x, l, h, w, role)
+    if (fit.bay === 'mixed') return
+    const color = { hive: lilac, hospital: 0x63ffb5, drill: 0xffaf44, strike: 0xef5737 }[fit.bay]
+    for (const side of sides) {
+      const y = side * (h * 0.5 + 0.47)
+      box(x, y, 0, l * 0.76, 0.46, w * 0.42, iron)
+      box(x, y + side * 0.3, 0, l * 0.35, 0.28, w * 0.43, color)
+      if (fit.bay === 'hospital') box(x, y + side * 0.38, 0, l * 0.65, 0.15, w * 0.18, color)
+      for (const t of sides) {
+        rack(x + t * l * 0.31, y + side * 0.33, 0, l * 0.2, 0.39, w * 0.36, 4)
+        led(x, y + side * 0.5, t * w * 0.24, l * 0.68, 0.12, 0.15, color)
+      }
     }
   }
   function accessory() {

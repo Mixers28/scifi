@@ -2,7 +2,7 @@
 // followed by section HP in canonical (sorted cell or fixed hardpoint) order.
 // Millionths keep fractions stable when an escort changes its effective HP.
 // Zero means a physical hole, even if the detached piece itself was unhurt.
-import { decode, isGrid, linked, loadPaths } from './grid.js'
+import { decode, isGrid, installed, linked, loadPaths } from './grid.js'
 
 export const full = 1_000_000
 export const frameSlots = ['structure', 'gun', 'engine', 'power', 'bay', 'extra']
@@ -23,7 +23,7 @@ export const hullPercent = (s, id) => {
 }
 
 export function mounts(f) {
-  if (isGrid(f)) return decode(f.grid).map((c) => c.k)
+  if (isGrid(f)) return decode(f.grid).map(installed)
   return [
     'bridge',
     ...frameSlots

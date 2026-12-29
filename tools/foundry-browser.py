@@ -178,7 +178,7 @@ class Test:
         key = vessel["extras"]
         assert all(key["kit"][k] == v for k, v in f.items()), key
         assert key["pitchMeters"] == 20 and len(blocks) == self.count()
-        assert len(blocks) == len(f["grid"]) // 4 + 1
+        assert len(blocks) == len(f["grid"].partition(".")[0]) // 4 + 1
         for n in blocks:
             p = n["extras"]["cell"]
             transform = n.get("translation", [0] * 3)
@@ -786,12 +786,12 @@ class Test:
         self.ready()
         fit = s["yard"]["ships"][str(s["hull"])]
         assert p.input_value("#snapName") == fit["name"] == "Ardent"
-        assert self.count() == 1 + len(fit["grid"]) // 4
+        assert self.count() == 1 + len(fit["grid"].partition(".")[0]) // 4
         self.shot("page-to-webgl")
         assert self.save("Ardent") == fit
         self.s("plans")
         self.s("retrofit:0")
-        assert self.count() == 2 + len(fit["grid"]) // 4
+        assert self.count() == 2 + len(fit["grid"].partition(".")[0]) // 4
         self.s("undo")
         assert self.save("Ardent") == fit
         self.s("exit")

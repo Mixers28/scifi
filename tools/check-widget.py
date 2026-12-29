@@ -558,12 +558,25 @@ with sync_playwright() as pw:
                 count(18)
                 assert len(writes()) == before_cut
             cmd("library")
+        for i, name, sections in [(9, "Vigil", 47), (10, "Shearwater", 23), (11, "Wayfarer", 9)]:
+            cmd("example:" + str(i))
+            assert field("name").input_value() == name
+            count(sections)
+            enabled("trial")
+            cmd("library")
         cmd("example:0")
         count(7)
         cmd("forge")
         count(1)
         select("brush", "drum")
         cmd("step:0")
+        select("deck","strike")
+        cmd("launchFace:4")
+        count(2)
+        assert field("deck").input_value()=="strike"
+        cmd("unfit")
+        count(2)
+        select("kind","structure")
         select("brush", "orb")
         cmd("step:0")
         count(3)
@@ -610,7 +623,7 @@ with sync_playwright() as pw:
             assert data == state()
             cmd("yard")
             carried = data["yard"]["ships"][str(data["hull"])]
-            count(len(carried["grid"]) // 4 + 1)
+            count(len(carried["grid"].partition(".")[0]) // 4 + 1)
             assert field("name").input_value() == carried["name"]
             cmd("map")
         assert not errors, errors
@@ -756,12 +769,32 @@ with sync_playwright() as pw:
         cmd("recover")
         cmd("next")
         cmd("select:pluto")
+        # Flight is blocked after a late hit takes out the flagship or an
+        # escort drive. Fly the recovery route through the normal controls.
+        recovery_orders = 0
+        while "A disabled ship is holding the fleet here" in text():
+            assert recovery_orders < 3
+            cmd("service")
+            if f.locator('[data-do="tow:earth"]').count():
+                cmd("tow:earth")
+                recovery_orders += 1
+                assert writes()[-1]["privateContent"]["campaign"]["here"] == "earth"
+            if f.locator('[data-do="serviceJob:reserve"]').count():
+                cmd("serviceJob:reserve")
+            elif f.locator('[data-do="serviceJob:dock"]').count():
+                cmd("serviceJob:dock")
+            else:
+                f.locator('[data-do^="fitPart:"]:enabled').last.click()
+            recovery_orders += 1
+            cmd("map")
+            cmd("select:pluto")
+        assert len(writes()) == n + 2 + recovery_orders
         cmd("fly")
         cmd("skip")
         assert writes()[-1]["privateContent"]["campaign"]["here"] == "pluto"
         snap("page-frontier")
         records = writes()
-        assert len(records) == n + 3, len(records)
+        assert len(records) == n + 3 + recovery_orders, len(records)
         lengths = [len(json.dumps(item, ensure_ascii=False).encode()) for item in records]
         assert max(lengths) < 16384
         p.emulate_media(color_scheme="dark")

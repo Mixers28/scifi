@@ -2,6 +2,7 @@
 // per surface type keeps the small handrails, windows and panel seams affordable.
 import * as T from 'three'
 import { plateSkin } from './surface.js'
+import { installHatch } from './sol/hatch.js'
 import { fixtures } from './sol/fittings.js'
 import { paint } from './sol/yard.js'
 
@@ -383,34 +384,14 @@ export function carrier(index, flight = false, modular = false, kit = null) {
           })
         }
         if (role === 'bay') {
-          const slots = Math.round(l / 6)
-          const sl = (l - 1) / slots
-          for (let i = 0; i < slots; i++) {
-            const u = sl * (i + (1 - slots) * 0.5)
-            box(u, 0, z, sl - 0.19, h * 0.55, 0.42, ceramic)
-            box(u, 0, z + 0.25, sl * 0.8, h * 0.41, 0.26, steel)
-            box(u, 0.04, z + 0.4, sl * 0.74, h * 0.32, 0.18, black)
-            for (let j = 0; j < 4; j++)
-              box(u, -h * 0.094 + j * h * 0.06, z + 0.5, sl * 0.69, h * 0.052, 0.042, 0x353945)
-            box(u - sl * 0.35, 0, z + 0.52, 0.14, h * 0.29, 0.11, orange)
-            led(u, h * 0.175, z + 0.49, sl * 0.55, 0.16, 0.17, light)
-            lamp(u, h * 0.177, z + 0.65, 1.6, blue, 0.48)
-            for (let j = 0; j < 4; j++) {
-              box(
-                u + sl * (j - 1.5) * 0.06,
-                -h * 0.213,
-                z + 0.25,
-                0.17,
-                0.46,
-                0.13,
-                j % 2 === 0 ? orange : black,
-                [0, 0, -0.45],
-              )
-            }
-            led(u + sl * 0.338, -h * 0.082, z + 0.52, 0.13, 0.46, 0.12, amber)
-            lamp(u + sl * 0.338, -h * 0.082, z + 0.63, 1.24, amber)
-            box(u + sl * 0.41, 0, z + 0.275, 0.18, h * 0.29, 0.17, alloy)
-            for (const v of [-1, 1]) box(u + sl * 0.29 * v, -h * 0.216, z + 0.26, 0.47, 0.28, 0.22, carbon)
+          // A continuous skin houses a recessed launch rail on each side.
+          const stripe =
+            { hospital: 0x52d398, drill: 0xffbf46, hive: 0xbe87ff, strike: 0xe45c39 }[kit?.bay] || ink
+          for (const side of [-1, 1]) {
+            const end = side * l * 0.407
+            box(end, 0, z, l * 0.093, h * 0.54, 0.38, ceramic)
+            box(end, 0.1, z + 0.22, l * 0.027, h * 0.53, 0.08, stripe)
+            led(end, -h * 0.17, z + 0.28, l * 0.049, 0.16, 0.08, amber)
           }
         } else {
           plate(0, 0, z + 0.08, l - 0.72, h * 0.56, white)
@@ -470,6 +451,12 @@ export function carrier(index, flight = false, modular = false, kit = null) {
           }
         }
       })
+      if (role === 'bay') {
+        const frame = xf
+          .clone()
+          .multiply(transform(x, 0, 0, [0, (-s * PI) / 2, 0], [0.059 * w, 0.075 * h, 0.061 * l]))
+        installHatch(solid, lamps, frame, kit?.bay || 'mixed', ink, !distant)
+      }
       collar(x + s * (l * 0.5 - 0.25), h + 0.38, w + 0.55, c, 0.55)
     }
   }

@@ -1,0 +1,317 @@
+.foundry #snapDeck {
+  color: #93f4fd;
+  background: #092838ed;
+  border-color: #33758f;
+  margin-right: 0.72em;
+  gap: 0.55em;
+  white-space: nowrap;
+}
+.foundry #snapDeck:hover,
+.foundry #snapDeck.fdActive {
+  border-color: #7aedff;
+  background: #0c3949;
+}
+#snapHint {
+  min-width: 0;
+  text-wrap: balance;
+}
+.sfSceneBase .sfZoom {
+  flex-shrink: 0;
+}
+#snapDialog > section:has(.fdPanel) {
+  width: min(96vw, 65em);
+  padding: clamp(15px, 2vw, 31px);
+  border-top-color: #66e3ef;
+}
+.fdPanel,
+.fdRight,
+.fdLeft {
+  display: grid;
+  min-width: 0;
+  gap: 0.79em;
+}
+.fdPanel {
+  grid-template-columns: minmax(0, 1.56fr) minmax(18em, 1fr);
+  gap: 1.37em;
+  margin: 1.06em 0 1em;
+}
+.fdLeft {
+  grid-template-rows: 1fr auto;
+  align-self: stretch;
+}
+.fdRight {
+  align-content: start;
+}
+.fdRight select {
+  min-width: 0;
+  border: var(--hair);
+  background: #061221;
+  color: #e5f5ff;
+  padding: 0 0.56em;
+  height: max(38px, 2.76em);
+  font: 570 1.12em var(--display);
+  text-transform: none;
+  letter-spacing: 0;
+  cursor: pointer;
+}
+.fdRight label,
+.fdCaption {
+  display: grid;
+  gap: 0.45em;
+  font: 550 0.84em var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.048em;
+  color: #adcbdb;
+}
+.fdFaces {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.34em;
+  margin-top: -0.26em;
+}
+.foundry .fdFaces button,
+.foundry #fdPlay,
+.foundry #fdRemove {
+  font: 650 0.91em var(--display);
+  height: max(36px, 2.79em);
+  padding: 0 0.35em;
+}
+.foundry .fdFaces button[aria-pressed='true'] {
+  color: #98f8ff;
+  background: #12445a;
+  border-color: #65d2e9;
+}
+.foundry .fdFaces button:disabled {
+  color: #8292a6;
+  opacity: 0.72;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+.fdRight #fdPair {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  cursor: pointer;
+}
+#fdPair input {
+  margin: 0 0.26em 0 0;
+  width: 18px;
+  height: 18px;
+  accent-color: #6ddfee;
+}
+#fdDetail {
+  color: #b4c9da;
+  line-height: 1.4;
+  font: 500 0.95em/1.38 var(--display);
+}
+#fdStage {
+  min-height: min(26dvh, 19em);
+  position: relative;
+  border: 1px solid #33516d;
+  background:
+    linear-gradient(90deg, #83bbec0c 1px, transparent 1px) 0 0/30px 30px,
+    linear-gradient(#83bbec0c 1px, transparent 1px) 0 0/30px 30px,
+    radial-gradient(ellipse at 44% 51%, #204361, #061221 87%);
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+#fdStage:active {
+  cursor: grabbing;
+}
+.fdCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#fdStage span,
+#fdStage small {
+  position: absolute;
+  pointer-events: none;
+  font: 500 0.78em var(--mono);
+  letter-spacing: 0.06em;
+  color: #9cecff;
+  background: #04111ed9;
+  padding: 0.41em 0.68em;
+}
+#fdStage span {
+  left: 0.68em;
+  top: 0.68em;
+  text-transform: uppercase;
+}
+#fdStage small {
+  right: 0.52em;
+  bottom: 0.52em;
+  color: #b8cddd;
+}
+.fdTest,
+.fdInfo {
+  display: flex;
+  gap: 0.9em;
+  align-items: center;
+}
+.fdTest div {
+  display: grid;
+  gap: 0.12em;
+}
+.fdTest strong {
+  font: 650 1em var(--display);
+}
+#fdStatus {
+  color: #a8ccdd;
+  font: 500 0.81em var(--mono);
+}
+.foundry #fdPlay {
+  padding-inline: 0.97em;
+  height: max(42px, 3.35em);
+  border-color: #ed9d5a;
+  color: #ffc084;
+  background: #2d1e14;
+  min-width: 10.1em;
+}
+.foundry #fdPlay:hover:not(:disabled) {
+  background: #4c2d18;
+}
+.fdInfo {
+  justify-content: space-between;
+  border-top: var(--hair);
+  padding-top: 0.83em;
+}
+.fdInfo #fdCost {
+  font: 500 0.86em/1.42 var(--mono);
+  color: #97e6f8;
+}
+.fdInfo #fdCost.sfWarn {
+  color: #ffad7e;
+}
+.foundry #fdRemove {
+  color: #ffaba1;
+  padding-inline: 0.8em;
+  flex-shrink: 0;
+}
+.foundry :is(#fdRemove, #fdPair)[hidden] {
+  display: none !important;
+}
+.foundry .fdPlans > div {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.foundry .fdPlans > div > button[data-snap] {
+  border-color: #285267;
+  background: linear-gradient(148deg, #12364a90, #071527);
+}
+.foundry .fdPlans img {
+  height: clamp(66px, 12.7dvh, 139px);
+}
+#snapDialog:has(.fdPanel) .ydAskActions {
+  margin-top: 0.82em;
+}
+@media (max-width: 970px) {
+  .foundry #snapDeck {
+    margin-right: 0.39em;
+  }
+  .foundry #snapDeck svg {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .fdPanel {
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0.7em 0;
+    gap: 0.94em;
+  }
+  .fdRight {
+    gap: 0.56em;
+  }
+  .fdRight select {
+    height: 37px;
+    font-size: 14px;
+  }
+  .fdRight label {
+    gap: 0.23em;
+  }
+  #fdStage {
+    min-height: clamp(141px, 25.5dvh, 218px);
+  }
+  .fdInfo {
+    padding-top: 0.62em;
+  }
+  .fdLeft {
+    gap: 0.58em;
+  }
+  .foundry .fdFaces button {
+    min-height: 33px;
+  }
+  #snapDialog #fdPlay {
+    min-height: 39px;
+    min-width: 9.45em;
+  }
+  #snapDialog #fdRemove {
+    min-height: 36px;
+  }
+  .foundry #fdRemove {
+    padding-inline: 0.46em;
+  }
+  #fdRemove svg {
+    display: none;
+  }
+  .foundry .fdPlans > div {
+    grid-template-columns: 1fr;
+  }
+  .foundry .fdPlans > div > button[data-snap] {
+    display: grid;
+    grid-template-columns: 39% 61%;
+    align-items: center;
+    min-height: 75px;
+    grid-column: auto;
+  }
+  .foundry .fdPlans img {
+    height: 70px;
+    object-fit: contain;
+  }
+}
+@media (max-width: 520px) {
+  .sfSceneBase:has(#snapDeck) #snapHint {
+    display: none;
+  }
+  .sfSceneBase:has(#snapDeck) .sfZoom {
+    width: 100%;
+  }
+  .foundry #snapDeck {
+    margin-right: auto;
+    padding-inline: 8px !important;
+    font-size: 11px;
+  }
+  .foundry #snapDeck svg {
+    display: block;
+  }
+  #fdStage span,
+  #fdStage small {
+    font-size: 10px;
+  }
+}
+@media (max-width: 375px) {
+  .foundry #snapDeck svg,
+  .foundry .sfZoom:has(#snapImpact:not([hidden])) #snapZoom {
+    display: none;
+  }
+}
+@media (max-height: 570px) and (min-width: 600px) {
+  .fdPanel {
+    grid-template-columns: minmax(0, 1.2fr) minmax(16em, 1fr);
+    gap: 0.9em;
+  }
+  .fdRight {
+    gap: 0.4em;
+  }
+  .fdFaces button,
+  .fdRight select {
+    min-height: 30px;
+    height: 32px;
+  }
+  #fdStage {
+    min-height: 154px;
+  }
+}

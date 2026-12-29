@@ -1,0 +1,74 @@
+{
+  "blender": "4.3.2",
+  "reports": [
+    {
+      "ship": "Wayfarer",
+      "sections": 9,
+      "launchPorts": [
+        [
+          "mixed",
+          [
+            0,
+            0,
+            1
+          ]
+        ]
+      ],
+      "triangles": 39846
+    },
+    {
+      "ship": "Shearwater",
+      "sections": 23,
+      "launchPorts": [
+        [
+          "strike",
+          [
+            0,
+            0,
+            1
+          ]
+        ]
+      ],
+      "triangles": 76526
+    },
+    {
+      "ship": "Vigil",
+      "sections": 47,
+      "launchPorts": [
+        [
+          "strike",
+          [
+            0,
+            0,
+            -1
+          ]
+        ],
+        [
+          "strike",
+          [
+            0,
+            0,
+            1
+          ]
+        ],
+        [
+          "mixed",
+          [
+            0,
+            0,
+            -1
+          ]
+        ],
+        [
+          "mixed",
+          [
+            0,
+            0,
+            1
+          ]
+        ]
+      ],
+      "triangles": 164816
+    }
+  ]
+}

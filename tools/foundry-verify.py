@@ -188,7 +188,7 @@ def proof(folder, kind="gallery", quick=False):
                     if label != "Pathfinder":
                         assert (
                             int(q.inner_text("#snapCount").split("/")[0])
-                            == len(read(folder / (label + ".ovhull"))["grid"]) // 4 + 1
+                            == len(read(folder / (label + ".ovhull"))["grid"].partition(".")[0]) // 4 + 1
                         )
                     q.close()
                 # Test each authored file by loading it via the game's own file dialog.
@@ -205,7 +205,7 @@ def proof(folder, kind="gallery", quick=False):
                         "name=>document.getElementById('snapName').value===name", arg=layout["name"]
                     )
                     count = int(q.inner_text("#snapCount").split("/")[0])
-                    assert count == len(layout["grid"]) // 4 + 1 and q.is_enabled("#snapTest"), file.name
+                    assert count == len(layout["grid"].partition(".")[0]) // 4 + 1 and q.is_enabled("#snapTest"), file.name
                     q.locator('[data-snap="plans"]:visible').first.click()
                     with q.expect_download() as data:
                         q.locator('[data-snap="file"]:visible').first.click()

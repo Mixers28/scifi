@@ -311,7 +311,9 @@ class Volume {
     const tag = missile
       ? 'rocket' + a.human
       : drone
-        ? 'drone' + a.kind
+        ? a.fighter
+          ? 'interceptor'
+          : 'drone' + a.kind
         : a.human
           ? 'hull' + a.fleetId
           : a.derelict
@@ -532,7 +534,8 @@ class Volume {
         flame.visible = false
         continue
       }
-      const d = missile ? 18 : drone ? 24 : a.d
+      const d = missile ? 18 : drone ? a.d || 24 : a.d
+      if (drone) model.scale.setScalar(d / 24)
       const direction = PI - a.angle
       const drive = hypot(a.ax, a.ay, a.az)
       if (entry.active) {
@@ -540,7 +543,7 @@ class Volume {
         continue
       }
       const roll = clamp((-a.ax * sin(a.angle) + a.ay * cos(a.angle)) * 0.0039, -0.35, 0.35)
-      const pitch = missile ? a.pitch : clamp((a.vz || 0) * 0.0028, -0.4, 0.4)
+      const pitch = missile ? a.pitch : (a.launchPitch ?? clamp((a.vz || 0) * 0.0028, -0.4, 0.4))
       const cant = a.sections ? 0.17 : 0.09
       model.rotation.set(
         a.captured ? t * 0.26 : roll + cant + sin(a.x * 0.008 + t * 0.8) * 0.026,

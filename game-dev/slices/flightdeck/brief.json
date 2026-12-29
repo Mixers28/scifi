@@ -1,0 +1,19 @@
+{
+  "name": "Flight deck",
+  "title": "Orbital Vanguard · Flight deck",
+  "engine": "Three.js r180, JavaScript and Canvas, browser. Optional authenticated Worker and D1.",
+  "platform": "GitHub Pages, standalone desktop and mobile, signed-in cloud play",
+  "loop": "Design a streamlined carrier, select a clear exit on its hull, test-launch craft, save the plan and resume from another device. Return to the editor to refit it.",
+  "feeling": "An unbroken hull and visibly guided launches should make the player feel they are commanding a carrier assembled in orbit.",
+  "direction": "Build original pressure vessels, split armored flight decks, radiators and inset illuminated departure lanes. Use the uploaded carrier sheet and the existing fleet's rings and trusses. Preserve the color-coded 3D workshop and readable small-screen controls.",
+  "coordinates": "Local +X aft, +Y up, +Z port. 20 m structural spacing. A launch port lies on the skin, outside the structural graph. Flight uses Z altitude.",
+  "budget": 0,
+  "scope": "Preserve offline play, existing custom designs, research, stock costs and persistent battle damage. Sync opt-in saved campaign and workshop profiles. Keep the training drill isolated.",
+  "acceptance": [
+    "Two fresh devices can recover saved plans, campaign days and damaged custom ships. Simultaneous saves cannot silently overwrite one another.",
+    "Keep local files playable without authentication, prior exports valid and untrusted imports rejected.",
+    "Show a hull-integrated launch aperture in the builder and in combat. Test the exit, direction and clearance in the real flight simulation.",
+    "Check damage and repair, alternate ship styles, GLB, mobile layout and previous campaigns.",
+    "Play the revised game on the deployed Pages build, verify a release and report testing limits."
+  ]
+}

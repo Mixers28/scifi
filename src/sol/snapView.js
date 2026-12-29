@@ -445,6 +445,11 @@ export function snapView(panel, draft, seed, events) {
             : draft.move
               ? 'Move ' + events.name(draft.item) + ' · Pick a part, then +'
               : 'Choose + to snap ' + events.name(draft.tool)
+    if (!clean && !draft.move && (draft.kind === 'bay' || draft.selection.port)) {
+      guidance.textContent = draft.selection.port
+        ? 'Flight deck · Edit or test this port'
+        : 'Flight deck · Fit inside the hull'
+    }
     if (events.stress() && !clean) {
       guidance.textContent = branch
         ? 'Losing this part releases ' + branch.length + ' more'

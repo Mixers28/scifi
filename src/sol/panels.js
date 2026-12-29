@@ -296,7 +296,7 @@ function help(page) {
         manual(
           'bookLog',
           'Follow the log.',
-          'Use the next order to find a route. The campaign autosaves after actions. Export a save from the menu to switch devices.',
+          'The campaign saves after actions. Open Menu → Cloud saves to continue on another device.',
         ) +
         manual(
           'orbit',
@@ -333,15 +333,16 @@ function menu(s) {
      ${cmd('free', 'Free flight', 'ship')}
      ${cmd('skirmish', 'Play skirmish', 'battle')}
      ${document.fullscreenEnabled ? cmd('screen', document.fullscreenElement ? 'Exit full screen' : 'Full screen', document.fullscreenElement ? 'shrink' : 'expand') : ''}
+     ${!drillActive ? cmd('cloud', 'Cloud saves', 'cloud') : ''}
      ${cmd('export', 'Export save', 'export')}
      ${cmd('import', 'Import save', 'import')}
      ${cmd('codes', 'Save codes', 'bookLog')}
      ${cmd('credits', 'Credits', 'core')}
      ${drillActive ? cmd('resetDrill', 'Reset drill', 'reset') : cmd('restart', workshopActive ? 'Reset workshop' : 'New campaign', 'reset', 'danger')}
-    </div>${description(drillActive ? 'Recovery drill runs in this tab. Your campaign and workshop are separate.' : workshopActive ? 'Workshop progress saves separately. Build hull → Plans opens nine custom designs. Standard frames have eight examples in Shipyard.' : 'Progress autosaves here. Practice workshop opens a separate save at Neptune with all parts unlocked.')}`
+    </div>${description(drillActive ? 'Recovery drill runs in this tab. Your campaign and workshop are separate.' : workshopActive ? 'Workshop progress saves separately. Build hull → Plans opens twelve custom designs. Standard frames have eight examples in Shipyard.' : 'Progress autosaves here. Practice workshop opens a separate save at Neptune with all parts unlocked.')}`
   )
 }
-export function callout(s, page, arg, data) {
+export function callout(s, page, arg, data, syncing = false) {
   const n = byId[s.here]
   switch (page) {
     case 'atlas':
@@ -401,8 +402,9 @@ export function callout(s, page, arg, data) {
         description(
           workshopActive
             ? 'Return to Neptune with all modules unlocked and empty berths. This replaces only your workshop ships, designs and progress. Export a save first to keep a copy.'
-            : 'Return to the first attack on Earth. This replaces the campaign saved in this browser. Export your current save first if you want to keep it.',
+            : 'Return to the first attack on Earth. This replaces your current campaign. Export your save first to keep a copy.',
         ) +
+        (syncing ? description('This reset also replaces the cloud save on your other devices.') : '') +
         `<footer class="buttons">${sub('menu', 'Cancel', 'left') + sub('export', 'Export save', 'export') + sub('confirmRestart', 'Start over', 'reset')}</footer>`
       )
     case 'restore':
@@ -415,7 +417,8 @@ export function callout(s, page, arg, data) {
             date(data.day) +
             (workshopActive
               ? '? This replaces only your workshop save.'
-              : '? Your current browser save will be replaced.'),
+              : '? Your current campaign will be replaced.') +
+            (syncing ? ' This change syncs to all your devices.' : ''),
         ) +
         `<footer class="buttons">${sub('menu', 'Cancel', 'left') + sub('confirmRestore', 'Load campaign', 'import')}</footer>`
       )

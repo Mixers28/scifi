@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbital Vanguard · Flight Deck review</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1140px;padding:clamp(18px,4vw,58px);background:#07111f;color:#f2f7fc;font:17px/1.6 system-ui,sans-serif}
+h1,h2{line-height:1.12;letter-spacing:-.03em}h1{font-size:clamp(38px,7vw,80px);margin:.2em 0}h2{font-size:clamp(25px,4vw,36px);margin:1.7em 0 .5em}p{color:#b2cadd;max-width:76ch}
+a{color:#95ebff;text-underline-offset:4px}a:focus-visible,input:focus-visible{outline:3px solid #ffc788;outline-offset:5px}
+img{width:100%;display:block;height:auto}figure{margin:1em 0}small,figcaption{color:#a7c7dd;font:14px/1.55 ui-monospace,monospace}
+figcaption{margin-top:.65em}header{border-top:3px solid #ff842f;padding-top:18px}header small{color:#ffad69;letter-spacing:.12em}
+nav{display:flex;gap:1.1em;flex-wrap:wrap;margin:1.25em 0}section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}.phones{grid-template-columns:repeat(3,minmax(0,1fr))}#compare{position:relative;border:1px solid #284159;--split:45%}
+#compare img+img{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#compare::after{content:"";background:#ff9149;height:100%;width:2px;position:absolute;top:0;left:var(--split)}input{width:100%;height:36px;display:block;accent-color:#ff9149}
+.labels{display:flex;justify-content:space-between}footer{margin-top:2em;border-top:1px solid #2a435e;padding-top:1em}
+@media(max-width:640px){section,.phones{grid-template-columns:1fr}.phones figure{max-width:360px;margin:0 auto}.phones{gap:2em}}
+</style>
+<header><small>ORBITAL VANGUARD / SHIPYARD</small>
+<h1>Flight Deck</h1>
+<p>Build a launch port into a pressure vessel, fly the new wing and bring the saved design to another device.</p>
+<nav><a href="https://mixers28.github.io/scifi/#workshop/vigil">Open Vigil</a><a href="https://mixers28.github.io/scifi/#workshop/build">Start from one core</a><a href="https://mixers28.github.io/scifi/#cloud">Bring local saves</a><a href="https://orbital-vanguard-save.regal-frog-1906.chatgpt.site/">Private cloud game</a></nav></header>
+<main>
+<img src="captures/vigil.webp" alt="Vigil in the orbital shipyard above Neptune">
+<h2>Same 44 sections, new skin</h2>
+<p>Move the slider to compare Breakwater at the same scale and angle. Follow the deck from the bow to the aft engines. Each seam still marks a part that can break away.</p>
+<figure><div id="compare"><img src="captures/breakwater.webp" alt="Breakwater with continuous armor"><img src="captures/prior-breakwater.webp" alt="Breakwater with its original box-shaped armor"></div>
+<input type="range" min="0" max="100" value="45" aria-label="Amount of the previous armor visible">
+<div class="labels"><small>Previous build</small><small>Flight Deck</small></div></figure>
+<section>
+<figure><a href="https://mixers28.github.io/scifi/#workshop/wayfarer"><img src="captures/wayfarer.webp" alt="Cylindrical modules on Wayfarer"></a><figcaption>WAYFARER · 9 sections · 1 drone port</figcaption></figure>
+<figure><a href="https://mixers28.github.io/scifi/#workshop/shearwater"><img src="captures/shearwater.webp" alt="Shearwater with swept fins"></a><figcaption>SHEARWATER · 23 sections · 1 fighter port</figcaption></figure>
+</section>
+<h2>Five fighters, one exit</h2>
+<p>Press L in the builder to choose a flight group and clear face. Try the launch before fitting it. In combat, press 2 to send the wing. Losing the port stops craft still waiting to depart.</p>
+<img src="captures/flight-deck.webp" alt="A fighter leaving the runway in a launch test">
+<h2>Pick up the same design on a phone</h2>
+<p>Save the plan in the private game, wait for Cloud saved and open the same profile on the second device. This test used simulated accounts and a phone-sized browser.</p>
+<section class="phones">
+<figure><img src="captures/launch.webp" alt="Flight deck controls on a phone"><figcaption>Inspect the launch.</figcaption></figure>
+<figure><img src="captures/phone-plans.webp" alt="Kite Seven above the examples"><figcaption>Reopen the synced blueprint.</figcaption></figure>
+<figure><img src="captures/phone-ports.webp" alt="Repair port on the upper face"><figcaption>Check the repair port and bearing.</figcaption></figure>
+</section>
+<h2>Competing orders</h2>
+<p>One device requested a tow to Earth while another repaired the ship near Mars. The conflict check kept both options until the player chose.</p>
+<img src="captures/conflict.webp" alt="Review saves showing the two positions and the cost of each choice">
+</main>
+<footer><a href="report.md">Test report</a> · <a href="checks.json">Verification record</a> · <a href="../../../README.md">Controls and setup</a>
+<p>Physical-device testing, a personal sign-in and feedback from a human player remain open.</p></footer>
+<script>
+const slider=document.querySelector('input')
+slider.oninput=()=>document.getElementById('compare').style.setProperty('--split',slider.value+'%')
+</script>
+</html>

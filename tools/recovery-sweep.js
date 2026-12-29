@@ -10,13 +10,21 @@ import { packSave, portable, unpackSave } from '../src/sol/portable.js'
 import { canReach, donorParts, priorityPart, repairOrder } from '../src/sol/recovery.js'
 import { fitFor, locked, modules, order, parts, spare } from '../src/sol/yard.js'
 
-const plans = ['models/foundry', 'models/breach', 'examples/breach', 'models/recovery'].flatMap((dir) =>
+// Keep archived Recovery reports reproducible with their original 17 plans.
+const flightDeck = process.argv.includes('--flightdeck')
+const plans = [
+  'models/foundry',
+  'models/breach',
+  'examples/breach',
+  'models/recovery',
+  ...(flightDeck ? ['examples/flightdeck'] : []),
+].flatMap((dir) =>
   readdirSync(dir)
     .sort()
     .filter((key) => key.endsWith('.ovhull'))
     .map((key) => dir + '/' + key),
 )
-assert.equal(plans.length, 17)
+assert.equal(plans.length, flightDeck ? 20 : 17)
 const saved = (s) => readSave(JSON.stringify(s))
 const store = (s) => modules.map((p) => spare(s, p))
 const tally = { plans: [], cuts: 0, cores: 0, isolated: 0, branches: 0, replaced: 0, checkpoints: 0 }

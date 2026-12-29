@@ -7,8 +7,8 @@ import {
 } from 'node:fs'
 const assets = {}
 for (const name of ls('assets/snap').sort()) {
-  // The compact edition renders the actual loadout for all plan views.
-  if (!name.endsWith('.webp') || /^(unit|hero)\d/.test(name)) continue
+  // Render ships from their plans and reuse the map's Earth for orbital views.
+  if (!name.endsWith('.webp') || /^(unit|hero)\d/.test(name) || name === 'earth.webp') continue
   assets[name.slice(0, -5)] = 'data:image/webp;base64,' + file('assets/snap/' + name).toString('base64')
 }
 const js = (

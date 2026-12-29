@@ -1,3 +1,4 @@
+import { cloudOrigin, CloudSaves } from './sol/cloud.js'
 import { solarGame } from './sol/index.js'
 import { header, hangar, intro, q } from './intro.js'
 import { sky } from './craft.js'
@@ -229,15 +230,43 @@ function showHangar() {
 function hideHangar() {
   q('top').hidden = q('hangar').hidden = q('sky').hidden = true
 }
-const sol = solarGame({ skirmish: showHangar, audio: enableAudio, screen: () => q('screen').click() })
-campaignTab.onclick = () => {
-  hideHangar()
-  sol.show()
+let sol
+function begin(cloud) {
+  sol = solarGame({ cloud, skirmish: showHangar, audio: enableAudio, screen: () => q('screen').click() })
+  campaignTab.onclick = () => {
+    hideHangar()
+    sol.show()
+  }
+  if (location.hash === '#skirmish') {
+    q('sol').hidden = true
+    showHangar()
+  } else hideHangar()
 }
-if (location.hash === '#skirmish') {
-  q('sol').hidden = true
-  showHangar()
-} else hideHangar()
+async function signIn() {
+  hideHangar()
+  let storage
+  try {
+    storage = localStorage
+  } catch {}
+  const banner = document.createElement('div')
+  banner.className = 'syncBoot'
+  banner.innerHTML = icon('cloud', 40) + '<strong>Loading your fleet…</strong>'
+  q('app').appendChild(banner)
+  const cloud = new CloudSaves(undefined, storage)
+  try {
+    await cloud.start()
+  } catch {
+    banner.innerHTML =
+      icon('cloud', 40) +
+      '<strong>Cloud saves unavailable</strong><p>Check your connection and sign in with the same ChatGPT account. Your checkpoints have not been replaced.</p><button>Try again</button><a href="https://mixers28.github.io/scifi/">Play a separate local game</a>'
+    banner.querySelector('button').onclick = () => location.reload()
+    return
+  }
+  banner.remove()
+  begin(cloud)
+}
+if (location.origin === cloudOrigin) signIn()
+else begin()
 window.addEventListener('resize', () => {
   if (game) view.resize(game)
 })
@@ -253,6 +282,7 @@ document.addEventListener('keydown', (e) => {
   // M is the builder's mirror shortcut while its modal is open.
   if (e.code === 'KeyM' && document.querySelector('#solDialog[open] .foundry')) return
   if (e.code === 'KeyM' && !e.repeat) enableAudio()
+  if (!sol) return
   if (sol.active) {
     if (e.code === 'KeyM') {
       for (const b of document.querySelectorAll('#sol [data-cmd=audio]')) {

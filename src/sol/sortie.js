@@ -1,3 +1,5 @@
+import { decks } from './departure.js'
+import { isFighterDeck } from './grid.js'
 import { Flight, STEP, orderIcons, statusNames, systems, speed, dist, clamp } from './flight.js'
 import { Plane } from './tactical.js'
 import { fireControl } from './fireControl.js'
@@ -37,6 +39,8 @@ function bar(id, col) {
 }
 function produce(g) {
   const a = g.ship
+  const fighters = decks(a).some((b) => isFighterDeck(b.k))
+  const title = (i) => (i === 1 && fighters ? 'Launch fighters and strike wing' : abilities[i])
   let available = [0, 6, 1, 2, 3, 4]
   if (g.tech.coil) available.push(7)
   if (g.tech.beam) available.push(5)
@@ -44,8 +48,8 @@ function produce(g) {
     .map(
       (
         i,
-      ) => `<button class="weapon" data-cmd="weapon:${i}" id="cmd${i}" style="--tint:${palette[i]}" title="${abilities[i]} [${hotkeys[i]}]" aria-label="${abilities[i]}">
-    <i class="reload"></i><kbd>${hotkeys[i]}</kbd>${icon(orderIcons[i], 25)}<span>${statusNames[i]}<small>Ready</small></span></button>`,
+      ) => `<button class="weapon" data-cmd="weapon:${i}" id="cmd${i}" style="--tint:${palette[i]}" title="${title(i)} [${hotkeys[i]}]" aria-label="${title(i)}">
+    <i class="reload"></i><kbd>${hotkeys[i]}</kbd>${icon(orderIcons[i], 25)}<span>${i === 1 && fighters ? 'Fighters' : statusNames[i]}<small>Ready</small></span></button>`,
     )
     .join('')
   return `<canvas id="battlePlane" aria-label="Tap a contact to target it or a point in space to maneuver"></canvas>
@@ -521,6 +525,17 @@ export function sortie(s, mode, { finish, menu, settle }) {
           break
         case 'launch':
           sound('launch', e.n % 4)
+          if (e.n === 1 && g.ship.stats.grid?.bays.some((b) => b.inset)) {
+            const wing = g.drones.filter((d) => d.source === g.ship && d.kind === 1 && d.age < 0.1)
+            const fighters = wing.filter((d) => d.fighter).length
+            const drones = wing.length - fighters
+            flash(
+              [fighters && fighters + ' fighters', drones && drones + ' strike drones']
+                .filter(Boolean)
+                .join(' · ') + ' launching',
+              1.64,
+            )
+          }
           break
         default:
           sound(e.type)

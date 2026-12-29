@@ -155,9 +155,11 @@ export function forge3D(host, onLoss) {
         model.form,
         c.k,
         c.d,
+        c.port?.k,
+        c.port?.d,
         adjacent(lookup, c)
-          .map((v) => Number(!!v))
-          .join(''),
+          .map((v) => v?.k || '')
+          .join('/'),
         model.twin,
         model.batteryRail,
       ].join('-')
