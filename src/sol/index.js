@@ -4,6 +4,7 @@ import { icon } from '../icons.js'
 import { sound } from '../sound.js'
 import { fleet } from '../fleet.js'
 import { sites, byId, campaign, techs } from './atlas.js'
+import { cloudPanel } from './cloudPanel.js'
 import { unpackSave } from './portable.js'
 import { openProfile } from './profile.js'
 import {
@@ -61,8 +62,26 @@ import {
 
 const currentKey = () => (drillActive ? drillKey : workshopActive ? workshopKey : SAVE_KEY)
 const seedGame = () => (drillActive ? drillSeed() : workshopActive ? workshopSeed() : newCampaign())
-function load() {
-  return openProfile(currentKey(), seedGame, window, drillActive)
+function load(cloud) {
+  if (!cloud || drillActive) return openProfile(currentKey(), seedGame, window, drillActive)
+  // The private service owns its own revisions and offline queue. Capture the
+  // slot now so switching screens cannot redirect an in-flight checkpoint.
+  const slot = workshopActive ? 'workshop' : 'campaign'
+  return {
+    state: readSave(cloud.read(slot)) || seedGame(),
+    warning: '',
+    get saving() {
+      return cloud.slots[slot].busy
+    },
+    async save() {
+      try {
+        await cloud.save(slot, this.state)
+        this.warning = ''
+      } catch {
+        this.warning = 'Could not save this checkpoint. Export this game from the menu.'
+      }
+    },
+  }
 }
 const button = (a, t, i) => cmd(a, t, i, 'smallButton')
 const top = (label, title, exit = 'close') =>
@@ -111,10 +130,10 @@ function cargo(bag, install = false) {
       )
       .join('')}</div></section>`
 }
-export function solarGame({ skirmish, audio, screen }) {
+export function solarGame({ skirmish, audio, screen, cloud }) {
   let otherProfile = null,
     campaignBeforeDrill = null
-  let profile = load(),
+  let profile = load(cloud),
     s = profile.state,
     selected = s.here,
     fast = false,
@@ -136,6 +155,38 @@ export function solarGame({ skirmish, audio, screen }) {
     if (!mission && !transit) choose(id)
   }
   const map = mapLayers(chart(pick), pick)
+  const sync = cloudPanel({
+    cloud,
+    read(slot) {
+      if (cloud) return cloud.read(slot)
+      try {
+        const raw = localStorage.getItem(slot === 'campaign' ? SAVE_KEY : workshopKey)
+        return raw && readSave(raw) ? raw : null
+      } catch {
+        return null
+      }
+    },
+    show(html) {
+      dialog(
+        'cloud',
+        top(cloud ? '<span id="syncTitle">' + cloud.status + '</span>' : 'Device storage', 'Cloud saves') +
+          html,
+      )
+    },
+    isOpen: () => panel === 'cloud' && modal.open,
+    notify: (message) => toast(message, 4100),
+    canResume: () => !drillActive && !modal.open && !mission && !transit && !sol.hidden,
+    reload() {
+      profile = load(cloud)
+      s = profile.state
+      saveStatus()
+      selected = s.here
+      otherProfile = campaignBeforeDrill = payload = design = null
+      fast = false
+      update(true)
+      map.reset()
+    },
+  })
   function saveStatus() {
     const warning = q('saveWarning')
     warning.setAttribute('aria-busy', String(profile.saving))
@@ -209,6 +260,7 @@ export function solarGame({ skirmish, audio, screen }) {
       { id, ...seed },
       {
         open: openYard,
+        markSave: sync.markSave,
         repair: repairs,
         plan(type, data) {
           return apply(type, data)
@@ -293,7 +345,7 @@ export function solarGame({ skirmish, audio, screen }) {
       return
     }
     const large = ['lab', 'fleet', 'atlas']
-    const html = callout(s, name, arg, payload)
+    const html = callout(s, name, arg, payload, !!cloud && !drillActive)
     if (!html) return
     dialog(
       name,
@@ -616,11 +668,11 @@ export function solarGame({ skirmish, audio, screen }) {
         if (type === 'startDrill' && !drillActive) {
           campaignBeforeDrill = profile
           changeDrill()
-          profile = load()
+          profile = load(cloud)
           s = profile.state
         } else if (type === 'exitDrill' && drillActive) {
           changeDrill()
-          profile = campaignBeforeDrill || load()
+          profile = campaignBeforeDrill || load(cloud)
           s = profile.state
           campaignBeforeDrill = null
         } else if (type === 'restartDrill' && drillActive) {
@@ -649,7 +701,7 @@ export function solarGame({ skirmish, audio, screen }) {
         if (mission || drillActive || panel !== 'menu') return
         const previous = profile
         changeProfile()
-        profile = otherProfile || load()
+        profile = otherProfile || load(cloud)
         s = profile.state
         otherProfile = previous
         payload = design = null
@@ -884,6 +936,12 @@ export function solarGame({ skirmish, audio, screen }) {
         else q('solCodeError').textContent = 'Check the code. Your current progress is unchanged.'
         break
       }
+      case 'cloud':
+        if (!drillActive && !mission) sync.open()
+        break
+      case 'sync':
+        sync.handle(arg)
+        break
       case 'export':
         saveFile()
         break
@@ -969,7 +1027,8 @@ export function solarGame({ skirmish, audio, screen }) {
     audioIcons()
   }
   show()
-  if (
+  if (cloud && location.pathname === '/transfer') sync.receive()
+  else if (
     workshopActive &&
     location.hash === '#workshop/breach' &&
     trialState(s, null, fromPlan(s, null, showcase[1]))
@@ -982,6 +1041,8 @@ export function solarGame({ skirmish, audio, screen }) {
       planAttack()
     }
     if (drillActive || location.hash === '#damage') repairs()
+    if (location.hash === '#cloud') sync.open()
+    if (location.hash === '#plans') openYard({ id: null, fit: newGrid(s), library: true })
     if (location.hash === '#shipyard') openYard()
     if (location.hash === '#build') open('foundry')
     if (location.hash === '#asteria') openYard({ id: null, fit: fromPlan(s, null, asteria) })

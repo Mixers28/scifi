@@ -1,0 +1,11 @@
+{
+  "name": "Wayfarer",
+  "paint": 0,
+  "frame": 0,
+  "gun": "battery",
+  "engine": "main",
+  "bay": "mixed",
+  "power": "solar",
+  "extra": "bare",
+  "grid": "NCIWPek0S4-0WzA5WzGWWzg4ZPXWbrr1.24"
+}

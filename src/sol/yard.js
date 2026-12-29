@@ -12,6 +12,7 @@ import {
   validGrid,
   decode,
   gridFit,
+  installed,
   cell,
   platformCost,
   hazards,
@@ -248,7 +249,10 @@ export function carried(f, p) {
   let counts = manifests.get(f.grid)
   if (!counts) {
     counts = new Map()
-    for (const c of decode(f.grid)) counts.set(c.k, (counts.get(c.k) || 0) + 1)
+    for (const c of decode(f.grid)) {
+      counts.set(c.k, (counts.get(c.k) || 0) + 1)
+      if (c.port) counts.set(c.port.k, (counts.get(c.port.k) || 0) + 1)
+    }
     if (manifests.size >= 48) manifests.delete(manifests.keys().next().value)
     manifests.set(f.grid, counts)
   }
@@ -670,7 +674,7 @@ export function readYard(s) {
       if (
         formLocks(s, f, cells).length ||
         hazards(cells).length ||
-        cells.some((c) => parts[c.k] && locked(s, parts[c.k]))
+        cells.some((c) => parts[installed(c)] && locked(s, parts[installed(c)]))
       )
         return null
     }

@@ -1,0 +1,51 @@
+{
+  "sha256": "04f6fe3eee9ac4a73a01c3b6035828fd2338d7f6c74b095557c6a6aab1fe5d9c",
+  "writes": [
+    [
+      "Ada",
+      200,
+      "campaign",
+      1
+    ],
+    [
+      "Ada",
+      200,
+      "workshop",
+      1
+    ],
+    [
+      "Ada",
+      200,
+      "campaign",
+      2
+    ],
+    [
+      "Ada",
+      409,
+      null,
+      null
+    ],
+    [
+      "Ada",
+      200,
+      "workshop",
+      2
+    ],
+    [
+      "Grace",
+      200,
+      "campaign",
+      1
+    ],
+    [
+      "Grace",
+      200,
+      "workshop",
+      1
+    ]
+  ],
+  "errors": [],
+  "browser": "chromium 156.0.8078.79",
+  "auth": "simulated",
+  "database": "SQLite"
+}

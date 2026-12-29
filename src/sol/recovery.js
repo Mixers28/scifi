@@ -118,7 +118,8 @@ export function repairFit(s, id, q, k) {
   if (!donorParts(s, q).some((p) => p.id === k)) return null
   if (!isGrid(f)) return { ...f, [q.slot]: k }
   const cells = decode(f.grid)
-  cells[q.i].k = k
+  if (cells[q.i].port) cells[q.i].port.k = k
+  else cells[q.i].k = k
   return gridFit(f, cells)
 }
 const gain = (h, i, p, n) => {

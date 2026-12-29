@@ -223,6 +223,29 @@ export function raider(kind, d = 100) {
   ship.scale.setScalar(d / 100)
   return ship
 }
+function interceptor() {
+  const { box, panel, tube, finish } = lightBatch()
+  panel(-1, 0, 0, 64, 11, 16, 0.14, 1, graphite)
+  panel(-4, 1.6, 0, 57, 9.6, 16, 0.13, 0.96, ceramic)
+  panel(-8, 6.6, 0, 26, 6, 8, 0.24, 0.93, graphite)
+  panel(-10, 7.62, 0, 19, 4.7, 7, 0.27, 1, 0x4ba5c9)
+  for (const s of [-1, 1]) {
+    const rot = [s * 0.09, -s * 0.55, 0]
+    panel(6, 0, 12 * s, 27, 3.3, 25, 0.24, 1, steel, rot)
+    panel(10, 0.7, 15 * s, 14, 4.43, 26, 0.16, 1, ceramic, rot)
+    panel(16, 1.45, 18 * s, 8, 3.37, 16, 0.4, 1, amber, rot)
+    panel(20, 4.55, 9 * s, 16, 11, 2, 0.18, 1, graphite, [s * 0.38, 0, 0.42])
+    tube(10, -1, 7.8 * s, 2.64, 5.66, 32, iron)
+    tube(27, -1, 7.8 * s, 5.51, 4.15, 6, graphite)
+    tube(30, -1, 7.8 * s, 3.55, 3.51, 1, 0x5be3ff, true)
+    tube(-9, -1, 7.8 * s, 0.97, 0.97, 13, steel)
+    box(20, 1, 24 * s, 4, 1.5, 1.82, s === 1 ? 0x75ffe3 : 0xff8167, undefined, true)
+  }
+  return finish()
+}
+export function wingModel(fighter, kind, length) {
+  return fitModel(fighter ? interceptor() : drone(kind), length)
+}
 function drone(kind) {
   const { box, panel, tube, finish } = lightBatch()
   const tint = kind === 5 ? red : trimColors[kind]
@@ -271,7 +294,7 @@ export function hullModel(a, detail = true) {
   if (a.human && !a.from && isGrid(a.fit)) return gridHull(a.fit, deckMount, a, detail !== 'distant')
   if (a.human && !a.from) return fitModel(carrier(a.index, detail, true, a.fit), a.d)
   if (a.from) return fitModel(missile(a.human), 18)
-  if (typeof a.kind === 'number') return fitModel(drone(a.kind), 24)
+  if (typeof a.kind === 'number') return wingModel(a.fighter, a.kind, 24)
   if (a.derelict) return fitModel(carrier(4, detail), a.d || 147)
   return raider(a.kind, a.d)
 }

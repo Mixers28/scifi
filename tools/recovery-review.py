@@ -117,7 +117,7 @@ check(
 sweep = load("sweep")
 assert len(sweep["plans"]) == 17 and sweep["cores"] == 17
 for item in sweep["plans"]:
-    count = len(read(root / item["file"])["grid"]) // 4 + 1
+    count = len(read(root / item["file"])["grid"].partition(".")[0]) // 4 + 1
     assert len(item["holes"]) == count == item["sections"] == item["holes"][0]
     assert all(0 < k <= count for k in item["holes"])
 assert sweep["cuts"] == sum(p["sections"] for p in sweep["plans"])

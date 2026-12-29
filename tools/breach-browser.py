@@ -623,7 +623,7 @@ def additional(mode, p, go, ready, shot, click, cmd, fc, snap, state, result, ve
             kit = next(n["extras"]["kit"] for n in graph["nodes"] if "kit" in n.get("extras", {}))
             assert all(kit[k] == v for k, v in data.items())
             cells = [n["extras"] for n in graph["nodes"] if "cellId" in n.get("extras", {})]
-            assert len(cells) == 1 + len(data["grid"]) // 4
+            assert len(cells) == 1 + len(data["grid"].partition(".")[0]) // 4
             records.append(
                 {"name": name, "cells": len(cells), "bytes": n, "sha256": hashlib.sha256(raw).hexdigest()}
             )

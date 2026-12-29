@@ -66,7 +66,7 @@ def verify(file, objects):
     assert v["origin"] == "Command core" and v["pitchMeters"] == 20
     assert all(v["kit"][k] == value for k, value in plan.items())
     groups = list(v.children)
-    assert len(groups) == 1 + len(plan["grid"]) // 4
+    assert len(groups) == 1 + len(plan["grid"].partition(".")[0]) // 4
     assert all(m.type == "EMPTY" and "cellId" in m and m.children for m in groups)
     meshes = [o for o in objects if o.type == "MESH"]
     assert all(m.parent in groups for m in meshes)

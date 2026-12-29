@@ -65,7 +65,7 @@ def page(game, video=True):
 
     def card(name, specs, folder):
         tier, desc = specs
-        count = 1 + len(read(root / "models" / folder / f"{name}.ovhull")["grid"]) // 4
+        count = 1 + len(read(root / "models" / folder / f"{name}.ovhull")["grid"].partition(".")[0]) // 4
         file = f"gallery/assembly-{name.lower()}"
         target = name.lower() if name != "Pathfinder" else "build"
         edit = f"Edit {name} ↗" if target != "build" else "Open builder ↗"
@@ -85,7 +85,7 @@ def page(game, video=True):
     def stage(site, step, desc):
         save = "Pioneer-" + step
         row = read(root / "examples/breach" / f"{save}.ovhull")
-        count = 1 + len(row["grid"]) // 4
+        count = 1 + len(row["grid"].partition(".")[0]) // 4
         return f"""<article><a href="gallery/kit-{site}.png"><img loading="lazy" src="gallery/kit-{site}.png" alt="{save} in the yard at {site.title()}"></a>
         <div class="checkpoint"><small class="over">{site.title()} · {count} parts</small><h3>Pioneer {step}</h3><p>{desc}</p>
         <div class="downloads"><a href="examples/breach/{save}.ovhull" download>Plan ↓</a><a href="examples/breach/{save}.json" download>Save ↓</a><a href="examples/breach/{save}.txt">Code</a></div></div></article>"""

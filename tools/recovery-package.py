@@ -59,7 +59,7 @@ def library_inputs():
 
 def package_source():
     data = {"dist/index.html": game}
-    for directory in ["assets", "src", "tools", "tests", "models", "examples", "page"]:
+    for directory in ["assets", "src", "tools", "tests", "models", "examples", "page", "cloud", "game-dev/slices/flightdeck"]:
         data.update(names(included(root / directory)))
     for name in ["README.md", "package.json", "package-lock.json", ".gitignore", ".prettierrc"]:
         data[name] = root / name

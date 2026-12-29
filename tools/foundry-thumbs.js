@@ -2,7 +2,7 @@ import * as T from 'three'
 import { moduleMesh } from '../src/sol/modules3d.js'
 import { dockHull, deckMount } from '../src/sol/bodies.js'
 import { cell, cellMap, slotsById } from '../src/sol/grid.js'
-import { patterns as designs } from '../src/sol/ships.js'
+import { patterns as designs, deckPlans } from '../src/sol/ships.js'
 import { lightRig, disposeNode } from '../src/sol/forge3d.js'
 const renderer = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true })
 renderer.setClearColor(0, 0)
@@ -56,7 +56,7 @@ window.generateThumbs = () => {
     const map = cellMap(key === 'truss' ? [c, cell('truss', -1), cell('truss', 1)] : [c])
     output[key] = shoot(moduleMesh(c, { paint: 0, twin: key === 'spinal' }, map, deckMount), 200, 145)
   }
-  for (const f of designs) {
+  for (const f of [...designs, ...deckPlans]) {
     const model = dockHull(0, { ...f, twin: true })
     output[f.name.toLowerCase()] = shoot(model, 450, 270, 0.96)
   }

@@ -1,18 +1,22 @@
 // Mass, inertia and the position of the thrust line are derived from the
 // actual kit for every launch. They are never accepted from a save file.
-import { axes, decode, modelSpan, slotsById, structure } from './grid.js'
+import { axes, decode, modelSpan, slotsById, structure, flightPort, bayCapacity } from './grid.js'
 const { min, max, hypot, sqrt, abs } = Math
 const massBase = { gun: 13, bay: 14, engine: 16, power: 13, extra: 6 }
 const thrust = { boost: 1.45, vector: 1.25, cruise: 0.9, rift: 1.5, main: 1 }
 const transfer = { boost: 1.16, vector: 0.88, cruise: 0.65, rift: 0.6, main: 1 }
-export const blockMass = (c, parts) => structure[c.k]?.mass ?? massBase[slotsById[c.k]] + parts[c.k].mass
+// The deck uses a pressure section already aboard. Add rails and equipment
+// to that section's mass, without charging a second 14-tonne bay shell.
+export const blockMass = (c, parts) =>
+  (structure[c.k]?.mass ?? massBase[slotsById[c.k]] + parts[c.k].mass) +
+  (c.port ? 4 + parts[c.port.k].mass : 0)
 export function gridBus(cells, parts, form) {
   let mass = 0,
     draw = 0,
     supply = 0
   for (const c of cells) {
     mass += blockMass(c, parts)
-    const net = parts[c.k]?.draw || 0
+    const net = parts[c.port?.k ?? c.k]?.draw || 0
     if (net > 0) draw += net
     else supply -= net
   }
@@ -25,11 +29,11 @@ export function gridProfile(s, fit, parts, cells = decode(fit.grid)) {
   const { draw, supply, mass } = gridBus(cells, parts, fit.form)
   const dry = fit.form ? gridBus(cells, parts).mass : mass
   const tech = (k) => s.tech.includes(k)
-  const count = (k) => cells.filter((c) => c.k === k).length
+  const count = (k) => cells.filter((c) => c.k === k || c.port?.k === k).length
   const by = (slot) => cells.filter((c) => slotsById[c.k] === slot)
   const guns = by('gun'),
     engines = by('engine'),
-    bays = by('bay')
+    bays = cells.map(flightPort).filter(Boolean)
   const rails = guns.filter((c) => railMount(c, tech('coil')))
   const beams = guns.filter((c) => beamMount(c, tech('beam')))
   let x = 0,
@@ -90,7 +94,7 @@ export function gridProfile(s, fit, parts, cells = decode(fit.grid)) {
   const mining = 4 * min(3, count('drill')) + min(4, count('cargo'))
   const fighters = min(
     16,
-    bays.reduce((n, c) => n + (c.k === 'hive' || c.k === 'strike' ? 5 : c.k === 'drill' ? 2 : 3), 0),
+    bays.reduce((n, c) => n + bayCapacity(c.k), 0),
   )
   const reload =
     ((tech('fab') ? 0.75 : 1) * (count('hive') ? 0.76 : 1)) / Math.pow(max(1, bays.length), 0.16)

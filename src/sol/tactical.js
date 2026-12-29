@@ -118,7 +118,7 @@ function backdrop(canvas, w, h, g) {
   const n = g.site
   c.fillStyle = '#02060d'
   c.fillRect(0, 0, w, h)
-  const earth = n.id === 'earth'
+  const earth = n.id === 'earth' && !!assets.earth
   const bg = picture(earth ? 'earth' : 'world_galaxy')
   if (bg.naturalWidth) {
     const ratio = max(w / bg.width, h / bg.height)
@@ -676,10 +676,12 @@ export class Plane {
       ring(c, x, y, clamp(10 * k, 4, 12), '#ff665aaa', 1.16)
     }
     for (const d of g.drones) {
+      if (d.wait > 0) continue
       const { x, y, behind } = this.point(d),
         k = this.scale(d)
       if (behind) continue
-      light(c, x, y, 18 * k, trailColors[d.kind], 0.42)
+      light(c, x, y, max(4, min(16, (d.d || 18) * 1.2)) * k, trailColors[d.kind], 0.42)
+      if (d.fighter && !this.clean) ring(c, x, y, clamp(8 * k, 3, 9), '#ffb565ae', 1.12)
       if (!this.volume) this.sprite(craft(d.kind - 1), x, y, max(12, 29 * k), this.viewAngle(d.angle, d))
     }
   }

@@ -841,7 +841,7 @@
   }
 }
 @media (max-width: 760px) {
-  .foundry .sfExamples > div > button:last-child:nth-child(odd) {
+  .foundry .sfExamples:not(.fdPlans) > div > button:last-child:nth-child(odd) {
     grid-column: span 2;
     grid-template-columns: 1fr 1fr;
     align-items: center;

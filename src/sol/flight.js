@@ -2,8 +2,8 @@
 // World x/y lie on the orbital plane. Positive z points up from the plane.
 // Both the overhead display and the 3D camera steer this same simulation.
 import { fleet } from '../fleet.js'
-import { mountFor, mountOrigin, attitude, rotateBody } from './balance.js'
-import { axes } from './grid.js'
+import { mountFor, mountOrigin } from './balance.js'
+import { manifest, stageCraft, departing, formUp } from './departure.js'
 import {
   systems,
   commission,
@@ -522,25 +522,19 @@ export class Flight {
   }
   launchWing(a, i, n) {
     if (a.disabled[4]) return
-    for (let j = 0; j < n; j++) {
-      const bay = a.stats.grid?.bays[j % a.stats.grid.bays.length]
-      const point = bay ? mountOrigin(a, bay, this.elapsed, 0.49) : a
-      const dir = bay && rotateBody(axes[bay.d % 6], attitude(a, this.elapsed))
-      const angle = bay ? atan2(dir.y, dir.x) + (j - (n - 1) / 2) * 0.16 : (TAU * j) / n
-      this.drones.push({
-        ...(bay
-          ? setPos(point.x, point.y, point.z)
-          : setPos(a.x + cos(angle) * 24, a.y + sin(angle) * 24, a.z)),
+    for (const [j, bay] of manifest(a, i, n).entries()) {
+      const craft = {
+        ...setPos(0, 0),
         kind: i,
         index: j,
-        angle,
         fire: 0.45 + j * 0.24,
-        turn: angle,
         age: 0,
         target: this.target,
         life: [0, 8, 7, this.jammed, 8][i],
         repair: a.stats.repair,
-      })
+      }
+      stageCraft(this.drones, craft, a, bay, this.elapsed, n)
+      this.drones.push(craft)
     }
   }
   // Automatic turns solve for a braking distance every step and steer around
@@ -1109,29 +1103,33 @@ export class Flight {
         .sort((a, b) => a.hp / a.max - b.hp / b.max)
         .find((q) => q.hp < q.max || patches(q).length)
     for (const d of this.drones) {
+      if (departing(d, dt, this.elapsed)) continue
       d.age += dt
       d.fire -= dt
       const attacking = d.kind === 1 && live(this.target)
       const o = attacking ? this.target : d.kind === 2 && wounded ? wounded : a
       const u = d.turn + d.age * (attacking ? 1.05 : 1.55),
-        r = (attacking ? 69 : a.r + 22) + d.index * 3
+        interceptor = d.fighter && d.bay.inset,
+        r = (attacking ? (interceptor ? 98 + 39 * cos(d.age * 2.5) : 69) : a.r + 22) + d.index * 3
       const x = o.x + cos(u) * r,
         y = o.y + sin(u) * r
-      const turn = atan2(y - d.y, x - d.x)
-      const v = min(315, hypot(x - d.x, y - d.y) * 3.95)
-      accelerate(d, cos(turn) * v, sin(turn) * v, 600, dt)
-      trim(d, o.z + sin(u) * 26, 481, dt)
-      d.angle = attacking && dist(d, o) < 180 ? bearing(d, o) : atan2(d.vy, d.vx)
-      forward(d, dt)
+      const p = d.formation || d
+      const turn = atan2(y - p.y, x - p.x)
+      const v = min(interceptor ? 370 : 315, hypot(x - p.x, y - p.y) * 3.95)
+      accelerate(p, cos(turn) * v, sin(turn) * v, 600, dt)
+      trim(p, o.z + sin(u) * 26, 481, dt)
+      if (!d.formation) d.angle = attacking && dist(d, o) < 180 ? bearing(d, o) : atan2(d.vy, d.vx)
+      forward(p, dt)
+      if (d.formation) formUp(d, dt)
       if (
         attacking &&
         dist(d, o) < 215 &&
         d.fire <= 0 &&
         !this.rocks.some((r) => rayHit(d, towards(d, o), r) < dist(d, o) - o.r)
       ) {
-        d.fire = 0.7
+        d.fire = interceptor ? 0.84 : 0.7
         this.event('droneFire', { at: position(d), to: position(aim(o, this.part, this.elapsed)) })
-        this.hit(o, 9.7, this.part, bearing(d, o))
+        this.hit(o, interceptor ? 12.1 : 9.7, this.part, bearing(d, o))
       }
       if (d.kind === 2 && wounded) mend(wounded, dt * 17.9 * d.repair, this.priority)
     }

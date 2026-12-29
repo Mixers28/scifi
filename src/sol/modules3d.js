@@ -3,6 +3,8 @@
 // The same geometry supplies placement, inspection, flight and glTF.
 import * as T from 'three'
 import { Batch, pressure, transform } from '../model.js'
+import { installHatch } from './hatch.js'
+import { plated, plating } from './plating.js'
 import { plateSkin } from '../surface.js'
 import {
   axes,
@@ -132,71 +134,35 @@ export function moduleMesh(c, fit, map, deckMount, { detail = true, flight = fal
     const shape = geo('sphere' + n, () => new T.SphereGeometry(1, n, n / 2))
     add(shape, transform(x, y, z, [0, 0, -h], [ry, rx, rz]), color)
   }
+  const neighbors = adjacent(map, c)
+  const armored = fit.form === 'rampart',
+    sleek = fit.form === 'delta',
+    halo = fit.form === 'halo'
+  const skin = plated(k, fit.form)
   pose.makeRotationFromQuaternion(core ? orientation(1) : orientation(c.d))
-  if (core || k === 'hull' || k === 'armor') {
-    // Pressure shell, external maintenance raceways, raised instrument deck.
-    pod(0, 0, 0, 15.5, 12.3, 14.4, iron, core ? 0.81 : 1, 1)
-    pod(0.9, 0, 0, 12.8, 12.8, 14.8, alloy)
-    for (const s of signs) {
-      for (const sy of signs) {
-        pipe([-7, sy * 5.02, 5.9 * s], [6.7, sy * 5.02, 5.9 * s], 0.42, seal)
-        pipe([-6.9, sy * 5.52, 6 * s], [6.9, sy * 5.52, 6 * s], 0.17, ink)
-        if (detail)
-          for (const x of [-5.7, -3.2, 1.6, 4.7, 6.2]) tube(x, sy * 5.12, s * 6.12, 0.41, 0.5, steel)
+  if (skin) {
+    // The plating follows the common keel. On early vessels the shell can
+    // also be set on end, e.g. to build a column of pressure compartments.
+    const cross = !core && !armored && !sleek && slot !== 'bay' && c.d % 6 >= 2
+    const turn = cross ? orientation(c.d) : q(!core && slot !== 'bay' ? Math.floor(c.d / 6) * h : 0, 0, 0)
+    const vertex = v()
+    plating(c, fit.form, neighbors, ink, detail, (points, color, lit) => {
+      const batch = lit ? lights : hull
+      const base = batch.pos.length / 3,
+        col = new T.Color(color)
+      const normal = v(...points[1])
+        .sub(v(...points[0]))
+        .cross(v(...points[2]).sub(v(...points[0])))
+        .normalize()
+        .applyQuaternion(turn)
+      for (const p of points) {
+        vertex.set(...p).applyQuaternion(turn)
+        batch.pos.push(vertex.x, vertex.y, vertex.z)
+        batch.norm.push(normal.x, normal.y, normal.z)
+        batch.col.push(col.r, col.g, col.b)
       }
-      for (let i = 0; i < 3; i++) panel(-3.3 + 4.21 * i, -1, 7.49 * s, 4.04, 4.23, s)
-      box(0.9, 1.95, 7.52 * s, 12.46, 1.17, 0.32, seal)
-      for (let j = 0; j < 11; j++)
-        lamp(-4.75 + 1.08 * j, 1.96, 7.71 * s, 0.72, j % 3 ? 0.38 : 0.63, 0.16, j > 8 ? amber : blue)
-      if (detail) {
-        vent(5, -0.9, s * 7.72, 2.4, s, 6)
-        pipe([-5.7, 3.23, s * 7.86], [6.13, 3.23, s * 7.86], 0.095, copper)
-        for (const x of [-5.7, 0.31, 6.13]) box(x, 3.27, 7.68 * s, 0.18, 0.35, 0.54, seal)
-      }
-      for (let j = 0; j < 3; j++)
-        box(0.8, 6.49 * s, (j - 1) * 3, 12.9, 0.68, 2.79, j === 1 ? steel : ceramic)
-      for (const x of [-4.9, 4.5]) box(x, 6.97 * s, 0, 0.84, 0.34, 8.77, ink)
-    }
-    pod(7.34, 0, 0, 2.58, 11.65, 12.71, steel, 1, 0.77)
-    tube(8.5, 0, 0, 0.31, 3.8, seal)
-    tube(8.76, 0, 0, 0.37, 3.16, copper)
-    tube(9, 0, 0, 0.34, 2.51, iron)
-    if (core) {
-      pod(-6.38, 0.21, 0, 4.75, 10.5, 13.67, ceramic, 0.72, 1)
-      pod(-6.47, 1.68, 0, 5.14, 4.17, 13.01, seal, 0.73, 1)
-      for (let i = -4; i <= 4; i++) {
-        box(-9.025, 1.74, i * 1.04, 0.26, 2.17, 0.91, 0x154064)
-        lamp(-9.18, 2.14, i * 1.04, 0.13, 0.46, 0.81, i % 2 ? 0x9de6f2 : 0x59c9ef)
-        if (detail) lamp(-9.17, 1.01, i * 1.04, 0.13, 0.19, 0.64, 0xffc668)
-      }
-      pod(-6, -0.29, 0, 6.42, 1.12, 13.1, ink, 0.81, 1)
-      pod(-4.46, 4.95, 0, 8.58, 4.14, 11.03, ice, 0.63, 1)
-      box(-5.7, 6.86, 0, 3.9, 0.36, 6.28, seal)
-      for (const s of signs) {
-        pod(-6.79, -2.08, s * 4.5, 4.65, 3.74, 2.85, alloy, 0.62, 1)
-        lamp(-9.12, -2.08, 4.5 * s, 0.21, 0.82, 0.82, amber)
-        lamp(-5.27, 5.39, 5.36 * s, 2.96, 0.45, 0.37, s < 0 ? 0xf14c4c : 0x59ffc8)
-        box(-6, 7.14, s * 2.31, 2.37, 0.36, 1.41, ink)
-        tube(3.63, 7.02, s * 3.18, 5.25, 0.69, alloy)
-        if (detail) {
-          pipe([5.2, 7.27, s * 3.07], [5.9, 9.69, 3.39 * s], 0.099, ice)
-          lamp(5.9, 9.62, s * 3.39, 0.23, 0.29, 0.23, s > 0 ? blue : amber)
-          for (let j = 0; j < 5; j++) box(-5.6, 7.16, (j - 2) * 0.65, 2.85, 0.21, 0.41, steel)
-        }
-      }
-    } else {
-      pod(-6.73, 0, 0, 3.85, 12, 13.56, ceramic, 0.74, 1)
-      tube(-8.7, 0, 0, 0.44, 3.93, iron)
-      tube(-9, 0, 0, 0.41, 2.97, copper)
-      tube(-9.34, 0, 0, 0.41, 2.45, seal)
-      if (k === 'armor')
-        for (const s of signs) {
-          for (let i = 0; i < 3; i++) {
-            pod(5.55 * (i - 1), 0, s * 8.12, 5.13, 8.05, 2.12, i === 1 ? ink : alloy, 0.83, 1)
-            box(5.55 * (i - 1), s * 7.48, 0, 5.15, 1.16, 10, steel)
-          }
-        }
-    }
+      for (let i = 2; i < points.length; i++) batch.indices.push(base, base + i - 1, base + i)
+    })
   } else if (k === 'drum' || k === 'orb') {
     const round = k === 'orb'
     if (round) {
@@ -294,31 +260,20 @@ export function moduleMesh(c, fit, map, deckMount, { detail = true, flight = fal
       box(0, 0, 2.64 * s, 4.5, 3.31, 0.32, alloy)
       lamp(0.7, 0.55, 2.87 * s, 1.96, 0.31, 0.17, amber)
     }
-  } else if (k === 'tank' || k === 'cargo') {
+  } else if (k === 'tank') {
     pod(0, 0, 0, 16, 7, 7, iron)
     for (const s of signs)
       for (const r of signs) {
         const y = s * 3.39,
           z = r * 3.64
-        if (k === 'tank') {
-          tube(0, y, z, 12.7, 3.26, ceramic)
-          for (const sign of signs) {
-            tube(sign * 7.2, y, z, 1.7, sign < 0 ? 2.11 : 3.26, alloy, sign < 0 ? 3.26 : 2.11)
-            tube(sign * 8.42, y, z, 0.84, 1.01, iron)
-            tube(sign * 5.15, y, z, 0.8, 3.34, ink)
-            if (detail) tube(sign * 2.95, y, z, 0.26, 3.31, steel)
-          }
-          pipe([-8.9, y + s * 1.65, z + r * 2.98], [8.9, y + s * 1.65, z + r * 2.98], 0.18, copper)
-        } else {
-          pod(0, y, z, 16.91, 6.25, 6.8, s === r ? alloy : ink)
-          box(-8.5, y, z, 0.51, 5, 5.3, iron)
-          for (let i = 0; i < 8; i++) box(-7 + i * 2, y, z + r * 3.45, 0.52, 5.43, 0.25, steel)
-          if (detail)
-            for (const sign of signs) {
-              box(-8.81, y, z + sign * 1.18, 0.21, 4.8, 0.22, alloy)
-              box(sign * 7, y + s * 3.15, z, 0.61, 0.3, 5.88, seal)
-            }
+        tube(0, y, z, 12.7, 3.26, ceramic)
+        for (const sign of signs) {
+          tube(sign * 7.2, y, z, 1.7, sign < 0 ? 2.11 : 3.26, alloy, sign < 0 ? 3.26 : 2.11)
+          tube(sign * 8.42, y, z, 0.84, 1.01, iron)
+          tube(sign * 5.15, y, z, 0.8, 3.34, ink)
+          if (detail) tube(sign * 2.95, y, z, 0.26, 3.31, steel)
         }
+        pipe([-8.9, y + s * 1.65, z + r * 2.98], [8.9, y + s * 1.65, z + r * 2.98], 0.18, copper)
       }
     for (const side of signs)
       for (const face of signs)
@@ -391,45 +346,6 @@ export function moduleMesh(c, fit, map, deckMount, { detail = true, flight = fal
             pod(4.3, s * 4.64, t * 3.87, 9, 1.74, 4.92, ceramic, 1, 0.38)
             lamp(4.84, s * 5.33, t * 3.87, 6, 0.31, 1.6, color)
           }
-    }
-  } else if (slot === 'bay') {
-    const stripe = { mixed: ink, strike: 0xd74930, hospital: 0x54c88a, drill: 0xfcb238, hive: 0xb376ff }[k]
-    // A tunnel with recessed flight deck and a docked wing. Separate side
-    // walls leave a real opening instead of a painted door.
-    pod(-4.33, 0, 0, 9.95, 11.4, 14.38, steel, 0.73, 1)
-    pod(0.64, 0, 0, 1.42, 10.19, 13.05, dark)
-    for (const s of signs) {
-      box(1.12, 4.31 * s, 0, 15.85, 1.39, 13.42, iron)
-      box(1.12, 5.22 * s, 0, 15.9, 0.99, 12.11, ceramic)
-      box(1.12, 5.82 * s, 0, 14.61, 0.38, 3.18, steel)
-      box(5.31, 6.03 * s, 0, 2.3, 0.34, 12.1, stripe)
-      box(3.41, 0, s * 6.8, 11.53, 8.81, 1.44, iron)
-      pod(-0.13, 0, s * 7.63, 16.91, 8.4, 2.07, ceramic, 0.78, 1)
-      panel(-2, 0, s * 8.68, 7.9, 4.43, s)
-      box(4.88, 0, s * 8.71, 2.14, 7.37, 0.39, stripe)
-      lamp(9.21, 0, s * 6.76, 0.36, 5.84, 0.49, k === 'hive' ? violet : amber)
-      lamp(9.13, 4.12 * s, 0, 0.19, 0.34, 8.1, blue)
-      if (detail) {
-        vent(1.37, 0.01, s * 8.86, 3.71, s, 7)
-        for (let j = 0; j < 4; j++) {
-          box(2.13 + 2.09 * j, 0, s * 5.91, 0.35, 6.56, 0.36, steel)
-          lamp(1.74 + 2.09 * j, -3.53, s * 4, 0.92, 0.18, 0.21, amber)
-        }
-        if (k === 'hospital') box(4.96, 0, s * 8.76, 5.96, 1.88, 0.4, stripe)
-        if (k === 'drill')
-          for (let j = 0; j < 4; j++)
-            box(4.94, j * 1.8 - 2.7, s * 9.03, 2.34, 0.59, 0.12, seal, [0, 0, -0.29])
-      }
-      if (k === 'hive') for (const j of signs) tube(-2, j * 4.81, s * 6.94, 9.4, 0.94, steel)
-    }
-    for (const level of k === 'hive' || k === 'strike' ? [-1.51, 1.51] : [0]) {
-      pod(4.48, level, 0, 6.13, 1.57, 1.67, alloy, 1, 0.31)
-      box(4.32, level, 0, 2.11, 0.38, 6.46, steel)
-      for (const s of signs) {
-        box(3.75, level, s * 3.31, 2.2, 0.46, 1.55, ice, [0, -s * 0.42, 0])
-        lamp(5.52, level, s * 1.92, 0.31, 0.33, 0.3, stripe)
-      }
-      lamp(6.28, level + 0.62, 0, 1.24, 0.15, 0.68, blue)
     }
   } else if (slot === 'gun') {
     pod(-4.89, 0, 0, 8.63, 9.41, 10.74, steel, 0.79, 1)
@@ -557,103 +473,38 @@ export function moduleMesh(c, fit, map, deckMount, { detail = true, flight = fal
   }
   // Model the occupied connections, including cross-bracing on long booms.
   // Compute occupancy in ship coordinates even if this socket was rolled.
-  const neighbors = adjacent(map, c)
-  const armored = fit.form === 'rampart',
-    sleek = fit.form === 'delta',
-    halo = fit.form === 'halo'
   const tapered = k === 'fin' || k === 'prow'
-  if ((armored || sleek || halo) && !tapered) {
-    // Structural fairings span the seams. Leave the mouths of weapons, bays
-    // and engines clear. Side plates are present only on the outer envelope.
-    const body = core || ['hull', 'truss', 'tank', 'armor', 'cargo'].includes(k)
+  if (halo && !tapered) {
+    const body = skin || k === 'truss' || k === 'tank'
     pose.identity()
-    if (armored && body) {
-      pod(0, 0, 0, 19.97, 12.52, 19.68, iron, neighbors[0] ? 1 : 0.73, neighbors[1] ? 1 : 0.83)
+    // Field lenses are canted parallel to the common keel regardless of
+    // the local part orientation. Segments bridge adjacent pressure shells.
+    pose.makeRotationZ(h)
+    if (body) globe(0, 0, 0, 6.83, 9.79, 9.79, 0x33364e)
+    if (body || k === 'orb' || k === 'drum') {
+      ring(0, 0, 0, 9.43, 0.49, copper)
+      ring(0.58, 0, 0, 9.39, 0.21, ink)
       for (const side of signs) {
-        const exposed = !neighbors[side > 0 ? 4 : 5]
-        if (exposed) {
-          for (let i = 0; i < 4; i++) {
-            const x = i * 4.71 - 7.09
-            pod(x, 0, side * 8.46, 4.51, 9.5, 2.97, i === 0 || i === 3 ? steel : alloy, 0.86, 1)
-            box(x, 0.39, side * 9.88, 4.18, 0.82, 0.21, i === 0 ? ink : seal)
-            if (i) lamp(x, 0.39, side * 9.98, 2.61, 0.27, 0.04, i === 1 ? amber : blue)
-            if (detail) vent(x, -2.17, side * 9.73, 2.84, side, 5)
+        ring(side * 3.11, 0, 0, 8.92, 0.49, 0xbaa581)
+        if (!neighbors[side > 0 ? 2 : 3] && !core && body) {
+          tube(6.89 * side, 0, 0, 1.34, 7.98, iron, 7.98, hull, detail ? 36 : sides)
+          ring(side * 7.63, 0, 0, 7.54, 0.36, copper)
+          tube(7.69 * side, 0, 0, 0.46, 6.46, ink)
+          globe(side * 7.7, 0, 0, 1.91, 5.75, 5.75, 0xe4ecf9)
+          ring(side * 9.4, 0, 0, 2.4, 0.29, copper)
+        }
+        if (detail)
+          for (let j = 0; j < 18; j++) {
+            const a = (j * PI) / 9
+            lamp(1.4 * side, 9.6 * cos(a), 9.6 * sin(a), 0.72, 0.42, 2.24, j % 6 ? violet : blue, [a, 0, 0])
           }
-        }
-        if (neighbors[side > 0 ? 2 : 3]) continue
-        const y = side * (core ? 6.51 : 7.81)
-        for (const z of signs) {
-          pod(0, y, 6.87 * z, 19.56, 1.87, 5.72, steel, 0.82, 1)
-          box(0, y + side * 0.95, 6.81 * z, 18.93, 0.14, 0.63, ink)
-          if (detail) {
-            for (let j = 0; j < 7; j++)
-              lamp(j * 2.42 - 7.26, y + side * 1.11, 8.39 * z, 0.68, 0.13, 0.22, j % 3 === 0 ? amber : blue)
-            for (const x of [-5.9, 0, 6.07]) box(x, y + side * 1, 5.5 * z, 0.47, 0.21, 1.61, alloy)
-          }
-        }
-        if (core) continue
-        pod(0, y, 0, 19.77, 2.26, 7.96, alloy)
-        box(0.2, y + 1.17 * side, 0, 18.53, 0.16, 6.28, iron)
-        for (let j = -3; j <= 3; j++) box(j * 2.49, y + 1.32 * side, 0, 1.36, 0.14, 0.28, ceramic)
-        for (const z of signs) box(0.4, y + 1.31 * side, 2.67 * z, 18.28, 0.12, 0.24, ice)
-      }
-    }
-    if (sleek && body) {
-      pod(0, 0, 0, 19.97, 11.41, 19.81, steel, neighbors[0] ? 1 : 0.5, 1)
-      for (const side of signs) {
-        if (!neighbors[side > 0 ? 4 : 5]) {
-          pod(0, 0.16, side * 8.57, 19.81, 7.85, 2.73, ice, 0.18, 1)
-          box(2.98, 0, side * 9.46, 13.61, 0.69, 0.67, ink)
-        }
-        if (neighbors[side > 0 ? 2 : 3]) continue
-        for (const z of signs) {
-          pod(0, side * 6.74, 5.26 * z, 19.87, 2.08, 8.92, ice, 0.54, 1)
-          pipe([-8.75, side * 7.42, 5.9 * z], [9.45, side * 7.93, 8.89 * z], 0.29, ink)
-          if (detail) {
-            pipe([-8.72, side * 7.47, 4.99 * z], [9.4, side * 7.91, 7.5 * z], 0.11, steel)
-            for (let i = 0; i < 5; i++)
-              lamp(i * 1.84 + 0.09, side * 7.81, z * (6 + 0.31 * i), 1.32, 0.26, 0.24, blue)
-          }
-        }
-        if (!core) {
-          pod(0, side * 6.19, 0, 19.84, 4.08, 9.13, alloy, 0.39, 1)
-          pod(0.47, side * 7.97, 0, 18.54, 1.42, 5.3, ceramic, 0.12, 1)
-          box(4, side * 8.75, 0, 10.9, 0.21, 0.81, ink)
-        }
-      }
-    }
-    if (halo) {
-      // Field lenses are canted parallel to the common keel regardless of
-      // the local part orientation. Segments bridge adjacent pressure shells.
-      pose.makeRotationZ(h)
-      if (body) globe(0, 0, 0, 6.83, 9.79, 9.79, 0x33364e)
-      if (body || k === 'orb' || k === 'drum') {
-        ring(0, 0, 0, 9.43, 0.49, copper)
-        ring(0.58, 0, 0, 9.39, 0.21, ink)
-        for (const side of signs) {
-          ring(side * 3.11, 0, 0, 8.92, 0.49, 0xbaa581)
-          if (!neighbors[side > 0 ? 2 : 3] && !core && body) {
-            tube(6.89 * side, 0, 0, 1.34, 7.98, iron, 7.98, hull, detail ? 36 : sides)
-            ring(side * 7.63, 0, 0, 7.54, 0.36, copper)
-            tube(7.69 * side, 0, 0, 0.46, 6.46, ink)
-            globe(side * 7.7, 0, 0, 1.91, 5.75, 5.75, 0xe4ecf9)
-            ring(side * 9.4, 0, 0, 2.4, 0.29, copper)
-          }
-          if (detail)
-            for (let j = 0; j < 18; j++) {
-              const a = (j * PI) / 9
-              lamp(1.4 * side, 9.6 * cos(a), 9.6 * sin(a), 0.72, 0.42, 2.24, j % 6 ? violet : blue, [
-                a,
-                0,
-                0,
-              ])
-            }
-        }
       }
     }
   }
   for (let d = 0; d < 6; d++) {
     if (!neighbors[d]) continue
+    const adjacentSkin = plated(neighbors[d].k, fit.form)
+    if ((skin && (adjacentSkin || neighbors[d].k === 'prow')) || (k === 'prow' && adjacentSkin)) continue
     pose.makeRotationFromQuaternion(orientation(d))
     if ((armored || sleek || halo) && !tapered) {
       const wide = slot === 'structure' || slot === 'extra'
@@ -710,6 +561,9 @@ export function moduleMesh(c, fit, map, deckMount, { detail = true, flight = fal
     if (detail)
       for (const s of signs) for (const t of signs) box(9.27, 2.32 * s, 2.32 * t, 0.82, 0.74, 0.74, alloy)
   }
+  const hatch = c.port || (slot === 'bay' ? { k, d: c.d } : null)
+  if (hatch)
+    installHatch(hull, lights, pose.makeRotationFromQuaternion(orientation(hatch.d)), hatch.k, ink, detail)
   const mat = new T.MeshPhongMaterial({ vertexColors: true, specular: 0x68737e, shininess: 36 })
   node.add(hull.mesh(detail ? plateSkin(mat) : mat))
   if (lights.pos.length) node.add(lights.mesh(new T.MeshBasicMaterial({ vertexColors: true })))
@@ -724,7 +578,17 @@ export function moduleMesh(c, fit, map, deckMount, { detail = true, flight = fal
     cell: [c.x, c.y, c.z],
     d: c.d,
     face: axes[c.d % 6],
-    socket: slot === 'structure' ? null : slot,
+    socket: c.port ? 'bay' : slot === 'structure' ? null : slot,
+    ...(hatch
+      ? {
+          launchPort: {
+            equipment: hatch.k,
+            bearing: hatch.d % 6,
+            direction: axes[hatch.d % 6],
+            inset: !!c.port,
+          },
+        }
+      : {}),
   }
   return node
 }

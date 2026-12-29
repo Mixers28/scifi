@@ -1,6 +1,6 @@
 // The same coordinates drive shot placement, the display, break-up and repair.
 // Systems use stable indices so old Hull / Weapons / Engines / Radar controls work.
-import { linked, loadPaths, slotsById, structure } from './grid.js'
+import { linked, loadPaths, slotsById, structure, installed, faces } from './grid.js'
 import { attitude, rotateBody, gridProfile } from './balance.js'
 import { gunSeats, anchors, extraSeats } from './fittings.js'
 import { condition, points, partPercent, frameSlots as slots } from './integrity.js'
@@ -83,15 +83,16 @@ function custom(s, a) {
   const factor =
     (a.escort ? 0.75 : 1) * (a.fit.form === 'rampart' ? 1.22 : a.fit.form === 'delta' ? 0.9 : 1)
   return cells.map((c, i) => {
-    const k = c.k,
+    const k = installed(c),
       p = parts[k] || structure[k],
       local = [c.x, c.y, c.z].map((v, j) => (v - center[j]) / span.length)
     const hp =
       ({ armor: 390, ring: 238 }[k] ||
-        p.hp ||
+        structure[c.k]?.hp ||
         { gun: 170, engine: 157, bay: 189, power: 126, extra: 96 }[slotsById[k]]) * factor
     const links = network[i].links
-    return section(i, k, parts[k] ? partName(s, p) : p.name, local, hp, links, c)
+    const label = parts[k] ? partName(s, p) : p.name
+    return section(i, k, c.port ? faces[c.port.d] + ' · ' + label : label, local, hp, links, c)
   })
 }
 export function commission(s, a) {

@@ -1,0 +1,165 @@
+.syncBoot {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  background: radial-gradient(ellipse at 50% 90%, #15304b, #040a12 75%);
+  color: var(--ink);
+  font: 500 1rem/1.5 Space;
+  text-align: center;
+}
+.syncBoot p {
+  max-width: 32rem;
+}
+.syncBoot svg,
+.syncBoot a {
+  color: #79e3ff;
+}
+.syncBoot strong {
+  font: 700 1.65rem/1.1 var(--display);
+}
+.syncBoot button {
+  padding: 1rem 2rem;
+  background: var(--accent);
+  color: #091323;
+  font-weight: 700;
+  clip-path: var(--trim);
+}
+#snapSave[data-upload],
+.solTools [data-sync] {
+  position: relative;
+}
+#snapSave[data-upload]::after,
+.solTools [data-sync]::after {
+  content: '';
+  position: absolute;
+  top: 12%;
+  right: 5%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #67ebbc;
+  box-shadow: 0 0 0 2px #0a1825;
+}
+#snapSave[data-upload='warn']::after,
+.solTools [data-sync='warn']::after {
+  background: #ff814f;
+}
+#snapSave[data-upload='busy']::after,
+.solTools [data-sync='busy']::after {
+  background: #8fdbff;
+}
+#snapSave[data-upload]:disabled {
+  opacity: 0.83;
+}
+#snapSave[data-upload]::after {
+  width: 6px;
+  height: 6px;
+  pointer-events: none;
+}
+.syncPane {
+  display: grid;
+  gap: 0.88em;
+}
+.syncPane p {
+  margin: 0;
+}
+.syncSlot {
+  padding: 0.9em 1.04em;
+  display: grid;
+  gap: 0.32em;
+  min-width: 0;
+  flex: 1;
+  background: linear-gradient(105deg, #17334a85, #0a192884);
+  border: 1px solid #55789277;
+  border-left: 3px solid #60c4e4;
+}
+.syncSlot header {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  font: 650 1.17em var(--display);
+  color: #ebf9ff;
+}
+.syncSlot header svg {
+  color: #88dff3;
+}
+.syncSlot small {
+  font: 500 0.85em/1.52 var(--mono);
+}
+.syncActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.54em;
+  align-items: center;
+}
+.syncActions button {
+  flex: 1;
+  gap: 0.5em;
+  min-width: max-content;
+}
+#solPanel .syncActions .solLaunch {
+  padding: 0.55em 1em;
+  min-width: min(15em, 100%);
+  height: auto;
+  min-height: 3.2em;
+}
+#solPanel .syncActions .smallButton {
+  min-height: 3.45em;
+}
+#solPanel .syncPlans {
+  font-size: 0.9em;
+  color: #a6ddff;
+  overflow-wrap: anywhere;
+}
+#solPanel .syncHint {
+  color: #9eafc2;
+  font-size: 0.93em;
+}
+#solPanel .syncIssue,
+#solPanel #syncNote {
+  color: #ffc18f;
+}
+.syncImport {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  cursor: pointer;
+}
+.syncImport input {
+  accent-color: #fd884a;
+  width: 21px;
+  height: 21px;
+  margin: 0;
+}
+.syncImport input:checked + .syncSlot {
+  border-color: var(--accent);
+}
+.syncDiff {
+  display: grid;
+  gap: 0.5em;
+  border: 1px solid #dc8751;
+  padding: 0.67em;
+}
+.syncDiff > .syncSlot {
+  border: 0;
+  padding: 0 0 0.6em;
+  background: transparent;
+  border-bottom: 1px solid var(--line);
+}
+#syncNote:empty {
+  display: none;
+}
+@media (max-width: 520px) {
+  .syncActions button {
+    flex-basis: 100%;
+  }
+  .syncPane {
+    font-size: 15px;
+  }
+}

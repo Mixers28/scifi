@@ -6,6 +6,7 @@ import { clamp } from './flight.js'
 import { random } from './media.js'
 import { paint, stock } from './yard.js'
 import { isGrid, decode, modelSpan, slotsById, positionId, adjacent, cellMap } from './grid.js'
+import { plating, plated } from './plating.js'
 import { mountOrigin } from './balance.js'
 
 const { sin, cos, hypot, min, max, abs, PI, atan2 } = Math
@@ -90,8 +91,31 @@ function mesh(key, detail) {
         k = c.k,
         slot = slotsById[k],
         violet = 0xc18bff
-      const d = c.d % 6
-      if (k === 'truss') {
+      const skin = plated(k, kit.form)
+      const d =
+        skin && (c.d % 6 < 2 || slot === 'bay' || kit.form === 'rampart' || kit.form === 'delta')
+          ? 1
+          : c.d % 6
+      if (skin) {
+        const projected = new Map()
+        plating(
+          c,
+          kit.form,
+          adjacent(lookup, c),
+          ink,
+          detail,
+          (poly, color) => {
+            face(
+              poly.reverse().map((p) => {
+                if (!projected.has(p)) projected.set(p, [p[0], p[2], p[1]])
+                return projected.get(p)
+              }),
+              color,
+            )
+          },
+          true,
+        )
+      } else if (k === 'truss') {
         box(0, 0, 0, 6, 6, 6, white)
         box(0, 0, 3, 3, 5, 1, ink)
         if (detail)
@@ -156,20 +180,6 @@ function mesh(key, detail) {
           tube(5, side, 0, 8, pair ? 1.95 : 3.47, dark, 1.63)
           tube(9, side, 0, 0.8, pair ? 2.7 : 4.71, k === 'rift' ? violet : blue)
         }
-      } else if (slot === 'bay') {
-        box(-2, 0, 0, 14, 14, 10, white)
-        box(5.91, 0, 0, 2, 14, 10, dark)
-        box(7.01, 0, -2, 0.6, 11, 1, k === 'hive' ? violet : orange)
-        for (const s of [-1, 1]) box(0.3, s * 7.5, 0, 17.6, 2.49, 9, metal)
-        box(1.2, 0, 5.1, 3.7, 13, 1, ink)
-        if (detail) {
-          for (const s of [-1, 1]) {
-            box(-1, s * 7.4, 4.8, 14, 1.3, 1.6, dark)
-            box(1, s * 7.4, 5.7, 2.74, 1.26, 0.62, ink)
-            box(7.17, s * 5.46, 0, 0.45, 1.13, 8.3, blue)
-          }
-          for (let i = -2; i <= 2; i++) box(-5.1, i * 2.1, 5.03, 4.7, 1.43, 0.49, metal)
-        }
       } else if (slot === 'gun') {
         tube(-4, 0, 0, 10, 5.36, metal)
         box(-4, 0, 4.91, 3, 6, 1.2, ink)
@@ -209,43 +219,10 @@ function mesh(key, detail) {
       } else {
         tube(0, 0, 0, 16.58, 7.7, white)
         tube(-4, 0, 0, 1.94, 8, ink)
-        box(1, 0, 7.03, 4.1, 7, 1.3, iron)
-        for (const s of [-1, 1]) box(0.6, s * 7.02, 0, 9, 0.89, 3, dark)
-        if (detail) {
-          for (const side of [-1, 1]) {
-            tube(side * 7.6, 0, 0, 1.1, 7.91, iron)
-            box(0, side * 6.97, 3, 13, 1.21, 1, ink)
-            box(1, side * 7.5, -2.85, 9.46, 0.92, 0.98, metal)
-            for (let n = -2; n < 3; n++) box(n * 1.68, side * 7.61, 0.51, 1.08, 0.26, 0.86, blue)
-            box(1, side * 4.84, 5.55, 11.87, 3.72, 0.67, white, (side * PI) / -4)
-          }
-        }
-        if (k === 'bridge') {
-          box(7.73, 0, 1.7, 2.79, 10, 4.47, dark)
-          box(9.13, 0, 1.71, 0.42, 9, 1.36, blue)
-          if (detail) {
-            for (const s of [-1, 1]) {
-              box(8.73, 0, 1.73 + 2.11 * s, 1.2, 10.2, 0.77, white)
-              box(8.4, s * 5.3, 0, 1.58, 1.32, 8.53, metal)
-              box(8.7, s * 5.3, 1, 1.67, 1.51, 1.19, ink)
-              box(-3.7, s * 2.3, 8.86, 0.3, 0.34, 3.89, iron)
-            }
-            for (let i = -2; i < 3; i++) box(9.45, i * 1.68, 1.71, 0.23, 0.33, 1.94, dark)
-            box(8.39, 0, -3.85, 1.32, 7.69, 2, ink)
-            box(8.76, 0, -3.85, 1.43, 2.79, 2.02, metal)
-            box(1.9, 0, 7.88, 4.7, 5.47, 0.8, white)
-            for (let i = -1; i < 2; i++) box(2.1, i * 1.27, 8.25, 2.81, 0.7, 0.49, dark)
-          }
-        }
-        if (k === 'cargo' || k === 'tank')
-          for (const s of [-1, 1]) tube(0, s * 3.7, 4.61, 16.87, 3.67, k === 'cargo' ? ink : metal)
+        for (const s of [-1, 1]) tube(0, s * 3.7, 4.61, 16.87, 3.67, metal)
       }
       const end = faces.length
-      if (
-        kit.form &&
-        kit.form !== 'orbital' &&
-        ['bridge', 'tank', 'cargo', 'hull', 'truss', 'armor'].includes(k)
-      ) {
+      if (kit.form === 'halo' && ['bridge', 'tank', 'cargo', 'hull', 'truss', 'armor'].includes(k)) {
         for (const s of [-1, 1]) {
           if (kit.form === 'halo') {
             const start = faces.length
@@ -254,20 +231,23 @@ function mesh(key, detail) {
             tube(7 * s, 0, 0, 1.2, 7.4, metal, 1, 14)
             const verts = new Set(faces.slice(start).flatMap((f) => f.points))
             for (const v of verts) [v[0], v[2]] = [-v[2], v[0]]
-          } else if (kit.form === 'rampart') {
-            box(0, 0, 0, 19.5, 19, 12, dark)
-            box(0, 0, s * 6.77, 19.6, 18.6, 1.86, metal)
-            box(0, 0, s * 7.69, 19.77, 7.11, 0.7, dark)
-            for (const u of [-1, 1]) box(0, u * 6, s * 7.86, 19.8, 0.83, 0.72, ink)
-          } else {
-            box(0, 0, 0, 19.75, 17.65, 10, metal)
-            box(0, 0, s * 6, 19.7, 17.89, 2.5, white)
-            box(-0.18, 0, s * 7.38, 18.6, 2, 0.41, ink)
           }
         }
       }
+      const exit = c.port || (slot === 'bay' ? c : null)
+      const startDoor = faces.length
+      if (exit) {
+        const stripe = { strike: red, hospital: 0x64ecb8, hive: violet, drill: orange }[exit.k] || ink
+        box(9.26, 0, 0, 0.49, 11.37, 6.56, iron)
+        box(9.56, 0, 0, 0.17, 10.72, 5.85, 0x071123)
+        for (const s of [-1, 1]) {
+          box(9.73, 5.1 * s, 0, 0.14, 0.52, 4.35, stripe)
+          box(9.72, 0, 2.46 * s, 0.18, 8.6, 0.36, s > 0 ? blue : orange)
+        }
+      }
+      const endDoor = faces.length
       for (const [i, n] of adjacent(lookup, c).entries()) {
-        if (!n) continue
+        if (!n || (skin && plated(n.k, kit.form))) continue
         const x = n.x - c.x,
           y = n.y - c.y,
           z = n.z - c.z
@@ -282,8 +262,10 @@ function mesh(key, detail) {
         f.points = f.points.map((point) => {
           if (world.has(point)) return world.get(point)
           let [u, w, h] = point
-          if (i < end) {
-            for (let j = 6; j <= c.d; j += 6) [w, h] = [h, -w]
+          const door = i >= startDoor && i < endDoor
+          if (i < end || door) {
+            const bearing = door ? exit.d : c.d
+            for (let j = 6; j <= bearing; j += 6) [w, h] = [h, -w]
             ;[u, w, h] = [
               [-u, -w, h],
               [u, w, h],
@@ -291,7 +273,7 @@ function mesh(key, detail) {
               [h, w, -u],
               [-w, u, h],
               [w, -u, h],
-            ][d]
+            ][door ? exit.d % 6 : d]
           }
           const xyz = [
             -(u + 20 * (c.x - span.center[0])) * factor,
@@ -545,8 +527,8 @@ function mesh(key, detail) {
     for (let j = -2; j < 3; j++) tube(-13 + j * 4.51, 0, 0, 3, 8.67, j % 2 ? red : metal)
     box(-13, 0, 8.6, 22, 2, 1.33, orange)
   } else {
-    const friendly = key === 'drone'
-    const delta = key === 'dart' || friendly
+    const friendly = key === 'drone' || key === 'fighter'
+    const delta = key === 'dart' || key === 'drone'
     const tint = friendly ? orange : red
     tube(-2, 0, 0, 86, 14, friendly ? white : iron, 0.16)
     box(-8, 0, 9, 38, 12, 6, tint)
@@ -784,7 +766,9 @@ export class LiteCamera {
         : drone
           ? b.kind === 5
             ? 'strikeDrone'
-            : 'drone'
+            : b.fighter
+              ? 'fighter'
+              : 'drone'
           : liveKit(b) || (b.human ? 0 : 'wreck')
       const size = b.d || (drone ? 31 : b.from ? 20 : 136)
       const grid = b.stats?.grid

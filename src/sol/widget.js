@@ -90,15 +90,19 @@ import {
   positionId,
   coreId,
   isGrid,
+  decode,
   structure,
   limit,
   pitch,
   systems as racks,
+  portHost,
+  flightPort,
 } from './grid.js'
-import { patterns as designs } from './ships.js'
+import { patterns, deckPlans } from './ships.js'
 import { impactTest } from './impact.js'
 import { draftView } from './widgetHull.js'
 
+const designs = [...patterns, ...deckPlans]
 const root = document.getElementById('orbital-vanguard-sol')
 const el = (id) => root.querySelector('#ov-' + id)
 const canvas = el('scene'),
@@ -261,17 +265,13 @@ function fill() {
         const here = game.here
         ctx.save()
         ctx.globalAlpha = 0.78
-        if (here === 'earth' || here === 'l1') {
-          const earth = picture('earth')
-          if (earth.naturalWidth) {
-            const span = Math.max(w, h * 1.4)
-            const height = (span * earth.naturalHeight) / earth.naturalWidth
-            ctx.drawImage(earth, (w - span) * 0.5, h - height * 0.8, span, height)
-          }
-        } else {
-          const saturn = here === 'saturn'
-          drawImage(art(here), w * 0.73, h * (saturn ? 1.44 : 1.56), h * (saturn ? 3.72 : 1.72))
-        }
+        const saturn = here === 'saturn'
+        drawImage(
+          art(here === 'l1' ? 'earth' : here),
+          w * 0.73,
+          h * (saturn ? 1.44 : 1.56),
+          h * (saturn ? 3.72 : 1.72),
+        )
         ctx.restore()
       }
       if (page === 'service') drawService(w, h)
@@ -870,7 +870,36 @@ function hullPanel() {
     Math.round(z.grid.turn * 100) + '% turn',
     z.draw + ' / ' + z.supply + ' power',
   ]
-  const port = d.neighbors
+  const port = d.neighbors,
+    installed = flightPort(s)
+  const equipment = d.kind === 'bay' ? d.tool : installed?.k || 'mixed'
+  const launch =
+    !d.move && (portHost(s.k) || installed)
+      ? note(
+          'Flight deck · ' +
+            (installed
+              ? titleOf(installed.k) + ' · ' + faces[installed.d % 6]
+              : 'Choose a bay type and clear exit.'),
+        ) +
+        selectField(
+          'Port equipment',
+          'deck',
+          equipment,
+          racks.bay.map((k) => [k, titleOf(k)]),
+        ) +
+        row(
+          faces
+            .map((face, i) =>
+              btn(
+                'launchFace:' + i,
+                face,
+                installed?.d % 6 === i && installed.k === equipment && !!s.port,
+                !!d.try('port', { kind: equipment, d: i }).error,
+              ),
+            )
+            .join('') + (installed ? btn('unfit', 'Remove port') : ''),
+        )
+      : ''
   return (
     `<div class="ov-head"><h3>Hull builder</h3>${small(d.cells.length + ' / ' + limit + ' parts · ' + z.grid.span.size.map((x) => x * pitch).join(' × ') + ' m')}</div>` +
     note(
@@ -929,6 +958,7 @@ function hullPanel() {
         btn('redo', 'Redo', false, !d.redo.length) +
         btn('centerHull', 'Reset view'),
     ) +
+    launch +
     (d.cutNote ? `<div role="status" class="text-small">${d.cutNote}</div>` : '') +
     (d.risks.has(d.active)
       ? small(
@@ -970,7 +1000,11 @@ function hullAction(action, arg) {
       '. Undo restores the draft.'
   } else if (action === 'step') err = d.step(+arg)
   else if (action === 'locate' || action === 'installed') d.select(+arg)
-  else if (action === 'kind') d.brush(catalog[arg][0])
+  else if (action === 'deck') d.brush(arg)
+  else if (action === 'launchFace' || action === 'unfit') {
+    const kind = d.kind === 'bay' ? d.tool : flightPort(d.selection)?.k || 'mixed'
+    err = d.edit('port', { kind: action === 'unfit' ? null : kind, d: +arg || 0 })
+  } else if (action === 'kind') d.brush(catalog[arg][0])
   else if (action === 'brush') d.brush(arg)
   else if (action === 'style') d.load({ ...draft, form: arg }, d.active)
   else if (action === 'facing' || action === 'roll') err = d.turn(action === 'roll' ? 'roll' : +arg)
@@ -1069,7 +1103,7 @@ function yardOrder() {
       ) +
       row(
         designs
-          .map((f, i) => btn('example:' + i, f.name + ' · ' + (1 + f.grid.length / 4) + ' parts'))
+          .map((f, i) => btn('example:' + i, f.name + ' · ' + decode(f.grid).length + ' parts'))
           .join(''),
       ) +
       rows

@@ -36,6 +36,8 @@ import {
   systems,
   slotsById,
   cell,
+  decode,
+  installed,
   positionId,
   limit,
   faces,
@@ -44,9 +46,10 @@ import {
 import { blockMass } from './balance.js'
 import { Draft, categories } from './drafting.js'
 import { snapView } from './snapView.js'
-import { showcase, patterns as designs, descriptions as notes } from './ships.js'
+import { deckPlans, deckNotes, showcase, patterns as designs, descriptions as notes } from './ships.js'
 import { exportDesign } from './glb.js'
 import { workshopActive } from './workshop.js'
+import { eligible, deckMarkup, manageDeck } from './deckPanel.js'
 import { impactView } from './impactView.js'
 import { readHull } from './impact.js'
 
@@ -59,7 +62,7 @@ const push = (op, id, ic, label, title = label, on = false) =>
 const thumb = (k) => `<img alt="" draggable="false" src="${assets['part_' + k]}">`
 const lights = ['Orange', 'Cyan', 'Red', 'Gold', 'Violet', 'Green']
 const coords = (c) => [c.x, c.y, c.z].map((v) => (v > 0 ? '+' + v : String(v))).join(' / ')
-const cellCount = (f) => f.grid.length / 4 + 1
+const cellCount = (f) => decode(f.grid).length
 const listItems = (arr) =>
   Object.entries(
     arr.reduce((o, k) => {
@@ -102,7 +105,7 @@ export function foundryHTML(s) {
       <div class="sfSceneBase">
         <span id="snapHint"></span>
         <div id="snapPreview" hidden></div>
-        <div class="sfZoom">${b('impact', 'battle', 'Test hit', 'Simulate damage on this draft (K)', 'id="snapImpact" hidden')}${push('stress', 'snapStress', 'system', 'Stress test', 'Show parts at risk if a module is destroyed (B)')}${b('out', 'minus', '', 'Zoom out')}<span id="snapZoom">100%</span>${b('in', 'plus', '', 'Zoom in') + b('home', 'locate', '', 'Fit whole ship')}</div>
+        <div class="sfZoom">${b('deck', 'drone', 'Flight deck', 'Fit a hull port or test a launch (L)', 'id="snapDeck" aria-haspopup="dialog"')}${b('impact', 'battle', 'Test hit', 'Simulate damage on this draft (K)', 'id="snapImpact" hidden')}${push('stress', 'snapStress', 'system', 'Stress test', 'Show parts at risk if a module is destroyed (B)')}${b('out', 'minus', '', 'Zoom out')}<span id="snapZoom">100%</span>${b('in', 'plus', '', 'Zoom in') + b('home', 'locate', '', 'Fit whole ship')}</div>
       </div>
       <div id="snapConstruction" hidden><span id="snapProgress"></span>${b('skip', 'go', 'Skip')}</div>
     </div>
@@ -218,6 +221,11 @@ export function foundry(panel, s, seed, events) {
       '<span> parts</span></span><small>' +
       size.map((x) => x * pitch).join(' × ') +
       ' m</small>'
+    q('snapDeck').classList.toggle('fdActive', !!pos.port || draft.kind === 'bay')
+    if (pos.port) {
+      q('snapSelected').querySelector('small').textContent = faces[pos.port.d] + ' · ' + name(pos.port.k)
+      q('snapSelected').title += ' · ' + faces[pos.port.d] + ' launch port'
+    }
     q('snapFacing').value = String(pos.d % 6)
     q('snapFacing').disabled = anchor
     for (const key of ['turn', 'roll', 'move', 'swap', 'remove']) btn(key).disabled = anchor
@@ -306,7 +314,7 @@ export function foundry(panel, s, seed, events) {
         ['engine', 'Thrust', Math.round(z.thrust)],
         ['rotate', 'Turn', Math.round(grid.turn * 100) + '%'],
         ['crosshair', 'Guns', grid.guns.length],
-        ['drone', 'Drones', z.fighters],
+        ['drone', 'Wing', z.fighters],
         ['alloy', 'Mass', z.mass],
         ['arc', 'Power', z.draw + ' / ' + z.supply, z.draw > z.supply ? 'sfWarn' : 'sfGood'],
       ]
@@ -394,6 +402,7 @@ export function foundry(panel, s, seed, events) {
     q('snapSave').disabled = !validName(draft.fit.name) || saved
     q('snapSave').querySelector('span').textContent = saved ? 'Saved' : 'Save'
     q('snapSave').title = saved ? 'Blueprint saved' : 'Save this blueprint'
+    events.markSave?.()
   }
   function tip(message, bad = false) {
     if (listeners.signal.aborted) return
@@ -467,7 +476,7 @@ export function foundry(panel, s, seed, events) {
     btn('back').focus({ preventScroll: true })
   }
   function permit(fn) {
-    const sample = designs.some((f) => sameFit(fromPlan(s, null, f), draft.fit))
+    const sample = [...designs, ...deckPlans].some((f) => sameFit(fromPlan(s, null, f), draft.fit))
     if (
       !draft.dirty ||
       onFile(s, draft.fit) ||
@@ -534,6 +543,50 @@ export function foundry(panel, s, seed, events) {
       `<div class="sfPaint sfPicker">${paint.map((col, i) => b('livery:' + i, null, '', lights[i] + ' paint', 'style="--color:' + col + '" aria-pressed="' + (draft.fit.paint === i) + '"')).join('')}</div>`,
     )
   }
+  function deckCards() {
+    return (
+      '<div class="shopLibrary sfExamples fdPlans"><header><strong>Flight decks</strong><small>Hull-mounted ports</small></header><div>' +
+      deckPlans
+        .map(
+          (f, i) =>
+            `<button type="button" data-snap="carrier:${i}" aria-label="Use ${f.name} hull">${thumb(f.name.toLowerCase())}<span><strong>${f.name}</strong><small>${deckNotes[i]}</small><em>${cellCount(f)} parts · ${hullSize(f)} m</em></span></button>`,
+        )
+        .join('') +
+      '</div></div>'
+    )
+  }
+  function deck() {
+    if (lab) return
+    if (!draft.cells.some(eligible)) {
+      ask(
+        'Flight deck',
+        `<p>Fit a launch port inside a hull section, pressure drum, sphere or cargo hold. Attach one first or try a carrier below.</p>
+        <div class="sfImport">${b('pressure:hull', 'cube', 'Hull section') + b('pressure:drum', 'cube', 'Pressure drum')}</div>${deckCards()}`,
+      )
+      return
+    }
+    let controls
+    const commit = (change) => {
+      if (!change) return
+      const error = draft.commit(change)
+      result(error)
+      if (!error)
+        tip(
+          draft.selection.port
+            ? faces[draft.selection.port.d] + ' port fitted · Save to keep this plan'
+            : 'Port removed · Hull intact',
+        )
+    }
+    ask('Flight deck', deckMarkup(), 'Fit port', () => commit(controls.apply()))
+    viewer.pause()
+    controls = lab = manageDeck(q, btn, draft, {
+      name,
+      remove(change) {
+        hide()
+        commit(change)
+      },
+    })
+  }
   function library(warning = '') {
     const list = plans(s)
     const rows = list
@@ -542,7 +595,7 @@ export function foundry(panel, s, seed, events) {
           f,
           i,
         ) => `<article class="ydRecord"><strong>${f.name}</strong><small>${hullLabel(f)} · ${hullSize(f)} m</small>
-      <div>${b('load:' + i, 'plus', 'New build') + (draft.id !== null && isGrid(f) ? b('retrofit:' + i, 'yard', 'Refit') : '') + b('forget:' + i, 'trash', '', 'Delete ' + f.name + ' blueprint')}</div></article>`,
+      <div>${b('load:' + i, 'bookLog', 'Open plan', 'Open this blueprint as an editable draft') + (draft.id !== null && isGrid(f) ? b('retrofit:' + i, 'yard', 'Refit') : '') + b('forget:' + i, 'trash', '', 'Delete ' + f.name + ' blueprint')}</div></article>`,
       )
       .join('')
     const cards = designs
@@ -555,10 +608,12 @@ export function foundry(panel, s, seed, events) {
       'Blueprints',
       `<p>Try any design for free. Build when you have the materials and technology.</p>
       <div class="sfImport sfMobileSource">${b('new', 'plus', 'New hull') + b('fixed', 'yard', 'Frames') + b('export', 'export', 'GLB') + b('picker', 'paint', 'Paint')}</div>
+      ${warning ? '<p class="sfWarn">' + warning + '</p>' : ''}
+      ${rows ? '<h4>My plans · ' + list.length + ' / ' + maxPlans + '</h4>' + rows : ''}
+      ${deckCards()}
       <div class="shopLibrary sfExamples"><header><strong>Editable hulls</strong><small>Open as a new draft</small></header><div>${cards}</div></div>
       <div class="sfImport">${b('import', 'import', 'Open file', 'Open an .ovhull file') + b('file', 'export', 'Save file', 'Download this blueprint as an .ovhull file', validName(draft.fit.name) ? '' : 'disabled')}</div>
-      <h4>My plans · ${list.length} / ${maxPlans}</h4>
-      ${warning ? '<p class="sfWarn">' + warning + '</p>' : ''}${rows || '<p>Save even an unfinished design to return to it later.</p>'}`,
+      ${rows ? '' : '<h4>My plans · 0 / ' + maxPlans + '</h4><p>Save even an unfinished design to return to it later.</p>'}`,
     )
   }
   function copy(f, refit = false) {
@@ -603,7 +658,7 @@ export function foundry(panel, s, seed, events) {
         const id = positionId(c),
           issue = draft.bill.issues.find((p) => p.at === id),
           loss = draft.risks.get(id)?.length || 0
-        return `<button type="button" data-snap="select:${id}" aria-pressed="${id === draft.active}">${thumb(c.k)}<div><strong>${name(c.k)}</strong><small>${coords(c)} · ${faces[c.d % 6]}</small></div>${issue ? '<em>' + issue.reason + '</em>' : loss ? '<em>Releases ' + loss + '</em>' : ''}${icon('right', 16)}</button>`
+        return `<button type="button" data-snap="select:${id}" aria-pressed="${id === draft.active}">${thumb(c.k)}<div><strong>${name(c.k)}${c.port ? ' · ' + name(c.port.k) : ''}</strong><small>${coords(c)} · ${c.port ? faces[c.port.d] + ' launch' : faces[c.d % 6]}</small></div>${issue ? '<em>' + issue.reason + '</em>' : loss ? '<em>Releases ' + loss + '</em>' : ''}${icon('right', 16)}</button>`
       })
       .join('')
     ask(
@@ -702,9 +757,10 @@ export function foundry(panel, s, seed, events) {
     ask(
       'Build a hull',
       `<p><b>1. Lay the keel.</b> Choose a part, then select a glowing + on the core. Repeat to grow a branch. Each port is 20 m from the next. Try Mirror to place matching parts on the opposite side.</p>
+      <p><b>Flight deck [L]</b> fits a launch port inside a hull section, pressure drum, sphere or cargo hold. Pick a clear face and test a launch. Strike and swarm ports send fighters. Press 2 in battle to launch your wing.</p>
       <p><b>2. Set the layout.</b> Click a fitted part to expose its ports. Drag a part onto a free port to move it. Or choose Move, select another module and tap one of its free faces. The module count opens the full list.</p>
-      <p><b>3. Choose the direction.</b> Aim engine exhaust aft. Leave the next cell clear in front of each weapon or bay door. Turrets track targets in flight. Roll turns a module around its own axis.</p>
-      <p><b>4. Fit for flight.</b> Install a gun, a bay, an engine and enough power. Fit basics fills missing systems. Clear lanes tries to rotate blocked parts. Test flight is free, even with locked gear.</p>
+      <p><b>3. Choose the direction.</b> Aim engine exhaust aft. Clear the whole launch lane for an integrated port. Leave the next cell clear in front of each weapon or dedicated bay. Turrets track targets in flight. Roll turns a module around its own axis.</p>
+      <p><b>4. Fit for flight.</b> Install a gun, a flight port or bay, an engine and enough power. Fit basics fills missing systems. Clear lanes tries to rotate blocked parts. Test flight is free, even with locked gear.</p>
       <p><b>5. Stress test.</b> Press B. Numbers show how many other modules each joint supports. Select a numbered joint and choose Test hit (K) to break it. Reset, try another shot, or edit the surviving hull. Undo restores the original draft. A second truss path can prevent separation.</p>
       <p><b>6. Commission.</b> A core costs 10 alloy. Each additional mount costs 2 alloy plus the part. Refit reuses parts first. Shrinking a frame returns 1 alloy per removed mount.</p>
       <p>Drag empty space or the core to orbit. Pinch or scroll to zoom. Shift-drag or right-drag to pan. Home resets the view.</p>
@@ -722,7 +778,7 @@ export function foundry(panel, s, seed, events) {
       `<p>${byId[s.here].name} orbit · ${draft.cells.length} modules · ${hullSize(fit)} m span</p>
       ${sockets
         .map((o) => {
-          const qty = draft.cells.filter((c) => slotsById[c.k] === o.id).length
+          const qty = draft.cells.filter((c) => slotsById[installed(c)] === o.id).length
           return qty
             ? `<div class="ydLoot">${icon(o.icon, 16)}<strong>${o.name}</strong><span>${qty}</span></div>`
             : ''
@@ -768,6 +824,17 @@ export function foundry(panel, s, seed, events) {
     if (op === 'help') return help()
     if (op === 'skip') return viewer.stopBuild()
     if (op === 'impact') return impact()
+    if (op === 'deck') return deck()
+    if (op === 'pressure') {
+      hide()
+      tool(arg)
+      tip('Snap this section to a free face, then open Flight deck')
+      return
+    }
+    if (op === 'carrier') {
+      hide()
+      return copy(deckPlans[+arg])
+    }
     if (op === 'manifest') return manifest()
     if (op === 'stats') return details()
     if (op === 'styles') return chooseStyle()
@@ -887,6 +954,7 @@ export function foundry(panel, s, seed, events) {
       return refresh()
     }
     if (op === 'turn' || op === 'roll') return result(draft.turn(op === 'roll' ? 'roll' : undefined))
+    if (op === 'swap' && draft.kind === 'bay' && eligible(draft.selection)) return deck()
     if (op === 'swap') return result(draft.edit('replace', { kind: draft.tool }))
     if (['fit', 'align', 'remove'].includes(op)) return result(draft.edit(op))
     if (op === 'apply') return condition(s, draft.id) ? permit(() => events.repair(draft.id)) : review()
@@ -945,6 +1013,7 @@ export function foundry(panel, s, seed, events) {
             h: 'clean',
             b: 'stress',
             k: 'impact',
+            l: 'deck',
             delete: 'remove',
             backspace: 'remove',
           }[key] || (/^[1-6]$/.test(key) ? 'cat:' + Object.keys(categories)[+key - 1] : null)
@@ -957,6 +1026,7 @@ export function foundry(panel, s, seed, events) {
   header()
   refresh()
   if (seed?.equip && slotsById[seed.equip]) tool(seed.equip)
+  if (seed?.library) library()
   return {
     cancel,
     dispose() {

@@ -1,21 +1,27 @@
-# Orbital Vanguard · Recovery
+# Orbital Vanguard · Flight Deck
+
+**[Play the campaign](https://mixers28.github.io/scifi/)** · **[Build a ship](https://mixers28.github.io/scifi/#workshop/build)** · **[Try the recovery drill](https://mixers28.github.io/scifi/#recovery)**
 
 You command the only human drone carrier ready to launch. Break the attack on Earth, recover captured hardware and build a route through the Solar System. Build a carrier in orbit, fit it with parts from the last wreck, and lead a two-ship formation to Neptune. The campaign has 21 destinations and nine research projects. Start a hull with a single command core, or refit one of four classic carrier frames. Skirmish is a separate three-wave game.
 
-![Calypso under tow near Mars in the recovery drill](game-dev/slices/recovery/evidence/drill-in-tow.png)
+[![Vigil with a split flight deck in the 3D yard](game-dev/slices/flightdeck/captures/vigil.webp)](https://mixers28.github.io/scifi/#workshop/vigil)
 
-## Play from GitHub
+**[Service your fleet](https://mixers28.github.io/scifi/#damage)** · **[Try a spine shot](https://mixers28.github.io/scifi/#workshop/breach)** · **[3D ship library](#local-3d-ship-library)** · **[Fly a heavy carrier](https://mixers28.github.io/scifi/#workshop/longbow)** · **[See the flight tests](game-dev/slices/recovery/review.html)** · **[Inspect the recovery rig](models/recovery/README.md)** · **[Edit the 3D models](models/breach/README.md)**
 
-Once Pages is enabled, open the **[campaign](https://mixers28.github.io/scifi/)**, **[ship builder](https://mixers28.github.io/scifi/#workshop/build)** or **[recovery drill](https://mixers28.github.io/scifi/#recovery)**. Saves stay in the current browser. Use **Menu → Export save** and **Menu → Import save** to move a campaign between the downloaded game and Pages.
+[Try the new flight decks](#fit-a-flight-deck) · [Move a campaign to your phone](#switch-between-pc-and-phone) · [Flight Deck test report](game-dev/slices/flightdeck/report.md)
 
-While Pages is off, open the latest successful [Publish Orbital Vanguard run](https://github.com/Mixers28/scifi/actions/workflows/pages.yml), download **Orbital-Vanguard.html** and open it in a browser. Each download is available for seven days. Run the workflow again to refresh it.
+GitHub Pages and the standalone file keep your progress in this browser. The [private cloud game](https://orbital-vanguard-save.regal-frog-1906.chatgpt.site/) adds automatic sync for the owner. You can keep playing locally and use **Menu → Cloud saves → Back up both** for a portable copy.
 
-### Enable automatic publishing
+Each push to `main` [tests, builds and publishes the game](https://github.com/Mixers28/scifi/actions/workflows/pages.yml). Reload after a successful deployment to get the latest version. A failed test or build leaves the previous version online.
 
-1. In [Settings → Pages](https://github.com/Mixers28/scifi/settings/pages), set **Build and deployment → Source** to **GitHub Actions**. The workflow is already installed. Private repositories require a plan that includes Pages. The published game is normally public.
-2. Open [Publish Orbital Vanguard](https://github.com/Mixers28/scifi/actions/workflows/pages.yml) and choose **Run workflow → main → Run workflow**. The **deploy** job links to the live game.
+<details>
+<summary>GitHub Pages setup and fallback download</summary>
 
-Every push to `main` installs the locked dependencies, runs the tests and builds the full game with Node.js 24. Only the self-contained `index.html` goes to Pages. A failed test or build leaves the previous version online. Reload the game after a successful deployment to get the update.
+In [Settings → Pages](https://github.com/Mixers28/scifi/settings/pages), set **Build and deployment → Source** to **GitHub Actions**. To publish again without a push, open [Publish Orbital Vanguard](https://github.com/Mixers28/scifi/actions/workflows/pages.yml) and choose **Run workflow → main → Run workflow**. Only the self-contained `index.html` goes to Pages.
+
+If Pages is disabled, each successful build offers **Orbital-Vanguard.html** in the workflow summary for seven days. Download the file and open it in a browser to play offline.
+
+</details>
 
 ## Play from a checkout
 
@@ -28,13 +34,44 @@ npm run build
 
 Open `dist/index.html` in a browser and choose **Menu → Recovery drill**. The game runs offline. To serve it locally with Python 3, run `python3 -m http.server 3000 --bind 127.0.0.1 --directory dist` and open [the campaign](http://127.0.0.1:3000/) or [the drill](http://127.0.0.1:3000/#recovery).
 
-The game shortcuts below point to local files after the build. For the optional illustrated ship library, install Python 3.11 or newer and FFmpeg with libwebp, then run `npm run build:library`.
+The game shortcuts in this guide open GitHub Pages. To use one offline, append the part starting with `#` to your local game URL, for example `dist/index.html#workshop/build`.
 
-**[Bring Calypso home](dist/index.html#recovery)** · **[Service your fleet](dist/index.html#damage)** · **[Try a spine shot](dist/index.html#workshop/breach)** · **[3D ship library](dist/library/index.html)** · **[Snap a hull together](dist/index.html#workshop/build)** · **[Defend Earth](dist/index.html)** · **[Fly a heavy carrier](dist/index.html#workshop/longbow)** · **[See the flight tests](game-dev/slices/recovery/review.html)** · **[Inspect the recovery rig](models/recovery/README.md)** · **[Edit the 3D models](models/breach/README.md)**
+### Local 3D ship library
+
+For the optional illustrated ship library, install Python 3.11 or newer and FFmpeg with libwebp, then run `npm run build:library` and open `dist/library/index.html`.
+
+## Fit a flight deck
+
+Open one of the three editable hulls. Each uses ordinary parts, so you can reproduce its layout starting from a single command core.
+
+| Hull | Try this |
+|---|---|
+| [Wayfarer](https://mixers28.github.io/scifi/#workshop/wayfarer) | Start with nine early human sections. Find the launch opening in a pressure drum, then change its exit face. |
+| [Shearwater](https://mixers28.github.io/scifi/#workshop/shearwater) | Fly a slender railgun escort and launch five fighters from the side of its keel. |
+| [Vigil](https://mixers28.github.io/scifi/#workshop/vigil) | Inspect four ports in two armored outriggers. Pair a refit across the centerline to send repair drones from both sides. |
+
+1. In **Build hull**, select a hull section, pressure drum, sphere or cargo hold. Open **Flight deck** or press **L**. You can also start here on a blank core to choose your first pressure section.
+2. Choose the section and flight group, then a clear exit. The editor checks the entire departure lane. **Fit both sides** applies the mirrored exit to a matching section. Rotate the preview and choose **Test launch** to watch the craft clear the rails.
+3. Choose **Fit port** or **Update port**. One port fits inside each eligible section and uses power, mass and equipment. The section count stays the same. **Remove port** keeps the underlying hull. Previous dedicated bay designs still fly. Editing a dedicated bay through Flight deck converts it to a hull section with a replaceable port.
+4. **Save** keeps the blueprint, even if the design needs more research or power. **Fit basics** uses free pressure space for a missing bay when possible. Try **Test flight**, then tap **Fighters** or **Strike** (key **2**). To deploy repair or reconnaissance drones, use **3** or **5**. Departing craft inherit the carrier’s motion. Destroying a port interrupts its queued launches. Craft already clear stay in flight.
+
+The three [portable plans](examples/flightdeck) can also be imported in **Plans**. An exported GLB includes the opening, tunnel, rails and lights. Each fitted section carries its equipment and launch direction in the node’s `extras.launchPort` field.
+
+## Switch between PC and phone
+
+The [private cloud game](https://orbital-vanguard-save.regal-frog-1906.chatgpt.site/) runs the same release as GitHub Pages. Open it on both devices with the same authorized ChatGPT account. A new cloud game starts empty.
+
+1. **Bring over a local game once.** In the browser with your original [Pages save](https://mixers28.github.io/scifi/#cloud), choose **Menu → Cloud saves → Bring saves to cloud**. Sign in, check the campaign and practice workshop you want, and select **Use selected saves**. Any existing cloud slots start unchecked. Your original browser copy stays local.
+2. **If the new tab loses the connection**, choose **Back up both** in the original game. Open the private game and choose **Menu → Cloud saves → Import fleet**. Select the `.ovfleet` file, review the slots and confirm. Keep the file private. This also works from the standalone file.
+3. **Continue in the cloud game on both devices.** Finish a sortie or commit a campaign action. In the builder choose **Save** for each design. Look for **Cloud saved** in **Menu → Cloud saves** before switching. Use the same profile on the other device. Open [campaign plans](https://orbital-vanguard-save.regal-frog-1906.chatgpt.site/#plans) or [practice plans](https://orbital-vanguard-save.regal-frog-1906.chatgpt.site/#workshop/plans) and choose **Open plan** to continue a blueprint.
+
+The map checks for changes when you return to an idle tab. A battle, editor or pending order stays open. If two devices progress independently, **Review saves** shows competing versions. Back up the local copy before choosing **Use cloud** or **Keep this device**. These choices replace a whole profile. The other slot is independent.
+
+An offline edit in an open cloud game queues locally and retries when the connection returns. If you see **Keep tab open**, browser storage is unavailable. Reconnect and check for **Cloud saved** before closing. Opening the private game requires a connection. Mid-battle positions, unsaved drafts, the recovery drill and Skirmish scores are excluded. For deployment details see the [save service guide](cloud/README.md).
 
 ## Bring Calypso home
 
-Choose **Menu → Recovery drill** or open the [Mars drill](dist/index.html#recovery). This exercise has its own save for the current tab. **Reset drill** restores the same ship. **Exit drill** returns to the campaign. In the Page edition use **Fleet → Recovery drill**. Its practice ship lives in memory.
+Choose **Menu → Recovery drill** or open the [Mars drill](https://mixers28.github.io/scifi/#recovery). This exercise has its own save for the current tab. **Reset drill** restores the same ship. **Exit drill** returns to the campaign. In the Page edition use **Fleet → Recovery drill**. Its practice ship lives in memory.
 
 1. Rotate Calypso. The red outline at section 18 marks the missing ion drive. Select the pressure sphere at 17 on the model or in the list. Try **Separate** on WebGL to see how the struts line up.
 2. **Deploy drones** sends a crew from Leviathan-L. One day and one alloy brings the hull from 1,890 to 2,119 HP and patches the attached sphere and solar wings. The empty engine mount still limits thrust to 14.
@@ -69,7 +106,7 @@ To add the illustrated ship library to a local server, run `npm run build:librar
 
 ## Try a controlled hit
 
-[Open a Breakwater trial](dist/index.html#workshop/breach) to start paused with the enemy spine selected. This practice flight spends no resources and earns no salvage. [Plan a campaign attack](dist/index.html#breach) to earn equipment at the current encounter. If your fleet is somewhere safe or a wreck is waiting, the link opens the map.
+[Open a Breakwater trial](https://mixers28.github.io/scifi/#workshop/breach) to start paused with the enemy spine selected. This practice flight spends no resources and earns no salvage. [Plan a campaign attack](https://mixers28.github.io/scifi/#breach) to earn equipment at the current encounter. If your fleet is somewhere safe or a wreck is waiting, the link opens the map.
 
 1. Press **I** or choose **Fire control**. Pick the enemy ship with the arrows. Drag the ship to rotate and select a part on the mesh or in the list. **Separate** exposes hidden mounts on WebGL. Choose **Track target** to watch the shot. Return to the battle and launch **Recon**, **Salvo** and **Strike** with 5, 1 and 2.
 2. Take out the **Spine** to separate the engines and drone bay without shooting either. The ship coasts and cannot launch fresh drones. A direct hit on **Weapons** stops cannons, missiles and charging beams. Destroying **Radar** cancels queued missiles and stops steering missiles already in flight. Dodge their remaining straight path. Radar loss also disables point defense and disrupts gun tracking. Disable weapons and engines on a surviving hull to capture it for an extra core, up to three per battle.
@@ -79,7 +116,7 @@ To add the illustrated ship library to a local server, run `npm run build:librar
 
 ### Build a second ship from the first wreck
 
-[Inspect Magpie](dist/library/index.html#first-wreck), a design you can build with launch-day technology. Recover a **Torch cluster** and a **Strike deck** intact over Earth. The 10 starting alloy and 14 from recovery cover a second ship. Those two pieces would cost another 15 alloy to fabricate. Keep the three cores for research.
+In the [local 3D ship library](#local-3d-ship-library), open **Magpie** at `#first-wreck` to inspect a design you can build with launch-day technology. Recover a **Torch cluster** and a **Strike deck** intact over Earth. The 10 starting alloy and 14 from recovery cover a second ship. Those two pieces would cost another 15 alloy to fabricate. Keep the three cores for research.
 
 Open **Build hull → Plans → Open file**, choose [Magpie.ovhull](examples/breach/Magpie.ovhull) and preview the quote. To try the same campaign moment, save your current game and import [the optional checkpoint](examples/breach/Magpie.json) or its [save code](examples/breach/Magpie.txt). The parts are in storage and the blueprint is in **Shipyard → Plans → Magpie → New ship**. Construction takes eight days.
 
@@ -89,31 +126,31 @@ Select **Hull style** above the ship. It changes construction, mass and protecti
 
 | Research | Style and example | Change |
 |---|---|---|
-| Starting equipment | [Orbital · Calypso](dist/index.html#workshop/calypso) | Exposed trusses, pressure drums and spheres. Standard mass and protection. |
-| Drone foundry | [Rampart · Breakwater](dist/index.html#workshop/breakwater) | Tapered prows and armored decks. 22% more hull and 12% more mass. |
-| Fusion drive | [Delta · Javelin](dist/index.html#workshop/javelin) | Swept wings. 16% less mass and 10% less hull, with a 20% turn bonus before limits. |
-| Inertial drive | [Halo · Orrery](dist/index.html#workshop/orrery) | Curved shells. Extra shield capacity equal to 18% of hull strength and a 12% turn bonus before limits. |
+| Starting equipment | [Orbital · Calypso](https://mixers28.github.io/scifi/#workshop/calypso) | Exposed trusses, pressure drums and spheres. Standard mass and protection. |
+| Drone foundry | [Rampart · Breakwater](https://mixers28.github.io/scifi/#workshop/breakwater) | Tapered prows and armored decks. 22% more hull and 12% more mass. |
+| Fusion drive | [Delta · Javelin](https://mixers28.github.io/scifi/#workshop/javelin) | Swept wings. 16% less mass and 10% less hull, with a 20% turn bonus before limits. |
+| Inertial drive | [Halo · Orrery](https://mixers28.github.io/scifi/#workshop/orrery) | Curved shells. Extra shield capacity equal to 18% of hull strength and a 12% turn bonus before limits. |
 
 ### Check your own hull for weak spots
 
 1. In **Hull builder**, select a fitted part and press **B** for **Stress test**. The numbers show how many other parts each joint supports. Choose **Test hit** or press **K**. If you start at the command core, the test preselects the largest vulnerable branch and waits for your shot.
 2. The simulation fires an unshielded hit that breaks one module. Each unsupported branch separates. Guns, engines, bays and power update immediately. Rotate the hull, select a second part on the ship or in the list, then fire again. **Reset** starts over. **Close** returns to your original layout.
 3. Choose **Rebuild hull** to take the surviving sections into your draft. Reconnect an engine, add a second support, or change the design. One **Undo** immediately after the cut brings everything back. The test and the draft spend no supplies. The yard charges for the final build or refit when you confirm it.
-4. To test a file outside the game, choose **Test my blueprint** in the [3D library](dist/library/index.html) and open an `.ovhull`. It stays on your device. **Edit blueprint** opens the full layout in the practice yard. **Rebuild hull** takes only the connected parts. The blueprint is in the local address fragment, so links you share can include the layout and its name.
+4. To test a file outside the game, choose **Test my blueprint** in the [3D library](#local-3d-ship-library) and open an `.ovhull`. It stays on your device. **Edit blueprint** opens the full layout in the practice yard. **Rebuild hull** takes only the connected parts. The blueprint is in the local address fragment, so links you share can include the layout and its name.
 
-**Try the same hit on two ships.** In the [3D library](dist/library/index.html), select Calypso and choose the sphere at 1 / 0 / 0. A test hit releases nine other modules and removes the only drive. **Reset** brings the whole ship back. To experiment with reinforcement, open the design and press **B** in the builder. Select a numbered joint to highlight every part that depends on it. Select the core and add a truss on **Port**. Put another truss **Aft** of the first one. That second path holds the stern. You can also [open Calypso II](dist/index.html#workshop/calypso-ii) directly. The two extra trusses cost four alloy.
+**Try the same hit on two ships.** In the [3D library](#local-3d-ship-library), select Calypso and choose the sphere at 1 / 0 / 0. A test hit releases nine other modules and removes the only drive. **Reset** brings the whole ship back. To experiment with reinforcement, open the design and press **B** in the builder. Select a numbered joint to highlight every part that depends on it. Select the core and add a truss on **Port**. Put another truss **Aft** of the first one. That second path holds the stern. You can also [open Calypso II](https://mixers28.github.io/scifi/#workshop/calypso-ii) directly. The two extra trusses cost four alloy.
 
 ## Practice workshop
 
-[Start with the command core](dist/index.html#workshop/build), [open a modular frigate](dist/index.html#workshop/harrier) or [choose a standard frame](dist/index.html#workshop/new). From the game, open **Menu → Practice workshop**, then **Build hull** for the modular editor. On your first visit you’ll have 981 alloy, 28 cores, all four frames available and all nine research projects complete. These resources came from a campaign run that reached Neptune. The shipyard still enforces the power budget, inventory and fabrication costs. You can design and launch immediately.
+[Start with the command core](https://mixers28.github.io/scifi/#workshop/build), [open a modular frigate](https://mixers28.github.io/scifi/#workshop/harrier) or [choose a standard frame](https://mixers28.github.io/scifi/#workshop/new). From the game, open **Menu → Practice workshop**, then **Build hull** for the modular editor. On your first visit you’ll have 981 alloy, 28 cores, all four frames available and all nine research projects complete. These resources came from a campaign run that reached Neptune. The shipyard still enforces the power budget, inventory and fabrication costs. You can design and launch immediately.
 
-The hull builder has nine editable starting designs in **Plans**. The classic shipyard includes eight additional designs. Select a ship to open its draft. The examples leave all eight of your own blueprint slots free. After building, close the yard and choose **Engage hostiles** to fly against the invasion flagship above Neptune. A workshop battle only affects workshop progress.
+The hull builder has twelve editable starting designs in **Plans**. The classic shipyard includes eight additional designs. Select a ship to open its draft. The examples leave all eight of your own blueprint slots free. After building, close the yard and choose **Engage hostiles** to fly against the invasion flagship above Neptune. A workshop battle only affects workshop progress.
 
 Choose **Menu → Return to campaign** on the map to return to your own story. The workshop stores its progress separately, including across reloads when storage is available. **Menu → Reset workshop** starts over at Neptune after confirmation. A normal campaign begins over Earth with the early human equipment.
 
 ## Build from a single core
 
-Choose **Build hull** on the chart, in **Fleet** or in the shipyard. On desktop press **B** from the map. [Start a campaign draft](dist/index.html#build) uses your current save. [Practice at Neptune](dist/index.html#workshop/build) has a separate inventory.
+Choose **Build hull** on the chart, in **Fleet** or in the shipyard. On desktop press **B** from the map. [Start a campaign draft](https://mixers28.github.io/scifi/#build) uses your current save. [Practice at Neptune](https://mixers28.github.io/scifi/#workshop/build) has a separate inventory.
 
 1. **Extend the hull.** Select a truss and tap **+ Bow** on the command core. The new truss becomes the active section. Attach a weapon to its bow. You can also drag a part from the palette directly onto an empty socket. The preview shows where the part will land and the change in cost and power.
 2. **Branch in three dimensions.** Select the core. Enable **Mirror** and attach a bay at **Port**. The matching bay appears at **Starboard**. Add an engine aft of the selected bay for a matched pair. Turn off Mirror when you want one part. Add a power source on top. **Fit basics** fills missing functions.
@@ -127,7 +164,7 @@ The command core costs 10 alloy. Each additional occupied cell costs 2 alloy plu
 ### What placement changes
 
 - Each hull fits 48 modules including its command core. A module snaps to one of six orthogonal faces on a 20 m grid, up to 12 cells from the origin on each axis. The design can branch above, below, to either side and along its length.
-- Flight needs a weapon, at least one aft-facing drive, a bay and enough power. Leave the entire exhaust line clear. The next cell along every gun or bay opening must be empty. The editor can save a blocked draft.
+- Flight needs a weapon, at least one aft-facing drive, a bay and enough power. Leave the entire exhaust line clear. Keep the next cell at a weapon or dedicated bay clear. Hull-mounted launch ports need a clear line to open space. The editor can save a blocked draft.
 - Moving heavy components farther out slows turns. A thrust line offset from the mass center consumes forward thrust in trim. Additional drives aimed away from aft aid attitude control. Fuel tanks shorten trips. Cargo holds and Prospector bays improve mining.
 - Turrets track targets in flight. Guns and fighters use the positions of actual mounts. Multiple weapons share fire control. More bays increase capacity up to 16 fighters. A shot uses a simplified contact radius and a module impact position. Shields absorb damage before the structure is hit. Branches drift free when they lose their last connection to the core.
 
@@ -138,6 +175,7 @@ The command core costs 10 alloy. Each additional occupied cell costs 2 alloy plu
 | Right drag or Shift + drag | Pan |
 | Home | Reset camera and guides |
 | 1 through 6 | Hull, weapons, engines, drone bays, power, utility |
+| L | Open the flight deck and test a launch |
 | [ and ] | Select the preceding or following module |
 | R, T | Rotate facing or roll about that axis |
 | M, G | Toggle mirror placement or move mode |
@@ -163,7 +201,7 @@ For a practice flight with no campaign consequences, choose **Menu → Free flig
 
 ## Refit a standard carrier
 
-Open **Shipyard** on the chart or press **Y** to refit the flagship. If you are editing a modular ship, choose **Frames** in the hull builder for a new classic design. On a small screen, look in **Fleet**. To jump straight to the yard, open [Shipyard](dist/index.html#shipyard).
+Open **Shipyard** on the chart or press **Y** to refit the flagship. If you are editing a modular ship, choose **Frames** in the hull builder for a new classic design. On a small screen, look in **Fleet**. To jump straight to the yard, open [Shipyard](https://mixers28.github.io/scifi/#shipyard).
 
 1. **Start with a frame.** Refit the selected ship or choose **New ship**. Give it a unique name and choose a paint color. The four carrier designs each have a fixed truss. Select **Explode** in the full game to see the parts that attach to it.
 2. **Select a mount.** Click a part or its label, or press 1–5 for weapons, engines, drone bay, power and utility. Use [ and ] to switch mounts. Drag to rotate, scroll or pinch to zoom and press Home to reset. The minus button beside the mount name removes a part. **Fit basics** fills empty mounts.
@@ -239,13 +277,13 @@ Gun heat, projectile speed and recoil matter. Use a rock as cover, then climb un
 
 ## Saves and the compact Page
 
-The campaign autosaves after completed actions in browser storage, separately from Skirmish scores. A reload during a sortie returns you to the last campaign checkpoint. A committed transfer saves its arrival immediately. Some browsers restrict storage for a directly opened HTML file. Export a save before changing browser, location or device.
+The campaign autosaves after completed actions. The private game syncs these checkpoints. The local game uses browser storage. Skirmish scores stay separate. A reload during a sortie returns you to the last campaign checkpoint. A committed transfer saves its arrival immediately. Some browsers restrict storage for a directly opened HTML file. Export a save before changing browser, location or device.
 
-When a second tab changes the same save, the older tab pauses autosaving. To keep both versions, use **Menu → Export save** in the older tab before reloading it. Reloading opens the newer checkpoint. The campaign and practice workshop have separate saves.
+In the local game, when a second tab changes the same save, the older tab pauses autosaving. To keep both versions, use **Menu → Export save** in the older tab before reloading it. Reloading opens the newer checkpoint. The campaign and practice workshop have separate saves.
 
 - **JSON** — Use **Menu → Export save**. To restore, use **Menu → Import save**, inspect the proposed checkpoint and choose **Load campaign**.
-- **Save code** — Use **Menu → Save codes** in the full game or **Log → Save codes** in the Page. Copy the complete `OV1.` code, paste it into the other copy, then review and confirm the import. The code includes campaign progress and up to 15 recent log entries. It also carries your ships, spares, hull styles, plans and uncollected wreck inventory. Transfers are manual. The two versions have separate storage. Use Recovery on both sides when transferring a damaged fleet. The code preserves damage by ship and socket, uncollected hardware, hull kits and salvaged replacements. Earlier campaigns and fixed-frame ships can still be opened here.
-- **Page edition** — `page/orbital-vanguard.html` is a fragment for the Page host. It shares the shipyard, flight and campaign logic, with lower-detail software 3D, a smaller interface and a schematic map. It has the nine modular hull examples, the Asteria trial and eight player blueprint slots. Tap a part on the ship or choose it in the fitted module list. Select a joint for its risk count. **Test hit** keeps the surviving parts in the draft. Choose **Undo** to reverse it. In combat, use **Fire control** to pause, choose a target or prioritize repairs. Choose a module and a **+** button to attach it. The illustrated bank of eight fixed examples, drag-and-drop editor, local design files, GLB export and separate practice save are in the full game. On the Page, field repairs, tow and fitting orders resolve immediately with the same campaign costs. The full game includes animated recovery, the detailed 3D system map, exploded assemblies, sound and the separate Skirmish. If the Page host cannot store progress, use save codes.
+- **Save code** — Use **Menu → Save codes** in the full game or **Log → Save codes** in the Page. Copy the complete `OV1.` code, paste it into the other copy, then review and confirm the import. The code includes campaign progress and up to 15 recent log entries. It also carries your ships, spares, hull styles, plans and uncollected wreck inventory. Transfers are manual. The two versions have separate storage. Use the current release on both sides when transferring a fleet with hull-mounted launch ports. The code preserves damage by ship and socket, uncollected hardware, hull kits and salvaged replacements. Earlier campaigns and fixed-frame ships can still be opened here.
+- **Page edition** — `page/orbital-vanguard.html` is a fragment for the Page host. It shares the shipyard, flight and campaign logic, with lower-detail software 3D, a smaller interface and a schematic map. It has twelve modular hull examples, the Asteria trial and eight player blueprint slots. On a fitted pressure section, choose **Port equipment** and an exit face to install a flight group. Tap a part on the ship or choose it in the fitted module list. Select a joint for its risk count. **Test hit** keeps the surviving parts in the draft. Choose **Undo** to reverse it. In combat, use **Fire control** to pause, choose a target or prioritize repairs. Choose a module and a **+** button to attach it. The illustrated bank of eight fixed examples, drag-and-drop editor, local design files, GLB export and separate practice save are in the full game. On the Page, field repairs, tow and fitting orders resolve immediately with the same campaign costs. The full game includes animated recovery, the detailed 3D system map, exploded assemblies, sound and the separate Skirmish. If the Page host cannot store progress, use save codes.
 
 ## Skirmish
 
@@ -310,6 +348,11 @@ For browser checks install `playwright==1.62.0` for Python and a Chromium execut
 npm run build:library
 npm run test:recovery
 npm run test:recovery-sweep
+npm run test:ports
+python3 tools/flightdeck-gallery.py
+blender -b --factory-startup --python-exit-code 1 --python tools/flightdeck-models.py
+npm run test:flightdeck-sweep
+npm run test:cloud
 npm run test:recovery-browser
 npm run test:recovery-offline
 npm run test:recovery-perf
@@ -340,7 +383,7 @@ npm run test:rebuild
 
 The optional direct-file checks need Playwright’s Firefox and WebKit runtimes with their host libraries. To install both browser runtimes, use `python3 -m playwright install firefox webkit`. Those tests open a new profile, load the local game with network requests unavailable, test a draft, commit a ship, save, reload and switch to the main campaign.
 
-Run `npm run test:recovery-sweep` to break each module on every included ship plan. The script uses an endgame save with all technology, positions it over Earth and applies a direct hit to one section at a time. It checks the same damaged profile on both save formats, repairs the ship with empty reserves and also replaces sections individually on an independent copy. The final flight must match the original layout, health and thrust without gaining spare parts. A second pass stages a full crate of recovered weapons, drives and bays and tests each alternative on the 17 plans and the four standard frames. Rejected orders must leave the complete campaign unchanged.
+Run `npm run test:flightdeck-sweep` to break every module on all 20 included ship plans. `npm run test:recovery-sweep` reproduces the earlier 17-plan set. The script uses an endgame save with all technology, positions it over Earth and applies a direct hit to one section at a time. It checks the same damaged profile on both save formats, repairs the ship with empty reserves and also replaces sections individually on an independent copy. The final flight must match the original layout, health and thrust without gaining spare parts. A second pass stages a full crate of recovered weapons, drives and bays and tests each alternative on those plans and the four standard frames. Rejected orders must leave the complete campaign unchanged.
 
 The browser test for the opening engagement exports the wreck as a save code. `node tools/breach-starter.js --verify` compares this with a fresh simulation and tries the same opening orders on six different targets. It also verifies the Magpie build and the cost when a component is missing. `MAGPIE_ONLY=1 python3 tools/check-widget.py` checks just this checkpoint in the compact game. Both Blender tests take their GLBs from the browser exports in `scratch/breach/exported`.
 
