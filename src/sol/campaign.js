@@ -129,6 +129,7 @@ export function route(s, id) {
   const days = au ? Math.ceil(1 + Math.sqrt(au) * factor * sailingStats(s).transit) : 0
   return { au, days, quick: Math.ceil(0.54 * days), cost: Math.ceil(au * 1.1 + 3) }
 }
+export const canFastBurn = (s, plan) => plan.quick < plan.days && s.alloy >= plan.cost
 // A tug uses the fleet's drive research and its own engines. The disabled
 // carrier and its consorts travel together. The order never spends alloy.
 export function towRoutes(s) {
@@ -298,7 +299,7 @@ export function act(s, type, arg) {
     if (!Object.hasOwn(byId, dest) || dest === id || gate(s, dest)) return null
     const plan = route(s, dest)
     if (arg.fast) {
-      if (s.alloy < plan.cost || plan.quick >= plan.days) return null
+      if (!canFastBurn(s, plan)) return null
       s.alloy -= plan.cost
     }
     const days = arg.fast ? plan.quick : plan.days

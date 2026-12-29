@@ -25,3 +25,8 @@ __pycache__/
 /generated_images/
 /game-dev/slices/*/evidence/
 *.zip.tmp
+
+# Local agent settings and extracted game sources
+/.repowise/
+/.mcp.json
+/Orbital-Vanguard-Breach-Source/

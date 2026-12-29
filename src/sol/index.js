@@ -5,12 +5,15 @@ import { sound } from '../sound.js'
 import { fleet } from '../fleet.js'
 import { sites, byId, campaign, techs } from './atlas.js'
 import { unpackSave } from './portable.js'
+import { openProfile } from './profile.js'
 import {
   SAVE_KEY,
   manifest,
   newCampaign,
   readSave,
   act,
+  route,
+  canFastBurn,
   availableSalvage,
   objective,
   encounter,
@@ -56,15 +59,10 @@ import {
   workshopEntry,
 } from './workshop.js'
 
-const vault = () => (drillActive ? sessionStorage : localStorage)
 const currentKey = () => (drillActive ? drillKey : workshopActive ? workshopKey : SAVE_KEY)
 const seedGame = () => (drillActive ? drillSeed() : workshopActive ? workshopSeed() : newCampaign())
 function load() {
-  try {
-    return readSave(vault().getItem(currentKey())) || seedGame()
-  } catch {
-    return seedGame()
-  }
+  return openProfile(currentKey(), seedGame, window, drillActive)
 }
 const button = (a, t, i) => cmd(a, t, i, 'smallButton')
 const top = (label, title, exit = 'close') =>
@@ -116,7 +114,8 @@ function cargo(bag, install = false) {
 export function solarGame({ skirmish, audio, screen }) {
   let otherProfile = null,
     campaignBeforeDrill = null
-  let s = load(),
+  let profile = load(),
+    s = profile.state,
     selected = s.here,
     fast = false,
     transit = null,
@@ -137,13 +136,19 @@ export function solarGame({ skirmish, audio, screen }) {
     if (!mission && !transit) choose(id)
   }
   const map = mapLayers(chart(pick), pick)
+  function saveStatus() {
+    const warning = q('saveWarning')
+    warning.setAttribute('aria-busy', String(profile.saving))
+    warning.textContent = profile.warning
+    warning.hidden = !warning.textContent
+  }
+  window.addEventListener('storage', (e) => {
+    if (e.key === null || e.key === profile.key) saveStatus()
+  })
   function saved() {
-    try {
-      vault().setItem(currentKey(), JSON.stringify(s))
-      q('saveWarning').hidden = true
-    } catch {
-      q('saveWarning').hidden = false
-    }
+    profile.state = s
+    profile.save().then(saveStatus)
+    saveStatus()
   }
   function toast(message, duration = 2400) {
     clearTimeout(toastId)
@@ -154,6 +159,11 @@ export function solarGame({ skirmish, audio, screen }) {
   }
   function update(center = false) {
     if (sol.hidden) return
+    // A refit can change both the available alloy and the route duration.
+    if (fast && !canFastBurn(s, route(s, selected))) {
+      fast = false
+      toast('Fast burn unavailable · Standard course selected')
+    }
     updateDashboard(s, selected, fast)
     map.select(s, selected, center, fast)
   }
@@ -360,7 +370,6 @@ export function solarGame({ skirmish, audio, screen }) {
     q('solToast').hidden = true
     hide()
     strategy.hidden = true
-    if (mode !== 'trial') saved()
     const state = mode === 'trial' ? trialState(s, design.id, design.fit) : s
     mission = sortie(state, mode, { finish, menu: interrupt, settle: (g) => apply('battle', g) })
     document.activeElement?.blur()
@@ -539,7 +548,7 @@ export function solarGame({ skirmish, audio, screen }) {
   function travel() {
     if (barred(s, 'fly')) return repairs(stranded(s))
     const r = apply('fly', { id: selected, fast })
-    if (!r) return
+    if (!r) return update()
     fast = false
     sound('launch')
     const duration = map.reduced.matches ? 230 : clampDuration(r.days)
@@ -605,17 +614,20 @@ export function solarGame({ skirmish, audio, screen }) {
       case 'restartDrill': {
         if (mission || workshopActive) return
         if (type === 'startDrill' && !drillActive) {
-          campaignBeforeDrill = s
+          campaignBeforeDrill = profile
           changeDrill()
-          s = load()
+          profile = load()
+          s = profile.state
         } else if (type === 'exitDrill' && drillActive) {
           changeDrill()
-          s = campaignBeforeDrill || load()
+          profile = campaignBeforeDrill || load()
+          s = profile.state
           campaignBeforeDrill = null
         } else if (type === 'restartDrill' && drillActive) {
           s = drillSeed()
           saved()
         } else return
+        saveStatus()
         payload = design = null
         clearTimeout(toastId)
         q('solToast').hidden = true
@@ -635,14 +647,15 @@ export function solarGame({ skirmish, audio, screen }) {
         break
       case 'switchProfile': {
         if (mission || drillActive || panel !== 'menu') return
-        const previous = s
+        const previous = profile
         changeProfile()
-        s = otherProfile || load()
+        profile = otherProfile || load()
+        s = profile.state
         otherProfile = previous
         payload = design = null
         clearTimeout(toastId)
         q('solToast').hidden = true
-        q('saveWarning').hidden = true
+        saveStatus()
         q('profileTitle').textContent = workshopActive ? 'Workshop' : 'Vanguard'
         bridge()
         map.reset()
@@ -850,7 +863,6 @@ export function solarGame({ skirmish, audio, screen }) {
         update()
         break
       case 'skirmish':
-        saved()
         hide()
         sol.hidden = true
         skirmish()
@@ -951,6 +963,7 @@ export function solarGame({ skirmish, audio, screen }) {
   })
   function show() {
     sol.hidden = false
+    saveStatus()
     update()
     map.resize()
     audioIcons()

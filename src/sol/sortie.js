@@ -1,4 +1,4 @@
-import { Flight, STEP, orderIcons, statusNames, systems, speed, dist, clamp } from './flight.js'
+import { Flight, STEP, orderIcons, statusNames, systems, speed, dist, clamp, orderReadout } from './flight.js'
 import { Plane } from './tactical.js'
 import { fireControl } from './fireControl.js'
 import { patches, casualties } from './damage.js'
@@ -603,26 +603,11 @@ export function sortie(s, mode, { finish, menu, settle }) {
       else if (!signal && g.elapsed < 8.5)
         signal = g.part ? 'Focus fire · ' + systems[g.part] : 'Fire control · Choose an enemy system'
       for (const { el, i, ready, reload } of armory) {
-        const left = g.cds[i],
-          full = i === 2 && g.humans.every((a) => (a.hp === a.max && !patches(a).length) || !a.hp)
-        const hot = (i === 5 && g.heat > 100 - g.ship.stats.lanceHeat) || (i === 7 && g.heat > 74)
-        let status = pending.has(i)
-          ? 'Queued'
-          : left > 0.01
-            ? Math.ceil(left) + 's'
-            : full
-              ? 'Full'
-              : hot
-                ? 'Hot'
-                : 'Ready'
-        if (i === 4 && g.marked > 0) status = 'Active'
-        if (i === 3 && g.jammed > 0) status = 'Active'
-        if (g.offline(i)) {
-          status = 'Lost'
-          el.disabled = true
-        }
-        if (ready.textContent !== status) ready.textContent = status
-        el.classList.toggle('waiting', left > 0 || full || hot)
+        const left = g.cds[i]
+        const { label, lost, waiting } = orderReadout(g, i, pending.has(i))
+        if (el.disabled !== lost) el.disabled = lost
+        if (ready.textContent !== label) ready.textContent = label
+        el.classList.toggle('waiting', waiting)
         el.classList.toggle('queued', pending.has(i))
         el.classList.toggle(
           'urgent',

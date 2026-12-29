@@ -34,6 +34,18 @@ const bearing = (a, b) => atan2(b.y - a.y, b.x - a.x)
 const delta = (a, b) => atan2(sin(b - a), cos(b - a))
 export { systems }
 export const statusNames = ['Salvo', 'Strike', 'Repair', 'Jammer', 'Recon', 'Lance', 'Flak', 'Railgun']
+export function orderReadout(g, i, queued = false) {
+  const reason = g.orderBlock(i)
+  const lost = reason === 'lost'
+  let label = 'Ready'
+  if (lost) label = 'Lost'
+  else if (queued) label = 'Queued'
+  else if ((i === 4 && g.marked > 0) || (i === 3 && g.jammed > 0)) label = 'Active'
+  else if (reason === 'cooldown') label = g.cooldownSeconds(i) + 's'
+  else if (reason === 'full') label = 'Full'
+  else if (reason === 'hot') label = 'Hot'
+  return { label, lost, waiting: !!reason }
+}
 export const orderIcons = ['missile', 'strike', 'repair', 'jam', 'recon', 'beam', 'flak', 'rail']
 const groups = [
   [],
@@ -457,33 +469,33 @@ export class Flight {
       (i === 5 && !this.tech.beam)
     )
   }
+  cooldownSeconds(i) {
+    return Math.ceil(this.cds[i] / this.ship.bus)
+  }
+  orderBlock(i) {
+    if (this.offline(i)) return 'lost'
+    if (this.cds[i] > 0) return 'cooldown'
+    if (i === 2 && !this.humans.some((a) => live(a) && (a.hp < a.max || patches(a).length))) return 'full'
+    if (i === 7 && (this.hot || this.heat > 74)) return 'hot'
+    if (i === 5 && (this.hot || this.heat > 100 - this.ship.stats.lanceHeat)) return 'hot'
+    return null
+  }
   command(i) {
-    if (!this.combat || this.phase !== 'active' || i < 0 || i > 7 || this.cds[i] > 0 || !live(this.target))
-      return false
-    const a = this.ship,
-      b = this.target
-    if (this.offline(i)) return false
-    if (i === 2 && !this.humans.some((a) => live(a) && (a.hp < a.max || patches(a).length))) {
-      this.event('full')
+    if (!this.combat || this.phase !== 'active' || i < 0 || i > 7 || !live(this.target)) return false
+    const reason = this.orderBlock(i)
+    if (reason) {
+      if (reason === 'full' || reason === 'hot') this.event(reason)
       return false
     }
+    const a = this.ship,
+      b = this.target
     if (i === 6) this.flakCurtain()
     if (i === 7) {
-      if (!this.tech.coil) return false
-      if (this.heat > 74 || this.hot) {
-        this.event('hot')
-        return false
-      }
       this.rail = { target: b, time: 0.89, part: this.part, shots: this.tech.twin ? 2 : 1 }
       this.heat += 26
       this.event('spool')
     }
     if (i === 5) {
-      if (!this.tech.beam) return false
-      if (this.heat > 100 - a.stats.lanceHeat || this.hot) {
-        this.event('hot')
-        return false
-      }
       this.heat += a.stats.lanceHeat
       this.ray(a, towards(a, aim(b, this.part, this.elapsed)), a.stats.lanceDamage, true)
     }
@@ -714,7 +726,7 @@ export class Flight {
     this.event('gun', { at: position(shot), angle, human })
   }
   salvo(a, b, n) {
-    if (a.disabled[1]) return
+    if (a.disabled[1] || (!a.human && a.disabled[3])) return
     for (let i = 0; i < n; i++) {
       const side = i % 2 ? 1 : -1
       const angle = bearing(a, b) + side * (0.57 + i * 0.132)
@@ -1128,28 +1140,32 @@ export class Flight {
   moveShots(dt) {
     for (const m of this.missiles) {
       if (m.life <= 0) continue
+      // On friendly ships index 3 represents the power supply.
+      const unguided = !m.human && m.from.disabled[3]
       if (m.wait > 0) {
         m.wait -= dt
         const origin = mountFor(m.from, m.from.stats?.grid?.guns, null, this.elapsed, m.mount)
         m.x = origin.x
         m.y = origin.y
         m.z = origin.z
-        if (!live(m.from) || m.from.disabled[1]) m.life = 0
+        if (!live(m.from) || m.from.disabled[1] || unguided) m.life = 0
         continue
       }
       m.life -= dt
-      if (!live(m.goal)) m.goal = m.human ? this.target : this.ship
-      if (!live(m.goal)) {
-        this.destroyMissile(m)
-        continue
+      let target
+      if (!unguided) {
+        if (!live(m.goal)) m.goal = m.human ? this.target : this.ship
+        if (!live(m.goal)) {
+          this.destroyMissile(m)
+          continue
+        }
+        target = aim(m.goal, m.part, this.elapsed)
+        const turn = (m.life > 7.72 ? 1.03 : 5.85) * dt
+        m.angle += clamp(delta(m.angle, bearing(m, target)), -turn, turn)
+        const pitch = atan2(target.z - m.z, planar(m, target))
+        m.pitch += clamp(pitch - m.pitch, -turn, turn)
       }
-      const target = aim(m.goal, m.part, this.elapsed)
-      const a = bearing(m, target)
       m.velocity = min(326, m.velocity + 116 * dt)
-      const turn = (m.life > 7.72 ? 1.03 : 5.85) * dt
-      m.angle += clamp(delta(m.angle, a), -turn, turn)
-      const pitch = atan2(target.z - m.z, planar(m, target))
-      m.pitch += clamp(pitch - m.pitch, -turn, turn)
       m.vx = cos(m.angle) * cos(m.pitch) * m.velocity
       m.vy = sin(m.angle) * cos(m.pitch) * m.velocity
       m.vz = sin(m.pitch) * m.velocity
@@ -1158,8 +1174,11 @@ export class Flight {
         this.destroyMissile(m)
         continue
       }
-      if (dist(m, target) < m.goal.r + 6) {
-        this.hit(m.goal, m.damage, m.part, m.angle, false, m)
+      const hit = unguided
+        ? this.humans.find((a) => live(a) && dist(m, a) < a.r + 6)
+        : dist(m, target) < m.goal.r + 6 && m.goal
+      if (hit) {
+        this.hit(hit, m.damage, m.part, m.angle, false, m)
         this.destroyMissile(m)
       }
     }

@@ -103,7 +103,7 @@ export const mapView = `
     <button id="flagship" data-cmd="inspect" aria-label="Inspect flagship in 3D" title="Inspect flagship in 3D [V]"><img alt="" id="flagImage"/><div id="flagName"></div></button>
   </section>
   <section id="flightInfo" hidden></section>
-  <div id="saveWarning" hidden>Storage unavailable · Use Export save in the menu</div>
+  <div id="saveWarning" role="status" hidden></div>
  </section>
  <section id="sortie" hidden></section>
  <div role="status" id="solToast" hidden></div>

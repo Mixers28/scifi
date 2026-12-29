@@ -28,7 +28,7 @@ import {
   BASE_COST,
   DEFENSE_COST,
 } from './campaign.js'
-import { Flight, STEP, statusNames, systems, speed } from './flight.js'
+import { Flight, STEP, statusNames, systems, speed, orderReadout } from './flight.js'
 import { Plane } from './tactical.js'
 import disabledDrill from '../../examples/recovery/adrift.json'
 import { condition, needed, disabledHull, hullPercent, wounded, partPercent } from './integrity.js'
@@ -180,8 +180,10 @@ const fingerprint = (value) =>
         )
       : item,
   )
-let lastSent = '',
-  imported,
+// A host can echo several writes after the player has already moved on.
+// Keep the writer tag outside the portable save so imports stay compatible.
+const writer = Math.random().toString(36).slice(2)
+let imported,
   summary,
   hostUnavailable = false,
   oldWidth = 0,
@@ -192,14 +194,13 @@ function unavailable() {
 }
 function persist() {
   if (drillHome) return
-  const data = portable(game)
-  lastSent = fingerprint(data)
   if (!window.openai?.setWidgetState) return unavailable()
+  const data = JSON.parse(JSON.stringify(portable(game)))
   try {
     Promise.resolve(
       window.openai.setWidgetState({
         modelContent: { destination: game.here, day: game.day, objective: objective(game).task },
-        privateContent: { campaign: data },
+        privateContent: { campaign: data, writer },
       }),
     ).catch(unavailable)
   } catch {
@@ -207,13 +208,10 @@ function persist() {
   }
 }
 window.addEventListener('openai:set_globals', (e) => {
-  const incoming = savedWidget(e.detail?.globals?.widgetState)
-  if (
-    !incoming ||
-    fingerprint(incoming) === lastSent ||
-    fingerprint(incoming) === fingerprint(portable(game))
-  )
-    return
+  const value = e.detail?.globals?.widgetState
+  if (value?.privateContent?.writer === writer) return
+  const incoming = savedWidget(value)
+  if (!incoming || fingerprint(incoming) === fingerprint(portable(game))) return
   if (drillHome) {
     drillHome = incoming
     return
@@ -1639,24 +1637,10 @@ function updateFlight() {
         (g.lost ? ' · ' + g.lost + ' parts lost' : ''),
     )
     for (let i = 0; i < 8; i++) {
-      const full = i === 2 && g.humans.every((a) => (a.hp === a.max && !patches(a).length) || !a.hp)
-      const hot = (i === 7 && g.heat > 74) || (i === 5 && g.heat > 100 - g.ship.stats.lanceHeat)
-      const lost = g.offline(i)
-      if (lost && byAction('fire:' + i)) byAction('fire:' + i).disabled = true
-      update(
-        'info-' + i,
-        lost
-          ? 'Lost'
-          : pending.has(i)
-            ? 'Queued'
-            : g.cds[i] > 0
-              ? Math.ceil(g.cds[i]) + 's'
-              : full
-                ? 'Full'
-                : hot
-                  ? 'Hot'
-                  : 'Ready',
-      )
+      const { label, lost } = orderReadout(g, i, pending.has(i))
+      const button = byAction('fire:' + i)
+      if (button && button.disabled !== lost) button.disabled = lost
+      update('info-' + i, label)
     }
     if (!hint && g.alive.some((b) => b.charge > 0)) hint = 'Beam lock · Burn sideways or jam'
     if (
