@@ -2,6 +2,21 @@
 
 You command the only human drone carrier ready to launch. Break the attack on Earth, recover captured hardware and build a route through the Solar System. Build a carrier in orbit, fit it with parts from the last wreck, and lead a two-ship formation to Neptune. The campaign has 21 destinations and nine research projects. Start a hull with a single command core, or refit one of four classic carrier frames. Skirmish is a separate three-wave game.
 
+![Calypso under tow near Mars in the recovery drill](game-dev/slices/recovery/evidence/drill-in-tow.png)
+
+## Play from a checkout
+
+Install Node.js 24, then run these commands from the project folder.
+
+```sh
+npm ci
+npm run build
+```
+
+Open `dist/index.html` in a browser and choose **Menu → Recovery drill**. The game runs offline. To serve it locally with Python 3, run `python3 -m http.server 3000 --bind 127.0.0.1 --directory dist` and open [the campaign](http://127.0.0.1:3000/) or [the drill](http://127.0.0.1:3000/#recovery).
+
+The game shortcuts in this guide point to files on your computer after the build. For the optional illustrated ship library, install Python 3.11 or newer and FFmpeg with libwebp, then run `npm run build:library`.
+
 **[Bring Calypso home](dist/index.html#recovery)** · **[Service your fleet](dist/index.html#damage)** · **[Try a spine shot](dist/index.html#workshop/breach)** · **[3D ship library](dist/library/index.html)** · **[Snap a hull together](dist/index.html#workshop/build)** · **[Defend Earth](dist/index.html)** · **[Fly a heavy carrier](dist/index.html#workshop/longbow)** · **[See the flight tests](game-dev/slices/recovery/review.html)** · **[Inspect the recovery rig](models/recovery/README.md)** · **[Edit the 3D models](models/breach/README.md)**
 
 ## Bring Calypso home

@@ -1,0 +1,8 @@
+# Preserve byte-identical source checksums across operating systems.
+* text=auto eol=lf
+*.blend binary
+*.glb binary
+*.webp binary
+*.png binary
+*.jpg binary
+*.woff2 binary

@@ -3,3 +3,25 @@ scratch/
 dist/
 __pycache__/
 *.zip
+
+# Local working files and credentials
+.env
+.env.*
+!.env.example
+/.aws/
+/.agents/
+/.codex/
+.ruff_cache/
+*.blend[0-9]*
+.DS_Store
+
+# Offline exports, generated bundles and test captures
+/page/orbital-vanguard.html
+/Orbital-Vanguard*.html
+/Orbital-Vanguard*.png
+/Orbital-Vanguard*.mp4
+/Orbital-Vanguard*-Manifest.json
+/Orbital-Vanguard*-Verification.json
+/generated_images/
+/game-dev/slices/*/evidence/
+*.zip.tmp
