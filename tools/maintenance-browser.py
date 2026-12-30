@@ -218,11 +218,11 @@ def run(pw, case):
             air("single")
             air("confirm")
             first = val(drill)
-            assert first["airDamage"] == {"1": [68, 16, 50]}, first["airDamage"]
+            assert first["airDamage"] == {"1": [77, 16, 50]}, first["airDamage"]
             assert (
-                first["day"] == 535
+                first["day"] == 536
                 and first["alloy"] == 939
-                and first["yard"]["frames"] == 4
+                and first["yard"]["frames"] == 2
             )
             assert first["damage"] == fixture("after")["damage"]
             p.wait_for_timeout(1090)
@@ -246,10 +246,10 @@ def run(pw, case):
             second = val(drill)
             assert (
                 "airDamage" not in second
-                and second["day"] == 536
+                and second["day"] == 537
                 and second["alloy"] == 937
             )
-            assert second["yard"]["frames"] == 4
+            assert second["yard"]["frames"] == 2
             shot("restored")
             hit("#wbDone")
             shot("chart")
@@ -329,7 +329,7 @@ def run(pw, case):
             p.wait_for_selector("#dcOrders")
             assert not p.locator(orders).count()
             assert val()["damage"] == initial["damage"] and "airDamage" not in val()
-            assert val()["alloy"] == 938 and val()["yard"]["frames"] == 4
+            assert val()["alloy"] == 938 and val()["yard"]["frames"] == 2
             info.update(spent=2, kits=1, day=val()["day"])
         elif case.startswith("sortie"):
             source_state = fixture("after")
@@ -345,7 +345,7 @@ def run(pw, case):
             shot("chart")
             cmd("fight")
             rows = tactical(["ready", "grounded", "lost"])
-            assert "74%" in rows[0] and "32%" in rows[1] and "0%" in rows[2]
+            assert "84%" in rows[0] and "32%" in rows[1] and "0%" in rows[2]
             shot("offline")
             hit("#awUnit2")
             assert (
@@ -364,9 +364,9 @@ def run(pw, case):
             after = val()
             assert (
                 after["airDamage"]["1"][1:] == [16, 0]
-                and after["airDamage"]["1"][0] <= 68
+                and after["airDamage"]["1"][0] <= 77
             )
-            assert after["day"] == 533
+            assert after["day"] == 534
             reload()
             inspect(["damaged", "grounded", "lost"])
             air("kits")

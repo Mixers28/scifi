@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "day": 537,
+  "day": 538,
   "here": "saturn",
   "alloy": 936,
   "cores": 33,
@@ -67,7 +67,7 @@
     },
     {
       "id": "luna",
-      "eta": 655,
+      "eta": 656,
       "grade": 4
     }
   ],
@@ -76,63 +76,63 @@
   "drops": 51,
   "log": [
     {
-      "day": 537,
+      "day": 538,
       "text": "Echo assigned to Shrike 02 · Phalanx."
     },
     {
-      "day": 537,
+      "day": 538,
       "text": "Shipyard · Phalanx wing · 2 repaired and 1 rebuilt · 2 alloy + 1 kit · 2 days"
     },
     {
-      "day": 535,
+      "day": 536,
       "text": "Shipyard restored Phalanx in 1 day."
     },
     {
-      "day": 534,
+      "day": 535,
       "text": "Shipyard restored Leviathan-L in 1 day."
     },
     {
-      "day": 533,
+      "day": 534,
       "text": "Rescue drones · Saturn · 1 recovered. Assign in Pilots."
     },
     {
-      "day": 532,
-      "text": "Salvaged 5 hull kits for ships or replacement craft."
+      "day": 533,
+      "text": "Salvaged 3 hull kits for ships or replacement craft."
     },
     {
-      "day": 532,
-      "text": "Stored intact modules · Swarm forge, 2× Tender bay, Strike deck."
+      "day": 533,
+      "text": "Stored intact modules · Swarm forge, Rotary cannon, Torch cluster, Tender bay, 2× Strike deck."
     },
     {
-      "day": 532,
+      "day": 533,
       "text": "Recovered 58 alloy and 10 alien cores at Saturn."
     },
     {
-      "day": 530,
+      "day": 531,
       "text": "The command wreck contains field coils. Fit them to a fusion drive and the ice giants are within reach."
     },
     {
-      "day": 530,
+      "day": 531,
       "text": "Ring ambush complete. Damage control reports 2 damaged ships."
     },
     {
-      "day": 530,
-      "text": "Attack detected at Luna. Intercept by 27 Jan 2034 or fund the defense grid."
+      "day": 531,
+      "text": "Attack detected at Luna. Intercept by 28 Jan 2034 or fund the defense grid."
     },
     {
-      "day": 529,
+      "day": 530,
       "text": "Air wing · 2 damaged · 1 lost. Open Wing service to restore them."
     },
     {
-      "day": 529,
+      "day": 530,
       "text": "Saturn · 1 distress beacon. Send rescue drones in Pilots."
     },
     {
-      "day": 529,
+      "day": 530,
       "text": "Atlas promoted to Lieutenant."
     },
     {
-      "day": 529,
+      "day": 530,
       "text": "Vega promoted to Lieutenant."
     }
   ],
@@ -162,19 +162,20 @@
       }
     },
     "made": {
-      "boost": 9,
-      "strike": 5,
+      "boost": 12,
+      "strike": 7,
       "hospital": 5,
-      "hive": 1
+      "hive": 1,
+      "rotary": 1
     },
-    "frames": 4
+    "frames": 2
   },
   "pilots": [
     [
       16,
       25,
       1,
-      2,
+      1,
       0,
       -1
     ],

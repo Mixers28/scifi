@@ -472,6 +472,10 @@ export function carrier(index, flight = false, modular = false, kit = null) {
       })
   }
   function nozzle(x, y, z, r) {
+    if (flight && modular) {
+      const at = new T.Vector3(x + 0.94 * r, y, z).applyMatrix4(xf)
+      ;(group.userData.bells ??= []).push([...at.toArray(), r])
+    }
     cyl(x, y, z, r * 0.75, r * 1.5, black, axisX, 18, r)
     for (let j = 0; j < 5; j++)
       cyl(x + r * (j * 0.27 - 0.5), y, z, r * (0.84 + j * 0.045), r * 0.12, steel, axisX, 18)

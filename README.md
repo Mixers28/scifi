@@ -1,4 +1,10 @@
-# Orbital Vanguard · Pilot Rescue
+# Orbital Vanguard · Inertial flight
+
+**[Fly the Drift run](https://mixers28.github.io/scifi/#drift)** · **[Helm controls](#fly-the-drift-run)** · **[Flight checks and comparisons](game-dev/slices/inertia/report.md)**
+
+[![A Leviathan-L threading the asteroid gap above Earth, with separate heading and velocity marks](game-dev/slices/inertia/captures/coast.webp)](https://mixers28.github.io/scifi/#drift)
+
+Burn through the gap, cut the drive, then turn the nose. The ship keeps moving along the blue track. Flip and burn to slow down, then match the drifting wreck. You can practice with a fresh copy of your current flagship for free.
 
 **[Rescue Echo under fire](https://mixers28.github.io/scifi/#rescue-flight)** · **[Start after the battle](https://mixers28.github.io/scifi/#rescue-drill)** · **[Open your roster](https://mixers28.github.io/scifi/#pilots)**
 
@@ -40,7 +46,7 @@ npm ci
 npm run build
 ```
 
-Open `dist/index.html` in a browser and choose **Menu → Rescue drill → Rescue under fire**. The game runs offline. To serve it locally with Python 3, run `python3 -m http.server 3000 --bind 127.0.0.1 --directory dist` and open [the campaign](http://127.0.0.1:3000/) or [the drill](http://127.0.0.1:3000/#rescue-flight).
+Open `dist/index.html` in a browser and choose **Menu → Drift run**. The game runs offline. To serve it locally with Python 3, run `python3 -m http.server 3000 --bind 127.0.0.1 --directory dist` and open [the campaign](http://127.0.0.1:3000/) or [the Drift run](http://127.0.0.1:3000/#drift).
 
 The game shortcuts in this guide open GitHub Pages. To use one offline, append the part starting with `#` to your local game URL, for example `dist/index.html#workshop/build`.
 
@@ -334,13 +340,28 @@ In the full game, **GLB** downloads a powered design with its named assemblies a
 | Colossus | 500 m | 15 | Heavy armor and extra strike drones |
 | Nomad | 200 m | 15 | Fast burns and cooling |
 
+## Fly the Drift run
+
+Open **Menu → Drift run** on the chart. The exercise starts in direct helm. The timer starts with your first movement. You have 65 seconds and can retry without affecting the campaign.
+
+1. **Burn.** Hold **W** to the indicated speed and release. On a phone, tap **Start burn** to cut thrust automatically at the goal. The target varies by hull.
+2. **Coast.** Give the ship one second without thrust. Tap **A** or **D** to turn. Watch the nose swing across the blue dots, which show where your current velocity will carry you. **Cut** or **N** cancels a course and releases altitude hold.
+3. **Brake.** Tap **Flip & burn** or press **X**. The ship turns against its velocity before firing the main engines. The cross shows the predicted stop in clear space. The **Stop in** number includes the turning distance. An amber warning gives the time until a possible impact if both objects coast.
+4. **Rendezvous.** Tap **Approach** or fly alongside the wreck. Keep the hulls within 64 units and the difference in velocity at or below 4 u/s for 1.6 seconds. You can be moving at the same speed as the wreck and still miss if you are going in different directions.
+
+For a second run, try the same maneuver on a heavy carrier. To test a collision, turn toward a rock before the burn. Watch for a contact countdown, then check which section struck first. Training protects the ship. In combat a hard impact can damage the struck section. A fast glancing pass usually does less damage than a head-on collision.
+
 ## Controls
 
 | In flight | Keyboard or pointer |
 |---|---|
 | Plot a burn with automatic braking | Tap open space |
-| Thrust in the current camera frame | WASD or arrow keys |
-| Coast, boost, flip and brake | Release thrust, hold Shift, press X |
+| Switch between assisted and direct control | Helm or Y |
+| Assisted helm, the campaign default | WASD or arrows request thrust relative to the camera |
+| Direct helm, the Drift run default | W main drive, S reverse jets, A/D yaw, ↑/↓ pitch, ←/→ slide |
+| Cancel a course and drift freely | Cut or N |
+| Boost a main burn | Hold Shift or toggle Boost |
+| Flip to face against current velocity and brake | Brake or X |
 | Descend, ascend, return to the orbital plane | Q, E, Z |
 | Select a contact or deposit | Tap it or press T to cycle |
 | Cycle hull, weapons, engines, radar, drone bay and spine | C |
@@ -369,6 +390,7 @@ The campaign autosaves after completed actions. The private game syncs these che
 - **JSON** — Use **Menu → Export save**. To restore, use **Menu → Import save**, inspect the proposed checkpoint and choose **Load campaign**.
 - **Save code** — Use **Menu → Save codes** in the full game or **Log → Save codes** in the Page. Copy the complete `OV1.` code, paste it into the other copy, then review and confirm the import. The code includes campaign progress and up to 15 recent log entries. It also carries your ships, spares, hull styles, plans and uncollected wreck inventory. Transfers are manual. The two versions have separate storage. Use the current release on both sides when transferring a fleet with hull-mounted launch ports. The code preserves damage by ship, socket and numbered craft, empty berths, uncollected hardware, hull kits and salvaged replacements. Earlier campaigns and fixed-frame ships can still be opened here.
 - **Air wing on the Page** — In **Fleet**, choose **Air wing** beside a carrier. Save a design and assign a copy. **Strike** launches the flagship’s small craft. **Recall** and **Auto** act on all custom wings in the formation. **Wing service** opens the list of losses. Select a craft or **All affected**, choose a site and confirm the cost. The full game adds detailed individual models, the follow camera, per-craft orders and the dedicated practice range.
+- **Drift run on the Page** — Select **Drift run** on the chart. Use the guided actions or hold the flight buttons to steer. The cross marks the predicted stop in both editions. The full game adds detailed engine plumes and a flight instrument panel.
 - **Page edition** — `page/orbital-vanguard.html` is a fragment for the Page host. It shares the shipyard, flight and campaign logic, with lower-detail software 3D, a smaller interface and a schematic map. It has twelve modular hull examples, the Asteria trial and eight player blueprint slots. On a fitted pressure section, choose **Port equipment** and an exit face to install a flight group. Tap a part on the ship or choose it in the fitted module list. Select a joint for its risk count. **Test hit** keeps the surviving parts in the draft. Choose **Undo** to reverse it. In combat, use **Fire control** to pause, choose a target or prioritize repairs. Choose a module and a **+** button to attach it. The illustrated bank of eight fixed examples, drag-and-drop editor, local design files, GLB export and separate practice save are in the full game. On the Page, field repairs, tow and fitting orders resolve immediately with the same campaign costs. The full game includes animated recovery, the detailed 3D system map, exploded assemblies, sound and the separate Skirmish. If the Page host cannot store progress, use save codes.
 
 ## Skirmish
@@ -377,7 +399,11 @@ Select **Skirmish** from the chart or menu, or open `dist/index.html#skirmish`. 
 
 ## Simulation choices
 
-Flight uses a 60 Hz simulation, finite thrust, braking, six signed directions of motion and automatic attitude control. The orbital plane is X/Y. Altitude is Z. A bounded arena, speed limits, automatic stabilization and forgiving docking thresholds keep engagements playable. Combat lengths, time, ship capacities and weapon effects use game scales. A wing command represents more craft than are visible at once.
+Encounters run in a local frame at 60 steps per second. The orbital plane is X/Y and altitude is Z. Direct helm allows three axes of translation plus yaw and pitch. Attitude jets arrest a turn after the stick is released. Roll is automatic. The flagship coasts without drag or a hard speed cap. Crossing the edge of the mission area triggers a powered return. Escort and enemy pilots still have flight limits. Distances, time, thrust, damage and payloads use game scales. A wing command represents more craft than are visible at once.
+
+Contacts use overlapping spheres fitted to the hull and its surviving sections. The simulation exchanges momentum along the collision normal and applies torque for an off-center hit. A loose rock can move and a mined deposit shrinks. The three-second warning tests relative coasting paths at the current attitude. The stopping estimate simulates a flip and burn in free space, so a moving obstacle, an impact or changing the boost order can change the actual result. The flight model does not simulate orbital gravity, a six-axis rigid body or fuel consumption for every jet.
+
+The flight update keeps the previous save format. Campaign examples were replayed because mobile cover and collisions changed some battle outcomes. Use `npm test` for the game suite, `npm run test:examples` for the earned saves and `npm run test:inertia` for the hull and handling checks. The [test report](game-dev/slices/inertia/report.md) includes browser and recording instructions.
 
 The system view uses circular orbits with chosen starting phases and approximate periods. Planet sizes, moon separation, orbital radii, travel days and transfer curves are adjusted for readability and pace. Local transit costs use simplified distances. The campaign date is fictional. The planets are illustrative and the routes do not implement a real-world trajectory solver.
 
@@ -409,6 +435,8 @@ python3 tools/rebuild.py
 | `src/sol/fireControl.js`, `scope.js`, `watch.js` | Targeting, model picking, shot tracking and damage control |
 | `src/sol/library.js`, `tools/breach_library.py` | Offline and hosted model viewer with a live test hit |
 | `src/sol/flight.js`, `sortie.js` | Simulation, flight commands, time controls and instrumentation |
+| `src/sol/helm.js`, `contact.js`, `drift.js` | Steering, stopping prediction, contact dynamics and the rendezvous drill |
+| `src/sol/inertialView.js`, `navConsole.js`, `navConsole.css` | Position-following camera, jets, instruments and touch controls |
 | `src/sol/volume.js`, `orbitSky.js`, `bodies.js` | Perspective cameras, planetary shaders, ships, drones, rocks and arrays |
 | `src/sol/tactical.js`, `lite.js` | Tactical projection, graphic overlays and software 3D |
 | `src/model.js`, `surface.js`, `showroom.js` | Carrier geometry, materials and inspection renderer |

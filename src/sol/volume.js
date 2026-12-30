@@ -1,3 +1,4 @@
+import { pilotView, jets } from './inertialView.js'
 import { railShift } from './departure.js'
 import { airModel } from './airModel.js'
 import { tracked } from './watch.js'
@@ -17,7 +18,6 @@ import { aim } from './damage.js'
 import { attitude, mountOrigin, railMount } from './balance.js'
 
 const { sin, cos, hypot, PI, min, max, abs, atan2, exp } = Math
-const TAU = 2 * PI
 const world = (v, p) => v.set(p.x, p.z || 0, p.y)
 const out = new T.Vector3(),
   vec = new T.Vector3(),
@@ -96,6 +96,7 @@ class Volume {
     this.scraps = new Map()
     this.rescueCraft = new Map()
     this.terrain = []
+    this.verniers = []
     this.sceneCanvas = gl.domElement
     this.overlay.canvas.before(this.sceneCanvas)
     this.loss = () => {
@@ -242,12 +243,18 @@ class Volume {
       elev = clamp((rotate ? 0.52 : 0.463) + this.tilt, 0.085, 1.47)
       range = (rotate ? max(385, (221 * h) / w) : max(276, ((318 * h) / play) * 0.75)) / this.zoom
       world(out, a)
+    } else if (g.direct) {
+      const view = pilotView(this.overlay, this, this.focal)
+      heading = view.yaw
+      elev = view.tilt
+      range = view.range
+      world(out, view.center)
     } else {
       heading = (rotate ? -PI / 2 - 0.061 : -0.225) + this.twist
       elev = clamp((rotate ? 0.66 : 0.692) + this.tilt, 0.14, 1.516)
       const horizontal = 1160 * abs(cos(heading)) + 555 * abs(sin(heading))
       const vertical = (1040 * abs(sin(heading)) + 474 * abs(cos(heading))) * sin(elev) + 96 * cos(elev)
-      range = (this.focal * max(horizontal / (w * 0.975), vertical / play) + 149) / this.zoom
+      range = (g.framing * (this.focal * max(horizontal / (w * 0.975), vertical / play) + 149)) / this.zoom
       // At high zoom keep the action near the flagship in sight.
       const amount = clamp((this.zoom - 1) * 0.84, 0, 1)
       world(out, a).multiplyScalar(amount)
@@ -403,11 +410,14 @@ class Volume {
         obj.position.addScaledVector(vec, -recoil * step)
       } else {
         const aligned = drive > 1 ? -(a.ax * vec.x + a.az * vec.y + a.ay * vec.z) / drive : 0
-        const power = clamp(drive / 145, 0, 1.5) * max(c.d % 6 === 1 ? 0.18 : 0, aligned)
+        const power =
+          a === g.ship && c.d % 6 === 1
+            ? clamp((a.main || 0) / 145, 0, 1.8)
+            : clamp(drive / 145, 0, 1.5) * max(0, aligned)
         const length = step * (0.114 + power * 1.41) * (0.93 + 0.07 * sin(t * 53 + c.z))
         const width = step * (0.14 + power * 0.068)
         obj.scale.set(length, width, width)
-        obj.visible = c.d % 6 === 1 || power > 0.035
+        obj.visible = power > 0.035
       }
       obj.quaternion.setFromUnitVectors(xAxis, vec)
       if (gun && c.d >= 6) obj.rotateX((PI / 2) * Math.floor(c.d / 6))
@@ -505,9 +515,26 @@ class Volume {
       t = g.elapsed
     for (const { a, obj } of this.terrain) {
       obj.rotation.set(-a.id * 0.652 + t * 0.042, a.id * 1.25 + t * 0.069, a.id * 0.817 - t * 0.021)
-      obj.scale.setScalar(a.r * (a.taken ? 0.81 : 1))
+      world(obj.position, a)
+      obj.scale.setScalar(a.r)
     }
     this.wreckage()
+    const bursts = jets(g.ship, t)
+    for (let i = 0; i < Math.max(bursts.length, this.verniers.length); i++) {
+      let jet = this.verniers[i]
+      if (!jet) {
+        jet = this.getModel('rcs', () => torch(0xb5eeff))
+        this.verniers.push(jet)
+        this.space.add(jet)
+      }
+      jet.visible = !!bursts[i]
+      if (!jet.visible) continue
+      const { at, dir, strength } = bursts[i]
+      world(jet.position, at)
+      jet.quaternion.setFromUnitVectors(xAxis, world(vec, dir).normalize())
+      const size = g.ship.d * (0.6 + 0.4 * strength)
+      jet.scale.set(size * (0.105 + 0.038 * sin(t * 67)), size * 0.019, size * 0.019)
+    }
     for (const pod of g.air?.pods || []) {
       for (const body of [pod, pod.drone]) {
         if (!body) continue
@@ -577,7 +604,7 @@ class Volume {
       if (a.sections && entry.revision !== a.revision) this.fracture(a, entry)
       world(model.position, a)
       if (a.derelict) {
-        model.rotation.set(0.63 + t * 0.042, 0.62 + 0.08 * t, -0.5)
+        model.rotation.set(...attitude(a, t), 'YZX')
         flame.visible = false
         continue
       }
@@ -598,6 +625,7 @@ class Volume {
         -pitch,
         'YZX',
       )
+      if (a.inertial) model.rotation.set(...attitude(a, t), 'YZX')
       if (a.craft) {
         const folding =
           a.phase === 'launch'
@@ -654,14 +682,48 @@ class Volume {
           .add(model.position)
           .addScaledVector(axis, -recoil)
       }
-      const power = missile ? 1.18 : drone ? 0.75 : clamp(drive / (a.human ? 145 : 83), 0, 1.52)
-      flame.visible = !a.disabled?.[2] && !a.captured && (power > 0.024 || (!drone && !missile))
+      if (a.human && !missile && !drone) {
+        if (entry.bellHull !== model) {
+          entry.bellHull = model
+          entry.bells = []
+          for (const engine of model.children[0].children) {
+            if (!engine.userData.bells) continue
+            const lights = engine.children.filter((m) => m.isSprite || m.material?.isMeshBasicMaterial)
+            for (const [x, y, z, r] of engine.userData.bells) {
+              const plume = flame.clone()
+              plume.position.set(x, y, z)
+              engine.add(plume)
+              entry.bells.push({ plume, r, lights })
+            }
+          }
+        }
+        if (entry.bells.length) {
+          flame.visible = false
+          const axial = a.main ?? a.ax * cos(a.angle) + a.ay * sin(a.angle)
+          const power = a.disabled[2] ? 0 : clamp(axial / Math.max(1, a.stats.thrust), 0, 2.6)
+          for (const { plume, r, lights } of entry.bells) {
+            for (const light of lights) light.visible = power > 0.04
+            plume.visible = power > 0.025
+            if (plume.visible) {
+              const width = r * (0.89 + 0.13 * power)
+              plume.scale.set((8 + power * 31) * (0.94 + 0.06 * sin(t * 51 + r)), width, width)
+            }
+          }
+          continue
+        }
+      }
+      const power = missile
+        ? 1.18
+        : drone
+          ? 0.75
+          : clamp((a === g.ship ? a.main || 0 : drive) / (a.human ? 145 : 83), 0, 1.65)
+      flame.visible = !a.disabled?.[2] && !a.captured && power > 0.024
       if (!flame.visible) continue
       const length = d * (0.049 + power * (missile ? 0.76 : 0.44)) * (0.94 + 0.055 * sin(t * 53))
       const width = d * (missile ? 0.148 : drone ? 0.101 : 0.044 + power * 0.018)
       flame.scale.set(length, width, width)
       const thrust =
-        missile || drone || drive < 2
+        a === g.ship || missile || drone || drive < 2
           ? vec.copy(xAxis).applyQuaternion(model.quaternion)
           : vec.set(-a.ax, -a.az, -a.ay).normalize()
       const dot = thrust.dot(scratch.copy(xAxis).applyQuaternion(model.quaternion))
@@ -686,76 +748,6 @@ class Volume {
     this.sky.draw(this.gl, this.cam)
     this.gl.render(this.space, this.cam)
     this.dirty = false
-  }
-  markers(plane) {
-    const c = plane.c,
-      g = this.g,
-      a = g.ship
-    const w = plane.w,
-      left = 23,
-      right = w - 23,
-      top = plane.top + 25,
-      bottom = plane.bottom - 18
-    // Keep the command target discoverable while zoomed in or looking aft.
-    // A plumb line links a selected vessel to its orbital-plane footprint.
-    const show = (b, color, name) => {
-      if (!b || b.captured || b.hp === 0) return
-      const h = this.project(b)
-      if (h.x >= left && h.x <= right && h.y >= top && h.y <= bottom && !h.behind) {
-        if (abs(b.z) > 15 && this.mode === 0) {
-          const foot = this.project({ x: b.x, y: b.y, z: 0 })
-          c.lineWidth = 1.3
-          c.strokeStyle = color + 'a6'
-          c.beginPath()
-          c.arc(foot.x, foot.y, 4, 0, TAU)
-          c.stroke()
-          c.setLineDash([2, 4])
-          c.beginPath()
-          c.moveTo(h.x, h.y)
-          c.lineTo(foot.x, foot.y)
-          c.stroke()
-          c.setLineDash([])
-        }
-        return
-      }
-      const cx = w / 2,
-        cy = (top + bottom) / 2,
-        u = h.x - cx,
-        v = h.y - cy
-      const scale = min((right - cx) / max(1, abs(u)), (bottom - cy) / max(1, abs(v)))
-      const x = cx + u * scale,
-        y = cy + v * scale
-      c.save()
-      c.translate(x, y)
-      c.rotate(atan2(v, u))
-      c.fillStyle = color
-      c.strokeStyle = '#000810'
-      c.lineWidth = 2.4
-      c.beginPath()
-      c.moveTo(9, 0)
-      c.lineTo(-7, -6)
-      c.lineTo(-4, 0)
-      c.lineTo(-7, 6)
-      c.closePath()
-      c.stroke()
-      c.fill()
-      c.restore()
-      if (!name) return
-      c.font = '700 ' + clamp(plane.font * 0.94, 10, 14) + 'px Oxanium,sans-serif'
-      c.textAlign = 'center'
-      c.textBaseline = 'middle'
-      c.fillStyle = color
-      c.strokeStyle = '#030713ed'
-      c.lineWidth = 3.1
-      const tx = clamp(x, 65, w - 65),
-        ty = y + (v < 0 ? 16 : -16)
-      c.strokeText(name, tx, ty)
-      c.fillText(name, tx, ty)
-    }
-    show(a, '#82e1ff', 'FLAGSHIP')
-    if (g.target) show(g.target, '#ffb161', 'TARGET')
-    if (g.job) show(g.job, '#ffd181', g.wreck ? 'WRECK' : 'ORE')
-    for (const b of g.alive) if (b !== g.target) show(b, '#ff745a')
   }
   dispose() {
     this.sceneCanvas.removeEventListener('webglcontextlost', this.loss)

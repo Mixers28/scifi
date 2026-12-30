@@ -1,6 +1,8 @@
 // Deterministic local space simulation. All quantities are game units.
 // World x/y lie on the orbital plane. Positive z points up from the plane.
 // Both the overhead display and the 3D camera steer this same simulation.
+import { clearance, collide, contact, extent, skim } from './contact.js'
+import { drive, steeringRate, relativeSpeed } from './helm.js'
 import { crew } from './pilots.js'
 import { AirOps } from './airOps.js'
 import { fleet } from '../fleet.js'
@@ -112,7 +114,6 @@ export function unit(x, y, z = 0) {
 }
 export const towards = (a, b) => unit(b.x - a.x, b.y - a.y, (b.z || 0) - (a.z || 0))
 const live = (a) => !!a && a.hp > 0 && !a.captured
-const inBounds = (x, y, r) => abs(x) + r < bounds.w / 2 && abs(y) + r < bounds.h / 2
 
 // Earliest positive time to intercept a coasting target. An unsolvable
 // interception falls back to the current bearing.
@@ -175,23 +176,6 @@ function limit(a) {
       if (a[axis] * a['v' + axis] > 0) a['v' + axis] = 0
     }
   }
-}
-function separate(a, b, fixed) {
-  const d = dist(a, b),
-    over = a.r + b.r - d + 2
-  if (over <= 0) return
-  const n = towards(b, a),
-    ma = fixed ? 1 : (b.r * b.r) / (b.r * b.r + a.r * a.r)
-  const along = min(0, (a.vx - b.vx) * n.x + (a.vy - b.vy) * n.y + (a.vz - b.vz) * n.z)
-  for (const k of ['x', 'y', 'z']) {
-    a[k] += n[k] * over * ma
-    a['v' + k] -= n[k] * along * ma * 1.15
-    if (!fixed) {
-      b[k] -= n[k] * over * (1 - ma)
-      b['v' + k] += n[k] * along * (1 - ma) * 1.15
-    }
-  }
-  return -along
 }
 function rock(id, x, y, r, design = 0, quality = -1) {
   const z = [0, 24, -33, 58, -62, 21, 74, -84][id] || 0
@@ -313,8 +297,11 @@ export class Flight {
     this.job = null
     this.dest = null
     this.altitude = 0
+    this.altHold = true
+    this.direct = false
     this.steering = { x: 0, y: 0, brake: false, boost: false }
     this.damage = 0
+    this.impacts = 0
     this.intercepts = 0
     this.kills = 0
     this.boarded = 0
@@ -398,11 +385,14 @@ export class Flight {
       limit = dist(this.ship, this.target) - this.target.r
     return this.rocks.find((o) => rayHit(this.ship, dir, o) < limit) || null
   }
+  get clearance() {
+    return this.job ? clearance(this.ship, this.job, this.elapsed) : Infinity
+  }
   get status() {
     const b = this.job
     if (!b) return ''
-    if (dist(b, this.ship) > this.range + b.r + this.ship.r) return 'Approach'
-    if (speed(this.ship) > this.threshold) return 'Brake'
+    if (this.clearance > this.range) return 'Approach'
+    if (relativeSpeed(this.ship, b) > this.threshold) return 'Brake'
     return this.mine ? 'Mining' : 'Docking'
   }
   aimPoint() {
@@ -411,11 +401,13 @@ export class Flight {
   order(x, y) {
     if (this.phase !== 'active') return
     this.steering.brake = false
+    this.altHold = true
     this.dest = { x: clamp(x, -610, 610), y: clamp(y, -293, 293), z: this.altitude }
     this.event('select')
   }
   level(direction) {
     if (this.phase !== 'active') return
+    this.altHold = true
     const level = direction ? altitudeStep * (Math.round(this.altitude / altitudeStep) + direction) : 0
     this.altitude = clamp(level, -ceiling, ceiling)
     if (this.dest?.target) this.dest = null
@@ -430,8 +422,9 @@ export class Flight {
   approach(job = this.job) {
     if (!job || job.taken) return
     this.job = job
+    this.altHold = true
     this.altitude = job.z
-    this.dest = { target: job, stop: job.r + this.ship.r + this.range * 0.43 }
+    this.dest = { target: job, stop: this.range * 0.43 }
     this.event('select')
   }
   lock(b) {
@@ -534,100 +527,124 @@ export class Flight {
       this.drones.push(craft)
     }
   }
-  // Automatic turns solve for a braking distance every step and steer around
-  // intervening bodies. A manual burn relinquishes the autopilot immediately.
+  cut() {
+    this.dest = null
+    this.boosting = this.flip = false
+    this.altHold = false
+    this.altitude = clamp(this.ship.z, -ceiling, ceiling)
+    this.event('select')
+  }
+  // Assisted navigation uses the same drive and torque limits as the stick.
+  // Match the rock or wreck's velocity, not the origin of the sector.
+  course(a, dt, f, turn) {
+    const q = this.aimPoint()
+    const left = this.dest.target
+      ? min(planar(a, q), max(0, this.clearance - this.dest.stop))
+      : planar(a, q)
+    const radius = extent(a)
+    const vx = q.vx || 0,
+      vy = q.vy || 0
+    const slip = hypot(a.vx - vx, a.vy - vy)
+    if (this.dest.target) this.altitude = q.z
+    if (left < 0.65 && slip < 0.03 && (!this.dest.safe || !this.outside)) {
+      this.dest = null
+      return { x: vx - a.vx, y: vy - a.vy }
+    }
+    let angle = bearing(a, q)
+    // Solve d = v*turnTime + v^2/(2*a). A turn has a real time cost,
+    // especially on a broad, loaded frame. Leave room for a correcting burn.
+    const t = 0.82 / turn
+    const cap = sqrt((t * f) ** 2 + 1.56 * f * left) - t * f
+    let want = min(240, cap, left * 2.2)
+    let hit = Infinity,
+      avoid
+    for (const b of this.rocks) {
+      if (b === q) continue
+      const d = rayHit(a, towards(a, q), b, b.r + radius + 10)
+      if (d < hit && d < left - 0.3 && dist(q, b) > b.r + a.r) {
+        avoid = b
+        hit = d
+      }
+    }
+    if (avoid) {
+      const side = delta(angle, bearing(a, avoid))
+      const twist = Math.asin(min(0.998, (avoid.r + radius + 13) / max(1, planar(a, avoid))))
+      if (abs(side) < twist && abs(side) < PI / 2) {
+        angle += side + (side >= 0 ? -1 : 1) * (twist + 0.14)
+        want = min(want, 102, sqrt(f * max(24, hit)))
+      }
+    }
+    return { x: cos(angle) * want + vx - a.vx, y: sin(angle) * want + vy - a.vy }
+  }
+  // A sector is a mission area, not a wall. Recover under our own power
+  // after an overrun. Full translation and rotation continue during the turn.
+  get outside() {
+    const a = this.ship
+    return abs(a.x) > bounds.w / 2 || abs(a.y) > bounds.h / 2 || abs(a.z) > bounds.d / 2
+  }
+  get framing() {
+    const a = this.ship
+    return max(1, (abs(a.x) + a.d * 0.58) / (bounds.w / 2), (abs(a.y) + a.d * 0.58) / (bounds.h / 2))
+  }
   pilot(dt) {
-    const a = this.ship,
-      k = this.steering
-    const manual = k.x || k.y || k.brake
+    const a = this.ship
+    if (this.outside && !this.dest?.target && !this.dest?.safe) {
+      if (!this.altHold) this.altitude = clamp(a.z, -152, 152)
+      this.altHold = true
+      this.dest = { safe: true, x: clamp(a.x, -473, 473), y: clamp(a.y, -191, 191), z: this.altitude }
+    }
+    const k = this.dest?.safe ? {} : this.steering
+    a.inertial = this.direct || !this.altHold || abs(a.pitch || 0) > 0.001
+    if (k.pitch) this.altHold = false
+    const manual = k.x || k.y || k.throttle || k.slide || k.spin || k.pitch
     if (manual) this.dest = null
-    let f = this.boostRate
-    this.boosting = !!(k.boost && this.boost > 0 && (manual || this.dest))
-    if (this.boosting) {
-      this.boost -= min(this.boost, 36 * dt)
-      f *= 2.6
-    } else if (!k.boost) this.boost = min(100, this.boost + 7.5 * dt)
-    const top = this.boosting ? 345 : 220
-    this.flip = false
+    const braking = k.brake || this.dest?.brake
+    const turn = steeringRate(a, this.mass)
+    const f = this.boostRate
+    const powered = k.boost && this.boost > 0 && !a.disabled[2]
+    let request
+    if (braking) {
+      request = { x: -a.vx, y: -a.vy }
+      this.altHold = false
+    } else if (k.x || k.y) {
+      const norm = (f * dt * (powered ? 2.6 : 1)) / hypot(k.x, k.y)
+      request = { x: k.x * norm, y: k.y * norm }
+    } else if (this.dest) request = this.course(a, dt, f, turn)
     this.recoil = max(0, this.recoil - dt)
-    const engine = (x, y, power, reverse = false) => {
-      const u = x - a.vx,
-        v = y - a.vy
-      const change = hypot(u, v)
-      let fraction = 1
-      if (change > 1) {
-        const face = atan2(v, u)
-        this.turn(a, face, dt)
-        const aim = cos(face - a.angle)
-        // Maneuvering jets can push in any direction. Maximum thrust
-        // requires swinging the main engine into line with the burn.
-        fraction = 0.34 + 0.66 * max(0, aim) ** 3
-        if (reverse && aim < 0.7) {
-          this.flip = true
-          fraction = 0.15
-        }
-      }
-      accelerate(a, x, y, power * fraction, dt)
+    this.flip = drive(a, dt, f, powered, turn, k, request, braking, this.altHold)
+    this.boosting = a.main > f + 1e-6
+    if (this.boosting) this.boost = max(0, this.boost - 36 * dt)
+    else if (!k.boost) this.boost = min(100, this.boost + 7.5 * dt)
+    if (braking) {
+      if (speed(a) < 0.0001) this.dest = null
+    } else if (this.altHold) {
+      // An altitude order re-levels the hull. Combine the independent
+      // height controller with any drive thrust during the transition.
+      const prior = a.az
+      trim(a, this.altitude, f * (this.boosting ? 2.6 : 1) * 1.16, dt)
+      a.lift += a.az
+      a.az += prior
     }
-    a.ax = a.ay = 0
-    if (k.brake) this.altitude = clamp(a.z, -ceiling, ceiling)
-    trim(a, this.altitude, f * 1.16, dt)
-    if (k.brake || this.dest?.brake) {
-      engine(0, 0, f * 1.33, true)
-      if (speed(a) < 0.1) this.dest = null
-    } else if (manual) {
-      const u = hypot(k.x, k.y)
-      const face = atan2(k.y, k.x)
-      this.turn(a, face, dt)
-      const force = f * (0.34 + 0.66 * max(0, cos(face - a.angle)) ** 3)
-      a.ax = (force * k.x) / u
-      a.ay = (force * k.y) / u
-      const v = hypot(a.vx, a.vy)
-      a.vx += a.ax * dt
-      a.vy += a.ay * dt
-      const next = hypot(a.vx, a.vy)
-      if (next > max(v, top)) {
-        a.vx *= max(v, top) / next
-        a.vy *= max(v, top) / next
-      }
-    } else if (this.dest) {
-      const q = this.aimPoint()
-      const stop = this.dest.stop || 0
-      const left = planar(a, q) - stop
-      if (left < 0.88 && speed(a) < 4) {
-        this.dest = null
-        a.vx = a.vy = 0
-      } else {
-        let angle = bearing(a, q)
-        let targetSpeed = min(top, sqrt(max(0, 0.68 * f * left)), max(0, left) * 3.2)
-        // Steer on the free side of the nearest blocking rock.
-        let hit = Infinity,
-          avoid = null
-        for (const b of this.rocks) {
-          if (b === q) continue
-          const d = rayHit(a, towards(a, q), b, b.r + a.r + 12)
-          if (d < hit && d < left - 0.3 && dist(q, b) > b.r + a.r) {
-            avoid = b
-            hit = d
-          }
-        }
-        if (avoid) {
-          const side = delta(angle, bearing(a, avoid))
-          const twist = Math.asin(min(0.995, (avoid.r + a.r + 18) / max(1, planar(a, avoid))))
-          if (abs(side) < twist && abs(side) < PI / 2) {
-            angle += side + (side >= 0 ? -1 : 1) * (twist + 0.12)
-            targetSpeed = min(targetSpeed, 134)
-          }
-        }
-        engine(cos(angle) * targetSpeed, sin(angle) * targetSpeed, f)
-      }
-    }
-    if (!manual && !this.dest && this.combat && live(this.target) && speed(a) < 1)
+    if (
+      !manual &&
+      !this.dest &&
+      !this.direct &&
+      !braking &&
+      this.combat &&
+      live(this.target) &&
+      speed(a) < 1 &&
+      !a.omega
+    )
       this.turn(a, bearing(a, this.target), dt)
     forward(a, dt)
-    limit(a)
+    if (!this.altHold) this.altitude = clamp(a.z, -ceiling, ceiling)
   }
+
   turn(a, b, dt) {
+    if (a !== this.ship && a.omega) {
+      a.angle += a.omega * dt
+      a.omega -= clamp(a.omega, -3 * dt, 3 * dt)
+    }
     const v = a.human ? 2.45 * (a.stats?.grid?.turn || 1) : 0.97
     a.angle += clamp(delta(a.angle, b), -v * dt, v * dt)
   }
@@ -635,12 +652,15 @@ export class Flight {
     if (!this.job || this.job.taken) return
     const a = this.ship,
       b = this.job
-    if (dist(a, b) > this.range + a.r + b.r || speed(a) > this.threshold) return
+    if (relativeSpeed(a, b) > this.threshold || this.clearance > this.range) return
     b.progress += dt / (this.mine ? (this.ship.stats.mining ? 1.08 : 1.72) : 2.7)
     if (b.progress < 1) return
     b.progress = 1
     b.taken = true
-    const amount = this.mine ? yieldFor(this.site.id, b.quality) + this.ship.stats.mining : 0
+    if (this.mine) b.r *= 0.81
+    const amount = this.mine
+      ? (this.site.rich == null ? 0 : yieldFor(this.site.id, b.quality)) + this.ship.stats.mining
+      : 0
     this.cargo += amount
     this.collected.push(b.quality)
     this.mass = 1 + this.cargo / 84
@@ -887,7 +907,7 @@ export class Flight {
     }
     this.event(human ? 'lance' : 'beam', { at: position(a), to: ahead(a, dir, length), human })
   }
-  hit(b, raw, part = 0, angle = 0, pierce = false, point = null) {
+  hit(b, raw, part = 0, angle = 0, pierce = false, point = null, struck = null) {
     if (!live(b)) return
     let dmg = raw,
       q
@@ -896,7 +916,7 @@ export class Flight {
       b.shield -= absorbed
       dmg -= absorbed
       b.since = 0
-      q = part ? b.sections[part] : exposed(b, this.elapsed, angle, point)
+      q = struck || (part ? b.sections[part] : exposed(b, this.elapsed, angle, point))
       if (q?.lost) q = exposed(b, this.elapsed, angle, point)
       if (this.combat) breach(this, b, q, dmg)
       if (!b.sections[0].hp) dmg = b.hp
@@ -907,9 +927,10 @@ export class Flight {
       })
     } else {
       if (b.armor && !pierce && cos(angle - b.angle) < -0.64) dmg *= 0.72
-      if (this.marked > 0) dmg *= 1.53
+      if (!struck && this.marked > 0) dmg *= 1.53
       q = b.sections[part]
-      if (part && q && !q.lost) {
+      if (struck) breach(this, b, struck, dmg)
+      else if (part && q && !q.lost) {
         breach(this, b, q, dmg)
         dmg *= 0.57
       } else {
@@ -1202,19 +1223,23 @@ export class Flight {
         } else b.ttl = 0
       }
     }
-    this.rounds = this.rounds.filter((b) => b.ttl > 0 && inBounds(b.x, b.y, -10))
+    this.rounds = this.rounds.filter((b) => b.ttl > 0)
   }
-  resolveBodies() {
+  resolveBodies(dt = STEP) {
+    this.ship.load = this.mass
+    const field = this.wreck ? [...this.rocks, this.jobs[0]] : this.rocks
+    for (let i = 0; i < field.length; i++) {
+      const b = field[i]
+      if (!b.vx && !b.vy && !b.vz) continue
+      forward(b, dt)
+      for (let j = 0; j < field.length; j++) if (i !== j) contact(b, field[j], this.elapsed)
+    }
     for (let i = 0; i < this.craft.length; i++) {
       const a = this.craft[i]
       if (!live(a)) continue
-      for (let j = 0; j < i; j++) if (live(this.craft[j])) separate(a, this.craft[j], false)
-      for (const rock of this.rocks) {
-        const v = separate(a, rock, true)
-        if (v > 48) this.event('spark', { at: position(a) })
-      }
-      if (this.wreck) separate(a, this.jobs[0], true)
-      limit(a)
+      for (let j = 0; j < i; j++) if (live(this.craft[j])) collide(this, a, this.craft[j], dt)
+      for (const rock of field) if (live(a)) collide(this, a, rock, dt)
+      if (a !== this.ship) limit(a)
     }
   }
   finish(phase) {
@@ -1227,7 +1252,7 @@ export class Flight {
     this.elapsed += dt
     this.pilot(dt)
     if (!this.combat) {
-      this.resolveBodies()
+      this.resolveBodies(dt)
       this.work(dt)
       return
     }
@@ -1240,6 +1265,7 @@ export class Flight {
     for (const p of this.debris) {
       p.age += dt
       forward(p, dt)
+      skim(p, this.rocks, p.size * 0.32)
     }
     this.debris = this.debris.filter((p) => p.age < 6)
     this.marked = max(0, this.marked - dt)
@@ -1247,10 +1273,13 @@ export class Flight {
     this.assist(dt)
     this.turrets(dt)
     for (const b of this.enemies) if (live(b)) this.advanceFoe(b, dt)
-    this.resolveBodies()
+    this.resolveBodies(dt)
     this.kinetics(dt)
     this.updateDrones(dt)
     this.raiders(dt)
+    for (const d of this.drones)
+      if (!d.wait && !d.formation && d.phase !== 'dock') skim(d, this.rocks, (d.d || 18) * 0.24)
+    for (const d of this.swarm) skim(d, this.rocks)
     this.moveShots(dt)
     if (!live(this.ship)) this.finish('defeat')
     else if (!live(this.target)) {

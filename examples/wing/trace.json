@@ -1,17 +1,17 @@
 {
-  "campaignDay": 532,
+  "campaignDay": 533,
   "location": "saturn",
-  "flightSeconds": 23.4,
-  "captures": 5,
+  "flightSeconds": 20.85,
+  "captures": 3,
   "salvage": {
     "alloy": 58,
-    "kits": 5
+    "kits": 3
   },
   "roster": [
     {
       "tail": "Peregrine 01",
       "status": "Damaged",
-      "hp": 68,
+      "hp": 77,
       "max": 92
     },
     {
@@ -72,8 +72,8 @@
     ],
     "hp": [
       43,
-      42,
-      41
+      37,
+      30
     ]
   }
 }

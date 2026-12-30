@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "day": 523,
+  "day": 524,
   "here": "saturn",
   "alloy": 865,
   "cores": 23,
@@ -61,7 +61,7 @@
   "raiders": [
     {
       "id": "mercury",
-      "eta": 560,
+      "eta": 561,
       "grade": 3
     }
   ],
@@ -70,64 +70,64 @@
   "drops": 41,
   "log": [
     {
-      "day": 523,
+      "day": 524,
       "text": "Arrived at Saturn from Europa after 54 days. Outposts delivered 98 alloy."
     },
     {
-      "day": 469,
+      "day": 470,
       "text": "Recovered 15 alloy and 3 alien cores at Europa."
     },
     {
-      "day": 469,
+      "day": 470,
       "text": "The crew extracted three alien cores. The impact also exposed metal-rich debris under the ice."
     },
     {
-      "day": 467,
+      "day": 468,
       "text": "Arrived at Europa from Io after 2 days."
     },
     {
-      "day": 465,
+      "day": 466,
       "text": "Stored intact modules · 2× Torch cluster, Strike deck, Tender bay."
     },
     {
-      "day": 465,
+      "day": 466,
       "text": "Recovered 49 alloy and 6 alien cores at Io."
     },
     {
-      "day": 463,
+      "day": 464,
       "text": "With the pickets gone, our ships can slip through Jupiter’s radiation belts unnoticed."
     },
     {
-      "day": 463,
+      "day": 464,
       "text": "Fire watchers complete. Repairs took 1 day."
     },
     {
-      "day": 462,
+      "day": 463,
       "text": "Arrived at Io from Jupiter after 2 days. Outposts delivered 14 alloy."
     },
     {
-      "day": 460,
+      "day": 461,
       "text": "Research complete. Twin railgun installed on the fleet."
     },
     {
-      "day": 447,
-      "text": "Stored intact modules · 2× Torch cluster, Strike deck."
+      "day": 448,
+      "text": "Stored intact modules · 3× Torch cluster, Tender bay, Strike deck."
     },
     {
-      "day": 447,
+      "day": 448,
       "text": "Recovered 55 alloy and 8 alien cores at Jupiter."
     },
     {
-      "day": 445,
+      "day": 446,
       "text": "The cruiser’s capacitors can feed a second railgun. Its emitter offers another option, a particle lance."
     },
     {
-      "day": 445,
-      "text": "Storm front complete. Repairs took 1 day."
+      "day": 446,
+      "text": "Storm front complete. Repairs took 2 days."
     },
     {
-      "day": 445,
-      "text": "Attack detected at Mercury. Intercept by 24 Oct 2033 or fund the defense grid."
+      "day": 446,
+      "text": "Attack detected at Mercury. Intercept by 25 Oct 2033 or fund the defense grid."
     },
     {
       "day": 444,
@@ -139,7 +139,7 @@
     },
     {
       "day": 394,
-      "text": "Stored intact modules · Torch cluster, Tender bay."
+      "text": "Stored intact modules · 2× Torch cluster, Tender bay, Strike deck."
     },
     {
       "day": 394,
@@ -317,9 +317,9 @@
   "yard": {
     "ships": {},
     "made": {
-      "boost": 9,
-      "strike": 4,
-      "hospital": 3
+      "boost": 11,
+      "strike": 5,
+      "hospital": 4
     }
   }
 }

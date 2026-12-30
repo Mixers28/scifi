@@ -158,6 +158,9 @@ export function gridProfile(s, fit, parts, cells = decode(fit.grid)) {
 // A common rotation for Three, the tactical projectile origins and the
 // individual engine flares. The model's axes are -X forward and +Y up.
 export function attitude(a, t) {
+  if (a.derelict) return [0.63 + t * 0.042, 0.62 + 0.08 * t, -0.5]
+  // A translation jet does not bank the hull like an aircraft.
+  if (a.inertial) return [0, Math.PI - a.angle, -(a.pitch || 0)]
   const roll = min(0.35, max(-0.35, (-a.ax * Math.sin(a.angle) + a.ay * Math.cos(a.angle)) * 0.0039))
   return [
     roll + 0.17 + Math.sin(a.x * 0.008 + t * 0.8) * 0.026,

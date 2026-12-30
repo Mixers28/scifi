@@ -1,5 +1,6 @@
 // Capsules and SAR craft are independent of weapon drones. No fighter
 // hull or ammunition is restored by picking up its pilot.
+import { skim } from './contact.js'
 import { decks, exitPose } from './departure.js'
 import { callsign } from './pilots.js'
 export const contact = 2.185
@@ -18,12 +19,38 @@ function match(v, target, dt, force) {
   const f = Math.min(1, (force * dt) / (Math.hypot(...dv) || 1))
   for (const [i, k] of axes.entries()) v['v' + k] += dv[i] * f
 }
-function rendezvous(v, goal, tow, dt) {
-  const a = tow ? 277 : 510
+// Aim off the limb before touching it. When the ray goes through the
+// centre there is no preferred side, so choose a perpendicular explicitly.
+function waypoint(v, goal, rocks, pad) {
   const gap = range(v, goal)
+  if (!rocks?.length || gap < 10) return goal
+  const ray = axes.map((k) => (goal[k] - v[k]) / gap)
+  let best = gap,
+    target = goal
+  for (const b of rocks) {
+    const projection = ray.reduce((n, c, i) => n + c * (b[axes[i]] - v[axes[i]]), 0)
+    if (projection <= 0 || projection >= best) continue
+    const normal = axes.map((k, i) => v[k] + projection * ray[i] - b[k])
+    let d = Math.hypot(...normal)
+    if (d >= b.r + pad || gap - projection < pad) continue
+    if (d < 0.001) {
+      const [x, y, z] = ray
+      normal.splice(0, 3, ...(Math.abs(z) < 0.9 ? [-y, x, 0] : [0, -z, y]))
+      d = Math.hypot(...normal)
+    }
+    best = projection
+    target = { ...b }
+    axes.forEach((k, i) => (target[k] += ((b.r + pad * 2.5) * normal[i]) / d))
+  }
+  return target
+}
+function rendezvous(v, goal, tow, dt, rocks) {
+  const point = waypoint(v, goal, rocks, tow ? 16 : 10)
+  const a = tow ? 277 : 510
+  const gap = range(v, point)
   const close = Math.min(tow ? 245 : 385, Math.sqrt(1.48 * a * gap), 5.5 * gap)
   const desired = {}
-  for (const k of axes) desired['v' + k] = goal['v' + k] + ((goal[k] - v[k]) * close) / (gap || 1)
+  for (const k of axes) desired['v' + k] = point['v' + k] + ((point[k] - v[k]) * close) / (gap || 1)
   match(v, desired, dt, a)
   drift(v, dt)
   if (speed(v) > 1) {
@@ -85,12 +112,12 @@ export function dispatch(g, id) {
 }
 // The fork tips reach the capsule before the two centers meet. Offset
 // the intercept accordingly, then reverse under power with the pilot in tow.
-function intercept(r, p, dt) {
+function intercept(r, p, dt, rocks) {
   const gap = range(r, p)
   const offset = (p.d * contact) / lengthOf(p)
   const dest = { ...p }
   for (const k of axes) dest[k] += ((r[k] - p[k]) / (gap || 1)) * offset
-  rendezvous(r, dest, false, dt)
+  rendezvous(r, dest, false, dt, rocks)
   const x = p.x - r.x,
     y = p.y - r.y
   r.angle = Math.atan2(y, x)
@@ -124,6 +151,7 @@ export function rescueTick(g, dt) {
       // Separation thrusters arrest drift in the local orbital frame.
       if (p.age > 0.18) match(p, { vx: 0, vy: 0, vz: 0 }, dt, 258)
       drift(p, dt)
+      if (g.rocks) skim(p, g.rocks, 1.25)
       p.angle += dt * 0.86
       p.launchPitch = 0.22 * Math.sin(p.age)
     }
@@ -131,23 +159,25 @@ export function rescueTick(g, dt) {
     if (!r) continue
     if (p.phase === 'outbound') {
       if (r.age < 0.2) drift(r, dt)
-      else if (intercept(r, p, dt)) {
+      else if (intercept(r, p, dt, g.rocks)) {
         p.secured = true
         p.phase = 'return'
         p.initial = range(r, p.home)
         g.event('secured', { pod: p })
       }
+      if (g.rocks) skim(r, g.rocks, 1.94)
     } else {
       const previous = { angle: r.angle, pitch: r.launchPitch }
       if (!live(p.home)) p.home = nearest(g, p) || p.home
       const goal = live(p.home) ? { ...p.home, ...port(p.home, g.elapsed, p.pilot.id).point } : null
-      if (goal && rendezvous(r, goal, true, dt)) {
+      if (goal && rendezvous(r, goal, true, dt, g.rocks)) {
         p.phase = 'aboard'
         g.event('rescued', { pod: p })
       } else if (!goal) {
         match(r, { vx: 0, vy: 0, vz: 0 }, dt, 240)
         drift(r, dt)
       }
+      if (g.rocks && p.phase !== 'aboard') skim(r, g.rocks, 3.57)
       tow(r, p, dt, previous)
     }
   }

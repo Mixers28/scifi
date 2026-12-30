@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "day": 609,
+  "day": 614,
   "here": "saturn",
-  "alloy": 1306,
+  "alloy": 1305,
   "cores": 69,
   "hull": 1,
   "escort": 0,
@@ -67,7 +67,7 @@
     },
     {
       "id": "luna",
-      "eta": 655,
+      "eta": 656,
       "grade": 4
     }
   ],
@@ -76,64 +76,64 @@
   "drops": 87,
   "log": [
     {
-      "day": 609,
+      "day": 614,
       "text": "Echo assigned to Shrike 02 · Phalanx."
     },
     {
-      "day": 609,
+      "day": 614,
       "text": "Shipyard · Phalanx wing · 2 repaired and 1 rebuilt · 4 alloy · 2 days"
     },
     {
-      "day": 607,
-      "text": "Shipyard restored Phalanx in 1 day."
+      "day": 612,
+      "text": "Shipyard restored Phalanx in 2 days."
     },
     {
-      "day": 606,
-      "text": "Shipyard restored Leviathan-L in 2 days."
+      "day": 610,
+      "text": "Shipyard restored Leviathan-L in 1 day."
     },
     {
-      "day": 604,
-      "text": "Stored intact modules · 2× Torch cluster, Tender bay."
+      "day": 609,
+      "text": "Stored intact modules · Torch cluster, Strike deck, Swarm forge."
     },
     {
-      "day": 604,
+      "day": 609,
       "text": "Recovered 34 alloy and 4 alien cores at Saturn."
     },
     {
-      "day": 602,
+      "day": 607,
       "text": "Sector patrol complete. Damage control reports 2 damaged ships."
     },
     {
-      "day": 601,
+      "day": 606,
       "text": "Air wing · 2 damaged · 1 lost. Open Wing service to restore them."
     },
     {
-      "day": 601,
+      "day": 606,
       "text": "Drones recovered 1 pilot."
     },
     {
-      "day": 601,
+      "day": 606,
       "text": "Echo promoted to Captain."
     },
     {
-      "day": 601,
+      "day": 606,
       "text": "Echo assigned to Shrike 02 · Phalanx."
     },
     {
-      "day": 601,
+      "day": 606,
       "text": "Shipyard · Phalanx wing · 2 repaired and 1 rebuilt · 4 alloy · 2 days"
     },
     {
-      "day": 599,
-      "text": "Shipyard restored Phalanx in 1 day."
+      "day": 604,
+      "text": "Shipyard restored Phalanx in 2 days."
     },
     {
-      "day": 598,
-      "text": "Shipyard restored Leviathan-L in 2 days."
+      "day": 602,
+      "text": "Shipyard restored Leviathan-L in 1 day."
     },
     {
-      "day": 596,
-      "text": "Stored intact modules · 2× Torch cluster, Tender bay."
+      "day": 601,
+      "text": "Stored intact modules · Torch cluster, Strike deck, Swarm forge."
     }
   ],
   "yard": {
@@ -162,10 +162,11 @@
       }
     },
     "made": {
-      "boost": 25,
-      "strike": 6,
-      "hospital": 15,
-      "hive": 1
+      "boost": 31,
+      "strike": 17,
+      "hospital": 5,
+      "hive": 7,
+      "rotary": 1
     }
   },
   "pilots": [
@@ -173,7 +174,7 @@
       16,
       275,
       11,
-      28,
+      27,
       0,
       -1
     ],
@@ -181,13 +182,13 @@
       17,
       275,
       11,
-      38,
+      33,
       0,
       -1
     ],
     [
       18,
-      270,
+      258,
       11,
       25,
       7,

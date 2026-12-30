@@ -1,3 +1,6 @@
+import { EdgeMarkers } from './edgeMarkers.js'
+import { DriftRun } from './drift.js'
+import { navigation, navDeck, exercisePanel } from './navConsole.js'
 import { approachOrders } from './rescueTraining.js'
 import { airConsole, wingDisplay } from './airConsole.js'
 import { canLaunch, flightRange } from './airOps.js'
@@ -70,7 +73,7 @@ function produce(g) {
       ${bar('hpTrack', '#78daff')}
       <div class="underBar"><span id="shieldState"></span><span id="wingState"></span></div>
     </div>
-    <div id="engagement"><small>${g.site.name} · ${g.test ? 'Simulation' : g.combat ? 'Orbit' : g.mine ? 'Mining' : g.wreck ? 'Recovery' : 'Training'}</small>
+    <div id="engagement"><small>${g.site.name} · ${g.mode === 'drift' ? 'Training' : g.test ? 'Simulation' : g.combat ? 'Orbit' : g.mine ? 'Mining' : g.wreck ? 'Recovery' : 'Training'}</small>
       <strong>${g.info?.title || (g.mine ? 'Extract ore' : g.wreck ? 'Reach the wreck' : 'Free flight')}</strong>
       <span id="contactCount"></span>
     </div>
@@ -96,9 +99,11 @@ function produce(g) {
   <div id="signal" role="status"></div>
   <div id="ordersPaused" hidden>${icon('pause', 14)} Tactical pause · Orders enabled</div>
   <div id="flightBottom">
+   ${navDeck(g)}
    <div id="maneuvers">
     <div class="telemetry"><span id="flightMotion"></span><span id="burnFuel"></span></div>
     <div class="helms">${stop() + boost()}${g.wing ? cmd('formation', 'Guard', 'ship', 'helmButton', 'id="formation" title="Change escort formation [G]"') : ''}</div>
+    ${g.combat ? `<div class="thermal"><span id="heatReadout">Gun heat</span>${bar('heatTrack', '#ff994c')}<span id="flightHeat">0%</span></div>` : ''}
     ${
       g.combat
         ? `<div class="focusList">${cmd('cycle', 'Target', 'target', 'helmButton', 'id="cycle" title="Next target [T]"')}${cmd('system', 'Hull', 'crosshair', 'helmButton', 'id="subTarget" title="Target subsystem [C]"')}</div>`
@@ -107,9 +112,10 @@ function produce(g) {
    </div>
    ${
      g.combat
-       ? `<div class="thermal"><span id="heatReadout">Gun heat</span>${bar('heatTrack', '#ff994c')}<span id="flightHeat">0%</span></div>
-      <div class="weapons" style="--n:${available.length}">${buttons}</div>`
-       : `<div class="taskPanel"><div class="jobDisplay"><div id="workInfo"></div>${bar('workMeter', '#76ecc0')}</div>
+       ? `<div class="weapons" style="--n:${available.length}">${buttons}</div>`
+       : g.mode === 'drift'
+         ? exercisePanel()
+         : `<div class="taskPanel"><div class="jobDisplay"><div id="workInfo"></div>${bar('workMeter', '#76ecc0')}</div>
        ${g.job ? control('cycle', 'Next deposit [T]', 'right', 'jobCycle') + cmd('approach', 'Approach', 'locate', 'primary approach', 'id="approach"') : cmd('leave', 'End flight', 'go', 'primary approach')}</div>`
    }
   </div>`
@@ -125,15 +131,17 @@ const meter = (id, ratio) => {
 }
 const minutes = (t) => pad(Math.floor(t / 60)) + ':' + pad(Math.floor(t) % 60)
 export function sortie(s, mode, { range, finish, menu, settle, guide = false }) {
-  const g = new Flight(s, mode)
+  const g = mode === 'drift' ? new DriftRun(s) : new Flight(s, mode)
   if (g.test && range && g.air) flightRange(g)
   for (const a of g.humans) if (a.fit) a.sprite = picture(portrait(s, a.fleetId, 'unit'))
   const weaponLabel = gunName(s)
   const root = q('sortie')
   root.hidden = false
+  root.classList.toggle('manualHelm', g.direct)
+  root.classList.toggle('driftRun', mode === 'drift')
   root.innerHTML = produce(g)
   const canvas = q('battlePlane')
-  const plane = new Plane(canvas, g)
+  const plane = new Plane(canvas, g, new EdgeMarkers())
   let volume =
     createVolume(plane, () => {
       volume?.dispose()
@@ -156,6 +164,7 @@ export function sortie(s, mode, { range, finish, menu, settle, guide = false }) 
     until = 0,
     signalClass = '',
     forceBoost = false
+  let driveReady = 0
   const keys = new Set(),
     pending = new Set()
   const armory = []
@@ -212,7 +221,7 @@ export function sortie(s, mode, { range, finish, menu, settle, guide = false }) 
     }
     return active
   }
-  camera(preferred)
+  camera(g.mode === 'drift' ? 0 : preferred)
   const consoleWing =
     g.air &&
     airConsole(g, root, {
@@ -238,6 +247,10 @@ export function sortie(s, mode, { range, finish, menu, settle, guide = false }) 
     root.style.setProperty('--flightBase', Math.ceil(root.clientHeight - bottom) + 'px')
     plane.trails.clear()
     plane.resize(top, bottom)
+    const controls = [q('viewModes'), q('damageBoard')]
+      .filter(Boolean)
+      .map((el) => el.getBoundingClientRect())
+    plane.markers.resize(plane, controls, q('levels').getBoundingClientRect())
     if (g.air && volume) {
       const panel = q('wingDisplay')
       // Portrait phones dock the flight controls below the action.
@@ -248,6 +261,8 @@ export function sortie(s, mode, { range, finish, menu, settle, guide = false }) 
     plane.draw(0)
   }
   const events = new AbortController()
+  const nav = navigation(g, root, plane, events.signal)
+  window.addEventListener('blur', release, { signal: events.signal })
   const watcher = new ResizeObserver(resize)
   watcher.observe(root)
   watcher.observe(q('flightHeader'))
@@ -268,6 +283,7 @@ export function sortie(s, mode, { range, finish, menu, settle, guide = false }) 
     resize()
   }
   function release() {
+    nav.release()
     keys.clear()
     forceBoost = false
   }
@@ -306,7 +322,7 @@ export function sortie(s, mode, { range, finish, menu, settle, guide = false }) 
       ? plane.volume.relative(x, y)
       : { x: plane.rotate ? -y : x, y: plane.rotate ? x : y }
     g.steering = {
-      ...axis,
+      ...(g.direct ? nav.input(pressed) : axis),
       brake: !!pressed('KeyX'),
       boost: forceBoost || !!pressed('ShiftLeft', 'ShiftRight'),
     }
@@ -386,7 +402,27 @@ export function sortie(s, mode, { range, finish, menu, settle, guide = false }) 
       forceBoost = !forceBoost
       sound('click')
     }
-    if (kind === 'brake') g.brake()
+    if (kind === 'helm') {
+      release()
+      nav.toggle()
+      flash(
+        g.direct ? 'Direct helm · Turn and burn independently' : 'Assisted helm · Camera-relative thrust',
+        2,
+      )
+      resize()
+    }
+    if (kind === 'cut') {
+      release()
+      g.cut()
+      flash('Drive cut · Inertial drift', 1.32)
+      sound('click')
+    }
+    if (kind === 'brake') {
+      for (const key of ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'])
+        keys.delete(key)
+      nav.release()
+      g.brake()
+    }
     if (kind === 'formation' && g.wing) {
       g.form = (g.form + 1) % 3
       txtInner('formation', formations[g.form])
@@ -442,6 +478,8 @@ export function sortie(s, mode, { range, finish, menu, settle, guide = false }) 
       KeyI: 'inspectSystems',
       KeyJ: 'watch',
       KeyG: 'formation',
+      KeyY: 'helm',
+      KeyN: 'cut',
       KeyX: 'brake',
       KeyV: 'camera',
       KeyH: 'cinema',
@@ -622,6 +660,18 @@ export function sortie(s, mode, { range, finish, menu, settle, guide = false }) 
         case 'shrapnel':
           sound('fragment')
           break
+        case 'step':
+          sound('select')
+          break
+        case 'contact':
+          sound('impact')
+          flash((e.part || 'Hull') + ' · Impact at ' + Math.round(e.speed) + ' u/s', 1.4, 'warn')
+          break
+        case 'missed':
+          delay = 0.6
+          release()
+          sound('blocked')
+          break
         case 'defeat':
         case 'victory':
           delay = 1.19
@@ -659,27 +709,45 @@ export function sortie(s, mode, { range, finish, menu, settle, guide = false }) 
     txt('timer', minutes(g.elapsed))
     const altitude = Math.round(g.ship.z)
     txt('heightRead', (altitude > 0 ? '+' : '') + altitude)
-    txt('desiredHeight', Math.abs(g.altitude - g.ship.z) > 2 ? '→ ' + Math.round(g.altitude) : '')
+    const pitch = Math.round(((g.ship.pitch || 0) * 180) / Math.PI)
+    txt(
+      'desiredHeight',
+      g.direct && pitch
+        ? (pitch > 0 ? '↗ ' : '↘ ') + Math.abs(pitch) + '°'
+        : g.altHold && Math.abs(g.altitude - g.ship.z) > 2
+          ? '→ ' + Math.round(g.altitude)
+          : '',
+    )
     q('viewHint').classList.toggle('quiet', g.elapsed > 7 && !planning)
     txt(
       'flightMotion',
-      g.flip
-        ? 'Flip & burn'
-        : g.dest?.brake
-          ? 'Braking'
-          : g.dest
-            ? 'Autopilot'
-            : g.boosting
-              ? 'Boosting'
-              : Math.abs(g.ship.vz) > 2
-                ? g.ship.vz > 0
-                  ? 'Climbing'
-                  : 'Descending'
-                : g.steering.x || g.steering.y
-                  ? 'Thrust'
-                  : speed(g.ship) > 1
-                    ? 'Coasting'
-                    : 'Holding',
+      g.dest?.safe
+        ? 'Returning'
+        : g.flip
+          ? 'Flipping'
+          : g.dest?.brake
+            ? 'Braking'
+            : g.dest
+              ? 'Autopilot'
+              : g.boosting
+                ? 'Boosting'
+                : g.ship.main > 1
+                  ? 'Main burn'
+                  : g.ship.main < -1 || Math.abs(g.ship.lateral) > 1
+                    ? 'RCS jets'
+                    : Math.abs(g.ship.pitchRate) > 0.03
+                      ? 'Pitching'
+                      : Math.abs(g.ship.omega) > 0.03
+                        ? 'Turning'
+                        : Math.abs(g.ship.vz) > 2
+                          ? g.ship.vz > 0
+                            ? 'Climbing'
+                            : 'Descending'
+                          : g.steering.x || g.steering.y
+                            ? 'Thrust'
+                            : speed(g.ship) > 1
+                              ? 'Coasting'
+                              : 'Holding',
     )
     txt('burnFuel', 'Boost ' + Math.round(g.boost) + '%')
     root.querySelector('[data-cmd=boost]').classList.toggle('on', g.boosting || forceBoost)
@@ -769,6 +837,8 @@ export function sortie(s, mode, { range, finish, menu, settle, guide = false }) 
         )
         reload.style.transform = 'scaleX(' + clamp(1 - left / g.timeouts[i], 0, 1).toFixed(3) + ')'
       }
+    } else if (g.mode === 'drift') {
+      nav.exercise()
     } else if (g.job) {
       txt(
         'contactCount',
@@ -797,16 +867,28 @@ export function sortie(s, mode, { range, finish, menu, settle, guide = false }) 
       txt('extractRange', 'Training')
       txt('workInfo', 'Speed · ' + Math.round(speed(g.ship)) + ' units/s')
       meter('workMeter', speed(g.ship) / 345)
-      if (!signal) signal = 'Plot a course or thrust with WASD · Tap the carrier to brake'
+      if (!signal && g.elapsed < 7)
+        signal = g.direct
+          ? 'Hold Burn · Release to coast · X to brake'
+          : 'Tap space to plot a burn · Y for direct helm'
+    }
+    const danger = plane.prediction?.threat
+    if (!signal && danger?.closing > 30 && danger.seconds < 2.5 && !plane.clean) {
+      signal = 'Impact in ' + danger.seconds.toFixed(1) + ' s · Evade'
+      style = 'warn'
     }
     if (g.airRange && g.elapsed < 8.5 && now >= until) signal = 'Air wing trial · No campaign losses'
+    if (g.dest?.safe) {
+      signal = 'Sector edge · Return burn active'
+      style = 'warn'
+    }
     if (g.phase !== 'active') signal = ''
     if (planning) signal = ''
     txt('signal', signal)
     q('signal').className = style
   }
   function maxDistance(g) {
-    const left = dist(g.ship, g.job) - g.job.r - g.ship.r
+    const left = g.clearance
     return left <= g.range ? 'In range' : Math.ceil(left - g.range) + ' to go'
   }
   function frame(t) {
@@ -839,6 +921,11 @@ export function sortie(s, mode, { range, finish, menu, settle, guide = false }) 
     }
     if (g.phase !== 'active' && g.mode === 'fight' && !g.resolved) g.receipt = settle?.(g)
     drain()
+    if (g.ship.main > 18 && !planning && now >= driveReady) {
+      sound('mainDrive')
+      driveReady = now + 0.55
+    }
+    nav.predict()
     plane.draw(dt)
     update()
     if (g.phase !== 'active') {
@@ -869,7 +956,7 @@ export function sortie(s, mode, { range, finish, menu, settle, guide = false }) 
       inspecting?.close()
       watcher.disconnect()
       events.abort()
-      root.classList.remove('cinema')
+      root.classList.remove('cinema', 'manualHelm', 'driftRun')
       clearTimeout(hintTimer)
       volume?.dispose()
       plane.volume = null

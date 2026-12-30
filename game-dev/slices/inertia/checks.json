@@ -1,0 +1,1936 @@
+{
+  "build": {
+    "path": "dist/index.html",
+    "sha256": "0e76cae3e09a206a73b6857636f3ced0a26f874cab3075da428051a081adf1cb",
+    "bytes": 16406542
+  },
+  "compact": {
+    "path": "page/orbital-vanguard.html",
+    "sha256": "e87b2303a6653bfec0964323727b46f6b66a7f5527667ed706b6290391057201",
+    "bytes": 261219
+  },
+  "sandbox": "official local script-only host",
+  "prior": {
+    "commit": "943488c64a254e9102ec3e17749c046a8ab40ca4",
+    "tests": 181,
+    "game": "9ba96d0f92f3f1e1d9be0e997d4e527109dda7db4492314c14a9f5674733bec3"
+  },
+  "tests": {
+    "tests": 200,
+    "pass": 200,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "sync": {
+    "auth": "simulated",
+    "database": "SQLite",
+    "writes": 16,
+    "browser": "chromium 156.0.8078.79"
+  },
+  "checks": [
+    {
+      "kind": "fixed-step comparison",
+      "status": "passed",
+      "runner": "tools/motion-compare.js",
+      "evidence": "before, after"
+    },
+    {
+      "kind": "mesh bounds, rendezvous, recovery and stopping",
+      "status": "passed",
+      "runner": "tools/inertia-sweep.js",
+      "evidence": "sweep"
+    },
+    {
+      "kind": "compiled controls, layout and save isolation",
+      "status": "passed",
+      "runner": "tools/inertia-browser.py",
+      "evidence": "browsers"
+    },
+    {
+      "kind": "campaign fixtures, cloud simulation and compact edition",
+      "status": "passed",
+      "runner": "npm run test:examples, npm run test:cloud, tools/check-widget.py",
+      "evidence": "examples, compact, sandbox, sync, tests"
+    },
+    {
+      "kind": "visual review",
+      "status": "inspected",
+      "runner": "tools/wing-record.py --drift",
+      "evidence": "movie.captures"
+    },
+    {
+      "kind": "human playtesting",
+      "status": "pending",
+      "evidence": "Try a slow-turning hull with the same brake point."
+    }
+  ],
+  "before": {
+    "dt": 0.016666666666666666,
+    "hull": "Leviathan-L",
+    "acceleration": 132,
+    "coastSpeed": 99,
+    "coastDistance": 99,
+    "coastDeltaV": 0,
+    "reverseWhilePointingForward": 26.334,
+    "secondsToMainBrake": 0.9667,
+    "secondsToStop": 1.4333,
+    "stopRun": 100.3794,
+    "lateralFirstStep": 116.7034,
+    "boostCostTurning": 0.6,
+    "speedAfter2p2s": 220,
+    "bow": {
+      "gap": 40,
+      "ship": -13.5,
+      "rock": 0
+    },
+    "beam": {
+      "gap": 40,
+      "ship": -13.5,
+      "rock": 0
+    }
+  },
+  "after": {
+    "dt": 0.016666666666666666,
+    "hull": "Leviathan-L",
+    "acceleration": 132,
+    "coastSpeed": 99,
+    "coastDistance": 99,
+    "coastDeltaV": 0,
+    "reverseWhilePointingForward": 0,
+    "secondsToMainBrake": 1.35,
+    "secondsToStop": 2.0833,
+    "stopRun": 168.284,
+    "lateralFirstStep": 31.0199,
+    "boostCostTurning": 0,
+    "speedAfter2p2s": 290.4,
+    "bow": {
+      "gap": 66.518,
+      "ship": -6.8114,
+      "rock": 7.5886
+    },
+    "beam": {
+      "gap": 40.1402,
+      "ship": 16.3596,
+      "rock": 5.7723
+    }
+  },
+  "sweep": {
+    "hz": 60,
+    "practice": 48,
+    "work": 48,
+    "stops": 176,
+    "contacts": 0,
+    "peakError": 0,
+    "hulls": [
+      {
+        "name": "Leviathan-L",
+        "thrust": 132,
+        "radius": 66.5,
+        "goal": 96,
+        "standardStop": {
+          "speed": 99,
+          "seconds": 2.083,
+          "turn": 1.333,
+          "distance": 168.284
+        },
+        "geometry": {
+          "mesh": [
+            122.897,
+            26.257,
+            83.139
+          ],
+          "shape": [
+            122.892,
+            24.738,
+            84.588
+          ],
+          "surfaceError": 1.14,
+          "triangles": 41488,
+          "proxies": 16,
+          "bells": 4
+        },
+        "runs": [
+          {
+            "delay": 0,
+            "seconds": 12.967,
+            "peak": 135.575,
+            "slip": 0.993,
+            "contacts": 0,
+            "warning": 0,
+            "minGap": 28.613
+          },
+          {
+            "delay": 50,
+            "seconds": 13.8,
+            "peak": 111.613,
+            "slip": 1.038,
+            "contacts": 0,
+            "warning": 0,
+            "minGap": 28.629
+          },
+          {
+            "delay": 120,
+            "seconds": 14.8,
+            "peak": 96.8,
+            "slip": 0,
+            "contacts": 0,
+            "warning": 5,
+            "minGap": 27.306
+          }
+        ],
+        "jobs": [
+          {
+            "mode": "extract",
+            "seconds": 12.4,
+            "contacts": 0
+          },
+          {
+            "mode": "salvage",
+            "seconds": 9.617,
+            "contacts": 0
+          },
+          {
+            "mode": "moving",
+            "seconds": 9.567,
+            "contacts": 0
+          }
+        ]
+      },
+      {
+        "name": "Phalanx",
+        "thrust": 132,
+        "radius": 66.5,
+        "goal": 96,
+        "standardStop": {
+          "speed": 99,
+          "seconds": 2.083,
+          "turn": 1.333,
+          "distance": 168.284
+        },
+        "geometry": {
+          "mesh": [
+            123.706,
+            53.179,
+            57.335
+          ],
+          "shape": [
+            123.69,
+            53.2,
+            58.786
+          ],
+          "surfaceError": 0.725,
+          "triangles": 44588,
+          "proxies": 18,
+          "bells": 6
+        },
+        "runs": [
+          {
+            "delay": 0,
+            "seconds": 12.917,
+            "peak": 135.579,
+            "slip": 0.993,
+            "contacts": 0,
+            "warning": 0,
+            "minGap": 28.567
+          },
+          {
+            "delay": 50,
+            "seconds": 13.717,
+            "peak": 111.613,
+            "slip": 1.035,
+            "contacts": 0,
+            "warning": 0,
+            "minGap": 28.64
+          },
+          {
+            "delay": 120,
+            "seconds": 14.583,
+            "peak": 96.8,
+            "slip": 0,
+            "contacts": 0,
+            "warning": 5,
+            "minGap": 27.565
+          }
+        ],
+        "jobs": [
+          {
+            "mode": "extract",
+            "seconds": 12.85,
+            "contacts": 0
+          },
+          {
+            "mode": "salvage",
+            "seconds": 9.517,
+            "contacts": 0
+          },
+          {
+            "mode": "moving",
+            "seconds": 9.483,
+            "contacts": 0
+          }
+        ]
+      },
+      {
+        "name": "Colossus",
+        "thrust": 99,
+        "radius": 66.5,
+        "goal": 83,
+        "standardStop": {
+          "speed": 99,
+          "seconds": 2.333,
+          "turn": 1.333,
+          "distance": 180.659
+        },
+        "geometry": {
+          "mesh": [
+            124.555,
+            34.498,
+            65.471
+          ],
+          "shape": [
+            124.621,
+            34.58,
+            66.5
+          ],
+          "surfaceError": 0.514,
+          "triangles": 60268,
+          "proxies": 18,
+          "bells": 6
+        },
+        "runs": [
+          {
+            "delay": 0,
+            "seconds": 13.65,
+            "peak": 130.218,
+            "slip": 1.024,
+            "contacts": 0,
+            "warning": 0,
+            "minGap": 28.632
+          },
+          {
+            "delay": 50,
+            "seconds": 14.633,
+            "peak": 113.612,
+            "slip": 1.07,
+            "contacts": 0,
+            "warning": 0,
+            "minGap": 28.695
+          },
+          {
+            "delay": 120,
+            "seconds": 15.65,
+            "peak": 85.571,
+            "slip": 0,
+            "contacts": 0,
+            "warning": 0,
+            "minGap": 27.283
+          }
+        ],
+        "jobs": [
+          {
+            "mode": "extract",
+            "seconds": 13.05,
+            "contacts": 0
+          },
+          {
+            "mode": "salvage",
+            "seconds": 9.933,
+            "contacts": 0
+          },
+          {
+            "mode": "moving",
+            "seconds": 9.833,
+            "contacts": 0
+          }
+        ]
+      },
+      {
+        "name": "Nomad",
+        "thrust": 163.68,
+        "radius": 66.5,
+        "goal": 98,
+        "standardStop": {
+          "speed": 99,
+          "seconds": 1.95,
+          "turn": 1.333,
+          "distance": 161.103
+        },
+        "geometry": {
+          "mesh": [
+            126.904,
+            22.917,
+            90.326
+          ],
+          "shape": [
+            126.882,
+            24.738,
+            91.238
+          ],
+          "surfaceError": 0.91,
+          "triangles": 63908,
+          "proxies": 20,
+          "bells": 12
+        },
+        "runs": [
+          {
+            "delay": 0,
+            "seconds": 12.533,
+            "peak": 146.837,
+            "slip": 0.964,
+            "contacts": 0,
+            "warning": 0,
+            "minGap": 28.551
+          },
+          {
+            "delay": 50,
+            "seconds": 13.333,
+            "peak": 121.127,
+            "slip": 1.017,
+            "contacts": 0,
+            "warning": 1,
+            "minGap": 28.636
+          },
+          {
+            "delay": 120,
+            "seconds": 14.367,
+            "peak": 98.208,
+            "slip": 0.128,
+            "contacts": 0,
+            "warning": 6,
+            "minGap": 27.771
+          }
+        ],
+        "jobs": [
+          {
+            "mode": "extract",
+            "seconds": 12.2,
+            "contacts": 0
+          },
+          {
+            "mode": "salvage",
+            "seconds": 9.317,
+            "contacts": 0
+          },
+          {
+            "mode": "moving",
+            "seconds": 9.283,
+            "contacts": 0
+          }
+        ]
+      },
+      {
+        "name": "Kite",
+        "thrust": 122.222,
+        "radius": 78.205,
+        "goal": 89,
+        "standardStop": {
+          "speed": 99,
+          "seconds": 2.517,
+          "turn": 1.7,
+          "distance": 207.55
+        },
+        "geometry": {
+          "mesh": [
+            147.308,
+            29.307,
+            87.399
+          ],
+          "shape": [
+            146.907,
+            29.799,
+            89.396
+          ],
+          "surfaceError": 0.998,
+          "triangles": 22774,
+          "proxies": 7,
+          "bells": 1
+        },
+        "runs": [
+          {
+            "delay": 0,
+            "seconds": 14.017,
+            "peak": 112.8,
+            "slip": 1.358,
+            "contacts": 0,
+            "warning": 0,
+            "minGap": 29.348
+          },
+          {
+            "delay": 50,
+            "seconds": 14.75,
+            "peak": 91.258,
+            "slip": 1.051,
+            "contacts": 0,
+            "warning": 1,
+            "minGap": 29.136
+          },
+          {
+            "delay": 120,
+            "seconds": 14.9,
+            "peak": 89.63,
+            "slip": 0.197,
+            "contacts": 0,
+            "warning": 5,
+            "minGap": 27.781
+          }
+        ],
+        "jobs": [
+          {
+            "mode": "extract",
+            "seconds": 12.1,
+            "contacts": 0
+          },
+          {
+            "mode": "salvage",
+            "seconds": 9.7,
+            "contacts": 0
+          },
+          {
+            "mode": "moving",
+            "seconds": 9.633,
+            "contacts": 0
+          }
+        ]
+      },
+      {
+        "name": "Harrier",
+        "thrust": 147.826,
+        "radius": 87.828,
+        "goal": 82,
+        "standardStop": {
+          "speed": 99,
+          "seconds": 2.967,
+          "turn": 2.283,
+          "distance": 258.349
+        },
+        "geometry": {
+          "mesh": [
+            153.457,
+            85.197,
+            152.794
+          ],
+          "shape": [
+            152.701,
+            90.753,
+            154.869
+          ],
+          "surfaceError": 4.519,
+          "triangles": 57584,
+          "proxies": 15,
+          "bells": 2
+        },
+        "runs": [
+          {
+            "delay": 0,
+            "seconds": 14.733,
+            "peak": 88.72,
+            "slip": 0.939,
+            "contacts": 0,
+            "warning": 6,
+            "minGap": 29.261
+          },
+          {
+            "delay": 50,
+            "seconds": 15.517,
+            "peak": 83.768,
+            "slip": 1.011,
+            "contacts": 0,
+            "warning": 5,
+            "minGap": 29.421
+          },
+          {
+            "delay": 120,
+            "seconds": 16.25,
+            "peak": 83.768,
+            "slip": 0.994,
+            "contacts": 0,
+            "warning": 6,
+            "minGap": 29.393
+          }
+        ],
+        "jobs": [
+          {
+            "mode": "extract",
+            "seconds": 13.683,
+            "contacts": 0
+          },
+          {
+            "mode": "salvage",
+            "seconds": 10.7,
+            "contacts": 0
+          },
+          {
+            "mode": "moving",
+            "seconds": 10.617,
+            "contacts": 0
+          }
+        ]
+      },
+      {
+        "name": "Prospect",
+        "thrust": 87.663,
+        "radius": 84.518,
+        "goal": 74,
+        "standardStop": {
+          "speed": 99,
+          "seconds": 3.783,
+          "turn": 2.65,
+          "distance": 317.394
+        },
+        "geometry": {
+          "mesh": [
+            159.96,
+            80.647,
+            105.732
+          ],
+          "shape": [
+            159.309,
+            81.558,
+            108.744
+          ],
+          "surfaceError": 2.101,
+          "triangles": 68494,
+          "proxies": 17,
+          "bells": 2
+        },
+        "runs": [
+          {
+            "delay": 0,
+            "seconds": 16.333,
+            "peak": 74.513,
+            "slip": 1.317,
+            "contacts": 0,
+            "warning": 0,
+            "minGap": 30.33
+          },
+          {
+            "delay": 50,
+            "seconds": 16.733,
+            "peak": 74.513,
+            "slip": 1.324,
+            "contacts": 0,
+            "warning": 0,
+            "minGap": 30.427
+          },
+          {
+            "delay": 120,
+            "seconds": 16.617,
+            "peak": 74.513,
+            "slip": 1.101,
+            "contacts": 0,
+            "warning": 2,
+            "minGap": 29.839
+          }
+        ],
+        "jobs": [
+          {
+            "mode": "extract",
+            "seconds": 13.167,
+            "contacts": 0
+          },
+          {
+            "mode": "salvage",
+            "seconds": 11.95,
+            "contacts": 0
+          },
+          {
+            "mode": "moving",
+            "seconds": 11.717,
+            "contacts": 0
+          }
+        ]
+      },
+      {
+        "name": "Auriga",
+        "thrust": 129.237,
+        "radius": 93.991,
+        "goal": 59,
+        "standardStop": {
+          "speed": 99,
+          "seconds": 5.233,
+          "turn": 4.467,
+          "distance": 479.24
+        },
+        "geometry": {
+          "mesh": [
+            179.84,
+            65.308,
+            157.216
+          ],
+          "shape": [
+            179.825,
+            68.029,
+            158.735
+          ],
+          "surfaceError": 1.361,
+          "triangles": 80664,
+          "proxies": 25,
+          "bells": 3
+        },
+        "runs": [
+          {
+            "delay": 0,
+            "seconds": 19.55,
+            "peak": 63.438,
+            "slip": 2.034,
+            "contacts": 0,
+            "warning": 0,
+            "minGap": 34.772
+          },
+          {
+            "delay": 50,
+            "seconds": 19.9,
+            "peak": 63.412,
+            "slip": 2.038,
+            "contacts": 0,
+            "warning": 0,
+            "minGap": 34.727
+          },
+          {
+            "delay": 120,
+            "seconds": 20.1,
+            "peak": 63.448,
+            "slip": 1.727,
+            "contacts": 0,
+            "warning": 0,
+            "minGap": 33.531
+          }
+        ],
+        "jobs": [
+          {
+            "mode": "extract",
+            "seconds": 17.467,
+            "contacts": 0
+          },
+          {
+            "mode": "salvage",
+            "seconds": 15,
+            "contacts": 0
+          },
+          {
+            "mode": "moving",
+            "seconds": 14.95,
+            "contacts": 0
+          }
+        ]
+      },
+      {
+        "name": "Longbow",
+        "thrust": 78.861,
+        "radius": 98.601,
+        "goal": 54,
+        "standardStop": {
+          "speed": 99,
+          "seconds": 6.267,
+          "turn": 5,
+          "distance": 556.258
+        },
+        "geometry": {
+          "mesh": [
+            189.176,
+            42.456,
+            101.43
+          ],
+          "shape": [
+            189.166,
+            42.866,
+            102.41
+          ],
+          "surfaceError": 0.529,
+          "triangles": 161064,
+          "proxies": 48,
+          "bells": 3
+        },
+        "runs": [
+          {
+            "delay": 0,
+            "seconds": 20.917,
+            "peak": 55.203,
+            "slip": 2.227,
+            "contacts": 0,
+            "warning": 0,
+            "minGap": 36.257
+          },
+          {
+            "delay": 50,
+            "seconds": 21.233,
+            "peak": 55.203,
+            "slip": 2.017,
+            "contacts": 0,
+            "warning": 0,
+            "minGap": 35.661
+          },
+          {
+            "delay": 120,
+            "seconds": 20.933,
+            "peak": 55.203,
+            "slip": 1.953,
+            "contacts": 0,
+            "warning": 0,
+            "minGap": 35.265
+          }
+        ],
+        "jobs": [
+          {
+            "mode": "extract",
+            "seconds": 17.75,
+            "contacts": 0
+          },
+          {
+            "mode": "salvage",
+            "seconds": 16.483,
+            "contacts": 0
+          },
+          {
+            "mode": "moving",
+            "seconds": 16.233,
+            "contacts": 0
+          }
+        ]
+      },
+      {
+        "name": "Calypso",
+        "thrust": 68.365,
+        "radius": 101.959,
+        "goal": 62,
+        "standardStop": {
+          "speed": 99,
+          "seconds": 5.167,
+          "turn": 3.717,
+          "distance": 438.763
+        },
+        "geometry": {
+          "mesh": [
+            183.673,
+            40.736,
+            101.31
+          ],
+          "shape": [
+            183.397,
+            41.074,
+            102.686
+          ],
+          "surfaceError": 0.688,
+          "triangles": 94926,
+          "proxies": 18,
+          "bells": 1
+        },
+        "runs": [
+          {
+            "delay": 0,
+            "seconds": 18.883,
+            "peak": 62.668,
+            "slip": 1.752,
+            "contacts": 0,
+            "warning": 0,
+            "minGap": 32.863
+          },
+          {
+            "delay": 50,
+            "seconds": 18.917,
+            "peak": 62.668,
+            "slip": 1.748,
+            "contacts": 0,
+            "warning": 0,
+            "minGap": 32.747
+          },
+          {
+            "delay": 120,
+            "seconds": 19.35,
+            "peak": 62.668,
+            "slip": 1.757,
+            "contacts": 0,
+            "warning": 0,
+            "minGap": 32.77
+          }
+        ],
+        "jobs": [
+          {
+            "mode": "extract",
+            "seconds": 17.5,
+            "contacts": 0
+          },
+          {
+            "mode": "salvage",
+            "seconds": 14.983,
+            "contacts": 0
+          },
+          {
+            "mode": "moving",
+            "seconds": 14.733,
+            "contacts": 0
+          }
+        ]
+      },
+      {
+        "name": "Breakwater",
+        "thrust": 60.468,
+        "radius": 104.826,
+        "goal": 53,
+        "standardStop": {
+          "speed": 99,
+          "seconds": 6.65,
+          "turn": 5,
+          "distance": 575.158
+        },
+        "geometry": {
+          "mesh": [
+            189.901,
+            46.461,
+            79.119
+          ],
+          "shape": [
+            190.19,
+            46.438,
+            79.246
+          ],
+          "surfaceError": 0.222,
+          "triangles": 158538,
+          "proxies": 44,
+          "bells": 3
+        },
+        "runs": [
+          {
+            "delay": 0,
+            "seconds": 21.933,
+            "peak": 53.413,
+            "slip": 2.116,
+            "contacts": 0,
+            "warning": 0,
+            "minGap": 35.923
+          },
+          {
+            "delay": 50,
+            "seconds": 22.267,
+            "peak": 53.413,
+            "slip": 1.968,
+            "contacts": 0,
+            "warning": 0,
+            "minGap": 35.196
+          },
+          {
+            "delay": 120,
+            "seconds": 21.917,
+            "peak": 53.413,
+            "slip": 1.756,
+            "contacts": 0,
+            "warning": 0,
+            "minGap": 34.447
+          }
+        ],
+        "jobs": [
+          {
+            "mode": "extract",
+            "seconds": 18.783,
+            "contacts": 0
+          },
+          {
+            "mode": "salvage",
+            "seconds": 17.55,
+            "contacts": 0
+          },
+          {
+            "mode": "moving",
+            "seconds": 17.333,
+            "contacts": 0
+          }
+        ]
+      },
+      {
+        "name": "Javelin",
+        "thrust": 167.754,
+        "radius": 130.316,
+        "goal": 64,
+        "standardStop": {
+          "speed": 99,
+          "seconds": 4.55,
+          "turn": 3.95,
+          "distance": 419.4
+        },
+        "geometry": {
+          "mesh": [
+            190.01,
+            58.75,
+            190.01
+          ],
+          "shape": [
+            190.19,
+            61.917,
+            190.19
+          ],
+          "surfaceError": 3.083,
+          "triangles": 179574,
+          "proxies": 43,
+          "bells": 5
+        },
+        "runs": [
+          {
+            "delay": 0,
+            "seconds": 18.183,
+            "peak": 70.771,
+            "slip": 2.064,
+            "contacts": 0,
+            "warning": 0,
+            "minGap": 34.092
+          },
+          {
+            "delay": 50,
+            "seconds": 18.85,
+            "peak": 70.808,
+            "slip": 1.155,
+            "contacts": 0,
+            "warning": 0,
+            "minGap": 31.414
+          },
+          {
+            "delay": 120,
+            "seconds": 18.983,
+            "peak": 70.898,
+            "slip": 1.266,
+            "contacts": 0,
+            "warning": 0,
+            "minGap": 31.729
+          }
+        ],
+        "jobs": [
+          {
+            "mode": "extract",
+            "seconds": 17.8,
+            "contacts": 0
+          },
+          {
+            "mode": "salvage",
+            "seconds": 15.05,
+            "contacts": 0
+          },
+          {
+            "mode": "moving",
+            "seconds": 13.233,
+            "contacts": 0
+          }
+        ]
+      },
+      {
+        "name": "Orrery",
+        "thrust": 92.18,
+        "radius": 102.204,
+        "goal": 55,
+        "standardStop": {
+          "speed": 99,
+          "seconds": 6.083,
+          "turn": 5,
+          "distance": 547.281
+        },
+        "geometry": {
+          "mesh": [
+            188.589,
+            62.044,
+            147.757
+          ],
+          "shape": [
+            188.711,
+            63.397,
+            147.926
+          ],
+          "surfaceError": 1.268,
+          "triangles": 406490,
+          "proxies": 41,
+          "bells": 3
+        },
+        "runs": [
+          {
+            "delay": 0,
+            "seconds": 20.45,
+            "peak": 55.308,
+            "slip": 1.991,
+            "contacts": 0,
+            "warning": 0,
+            "minGap": 35.536
+          },
+          {
+            "delay": 50,
+            "seconds": 20.717,
+            "peak": 55.308,
+            "slip": 1.588,
+            "contacts": 0,
+            "warning": 0,
+            "minGap": 33.938
+          },
+          {
+            "delay": 120,
+            "seconds": 20.417,
+            "peak": 55.308,
+            "slip": 1.635,
+            "contacts": 0,
+            "warning": 0,
+            "minGap": 33.958
+          }
+        ],
+        "jobs": [
+          {
+            "mode": "extract",
+            "seconds": 19.65,
+            "contacts": 0
+          },
+          {
+            "mode": "salvage",
+            "seconds": 16.9,
+            "contacts": 0
+          },
+          {
+            "mode": "moving",
+            "seconds": 16.733,
+            "contacts": 0
+          }
+        ]
+      },
+      {
+        "name": "Vigil",
+        "thrust": 62.914,
+        "radius": 103.784,
+        "goal": 53,
+        "standardStop": {
+          "speed": 99,
+          "seconds": 6.583,
+          "turn": 5,
+          "distance": 572.008
+        },
+        "geometry": {
+          "mesh": [
+            189.942,
+            39.49,
+            67.877
+          ],
+          "shape": [
+            190.19,
+            40.755,
+            67.925
+          ],
+          "surfaceError": 0.975,
+          "triangles": 164672,
+          "proxies": 47,
+          "bells": 3
+        },
+        "runs": [
+          {
+            "delay": 0,
+            "seconds": 21.883,
+            "peak": 53.477,
+            "slip": 2.07,
+            "contacts": 0,
+            "warning": 0,
+            "minGap": 35.955
+          },
+          {
+            "delay": 50,
+            "seconds": 22.133,
+            "peak": 53.477,
+            "slip": 1.957,
+            "contacts": 0,
+            "warning": 0,
+            "minGap": 35.427
+          },
+          {
+            "delay": 120,
+            "seconds": 21.85,
+            "peak": 53.477,
+            "slip": 1.74,
+            "contacts": 0,
+            "warning": 0,
+            "minGap": 34.541
+          }
+        ],
+        "jobs": [
+          {
+            "mode": "extract",
+            "seconds": 19.017,
+            "contacts": 0
+          },
+          {
+            "mode": "salvage",
+            "seconds": 17.3,
+            "contacts": 0
+          },
+          {
+            "mode": "moving",
+            "seconds": 17.133,
+            "contacts": 0
+          }
+        ]
+      },
+      {
+        "name": "Shearwater",
+        "thrust": 166.181,
+        "radius": 114.161,
+        "goal": 68,
+        "standardStop": {
+          "speed": 99,
+          "seconds": 4.117,
+          "turn": 3.517,
+          "distance": 376.777
+        },
+        "geometry": {
+          "mesh": [
+            188.871,
+            35.869,
+            94.933
+          ],
+          "shape": [
+            188.859,
+            38.038,
+            95.095
+          ],
+          "surfaceError": 1.931,
+          "triangles": 76382,
+          "proxies": 23,
+          "bells": 3
+        },
+        "runs": [
+          {
+            "delay": 0,
+            "seconds": 17.95,
+            "peak": 71.226,
+            "slip": 1.645,
+            "contacts": 0,
+            "warning": 0,
+            "minGap": 32.177
+          },
+          {
+            "delay": 50,
+            "seconds": 18.233,
+            "peak": 71.297,
+            "slip": 1.645,
+            "contacts": 0,
+            "warning": 0,
+            "minGap": 32.228
+          },
+          {
+            "delay": 120,
+            "seconds": 18.567,
+            "peak": 71.417,
+            "slip": 1.656,
+            "contacts": 0,
+            "warning": 0,
+            "minGap": 32.259
+          }
+        ],
+        "jobs": [
+          {
+            "mode": "extract",
+            "seconds": 16.167,
+            "contacts": 0
+          },
+          {
+            "mode": "salvage",
+            "seconds": 13.3,
+            "contacts": 0
+          },
+          {
+            "mode": "moving",
+            "seconds": 13.233,
+            "contacts": 0
+          }
+        ]
+      },
+      {
+        "name": "Wayfarer",
+        "thrust": 110.924,
+        "radius": 85.296,
+        "goal": 79,
+        "standardStop": {
+          "speed": 99,
+          "seconds": 3.233,
+          "turn": 2.333,
+          "distance": 274.326
+        },
+        "geometry": {
+          "mesh": [
+            163.456,
+            20.535,
+            69.046
+          ],
+          "shape": [
+            163.139,
+            23.541,
+            70.623
+          ],
+          "surfaceError": 2.712,
+          "triangles": 39798,
+          "proxies": 9,
+          "bells": 1
+        },
+        "runs": [
+          {
+            "delay": 0,
+            "seconds": 15.35,
+            "peak": 84.763,
+            "slip": 1.821,
+            "contacts": 0,
+            "warning": 4,
+            "minGap": 30.925
+          },
+          {
+            "delay": 50,
+            "seconds": 15.733,
+            "peak": 79.496,
+            "slip": 0.878,
+            "contacts": 0,
+            "warning": 5,
+            "minGap": 29.28
+          },
+          {
+            "delay": 120,
+            "seconds": 15.317,
+            "peak": 79.496,
+            "slip": 0,
+            "contacts": 0,
+            "warning": 5,
+            "minGap": 20.995
+          }
+        ],
+        "jobs": [
+          {
+            "mode": "extract",
+            "seconds": 13.117,
+            "contacts": 0
+          },
+          {
+            "mode": "salvage",
+            "seconds": 10.6,
+            "contacts": 0
+          },
+          {
+            "mode": "moving",
+            "seconds": 10.467,
+            "contacts": 0
+          }
+        ]
+      }
+    ]
+  },
+  "examples": "Replayed formation, salvage, repair, wing and pilot checkpoints through the captain promotion.",
+  "browsers": [
+    {
+      "browser": "chromium",
+      "version": "156.0.8078.79",
+      "name": "drill-phone",
+      "camera": "3D orbit",
+      "checks": {
+        "coast": 97,
+        "zero": true,
+        "matched": true,
+        "retry": true,
+        "campaignUntouched": true
+      },
+      "steps": 198,
+      "viewports": [
+        [
+          390,
+          844
+        ],
+        [
+          390,
+          844
+        ]
+      ],
+      "markers": 2
+    },
+    {
+      "browser": "chromium",
+      "version": "156.0.8078.79",
+      "name": "drill",
+      "camera": "3D orbit",
+      "checks": {
+        "coast": 97,
+        "zero": true,
+        "matched": true,
+        "retry": true,
+        "campaignUntouched": true
+      },
+      "steps": 198,
+      "viewports": [
+        [
+          1440,
+          900
+        ],
+        [
+          1440,
+          900
+        ]
+      ],
+      "markers": 2
+    },
+    {
+      "browser": "chromium",
+      "version": "156.0.8078.79",
+      "name": "combat",
+      "camera": "3D orbit",
+      "checks": {
+        "combat": true,
+        "coast": 59
+      },
+      "steps": 49,
+      "viewports": [
+        [
+          1440,
+          900
+        ]
+      ],
+      "markers": 1
+    },
+    {
+      "browser": "chromium",
+      "version": "156.0.8078.79",
+      "name": "layout-lite",
+      "camera": "3D lite",
+      "checks": {},
+      "steps": 48,
+      "viewports": [
+        [
+          1440,
+          900
+        ],
+        [
+          1280,
+          720
+        ],
+        [
+          1090,
+          700
+        ],
+        [
+          1024,
+          768
+        ],
+        [
+          820,
+          1180
+        ],
+        [
+          768,
+          1024
+        ],
+        [
+          755,
+          430
+        ],
+        [
+          844,
+          390
+        ],
+        [
+          667,
+          375
+        ],
+        [
+          568,
+          320
+        ],
+        [
+          430,
+          932
+        ],
+        [
+          390,
+          844
+        ],
+        [
+          375,
+          667
+        ],
+        [
+          360,
+          740
+        ],
+        [
+          320,
+          568
+        ]
+      ],
+      "markers": 15
+    },
+    {
+      "browser": "chromium",
+      "version": "156.0.8078.79",
+      "name": "layout-combat-lite",
+      "camera": "3D lite",
+      "checks": {},
+      "steps": 53,
+      "viewports": [
+        [
+          1440,
+          900
+        ],
+        [
+          1280,
+          720
+        ],
+        [
+          1090,
+          700
+        ],
+        [
+          1024,
+          768
+        ],
+        [
+          820,
+          1180
+        ],
+        [
+          768,
+          1024
+        ],
+        [
+          755,
+          430
+        ],
+        [
+          844,
+          390
+        ],
+        [
+          667,
+          375
+        ],
+        [
+          568,
+          320
+        ],
+        [
+          430,
+          932
+        ],
+        [
+          390,
+          844
+        ],
+        [
+          375,
+          667
+        ],
+        [
+          360,
+          740
+        ],
+        [
+          320,
+          568
+        ]
+      ],
+      "markers": 15
+    },
+    {
+      "browser": "chromium",
+      "version": "156.0.8078.79",
+      "name": "drill-phone-lite",
+      "camera": "3D lite",
+      "checks": {
+        "coast": 97,
+        "zero": true,
+        "matched": true,
+        "retry": true,
+        "campaignUntouched": true
+      },
+      "steps": 198,
+      "viewports": [
+        [
+          390,
+          844
+        ],
+        [
+          390,
+          844
+        ]
+      ],
+      "markers": 2
+    },
+    {
+      "browser": "chromium",
+      "version": "156.0.8078.79",
+      "name": "input-lite",
+      "camera": "3D lite",
+      "checks": {
+        "hold": 53,
+        "pitch": true,
+        "pause": true,
+        "cameras": 3,
+        "manualBrake": true,
+        "campaignUntouched": true
+      },
+      "steps": 75,
+      "viewports": [
+        [
+          1440,
+          900
+        ]
+      ],
+      "markers": 1
+    },
+    {
+      "browser": "chromium",
+      "version": "156.0.8078.79",
+      "name": "input-phone-lite",
+      "camera": "3D lite",
+      "checks": {
+        "hold": 51,
+        "pitch": true,
+        "pause": true,
+        "cameras": 3,
+        "manualBrake": true,
+        "campaignUntouched": true
+      },
+      "steps": 75,
+      "viewports": [
+        [
+          390,
+          844
+        ]
+      ],
+      "markers": 1
+    },
+    {
+      "browser": "chromium",
+      "version": "156.0.8078.79",
+      "name": "menu-lite",
+      "camera": "3D lite",
+      "checks": {
+        "coast": 97,
+        "zero": true,
+        "matched": true,
+        "retry": true,
+        "campaignUntouched": true
+      },
+      "steps": 205,
+      "viewports": [
+        [
+          1440,
+          900
+        ],
+        [
+          1440,
+          900
+        ]
+      ],
+      "markers": 2
+    },
+    {
+      "browser": "chromium",
+      "version": "156.0.8078.79",
+      "name": "seed-lite",
+      "camera": "3D lite",
+      "checks": {
+        "coast": 63,
+        "zero": true,
+        "matched": true,
+        "retry": true,
+        "campaignUntouched": true
+      },
+      "steps": 275,
+      "viewports": [
+        [
+          1440,
+          900
+        ],
+        [
+          1440,
+          900
+        ]
+      ],
+      "markers": 2
+    },
+    {
+      "browser": "chromium",
+      "version": "156.0.8078.79",
+      "name": "combat-phone-lite",
+      "camera": "3D lite",
+      "checks": {
+        "combat": true,
+        "coast": 62
+      },
+      "steps": 50,
+      "viewports": [
+        [
+          390,
+          844
+        ]
+      ],
+      "markers": 1
+    },
+    {
+      "browser": "chromium",
+      "version": "156.0.8078.79",
+      "name": "drill-reduced-lite",
+      "camera": "3D lite",
+      "checks": {
+        "coast": 97,
+        "zero": true,
+        "matched": true,
+        "retry": true,
+        "campaignUntouched": true
+      },
+      "steps": 199,
+      "viewports": [
+        [
+          1440,
+          900
+        ],
+        [
+          1440,
+          900
+        ]
+      ],
+      "markers": 2
+    },
+    {
+      "browser": "firefox",
+      "version": "153.0",
+      "name": "drill-phone-offline-lite",
+      "camera": "3D lite",
+      "checks": {
+        "coast": 97,
+        "zero": true,
+        "matched": true,
+        "retry": true,
+        "campaignUntouched": true
+      },
+      "steps": 199,
+      "viewports": [
+        [
+          390,
+          844
+        ],
+        [
+          390,
+          844
+        ]
+      ],
+      "markers": 2
+    },
+    {
+      "browser": "firefox",
+      "version": "153.0",
+      "name": "input-lite",
+      "camera": "3D lite",
+      "checks": {
+        "hold": 51,
+        "pitch": true,
+        "pause": true,
+        "cameras": 3,
+        "manualBrake": true,
+        "campaignUntouched": true
+      },
+      "steps": 75,
+      "viewports": [
+        [
+          1440,
+          900
+        ]
+      ],
+      "markers": 1
+    },
+    {
+      "browser": "webkit",
+      "version": "26.5",
+      "name": "drill-phone-offline-lite",
+      "camera": "3D orbit",
+      "checks": {
+        "coast": 97,
+        "zero": true,
+        "matched": true,
+        "retry": true,
+        "campaignUntouched": true
+      },
+      "steps": 198,
+      "viewports": [
+        [
+          390,
+          844
+        ],
+        [
+          390,
+          844
+        ]
+      ],
+      "markers": 2
+    },
+    {
+      "browser": "webkit",
+      "version": "26.5",
+      "name": "input-lite",
+      "camera": "3D orbit",
+      "checks": {
+        "hold": 51,
+        "pitch": true,
+        "pause": true,
+        "cameras": 3,
+        "manualBrake": true,
+        "campaignUntouched": true
+      },
+      "steps": 75,
+      "viewports": [
+        [
+          1440,
+          900
+        ]
+      ],
+      "markers": 1
+    }
+  ],
+  "movie": {
+    "game": "0e76cae3e09a206a73b6857636f3ced0a26f874cab3075da428051a081adf1cb",
+    "fps": 24,
+    "proof": false,
+    "chapters": [
+      {
+        "frame": 0,
+        "label": "MAIN DRIVE",
+        "caption": "Hold W to make a short burn between the rocks."
+      },
+      {
+        "frame": 56,
+        "label": "COAST",
+        "caption": "Turn the hull with the jets. The blue track keeps going straight."
+      },
+      {
+        "frame": 101,
+        "label": "FLIP",
+        "caption": "Press X to point against the drift, then burn off the speed."
+      },
+      {
+        "frame": 171,
+        "label": "APPROACH",
+        "caption": "The wreck is moving. Approach aims to match its velocity."
+      },
+      {
+        "frame": 253,
+        "label": "BRAKING",
+        "caption": "The blue cross predicts where a flip and burn will stop the ship."
+      },
+      {
+        "frame": 340,
+        "label": "RENDEZVOUS",
+        "caption": "Match the wreck within 4 u/s and hold for 1.6 seconds."
+      },
+      {
+        "frame": 496,
+        "label": "SECOND RUN",
+        "caption": "Turn toward a rock and accelerate. Amber marks a predicted impact."
+      },
+      {
+        "frame": 571,
+        "label": "CONTACT",
+        "caption": "The bow clips the rock. Both objects change speed and direction."
+      }
+    ],
+    "checks": [
+      {
+        "frame": 101,
+        "speed": "108 u/s",
+        "stop": "126 u"
+      },
+      {
+        "frame": 146,
+        "element": "#courseTitle",
+        "value": "Match the wreck"
+      },
+      {
+        "frame": 445,
+        "element": "#modalHeading",
+        "value": "Velocity matched"
+      },
+      {
+        "frame": 541,
+        "element": "#vecSubject",
+        "value": "Contact"
+      },
+      {
+        "frame": 571,
+        "element": "#signal",
+        "value": "Autocannon · Impact at 173 u/s"
+      }
+    ],
+    "errors": [],
+    "browser": "156.0.8078.79",
+    "duration": 26.917,
+    "file": {
+      "path": "scratch/vector/film/Orbital-Vanguard-Drift-Run.mp4",
+      "sha256": "b09e514a1d6afa259c9e5343ac44cc089cec943dc7ab0fd87ca96e555779e6ba",
+      "bytes": 8495977
+    },
+    "frameCount": 646,
+    "size": [
+      1280,
+      800
+    ],
+    "audio": "aac",
+    "captures": {
+      "burn": {
+        "frame": "f00050.jpg",
+        "path": "game-dev/slices/inertia/captures/burn.webp",
+        "sha256": "b4ae2f66705065acb005320cc53570574ef7521d5858953911d5d7c2db2b317c",
+        "bytes": 77282
+      },
+      "coast": {
+        "frame": "f00073.jpg",
+        "path": "game-dev/slices/inertia/captures/coast.webp",
+        "sha256": "7199fdb3876efbb734b274c993fa2d97d8ed143eab256ffc996b404f3b1b6d4f",
+        "bytes": 78562
+      },
+      "flip": {
+        "frame": "f00120.jpg",
+        "path": "game-dev/slices/inertia/captures/flip.webp",
+        "sha256": "bb9c9e7f3342f33fed6a4a3157ca55cef0ab438e0f2721190a9d962c50ceb192",
+        "bytes": 81050
+      },
+      "retro": {
+        "frame": "f00137.jpg",
+        "path": "game-dev/slices/inertia/captures/retro.webp",
+        "sha256": "454af4de6472d51c2004063090449421a0ff1f06d11e0b4165faf43d8a8b5d7e",
+        "bytes": 81680
+      },
+      "dock": {
+        "frame": "f00427.jpg",
+        "path": "game-dev/slices/inertia/captures/dock.webp",
+        "sha256": "f3dc54f1b780d41b464f4475f315e957dae4bb2ac10d3ee84ad767abb85cd0c9",
+        "bytes": 81486
+      },
+      "warning": {
+        "frame": "f00555.jpg",
+        "path": "game-dev/slices/inertia/captures/warning.webp",
+        "sha256": "2956069ce2b2b29625c735bbdcf0efcb23c90ac0b4bd593a73530e0263606af7",
+        "bytes": 77180
+      },
+      "impact": {
+        "frame": "f00572.jpg",
+        "path": "game-dev/slices/inertia/captures/impact.webp",
+        "sha256": "c678c6e10f32a9693db1c759373d48e933890833b0682cd5eb3ba2fd1366c111",
+        "bytes": 77294
+      },
+      "phone": {
+        "frame": "drill-phone-flip.png",
+        "path": "game-dev/slices/inertia/captures/phone.webp",
+        "sha256": "d575b8230cbb981b327801c55c2f7c021d5edc8db65ef5f33cff173193577962",
+        "bytes": 35600
+      },
+      "combat": {
+        "frame": "combat-coast.png",
+        "path": "game-dev/slices/inertia/captures/combat.webp",
+        "sha256": "95a11fb609cb07f7c5d1c5cb9b34c61e0061ddb267e75b81dcb72e2df7938c70",
+        "bytes": 87400
+      },
+      "lite": {
+        "frame": "drill-phone-lite-flip.png",
+        "path": "game-dev/slices/inertia/captures/lite.webp",
+        "sha256": "5870e28eee3de898222e470f8329e5915de4fad68a4af603ece8386c6cbc0889",
+        "bytes": 50000
+      }
+    }
+  },
+  "node": "v24.22.3",
+  "three": "0.180.0",
+  "python": "3.12.14",
+  "additionalSpendUSD": 0
+}

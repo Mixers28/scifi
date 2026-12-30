@@ -55,6 +55,8 @@ import { dispatch, beacons, hasRescuer } from './lifeboat.js'
 import { canLaunch } from './airOps.js'
 import { assigned, tail, airStatus, needsWork, remapWing, craftPercent } from './airCondition.js'
 import { wingOrder, wingBill, wingLog } from './wingService.js'
+import { DriftRun } from './drift.js'
+import { relativeSpeed, guidance } from './helm.js'
 import { Flight, STEP, statusNames, systems, speed } from './flight.js'
 import { Plane } from './tactical.js'
 import disabledDrill from '../../examples/recovery/adrift.json'
@@ -532,6 +534,7 @@ function mapPanel() {
     note(desc) +
     row(
       commands +
+        (local ? btn('drift', 'Drift run') : '') +
         (game.pilots?.some((p) => p[6]) ? btn('pilots', 'Pilot SOS', true) : '') +
         serviceButton() +
         shopButton(game.owned.find((i) => game.airDamage?.[i])) +
@@ -1636,6 +1639,16 @@ function transfer(fast) {
 function result() {
   const mode = g.mode
   let report = ''
+  if (mode === 'drift') {
+    summary =
+      '<h3>' +
+      (g.phase === 'victory' ? 'Velocity matched' : 'Window closed') +
+      '</h3>' +
+      small('Peak ' + Math.round(g.peak) + ' u/s · ' + g.impacts + ' impacts · Practice only') +
+      row(btn('drift', 'Fly again', true) + btn('home', 'System'))
+    resetScene()
+    return display('result')
+  }
   const hits = incidentLog(g)
   if (g.test) {
     const cut = hits.find((h) => h.cause === h.q && h.q.cell) || hits.find((h) => h.q.cell)
@@ -1720,10 +1733,10 @@ function result() {
 
 function begin(mode) {
   resetScene()
-  if (barred(game, mode)) return openService(game.hull)
+  if (mode !== 'drift' && barred(game, mode)) return openService(game.hull)
   const data = mode === 'trial' ? trialState(game, berth, draft) : game
   if (!data) return
-  g = new Flight(data, mode)
+  g = mode === 'drift' ? new DriftRun(data) : new Flight(data, mode)
   for (const a of g.humans) a.sprite = picture(labelArt(data, a.fleetId, true))
   page = 'fly'
   const a = g.ship
@@ -1744,6 +1757,8 @@ function begin(mode) {
     (g.combat ? btn('scope', 'Fire control') + btn('watch', 'Track target') : '') +
     btn('rate', '1×') +
     btn('camera', '3D orbit') +
+    btn('helm', 'Helm') +
+    btn('cut', 'Cut') +
     btn('brake', 'Brake') +
     btn('boost', 'Boost') +
     btn('lower', '− Alt') +
@@ -1774,7 +1789,34 @@ function begin(mode) {
       btn('approach', 'Approach', true) + btn('target', 'Next site') + `<span id="ov-extra"></span>`,
     )
   else panel = row(btn('home', 'End flight', true))
-  el('details').innerHTML = panel
+  if (g.mode === 'drift') panel = row(btn('approach', 'Start burn', true) + '<span id="ov-extra"></span>')
+  const controlsByKey = {
+    ArrowLeft: '⇤',
+    KeyA: '↶',
+    ArrowUp: '↑',
+    KeyW: 'Burn',
+    KeyS: 'Rev',
+    ArrowDown: '↓',
+    KeyD: '↷',
+    ArrowRight: '⇥',
+  }
+  el('details').innerHTML =
+    '<div id="ov-stick" hidden>' +
+    Object.keys(controlsByKey)
+      .map(
+        (k) => '<button type="button" class="btn" data-stick="' + k + '">' + controlsByKey[k] + '</button>',
+      )
+      .join('') +
+    '</div>' +
+    panel
+  for (const b of el('stick').children) {
+    b.onpointerdown = (e) => {
+      e.preventDefault()
+      b.setPointerCapture(e.pointerId)
+      keys.add(b.dataset.stick)
+    }
+    b.onlostpointercapture = b.onpointercancel = b.onpointerup = () => keys.delete(b.dataset.stick)
+  }
   feedback('')
   fill()
   raf = requestAnimationFrame(loop)
@@ -1876,17 +1918,26 @@ function updateFlight() {
   update('hull', pad + ' / ' + a.max + ' HP' + (a.maxShield ? ' · ' + Math.ceil(a.shield) + ' shield' : ''))
   update(
     'status',
-    (g.combat
-      ? g.alive.length + ' hostile' + (g.alive.length === 1 ? '' : 's')
-      : g.mine
-        ? g.collected.length + ' / 3 deposits'
-        : g.wreck
-          ? 'Recovery'
-          : 'Free flight') +
+    (g.mode === 'drift'
+      ? 'Drift run'
+      : g.combat
+        ? g.alive.length + ' hostile' + (g.alive.length === 1 ? '' : 's')
+        : g.mine
+          ? g.collected.length + ' / 3 deposits'
+          : g.wreck
+            ? 'Recovery'
+            : 'Free flight') +
       ' · Alt ' +
       Math.round(a.z) +
+      ' · ' +
+      Math.round(speed(a)) +
+      ' u/s · Stop ' +
+      Math.round(plane.prediction.stop.distance) +
+      ' u' +
       (Math.abs(g.altitude - a.z) > 3 ? ' → ' + Math.round(g.altitude) : ''),
   )
+  el('stick').hidden = !g.direct
+  rename('helm', g.direct ? 'Helm on' : 'Helm')
   rename('pause', paused ? 'Resume' : 'Pause')
   rename('boost', armed ? 'Boost on' : 'Boost')
   rename('rate', rate + '×')
@@ -2015,6 +2066,29 @@ function updateFlight() {
   }
   if (!hint && !g.combat && !g.job)
     hint = 'Free flight · Tap to maneuver, drag to orbit or use the altitude controls.'
+  if (g.mode === 'drift') {
+    rename('approach', ['Start burn', 'Cut', 'Flip & burn', 'Approach'][g.stage])
+    update(
+      'extra',
+      [
+        'Burn to ' + g.goal + ' u/s',
+        'Coast for 1 s',
+        'Brake to a stop',
+        'Relative ' +
+          relativeSpeed(a, g.job).toFixed(1) +
+          ' u/s · ' +
+          Math.floor(100 * g.job.progress) +
+          '%',
+      ][g.stage],
+    )
+    hint =
+      'Practice · ' +
+      (g.stage === 3 ? 'Hold below 4 u/s alongside the wreck.' : 'Tap the highlighted order to advance.')
+  }
+  const warning = plane.prediction.threat
+  if (g.dest?.safe) hint = 'Sector edge · Return burn'
+  else if (warning?.closing > 18) hint = 'Impact in ' + warning.seconds.toFixed(1) + ' s'
+  else if (g.bump && g.elapsed - g.bump.when < 1.4) hint = 'Contact · ' + Math.round(g.bump.speed) + ' u/s'
   update('feedback', scopeSide ? 'Drag to rotate · Pick a section' : hint)
 }
 function loop(t) {
@@ -2025,7 +2099,15 @@ function loop(t) {
   const x = axis('KeyD', 'KeyA') || axis('ArrowRight', 'ArrowLeft'),
     y = axis('KeyS', 'KeyW') || axis('ArrowDown', 'ArrowUp')
   const local = plane.volume ? lens.relative(x, y) : { x: plane.rotate ? -y : x, y: plane.rotate ? x : y }
-  g.steering = { ...local, brake: keys.has('KeyX'), boost: armed || keys.has('ShiftLeft') }
+  const stick = g.direct
+    ? {
+        throttle: axis('KeyW', 'KeyS'),
+        spin: axis('KeyD', 'KeyA'),
+        pitch: axis('ArrowUp', 'ArrowDown'),
+        slide: axis('ArrowRight', 'ArrowLeft'),
+      }
+    : local
+  g.steering = { ...stick, brake: keys.has('KeyX'), boost: armed || keys.has('ShiftLeft') }
   if (g.boost <= 0) armed = false
   clock += dt
   while (clock >= STEP) {
@@ -2033,6 +2115,7 @@ function loop(t) {
     clock -= STEP
   }
   for (const e of g.drain()) plane.fx(e)
+  if (!plane.prediction || g.elapsed - plane.prediction.at >= 0.066) plane.prediction = guidance(g)
   if (!scopeSide) plane.draw(dt)
   updateFlight()
   if (g.phase !== 'active') {
@@ -2117,6 +2200,9 @@ function command(key) {
     }
     if (action === 'rate') rate = rate === 1 ? 2 : rate === 2 ? 0.5 : 1
     if (action === 'boost') armed = !armed
+    if (action === 'cut' || action === 'helm' || action === 'brake') keys.clear()
+    if (action === 'helm') g.direct = !g.direct
+    if (action === 'cut' || action === 'helm') g.cut()
     if (action === 'brake') g.brake()
     if (action === 'watch' && g.combat && g.target) {
       lens.watch = !lens.watch
@@ -2314,7 +2400,7 @@ function command(key) {
     return
   }
   if (action === 'fly' || action === 'fast') return transfer(action === 'fast')
-  if (['fight', 'salvage', 'free', 'extract'].includes(action)) return begin(action)
+  if (['fight', 'salvage', 'free', 'extract', 'drift'].includes(action)) return begin(action)
   if (['commission', 'flag', 'escort', 'solo'].includes(action)) {
     commit(action === 'solo' ? 'escort' : action, action === 'solo' ? null : +arg)
     return display('fleet')
@@ -2397,6 +2483,8 @@ window.addEventListener('keydown', (e) => {
   const combo = {
     KeyB: 'rescue',
     KeyX: 'brake',
+    KeyY: 'helm',
+    KeyN: 'cut',
     KeyI: 'scope',
     KeyJ: 'watch',
     KeyC: 'part',
@@ -2416,6 +2504,7 @@ window.addEventListener('keydown', (e) => {
     e.preventDefault()
     command(combo)
   }
+  if (e.code.startsWith('Arrow')) e.preventDefault()
   keys.add(e.code)
   const i = labelCode.indexOf(e.key.toUpperCase())
   if (i >= 0 && byAction('fire:' + i)) command('fire:' + i)

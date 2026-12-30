@@ -329,10 +329,10 @@ def run(b):
         "grounded",
         "ready",
     ]
-    assert "68 / 92" in resume.inner_text("#wbList")
+    assert "77 / 92" in resume.inner_text("#wbList")
     snap(resume, "desktop-replacement")
     stock = resume.locator("#wbStock b").all_text_contents()
-    assert stock == ["939", "4"], stock
+    assert stock == ["939", "2"], stock
     resume.locator("#awPilots").click()
     resume.wait_for_selector('[data-pr="assign"]')
     assert resume.input_value("#prSeats") == "18"

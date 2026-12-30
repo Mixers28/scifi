@@ -1,3 +1,4 @@
+import { pilotView } from './inertialView.js'
 import { railShift } from './departure.js'
 import { tracked } from './watch.js'
 // Small, dependency-free 3D renderer for the embedded campaign and devices
@@ -8,7 +9,7 @@ import { random } from './media.js'
 import { paint, stock } from './yard.js'
 import { isGrid, decode, modelSpan, slotsById, positionId, adjacent, cellMap } from './grid.js'
 import { plating, plated } from './plating.js'
-import { mountOrigin } from './balance.js'
+import { attitude, mountOrigin } from './balance.js'
 
 const { sin, cos, hypot, min, max, abs, PI, atan2 } = Math
 const TAU = 2 * PI
@@ -596,7 +597,7 @@ export function drawObject(ctx, rig, key, body, scale, heading, roll = 0, craft 
     b = cos(roll),
     d = sin(roll)
   const points = new Map()
-  const pitch = body.craft || body.rescue ? body.launchPitch : 0
+  const pitch = body.craft || body.rescue ? body.launchPitch : body.pitch || 0
   const slide = body.craft ? railShift(body) * 100 : 0
   const co = cos(pitch),
     si = sin(pitch)
@@ -678,7 +679,6 @@ export class LiteCamera {
   }
   resize() {}
   dispose() {}
-  markers() {}
   reset() {
     this.zoom = 1
     this.twist = 0
@@ -736,15 +736,18 @@ export class LiteCamera {
     const tilt = frame ? frame.tilt : clamp(this.tilt + (follow ? 0.43 : 0.84), 0.14, 1.51)
     const range = follow ? max(476, (388 * p.h) / p.w) : 1660
     const f = follow || frame ? p.h * 1.2 : range * p.factor * 1.037
-    this.camera(
-      frame ? frame.heading : (p.rotate ? -PI / 2 : follow ? -0.92 : -0.24) + this.twist,
-      tilt,
-      frame ? (f * frame.ship.d) / frame.diameter : range / this.zoom,
-      f,
-      focus,
-      p.cx,
-      p.cy - (frame?.rise || 0),
-    )
+    const view = !frame && !follow && g.direct && pilotView(p, this, p.h * 1.56)
+    if (view) this.camera(view.yaw, view.tilt, view.range, p.h * 1.56, view.center, p.cx, p.cy)
+    else
+      this.camera(
+        frame ? frame.heading : (p.rotate ? -PI / 2 : follow ? -0.92 : -0.24) + this.twist,
+        tilt,
+        frame ? (f * frame.ship.d) / frame.diameter : ((follow ? 1 : g.framing) * range) / this.zoom,
+        f,
+        focus,
+        p.cx,
+        p.cy - (frame?.rise || 0),
+      )
     if (follow && (g.target || g.job)) {
       const q = this.project(g.target || g.job)
       this.cx -= clamp((q.x - p.cx) * 0.4, -p.w * 0.23, p.w * 0.23)
@@ -764,15 +767,7 @@ export class LiteCamera {
       const h = this.project(b)
       if (h.behind) continue
       if (b.design != null && !b.derelict) {
-        drawObject(
-          c,
-          this,
-          'rock' + b.design,
-          b,
-          b.r * (b.taken ? 0.79 : 1),
-          g.elapsed * 0.047 + b.id,
-          g.elapsed * 0.019,
-        )
+        drawObject(c, this, 'rock' + b.design, b, b.r, g.elapsed * 0.047 + b.id, g.elapsed * 0.019)
         continue
       }
       if (b.rescue) {
@@ -806,14 +801,16 @@ export class LiteCamera {
             x: b.x + dx * cos(b.angle) - dy * sin(b.angle),
             y: b.y + dx * sin(b.angle) + dy * cos(b.angle),
             z: b.z - center[1] * k,
+            pitch: b.pitch,
           },
           size / 100,
           b.angle,
-          -0.17,
+          b.inertial ? 0 : -0.17,
           b,
         )
         c.fillStyle = '#88eeff'
         for (const engine of grid.engines) {
+          if (b === a && !(b.main > 1)) continue
           const at = this.project(mountOrigin(b, engine, g.elapsed, 0.5))
           c.beginPath()
           c.arc(at.x, at.y, max(1.6, k * at.k * 0.15), 0, TAU)
@@ -821,9 +818,14 @@ export class LiteCamera {
         }
         continue
       }
-      drawObject(c, this, key, b, size / 100, b.angle || 0, b.derelict ? 0.8 : 0.14)
+      if (b.derelict) {
+        const [roll, yaw, tilt] = attitude(b, g.elapsed)
+        drawObject(c, this, key, { ...b, pitch: -tilt }, 1.47, PI - yaw, roll)
+        continue
+      }
+      drawObject(c, this, key, b, size / 100, b.angle || 0, b.inertial ? 0 : 0.14)
       if (b.craft && (b.phase === 'dock' || b.phase === 'launch')) continue
-      if ((b.human || b.from || drone) && !b.disabled?.[2]) {
+      if ((b.human || b.from || drone) && !b.disabled?.[2] && (b !== a || b.main > 1)) {
         const d = size * h.k * 0.49
         const u = p.viewAngle(b.angle, b)
         const x = h.x - d * cos(u),

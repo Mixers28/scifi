@@ -229,7 +229,7 @@ def collect():
                 assert (
                     r["legacy"]
                     and r["locateOnly"]
-                    and r["veteran"] == [18, 270, 11, 25, 7, -1]
+                    and r["veteran"] == [18, 258, 11, 25, 7, -1]
                 )
             if name.startswith("pair"):
                 assert r["cycled"]

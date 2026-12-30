@@ -117,7 +117,7 @@ def run(pw, case):
             shot("beacon", 475)
             pr("send")
             state = val()
-            assert state["day"] == 533 and state["pilots"][2] == [-1, 20, 1, 1, 1, 18]
+            assert state["day"] == 534 and state["pilots"][2] == [-1, 20, 1, 1, 1, 18]
             if "reduced" not in case:
                 shot("rendezvous", 1340)
                 shot("clamp", 1120)
@@ -133,8 +133,8 @@ def run(pw, case):
             air("single")
             air("confirm")
             rebuilt = val()
-            assert rebuilt["airDamage"]["1"] == [68, 16, 50]
-            assert rebuilt["yard"]["frames"] == 4 and rebuilt["pilots"][3][0] == 18
+            assert rebuilt["airDamage"]["1"] == [77, 16, 50]
+            assert rebuilt["yard"]["frames"] == 2 and rebuilt["pilots"][3][0] == 18
             shot("built")
             hit("#wbDone")
             wait('[data-pr="assign"]')
@@ -154,7 +154,7 @@ def run(pw, case):
             p.locator("#prSeats").select_option("16")
             pr("assign")
             assert (
-                val()["pilots"][0] == [18, 25, 1, 2, 0, -1]
+                val()["pilots"][0] == [18, *assigned["pilots"][0][1:]]
                 and val()["pilots"][2][0] == 16
             )
             p.locator("#prSeats").select_option("18")
@@ -257,7 +257,7 @@ def run(pw, case):
                 pr("pick:2")
             assert p.locator(".prRank").text_content() == "Captain"
             assert "+12%" in p.locator(".prStats").text_content()
-            assert "270 XP" in p.locator("#prRecord").text_content()
+            assert "258 XP" in p.locator("#prRecord").text_content()
             shot("captain")
             hit(".prGuide summary")
             assert "145 XP" in p.locator(".prGuide").inner_text()
@@ -442,8 +442,9 @@ def run(pw, case):
             wait('[data-cmd="fight"]')
             cmd("fight")
             wait("#awCycle")
+            # Match the two-second launch in the pilot ejection simulation.
             p.wait_for_function(
-                "document.getElementById('timer')?.textContent==='00:01'", timeout=84000
+                "document.getElementById('timer')?.textContent==='00:02'", timeout=84000
             )
             hit("#awCycle")
             p.locator("#awSAR[data-phase=signal]").wait_for(

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drift run · Orbital Vanguard</title>
+<style>
+*{box-sizing:border-box}
+html{background:#060e19;color:#eef5fa;font:16px/1.5 system-ui,sans-serif;--ice:#89e8fa;--warm:#ff954d;--line:#26394d;color-scheme:dark}
+body{max-width:1170px;padding:24px clamp(16px,4vw,60px) 66px;margin:auto}
+header,footer,.split,.phones{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+header,footer{padding:1em 0;border-block:1px solid var(--line)}
+.kicker,header,footer,label{font:600 .79rem/1.5 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase}
+header,.kicker,label span{color:var(--warm)}a{color:var(--ice);text-underline-offset:4px}
+header a{background:var(--warm);color:#070e17;padding:10px 17px;text-decoration:none}
+h1,h2{line-height:1.08;letter-spacing:-.04em;margin:0}
+h1{font-size:clamp(3.1rem,7.2vw,6.1rem);margin-top:.48em}
+h2{font-size:clamp(1.65rem,3.3vw,2.35rem);margin-top:10px}
+p,figcaption{color:#bbcadc;max-width:72ch}.intro{font-size:clamp(1rem,2vw,1.25rem);margin:1em 0 1.7em}
+section{margin-top:3.25rem;padding:1.45rem 0;border-top:1px solid var(--line)}
+input{position:absolute;opacity:0;pointer-events:none}
+.shots{display:flex;gap:6px;flex-wrap:wrap}
+label{cursor:pointer;flex:1 1 auto;padding:13px 10px;min-height:44px;letter-spacing:.03em;text-align:center;background:#112233}label span{margin-right:6px}
+input:checked+label{background:#96e3f2;color:#062134}input:checked+label span{color:inherit}
+label:hover,input:focus-visible+label{outline:2px solid var(--ice);outline-offset:1px}
+figure{display:none;flex:0 0 100%;margin:0;order:1}input:checked+label+figure{display:block}
+img{display:block;width:100%;height:auto;object-fit:contain}figcaption{margin-top:1em;min-height:3em}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.93rem;margin-top:1.7em}
+th,td{padding:10px 8px;text-align:right;border-bottom:1px solid var(--line)}th{font-weight:500}th:first-child{text-align:left;padding-left:0}td:last-child{padding-right:0}
+thead th{color:var(--ice)}td:last-child,td:nth-last-child(2){white-space:nowrap}
+.bar{width:50%}.bar i{display:block;height:8px;background:var(--ice)}tr:hover .bar i{background:var(--warm)}tr:hover td,tr:hover th{background:#102130}
+.split{align-items:start;gap:clamp(20px,5vw,60px)}.split>div{flex:1 1 365px;min-width:0}
+.phones{gap:12px;flex-wrap:nowrap;align-items:start}.phones img{width:calc(50% - 6px)}.note{font-size:.9em}
+footer{margin-top:2.4em;letter-spacing:.03em}
+@media(max-width:650px){label{flex:1 1 22%;padding:.8em .35em;font-size:.71rem}label span{display:none}.bar{width:26%}table{font-size:.82rem}th,td{padding:9px 5px}section{margin-top:1.7rem}}
+</style></head>
+<body>
+<header><span>Orbital Vanguard &nbsp; / &nbsp; Flight school</span><a href="https://mixers28.github.io/scifi/#drift">Fly the course</a></header>
+<main><h1>Drift run</h1>
+<p class="intro">Point the nose anywhere. Until you fire the engines, your ship keeps going the same way. Step through a rendezvous above Earth, then see what happens when the bow catches a rock.</p>
+<div class="shots" role="group" aria-label="Flight moments"><input type="radio" name="phase" id="burn" >
+<label for="burn"><span>01</span>Burn</label>
+<figure><img src="captures/burn.webp" width="1280" height="720" alt="The main engines fire along the nose. Release thrust as the carrier enters the pass.">
+<figcaption>The main engines fire along the nose. Release thrust as the carrier enters the pass.</figcaption></figure><input type="radio" name="phase" id="coast" checked>
+<label for="coast"><span>02</span>Coast</label>
+<figure><img src="captures/coast.webp" width="1280" height="720" alt="The carrier rotates while its velocity stays at 108 u/s. The dotted line still follows the original path.">
+<figcaption>The carrier rotates while its velocity stays at 108 u/s. The dotted line still follows the original path.</figcaption></figure><input type="radio" name="phase" id="flip" >
+<label for="flip"><span>03</span>Flip</label>
+<figure><img src="captures/flip.webp" width="1280" height="720" alt="The nose swings past the direction of travel. No main thrust is applied until the ship faces into the drift.">
+<figcaption>The nose swings past the direction of travel. No main thrust is applied until the ship faces into the drift.</figcaption></figure><input type="radio" name="phase" id="retro" >
+<label for="retro"><span>04</span>Brake</label>
+<figure><img src="captures/retro.webp" width="1280" height="720" alt="The stern now points down the flight path. A main burn removes speed.">
+<figcaption>The stern now points down the flight path. A main burn removes speed.</figcaption></figure><input type="radio" name="phase" id="dock" >
+<label for="dock"><span>05</span>Match</label>
+<figure><img src="captures/dock.webp" width="1280" height="720" alt="The wreck is moving. The green ring fills while both hulls stay within range and their velocity difference is at most 4 u/s.">
+<figcaption>The wreck is moving. The green ring fills while both hulls stay within range and their velocity difference is at most 4 u/s.</figcaption></figure><input type="radio" name="phase" id="warning" >
+<label for="warning"><span>06</span>Warning</label>
+<figure><img src="captures/warning.webp" width="1280" height="720" alt="On the second run the current course intersects the rock. A countdown marks the predicted impact.">
+<figcaption>On the second run the current course intersects the rock. A countdown marks the predicted impact.</figcaption></figure><input type="radio" name="phase" id="impact" >
+<label for="impact"><span>07</span>Contact</label>
+<figure><img src="captures/impact.webp" width="1280" height="720" alt="The bow takes the first impulse at the autocannon. Momentum passes into the rock and the flagship changes course.">
+<figcaption>The bow takes the first impulse at the autocannon. Momentum passes into the rock and the flagship changes course.</figcaption></figure></div>
+<section><div class="kicker">01 / Braking distance</div><h2>Where should I start the flip?</h2>
+<p>Each ship starts at 99 u/s with its nose pointing along the flight path. No cargo or boost. The distance includes the time the ship spends turning.</p>
+<table aria-label="Travel and total time to stop"><thead><tr><th scope="col">Hull</th><th></th><th scope="col">Distance</th><th scope="col">Time</th></tr></thead>
+<tbody><tr><th scope="row">Nomad</th>
+<td class="bar"><i style="width:28.0%"></i></td>
+<td>161.1 u</td><td>1.95 s</td></tr><tr><th scope="row">Leviathan-L</th>
+<td class="bar"><i style="width:29.3%"></i></td>
+<td>168.3 u</td><td>2.08 s</td></tr><tr><th scope="row">Phalanx</th>
+<td class="bar"><i style="width:29.3%"></i></td>
+<td>168.3 u</td><td>2.08 s</td></tr><tr><th scope="row">Colossus</th>
+<td class="bar"><i style="width:31.4%"></i></td>
+<td>180.7 u</td><td>2.33 s</td></tr><tr><th scope="row">Kite</th>
+<td class="bar"><i style="width:36.1%"></i></td>
+<td>207.6 u</td><td>2.52 s</td></tr><tr><th scope="row">Harrier</th>
+<td class="bar"><i style="width:44.9%"></i></td>
+<td>258.3 u</td><td>2.97 s</td></tr><tr><th scope="row">Wayfarer</th>
+<td class="bar"><i style="width:47.7%"></i></td>
+<td>274.3 u</td><td>3.23 s</td></tr><tr><th scope="row">Prospect</th>
+<td class="bar"><i style="width:55.2%"></i></td>
+<td>317.4 u</td><td>3.78 s</td></tr><tr><th scope="row">Shearwater</th>
+<td class="bar"><i style="width:65.5%"></i></td>
+<td>376.8 u</td><td>4.12 s</td></tr><tr><th scope="row">Javelin</th>
+<td class="bar"><i style="width:72.9%"></i></td>
+<td>419.4 u</td><td>4.55 s</td></tr><tr><th scope="row">Calypso</th>
+<td class="bar"><i style="width:76.3%"></i></td>
+<td>438.8 u</td><td>5.17 s</td></tr><tr><th scope="row">Auriga</th>
+<td class="bar"><i style="width:83.3%"></i></td>
+<td>479.2 u</td><td>5.23 s</td></tr><tr><th scope="row">Orrery</th>
+<td class="bar"><i style="width:95.2%"></i></td>
+<td>547.3 u</td><td>6.08 s</td></tr><tr><th scope="row">Longbow</th>
+<td class="bar"><i style="width:96.7%"></i></td>
+<td>556.3 u</td><td>6.27 s</td></tr><tr><th scope="row">Vigil</th>
+<td class="bar"><i style="width:99.5%"></i></td>
+<td>572.0 u</td><td>6.58 s</td></tr><tr><th scope="row">Breakwater</th>
+<td class="bar"><i style="width:100.0%"></i></td>
+<td>575.2 u</td><td>6.65 s</td></tr></tbody></table></section>
+<section><div class="kicker">02 / Leviathan-L</div><h2>What changed in flight?</h2>
+<p>The same inputs run on both versions at 60 simulation steps per second. In the contact runs, the ship approaches an identical stationary rock at 90 u/s. Its orientation changes the first point of contact.</p>
+<table><thead><tr><th scope="col">Reading</th><th scope="col">Previous</th><th scope="col">Updated</th></tr></thead>
+<tbody><tr><th scope='row'>Unpowered travel in 1 s at 99 u/s</th><td>99 u</td><td>99 u</td></tr><tr><th scope='row'>Speed lost in that second</th><td>0 u/s</td><td>0 u/s</td></tr><tr><th scope='row'>First lateral acceleration with boost held</th><td>116.7 u/s²</td><td>31.02 u/s²</td></tr><tr><th scope='row'>Boost spent on that first step</th><td>0.6 points</td><td>0 points</td></tr><tr><th scope='row'>Speed after a 2.2 s main burn</th><td>220 u/s</td><td>290.4 u/s</td></tr><tr><th scope='row'>Braking acceleration with the nose still forward</th><td>26.33 u/s²</td><td>0 u/s²</td></tr><tr><th scope='row'>Time until main braking exceeds 70%</th><td>0.97 s</td><td>1.35 s</td></tr><tr><th scope='row'>Time to stop from 99 u/s</th><td>1.43 s</td><td>2.08 s</td></tr><tr><th scope='row'>Travel during that stop</th><td>100.38 u</td><td>168.28 u</td></tr><tr><th scope='row'>Bow first · ship center to rock surface</th><td>40 u</td><td>66.52 u</td></tr><tr><th scope='row'>Bow first · rock velocity along the approach</th><td>0 u/s</td><td>7.59 u/s</td></tr><tr><th scope='row'>Broadside · ship center to rock surface</th><td>40 u</td><td>40.14 u</td></tr><tr><th scope='row'>Broadside · rock velocity along the approach</th><td>0 u/s</td><td>5.77 u/s</td></tr></tbody></table>
+<p class="note">Game units measure local distances. Each hull uses a set of contact spheres fitted to surviving sections. Fine details such as antennae can extend beyond the envelope.</p></section>
+<section class="split"><div><div class="kicker">03 / Controls</div><h2>Try the same flight</h2>
+<p>On the chart, choose <b>Menu → Drift run</b>. Tap <b>Start burn</b>, wait for one second of coast, then choose <b>Flip &amp; burn</b> and <b>Approach</b>. The exercise uses a fresh copy of the flagship.</p>
+<p>In combat, turn on <b>Helm</b> with <b>Y</b>. Hold <b>W</b> for main thrust, <b>S</b> for reverse and <b>A/D</b> to turn. Use the arrow keys for pitch and slide. <b>N</b> cuts the drive. <b>X</b> starts a flip and burn.</p>
+<img loading="lazy" src="captures/combat.webp" alt="The helm in an Earth defense sortie">
+<p class="note">A hard impact in combat can damage a section. The exercise carries no damage into your campaign.</p>
+</div><div><div class="phones"><img loading="lazy" src="captures/phone.webp" alt="The WebGL view during the flip"><img loading="lazy" src="captures/lite.webp" alt="The software view during the flip"></div>
+<p class="note">Portrait flight in WebGL and software 3D. Both use the same steering and contact calculations. Screens were captured in emulated viewports.</p></div></section>
+<section><div class="kicker">04 / Verification</div><h2>176 stops across 16 ships</h2>
+<p>Each unobstructed run finished within 0.001 units of the predicted point. All 48 guided rendezvous runs and 48 mining and salvage runs finished without an impact of 18 u/s or more. The exercises use the campaign flight model.</p>
+<p>Human playtesting is still open. Try Leviathan-L, then Breakwater. Watch how early you need to flip, and whether you can read the track during the turn.</p></section>
+</main><footer><a href="report.md">Method and controls</a><a href="checks.json">Measurements</a><a href="parts.json">Model sources</a><a href="https://mixers28.github.io/scifi/">Play campaign</a></footer>
+</body></html>

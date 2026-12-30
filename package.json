@@ -1,7 +1,7 @@
 {
   "name": "orbital-vanguard",
   "private": true,
-  "version": "6.3.0",
+  "version": "6.4.0",
   "type": "module",
   "scripts": {
     "build": "node tools/build.js && node tools/build-widget.js",
@@ -10,6 +10,10 @@
     "start": "python3 -m http.server 3000 -b 0.0.0.0 -d dist",
     "test": "node --test --test-isolation=none tests/*.test.js",
     "tour": "node tools/sol-tour.js --recovery",
+    "test:inertia": "node --test tests/inertia.test.js && node tools/inertia-sweep.js",
+    "test:inertia-browser": "python3 tools/inertia-browser.py",
+    "record:drift": "python3 tools/wing-record.py --drift",
+    "review:drift": "python3 tools/inertia-review.py",
     "test:recovery": "node --test tests/recovery.test.js && node tools/recovery-drill.js --verify",
     "test:recovery-sweep": "node tools/recovery-sweep.js",
     "test:recovery-browser": "python3 tools/recovery-browser.py drill drill-phone drill-phone-lite layout-lite convoy-lite convoy-phone-lite defeat-lite defeat-phone-lite campaign-lite campaign-phone-lite exchange-lite",
@@ -66,5 +70,5 @@
   "devDependencies": {
     "prettier": "3.6.2"
   },
-  "description": "Orbital Vanguard, a 3D carrier campaign with persistent pilots, rescue drones, fighter wings, repairs, cloud checkpoints, shipbuilding, damage and salvage"
+  "description": "Orbital Vanguard, a 3D carrier campaign with inertial flight, persistent pilots, rescue drones, fighter wings, repairs, cloud checkpoints, shipbuilding, damage and salvage"
 }

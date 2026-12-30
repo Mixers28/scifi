@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "day": 688,
+  "day": 689,
   "here": "neptune",
-  "alloy": 543,
+  "alloy": 550,
   "cores": 12,
   "hull": 5,
   "escort": 4,
@@ -74,12 +74,12 @@
   "raiders": [
     {
       "id": "mercury",
-      "eta": 560,
+      "eta": 561,
       "grade": 3
     },
     {
       "id": "luna",
-      "eta": 653,
+      "eta": 654,
       "grade": 4
     }
   ],
@@ -88,156 +88,156 @@
   "drops": 61,
   "log": [
     {
-      "day": 688,
+      "day": 689,
       "text": "Auriga built in Neptune orbit. 358 alloy and 15 cores spent."
     },
     {
-      "day": 680,
+      "day": 681,
       "text": "Harrier built in Neptune orbit. 77 alloy and 1 cores spent."
     },
     {
-      "day": 672,
+      "day": 673,
       "text": "Research complete. Twin railgun installed on the fleet."
     },
     {
-      "day": 659,
+      "day": 660,
       "text": "Arrived at Neptune from Miranda after 46 days. Outposts delivered 41 alloy."
     },
     {
-      "day": 653,
+      "day": 654,
       "text": "Luna is blockaded. Liberate the site to restore alloy production."
     },
     {
-      "day": 613,
+      "day": 614,
       "text": "Recovered 20 alloy and 4 alien cores at Miranda."
     },
     {
-      "day": 613,
+      "day": 614,
       "text": "The courier held a reserve of alien cores. The cliff face is safe for extraction."
     },
     {
-      "day": 611,
+      "day": 612,
       "text": "Arrived at Miranda from Uranus after 2 days."
     },
     {
-      "day": 609,
-      "text": "Stored intact modules · 3× Torch cluster, Tender bay."
+      "day": 610,
+      "text": "Stored intact modules · 3× Torch cluster, 2× Tender bay, Rotary cannon."
     },
     {
-      "day": 609,
+      "day": 610,
       "text": "Recovered 70 alloy and 8 alien cores at Uranus."
     },
     {
-      "day": 607,
+      "day": 608,
       "text": "The final signal came from Neptune. A command vessel is summoning reinforcements from beyond the Sun."
     },
     {
-      "day": 607,
+      "day": 608,
       "text": "Silent relay complete. Repairs took 1 day."
     },
     {
-      "day": 606,
+      "day": 607,
       "text": "Arrived at Uranus from Titan after 37 days. Outposts delivered 33 alloy."
     },
     {
-      "day": 569,
+      "day": 570,
       "text": "Mining drones refined 55 alloy at Titan."
     },
     {
-      "day": 564,
+      "day": 565,
       "text": "Arrived at Titan from Saturn after 2 days."
     },
     {
-      "day": 562,
+      "day": 563,
       "text": "Research complete. Heat sinks installed on the fleet."
     },
     {
-      "day": 560,
+      "day": 561,
       "text": "Mercury is blockaded. Liberate the site to restore alloy production."
     },
     {
-      "day": 550,
+      "day": 551,
       "text": "Research complete. Inertial drive installed on the fleet."
     },
     {
-      "day": 530,
+      "day": 531,
       "text": "Stored intact modules · 3× Torch cluster, Tender bay, Strike deck."
     },
     {
-      "day": 530,
+      "day": 531,
       "text": "Recovered 68 alloy and 8 alien cores at Saturn."
     },
     {
-      "day": 528,
+      "day": 529,
       "text": "The command wreck contains field coils. Fit them to a fusion drive and the ice giants are within reach."
     },
     {
-      "day": 528,
+      "day": 529,
       "text": "Ring ambush complete. Repairs took 2 days."
     },
     {
-      "day": 528,
-      "text": "Attack detected at Luna. Intercept by 25 Jan 2034 or fund the defense grid."
+      "day": 529,
+      "text": "Attack detected at Luna. Intercept by 26 Jan 2034 or fund the defense grid."
     },
     {
-      "day": 526,
+      "day": 527,
       "text": "Arrived at Saturn from Europa after 54 days. Outposts delivered 112 alloy."
     },
     {
-      "day": 472,
+      "day": 473,
       "text": "Recovered 15 alloy and 3 alien cores at Europa."
     },
     {
-      "day": 472,
+      "day": 473,
       "text": "The crew extracted three alien cores. The impact also exposed metal-rich debris under the ice."
     },
     {
-      "day": 470,
-      "text": "Arrived at Europa from Io after 2 days. Outposts delivered 14 alloy."
+      "day": 471,
+      "text": "Arrived at Europa from Io after 2 days."
     },
     {
-      "day": 468,
+      "day": 469,
       "text": "Stored intact modules · 2× Torch cluster, Strike deck."
     },
     {
-      "day": 468,
+      "day": 469,
       "text": "Recovered 49 alloy and 6 alien cores at Io."
     },
     {
-      "day": 466,
+      "day": 467,
       "text": "With the pickets gone, our ships can slip through Jupiter’s radiation belts unnoticed."
     },
     {
-      "day": 466,
+      "day": 467,
       "text": "Fire watchers complete. Repairs took 2 days."
     },
     {
-      "day": 464,
+      "day": 465,
       "text": "Arrived at Io from Jupiter after 2 days."
     },
     {
-      "day": 462,
+      "day": 463,
       "text": "Research complete. Particle lance installed on the fleet."
     },
     {
-      "day": 447,
-      "text": "Stored intact modules · 2× Torch cluster, Strike deck."
+      "day": 448,
+      "text": "Stored intact modules · 3× Torch cluster, Tender bay, Strike deck."
     },
     {
-      "day": 447,
+      "day": 448,
       "text": "Recovered 55 alloy and 8 alien cores at Jupiter."
     },
     {
-      "day": 445,
+      "day": 446,
       "text": "The cruiser’s capacitors can feed a second railgun. Its emitter offers another option, a particle lance."
     },
     {
-      "day": 445,
-      "text": "Storm front complete. Repairs took 1 day."
+      "day": 446,
+      "text": "Storm front complete. Repairs took 2 days."
     },
     {
-      "day": 445,
-      "text": "Attack detected at Mercury. Intercept by 24 Oct 2033 or fund the defense grid."
+      "day": 446,
+      "text": "Attack detected at Mercury. Intercept by 25 Oct 2033 or fund the defense grid."
     },
     {
       "day": 444,
@@ -249,7 +249,7 @@
     },
     {
       "day": 394,
-      "text": "Stored intact modules · Torch cluster, Tender bay."
+      "text": "Stored intact modules · 2× Torch cluster, Tender bay, Strike deck."
     },
     {
       "day": 394,

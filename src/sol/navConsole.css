@@ -1,0 +1,335 @@
+/* Flight director. Velocity is ship-relative on the dial and world-relative
+   along the projected track. Keep both in view as the camera rotates. */
+#navStrip,
+#vectorData,
+#navPad,
+#navModes,
+#courseTask,
+#driftLegs {
+  display: flex;
+  align-items: center;
+}
+#navStrip {
+  justify-content: space-between;
+  font-size: var(--readout);
+  gap: 1em;
+  background: linear-gradient(90deg, #051323c9, #06122082 40%, #0612206b 70%, #071221b3);
+  box-shadow: 0 -12px 40px #00070d22;
+  border-block: 1px solid #76b8d239;
+  padding: 0.46em 0.52em;
+}
+#vectorData {
+  font: 600 0.88em var(--mono);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #a1b8d0;
+  line-height: 1.4;
+  gap: 1.4em;
+}
+#vectorData div {
+  min-width: 7.3em;
+}
+#vectorData b {
+  display: block;
+  font-size: 1.28em;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: #e6f5ff;
+  text-transform: none;
+  white-space: nowrap;
+}
+#vectorData #vecSpeed {
+  color: #80e1ff;
+}
+#vectorData.danger #vecRelative :is(span, b) {
+  color: #ffab72;
+}
+#velocityDial {
+  width: 3.6em;
+  height: 3.6em;
+  margin-right: -0.6em;
+}
+#navModes,
+#navPad {
+  gap: 0.43em;
+}
+#navStrip button,
+#courseTask button {
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+}
+#navStrip .helmButton {
+  min-height: 3em;
+  font-size: 1em;
+  padding-inline: 1.08em;
+}
+#directHelm[aria-pressed='true'],
+#navPad .engaged {
+  background: #12384a;
+  color: #8feaff;
+  border-color: #69d9f6;
+}
+#navPad button {
+  min-height: 3.08em;
+  min-width: 4.5em;
+  padding: 0.4em 0.7em;
+  font-size: 1em;
+  border: 1px solid #92adc050;
+  color: #def2ff;
+  gap: 0.7em;
+  background: #091724e6;
+}
+#navPad button[data-burn='burn'] {
+  color: #8ae4ff;
+  border-color: #6bcdeb85;
+}
+#navPad button:hover {
+  background: #143248;
+  border-color: #70d3efb0;
+}
+#navPad button.engaged {
+  background: #84dffb;
+  color: #07121e;
+}
+#navPad kbd {
+  color: inherit;
+  font: 500 1em var(--mono);
+}
+#navPad button svg {
+  width: 1.6em;
+  height: 1.6em;
+}
+#navPad[hidden] {
+  display: none;
+}
+#courseTask {
+  width: 100%;
+  justify-content: space-between;
+  gap: 2em;
+  align-items: flex-end;
+  background: #07121ee6;
+  padding: 1em 1.1em 1.2em;
+  border: 1px solid #506e83a8;
+}
+#courseTask > div {
+  flex: 1;
+  max-width: 66em;
+}
+#driftLegs {
+  gap: 0.6em;
+  margin-bottom: 0.68em;
+}
+#driftLegs span {
+  flex: 1;
+  color: #8299b4;
+  letter-spacing: 0.09em;
+  font: 600 0.79em var(--mono);
+  text-transform: uppercase;
+  white-space: nowrap;
+  padding-bottom: 0.58em;
+  background: linear-gradient(90deg, #83e2ff var(--done, 0%), #2f4f64 0) no-repeat left bottom/100% 3px;
+}
+#driftLegs .here {
+  color: #ffac64;
+  background-image: linear-gradient(90deg, #ffa664 var(--done, 0%), #825535 0);
+}
+#driftLegs .past {
+  color: #86daee;
+}
+#courseTitle {
+  display: block;
+  color: #edf9ff;
+  font: 700 1.25em var(--display);
+  letter-spacing: 0.02em;
+}
+#courseTip {
+  font-size: 0.95em;
+  color: #c2d4e3;
+}
+#courseTask .primary {
+  width: 13em;
+  min-height: 3.5em;
+}
+.driftRun #extractRange {
+  display: none;
+}
+.driftRun #maneuvers {
+  justify-content: flex-start;
+}
+.driftRun .helms {
+  margin-left: auto;
+}
+.driftRun #timer {
+  color: #b6c8dd;
+}
+@media (max-width: 1120px) {
+  #navPad kbd {
+    display: none;
+  }
+  #navPad button {
+    min-width: 3.35em;
+    min-height: 3.5em;
+    padding-inline: 0.42em;
+  }
+  #vectorData {
+    gap: 0.95em;
+  }
+  #navStrip {
+    gap: 0.65em;
+  }
+}
+@media (max-width: 755px), (orientation: portrait) and (max-width: 900px) {
+  #navStrip {
+    flex-wrap: wrap;
+    gap: 0.48em;
+  }
+  .manualHelm #navPad {
+    order: 3;
+    width: 100%;
+  }
+  #navPad button {
+    flex: 1;
+    min-width: 0;
+    min-height: 3.8em;
+  }
+  #navPad svg {
+    width: 1.88em;
+    height: 1.88em;
+  }
+  #navStrip .helmButton {
+    padding-inline: 0.65em;
+    min-height: 3.45em;
+  }
+  #vectorData {
+    font-size: 0.84em;
+    letter-spacing: 0;
+    gap: 0.88em;
+  }
+  #vectorData b {
+    font-size: 1.24em;
+  }
+  #vectorData div {
+    min-width: 6.15em;
+  }
+  #vectorData div:last-child {
+    min-width: 7.17em;
+  }
+  #courseTask {
+    font-size: 0.96em;
+    gap: 0.8em;
+    padding: 0.85em 0.8em;
+  }
+  #driftLegs span {
+    font-size: 0;
+    height: 3px;
+  }
+  #courseTask .primary {
+    width: 10em;
+    min-height: 3.9em;
+    padding-inline: 0.4em;
+    font-size: 0.96em;
+  }
+  #courseTask .primary svg {
+    display: none;
+  }
+  #courseTask > div {
+    min-height: 5.6em;
+  }
+  #courseTitle {
+    font-size: 1.18em;
+    margin-bottom: 0.25em;
+  }
+  #courseTip {
+    font-size: 0.99em;
+    line-height: 1.18;
+  }
+}
+@media (max-width: 510px) {
+  #navModes .helmButton svg {
+    display: none;
+  }
+  #navStrip {
+    padding: 0.38em 0.16em;
+  }
+  #vectorData {
+    gap: 0.56em;
+  }
+  #velocityDial {
+    width: 3.2em;
+    height: 3.2em;
+    margin-right: 0;
+  }
+}
+@media (max-width: 370px) {
+  #velocityDial {
+    display: none;
+  }
+  #navStrip .helmButton {
+    padding-inline: 0.6em;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  #navStrip {
+    flex-wrap: nowrap;
+    font-size: 9px;
+    padding: 0.25em;
+  }
+  .manualHelm #navPad {
+    order: 0;
+    width: auto;
+  }
+  #navPad button {
+    min-width: 3.7em;
+    padding: 0.35em;
+    min-height: 3em;
+  }
+  #navPad kbd,
+  #navStrip .helmButton svg,
+  #viewHint {
+    display: none;
+  }
+  #navStrip .helmButton {
+    min-height: 3em;
+  }
+  #vectorData {
+    font-size: 0.92em;
+  }
+  #courseTask {
+    font-size: 11px;
+    padding: 0.4em 0.8em;
+  }
+  #courseTask > div {
+    min-height: auto;
+  }
+  #courseTask .primary {
+    min-height: 3.05em;
+  }
+  #driftLegs span {
+    font-size: 0;
+    height: 2px;
+  }
+  #driftLegs {
+    margin-bottom: 0.25em;
+  }
+  #courseTitle {
+    font-size: 1.03em;
+    display: inline;
+    margin-right: 0.85em;
+  }
+}
+@media (max-width: 665px) and (orientation: landscape) {
+  #vectorData #vecRelative,
+  #velocityDial {
+    display: none;
+  }
+  #navPad button {
+    min-width: 2.94em;
+  }
+  #navStrip {
+    gap: 0.25em;
+  }
+  #navPad {
+    gap: 0.28em;
+  }
+}

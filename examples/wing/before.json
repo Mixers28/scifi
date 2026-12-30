@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "day": 529,
+  "day": 530,
   "here": "saturn",
   "alloy": 868,
   "cores": 23,
@@ -70,52 +70,52 @@
   "drops": 41,
   "log": [
     {
-      "day": 529,
-      "text": "Arrived at Saturn from Europa after 54 days. Outposts delivered 112 alloy."
+      "day": 530,
+      "text": "Arrived at Saturn from Europa after 54 days. Outposts delivered 98 alloy."
     },
     {
-      "day": 475,
+      "day": 476,
       "text": "Recovered 15 alloy and 3 alien cores at Europa."
     },
     {
-      "day": 475,
+      "day": 476,
       "text": "The crew extracted three alien cores. The impact also exposed metal-rich debris under the ice."
     },
     {
-      "day": 473,
+      "day": 474,
       "text": "Arrived at Europa from Io after 2 days."
     },
     {
-      "day": 471,
+      "day": 472,
       "text": "Phalanx drones patched Phalanx in 1 day."
     },
     {
-      "day": 470,
+      "day": 471,
       "text": "Stored intact modules · 2× Torch cluster, Strike deck, Tender bay."
     },
     {
-      "day": 470,
+      "day": 471,
       "text": "Recovered 49 alloy and 6 alien cores at Io."
     },
     {
-      "day": 468,
+      "day": 469,
       "text": "With the pickets gone, our ships can slip through Jupiter’s radiation belts unnoticed."
     },
     {
-      "day": 468,
+      "day": 469,
       "text": "Fire watchers complete. Damage control reports 1 damaged ship."
     },
     {
-      "day": 467,
+      "day": 468,
       "text": "Arrived at Io from Jupiter after 2 days."
     },
     {
-      "day": 465,
+      "day": 466,
       "text": "Research complete. Twin railgun installed on the fleet."
     },
     {
-      "day": 452,
-      "text": "Shipyard restored Phalanx in 1 day."
+      "day": 453,
+      "text": "Shipyard restored Phalanx in 2 days."
     },
     {
       "day": 451,
@@ -123,7 +123,7 @@
     },
     {
       "day": 450,
-      "text": "Stored intact modules · 2× Torch cluster, Strike deck."
+      "text": "Stored intact modules · 3× Torch cluster, Tender bay, Strike deck."
     },
     {
       "day": 450,
@@ -156,9 +156,9 @@
       }
     },
     "made": {
-      "boost": 9,
-      "strike": 4,
-      "hospital": 3
+      "boost": 11,
+      "strike": 5,
+      "hospital": 4
     }
   }
 }

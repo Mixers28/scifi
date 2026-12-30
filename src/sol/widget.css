@@ -133,3 +133,14 @@
   padding: 2px 0 9px;
   border-bottom: 1px solid var(--border);
 }
+#ov-stick {
+  display: flex;
+  gap: 3px;
+}
+#ov-stick button {
+  padding-inline: 1px;
+  flex: auto;
+  min-width: 0;
+  touch-action: none;
+  user-select: none;
+}

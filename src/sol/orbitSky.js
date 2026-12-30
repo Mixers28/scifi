@@ -282,7 +282,8 @@ function debris(scene, g) {
       }
       obj.position.set(x, y, z)
       obj.rotation.set(rnd() * 5, rnd() * 6, rnd() * 4)
-      obj.scale.setScalar(2 + rnd() ** 4 * (debrisField ? 44 : 19))
+      // Keep distant grit visibly distinct from the collidable foreground rocks.
+      obj.scale.setScalar(0.72 + rnd() ** 4 * (debrisField ? 8 : 4))
       obj.updateMatrix()
       layer.setMatrixAt(j, obj.matrix)
     }

@@ -1,11 +1,11 @@
 {
   "orbit": "saturn",
-  "start": 532,
+  "start": 533,
   "pilot": "Echo",
   "history": [
     {
       "battle": 1,
-      "day": 532,
+      "day": 533,
       "xp": 20,
       "earned": 20,
       "rank": "Ensign",
@@ -16,7 +16,7 @@
     },
     {
       "battle": 2,
-      "day": 538,
+      "day": 539,
       "xp": 45,
       "earned": 25,
       "rank": "Lieutenant",
@@ -27,7 +27,7 @@
     },
     {
       "battle": 3,
-      "day": 544,
+      "day": 546,
       "xp": 70,
       "earned": 25,
       "rank": "Lt. Commander",
@@ -38,7 +38,7 @@
     },
     {
       "battle": 4,
-      "day": 550,
+      "day": 553,
       "xp": 95,
       "earned": 25,
       "rank": "Lt. Commander",
@@ -49,7 +49,7 @@
     },
     {
       "battle": 5,
-      "day": 556,
+      "day": 560,
       "xp": 120,
       "earned": 25,
       "rank": "Lt. Commander",
@@ -60,20 +60,20 @@
     },
     {
       "battle": 6,
-      "day": 562,
-      "xp": 145,
-      "earned": 25,
-      "rank": "Commander",
-      "bonus": 9,
+      "day": 567,
+      "xp": 143,
+      "earned": 23,
+      "rank": "Lt. Commander",
+      "bonus": 6,
       "launches": 15,
       "rescues": 2,
       "rescue": "rescued"
     },
     {
       "battle": 7,
-      "day": 570,
-      "xp": 170,
-      "earned": 25,
+      "day": 575,
+      "xp": 166,
+      "earned": 23,
       "rank": "Commander",
       "bonus": 9,
       "launches": 17,
@@ -82,9 +82,9 @@
     },
     {
       "battle": 8,
-      "day": 578,
-      "xp": 195,
-      "earned": 25,
+      "day": 583,
+      "xp": 189,
+      "earned": 23,
       "rank": "Commander",
       "bonus": 9,
       "launches": 19,
@@ -93,9 +93,9 @@
     },
     {
       "battle": 9,
-      "day": 586,
-      "xp": 220,
-      "earned": 25,
+      "day": 591,
+      "xp": 212,
+      "earned": 23,
       "rank": "Commander",
       "bonus": 9,
       "launches": 21,
@@ -104,9 +104,9 @@
     },
     {
       "battle": 10,
-      "day": 594,
-      "xp": 245,
-      "earned": 25,
+      "day": 599,
+      "xp": 235,
+      "earned": 23,
       "rank": "Commander",
       "bonus": 9,
       "launches": 23,
@@ -115,9 +115,9 @@
     },
     {
       "battle": 11,
-      "day": 602,
-      "xp": 270,
-      "earned": 25,
+      "day": 607,
+      "xp": 258,
+      "earned": 23,
       "rank": "Captain",
       "bonus": 12,
       "launches": 25,
@@ -127,5 +127,5 @@
   ],
   "dronePickups": 6,
   "returnedInCombat": 6,
-  "end": 609
+  "end": 614
 }
