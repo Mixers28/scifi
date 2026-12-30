@@ -57,6 +57,7 @@ export class OrbitRun {
     this.plan = this.original
     this.p = this.plan.initial
     this.facing = this.plan.nodes[0].facing
+    this.pitch = this.plan.nodes[0].pitch
     this.power = 0
     this.spent = 0
     this.i = 0
@@ -97,17 +98,20 @@ export class OrbitRun {
   get mismatch() {
     return slip(this.p, this.plan.goal)
   }
+  get matched() {
+    return this.distance <= captureRadius && this.mismatch <= captureSlip
+  }
   get objective() {
     return this.plan.target(this.time)
   }
   get acceleration() {
     const a = gravity(this.p, this.node)
-    return hypot(a.ax, a.ay)
+    return hypot(a.ax, a.ay, a.az)
   }
   launch() {
     if (this.status !== 'plot') return
     this.status = 'flying'
-    this.power = hypot(this.node.ax, this.node.ay)
+    this.power = hypot(this.node.ax, this.node.ay, this.node.az)
   }
   pause() {
     if (this.active) this.status = 'paused'
@@ -129,7 +133,7 @@ export class OrbitRun {
   }
   replot() {
     if (!this.manual || this.done) return false
-    const next = correction(this.plan, this.i, this.p, this.facing)
+    const next = correction(this.plan, this.i, this.p, this.facing, this.pitch)
     if (!next) {
       this.status = 'paused'
       return false
@@ -150,37 +154,42 @@ export class OrbitRun {
     const p = this.plan,
       a = this.node,
       b = p.nodes[this.i + 1]
-    if (stick.turn || stick.burn) this.cut()
-    let { ax, ay } = a
+    if (stick.turn || stick.burn || stick.pitch) this.cut()
+    let { ax, ay, az } = a
     if (this.manual) {
-      const angle = (stick.turn || 0) * p.turn * 2.65 * min(1, ((b.t - a.t) * 25) / p.total)
-      this.facing += angle
+      const step = p.turn * 2.65 * min(1, ((b.t - a.t) * 25) / p.total)
+      this.facing += (stick.turn || 0) * step
+      this.pitch = Math.max(-Math.PI / 2, min(Math.PI / 2, this.pitch + (stick.pitch || 0) * step))
       const f = (stick.burn || 0) * p.limit * 0.5
-      ax = f * cos(this.facing)
-      ay = f * sin(this.facing)
-    } else this.facing = b.facing
-    this.power = hypot(ax, ay) * (stick.burn < 0 ? -1 : 1)
+      ax = f * cos(this.facing) * cos(this.pitch)
+      ay = f * sin(this.facing) * cos(this.pitch)
+      az = f * sin(this.pitch)
+    } else {
+      this.facing = b.facing
+      this.pitch = b.pitch
+    }
+    this.power = hypot(ax, ay, az) * (stick.burn < 0 ? -1 : 1)
     this.spent += abs(this.power) * (b.t - a.t)
-    const next = propagate(this.p, a, b, ax, ay)
+    const next = propagate(this.p, a, b, ax, ay, az)
     const hit = impact(this.p, next, a, b)
     this.p = next
     this.i++
     this.trail.push(next)
-    if (this.i === p.pass?.entry) this.entrySpeed = hypot(next.vx, next.vy)
+    if (this.i === p.pass?.entry) this.entrySpeed = hypot(next.vx, next.vy, next.vz)
     if (this.i === p.pass?.exit && this.entrySpeed != null && !this.manual)
-      this.gain = hypot(next.vx, next.vy) - this.entrySpeed
+      this.gain = hypot(next.vx, next.vy, next.vz) - this.entrySpeed
     if (hit >= 0) {
       this.struck = p.field.sources[hit]
       this.status = 'impact'
     } else if (this.i === p.nodes.length - 1) {
-      this.status = this.distance <= captureRadius && this.mismatch <= captureSlip ? 'arrived' : 'missed'
+      this.status = this.matched ? 'arrived' : 'missed'
     } else if (this.i === p.flip && !this.manual && !this.armed) {
       this.status = 'cue'
     }
     // Indicate the throttle selected at this node. The interval just
     // completed may have ended exactly at engine cutoff or ignition.
     if (this.done || this.status === 'cue') this.power = 0
-    else if (!this.manual) this.power = hypot(b.ax, b.ay)
+    else if (!this.manual) this.power = hypot(b.ax, b.ay, b.az)
   }
   advance(count, stick) {
     for (let n = 0; n < count && this.active; n++) this.tick(stick)

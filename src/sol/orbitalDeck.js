@@ -3,48 +3,41 @@ import { sound } from '../sound.js'
 import { sites, swingBodies } from './atlas.js'
 import { gate, flightRoute, date } from './campaign.js'
 import { length, radius, slip, DAY } from './gravity.js'
-import { plotOrbit, turnAngle } from './intercept.js'
+import { axis, direction, slew, deg } from './orbitAxes.js'
+import { plotOrbit } from './intercept.js'
 import { OrbitRun, readyToFly } from './orbitRun.js'
 import { orbitPlot, bodyName, distLabel, timeLabel, signed } from './orbitPlot.js'
+import {
+  keymap,
+  g,
+  speed,
+  days,
+  button,
+  option,
+  select,
+  metric,
+  controls,
+  stickInput,
+} from './orbitControls.js'
 
 const { max, min, round, abs, hypot, PI } = Math
 const windows = [0, 1, 2, 3, 4, 5, 6, 7, 10, 14, 21, 30, 40, 50, 60]
-const keymap = { KeyA: 'port', KeyD: 'starboard', KeyW: 'forward', KeyS: 'reverse' }
-const g = (n) => Number((n / 0.00980665).toPrecision(3)) + ' g'
-const speed = (n) => n.toFixed(n >= 100 ? 1 : 2) + ' km/s'
-const days = (n) => (n === 0 ? 'Now' : '+' + n + ' d')
-const button = (id, label, symbol, css = '', title = label) =>
-  `<button type="button" class="${css}" data-orbit="${id}" title="${title}" aria-label="${title}">${symbol ? icon(symbol, 18) : ''}${label ? '<span>' + label + '</span>' : ''}</button>`
-const option = (value, text, selected) =>
-  `<option value="${value}"${value === selected ? ' selected' : ''}>${text}</option>`
-const select = (name, title, html) =>
-  `<label><span>${title}</span><select data-course="${name}" aria-label="${title}">${html}</select></label>`
-const metric = (name, id, cls = '') =>
-  `<div class="${cls}"><small>${name}</small><strong data-reading="${id}">—</strong></div>`
-const controls = `<div class="ov-controls">
- ${button('pause', 'Pause', 'pause', '', 'Pause / resume (Space)')}
- ${button('rate', '1×', 'speed', '', 'Change playback speed (T)')}
- ${button('next', 'Next event', 'go', '', 'Advance to next event (.)')}
- </div>
- <div class="ov-helm" hidden>
- ${['port', 'forward', 'reverse', 'starboard'].map((a, i) => `<button data-stick="${a}" aria-label="${['Turn left', 'Thrust', 'Reverse', 'Turn right'][i]}"><b>${['↶', '↑', '↓', '↷'][i]}</b><span>${['A', 'W', 'S', 'D'][i]}</span></button>`).join('')}
- </div>`
 const legend = `<div class="ov-legend"><span>Planned</span><span>Free fall</span><span>Brake</span></div>`
 const help = `<dialog class="ov-help" aria-labelledby="navGuide"><div>
  <header><h2 id="navGuide">Flight guide</h2>${button('hideHelp', '', 'close', '', 'Close guide')}</header>
  <h3>Meet a moving target</h3>
- <p>The green diamond moves with the port. The green cross marks where you must meet it. Match both position and velocity. Drag the clock before launch to preview the run. Pinch or use + and − to zoom. Drag to pan and tap Course to reset.</p>
+ <p>The green diamond moves with the port. The green cross marks where you must meet it. Match both position and velocity. Drag the clock before launch to preview the run. Pinch or use + and − to zoom. Drag to orbit in 3D. Shift-drag to pan. Tap Course to reset or Edge to look along the ecliptic.</p>
  <p>Under Launch delay, choose Compare dates to scan the listed departure windows. Pick a row for its arrival date, alloy cost or engine Δv. A shorter trip can demand more thrust.</p>
  <h3>Ride the gravity well</h3>
- <p>Choose a body in Gravity assist and try passing behind it, then ahead. Trailing passes usually add speed, leading passes can shed it. The green arc is unpowered. Compare speed in the primary frame with engine Δv for the entire trip. A detour can cost more than flying direct.</p>
+ <p>Choose a body in Gravity assist and try passing behind it, then ahead. Trailing passes usually add speed, leading passes can shed it. Set the flyby plane to pass above or below the body’s orbit. The green arc is unpowered. Compare speed in the primary frame with engine Δv for the entire trip. A detour can cost more than flying direct.</p>
  <p>Tap Flyby to follow the moving body at true scale. The white arrow shows velocity in the displayed frame. The blue chevron shows the bow. Tap Ship to see the heading ring. The orange arc closes as your bow swings onto the braking vector. In Course view planets and ships are enlarged. Purple dashes predict where you would go under gravity if you cut thrust now.</p>
  <h3>Flip before you brake</h3>
  <p>The ship lines up its early burns. Time holds at the orange diamond for your final flip. Press X to turn and brake, or arm the order early. The ship keeps moving as it turns. The countdown uses flight time. Playback slows near the pass and during the turn.</p>
  <h3>Try a correction</h3>
- <p>Press N to cut guidance and coast. Hold A or D to turn, W to burn and S for reverse thrust. R plots a new intercept from your actual position if there is enough time and thrust left. Space pauses, T changes speed, and the period key steps to the next event.</p>
+ <p>Press N to cut guidance and coast. Hold A or D to turn, E or Q to pitch up or down, W to burn and S for reverse thrust. R plots a new intercept from your actual position if there is enough time and thrust left. Space pauses, T changes speed, and the period key steps to the next event.</p>
  <h3>Campaign and practice</h3>
  <p>On the map select a reachable destination and press G or use Plot course. Local transfers include staging time. Solar transfers meet a high port near the planet, with a shuttle for moons. Travel time and alloy are charged only when you dock. Returning to the map discards an unfinished run.</p>
- <p>Flight school uses a fresh copy of your flagship. It never spends resources. Orbits are circular and coplanar, with simplified engines and dates for gameplay.</p>
+ <p>Flight school uses a fresh copy of your flagship. It never spends resources. Bodies move on inclined circular orbits, with simplified engines and dates for gameplay.</p>
  ${button('hideHelp', 'Back to navigation', 'left', 'ov-wide')}
  </div></dialog>`
 
@@ -52,11 +45,11 @@ function layout(practice) {
   return `<header class="ov-top">
   <div class="ov-brand">${icon('orbit', 38)}<div><small>${practice ? 'Flight school' : 'Campaign'} <i> / </i> Orbital navigation</small>
   <h1 class="ov-title"></h1></div></div>
-  <div>${button('help', 'Guide', 'help', '', 'Flight guide')}${button('exit', 'System map', 'system', '', 'Return to system map')}</div>
+  <div>${practice ? button('fleet', 'Fleet drill', 'crosshair', '', 'Intercept a fleet') : ''}${button('help', 'Guide', 'help', '', 'Flight guide')}${button('exit', 'System map', 'system', '', 'Return to system map')}</div>
  </header>
  <div class="ov-space">
   <canvas aria-label="Orbit plot. The green reticle is the intercept. The amber diamond marks the flip."></canvas>
-  <div class="ov-view"><div>${button('course', 'Course', 'orbit')}${button('flyby', 'Flyby', 'locate')}${button('ship', 'Ship', 'ship')}</div>
+  <div class="ov-view"><div>${button('course', 'Course', 'orbit')}${button('edge', 'Edge', 'cube', '', 'View along ecliptic')}${button('flyby', 'Flyby', 'locate')}${button('ship', 'Ship', 'ship')}</div>
    <div>${button('minus', '', 'minus', '', 'Zoom out')}${button('plus', '', 'plus', '', 'Zoom in')}</div></div>
   <div class="ov-unavailable" hidden></div>
  </div>
@@ -77,7 +70,7 @@ function layout(practice) {
     ${controls}
     <div class="ov-livegrid">
      ${metric('Speed', 'speed')}${metric('Gravity', 'accel')}${metric('Port range', 'range')}${metric('Relative speed', 'slip')}
-     ${metric('Drive', 'power')}${metric('Δv used', 'spent')}${metric('Coasting miss', 'forecast', 'ov-purple')}${metric('Time left', 'left')}
+     ${metric('Ecliptic height', 'height')}${metric('Pitch', 'pitch')}${metric('Drive', 'power')}${metric('Δv used', 'spent')}${metric('Coasting miss', 'forecast', 'ov-purple')}${metric('Time left', 'left')}
     </div>
     <div class="ov-transfer"></div>
    </div>
@@ -106,7 +99,7 @@ function timing(p, i, point) {
         ? 'Flipping'
         : i >= p.cut
           ? 'Coasting'
-          : f.ax || f.ay
+          : f.ax || f.ay || f.az
             ? pass && i > pass.entry
               ? 'Exit burn'
               : pass && i > pass.entry / 2
@@ -116,14 +109,14 @@ function timing(p, i, point) {
   const altitude = near ? max(0, length(point, field.body(via, f.t)) - radius(via)) : 0
   return { phase, turn, left, near, altitude }
 }
-export function orbitalDeck(host, campaign, { selected, practice, fast, commit, exit }) {
+export function orbitalDeck(host, campaign, { selected, practice, fast, commit, exit, intercept }) {
   const state = practice
     ? { ...campaign, here: 'earth', day: 0, damage: undefined, tech: [], escort: null }
     : campaign
   const reach = (id) => practice || !gate(state, id)
   const choices = () => swingBodies(state.here, to).filter(reach)
   let to = practice ? 'l1' : selected
-  const opts = { via: null, fast: !practice && fast, side: 1, altitude: 0.35, wait: 0 }
+  const opts = { via: null, fast: !practice && fast, side: 1, bank: 0, altitude: 0.35, wait: 0 }
   function defaultAssist() {
     opts.via = choices().find((id) => ['luna', 'io', 'europa'].includes(id)) || null
   }
@@ -192,6 +185,7 @@ export function orbitalDeck(host, campaign, { selected, practice, fast, commit, 
     panel.innerHTML = `<div class="ov-fields">
      ${routeList}${choice}${swing}
      ${opts.via ? select('side', 'Pass side', option(1, 'Trailing', opts.side) + option(-1, 'Leading', opts.side)) + select('altitude', 'Altitude', [0.17, 0.35, 0.6, 1.1, 2].map((alt) => option(alt, distLabel(radius(opts.via) * alt), opts.altitude)).join('')) : ''}
+     ${opts.via ? select('bank', 'Flyby plane', [60, 30, 0, -30, -60].map((a) => option(a, a ? (a < 0 ? 'Below ' : 'Above ') + abs(a) + '°' : 'In plane', opts.bank)).join('')) : ''}
      ${boost}${wait}
    </div><div class="ov-estimate"></div>`
     const p = plotOrbit(state, to, opts)
@@ -306,13 +300,7 @@ export function orbitalDeck(host, campaign, { selected, practice, fast, commit, 
     pointers.clear()
     for (const el of host.querySelectorAll('[data-stick]')) el.classList.remove('isDown')
   }
-  function stick() {
-    const held = new Set([...keys, ...pointers.values()])
-    return {
-      turn: Number(held.has('port')) - Number(held.has('starboard')),
-      burn: Number(held.has('forward')) - Number(held.has('reverse')),
-    }
-  }
+  const stick = () => stickInput(keys, pointers)
   function toggle(name, on) {
     a(name).setAttribute('aria-pressed', String(!!on))
   }
@@ -467,11 +455,12 @@ export function orbitalDeck(host, campaign, { selected, practice, fast, commit, 
     // Paint the rotation between two fixed physics samples. Positions,
     // velocities and the exact ignition instant are owned by OrbitRun.
     const turning = run.active && !run.manual && i >= p.flip && i < p.fire
-    const face = before
-      ? node.facing
+    const bow = (q) => axis(q.facing, q.pitch)
+    const { facing, pitch } = before
+      ? node
       : turning
-        ? run.facing + work * turnAngle(run.facing, p.nodes[i + 1].facing)
-        : run.facing
+        ? direction(slew(bow(run), bow(p.nodes[i + 1]), work))
+        : run
     const clockPart = turning ? work * (p.nodes[i + 1].t - node.t) : 0
     if (turning) dirty = true
     const f = timing(p, i, point)
@@ -480,7 +469,6 @@ export function orbitalDeck(host, campaign, { selected, practice, fast, commit, 
       (mode === 'flyby' || (mode === 'auto' && f.near && f.altitude < 1.95 * radius(p.via) + 2.95 * p.alt))
     const helm = mode === 'ship' || (mode === 'auto' && !run.manual && i >= p.flip && i <= p.fire + 12)
     if (dirty) {
-      toggle('course', !focus && !helm)
       toggle('ship', helm)
       toggle('flyby', focus)
       slider.value = i
@@ -517,7 +505,9 @@ export function orbitalDeck(host, campaign, { selected, practice, fast, commit, 
               : f.phase + (f.near ? ' · ' + distLabel(f.altitude) + ' altitude' : ''),
         )
         const a = p.target(run.time)
-        set(readings.speed, speed(hypot(point.vx, point.vy)))
+        set(readings.speed, speed(hypot(point.vx, point.vy, point.vz)))
+        set(readings.height, (point.z < 0 ? '−' : '+') + distLabel(abs(point.z)))
+        set(readings.pitch, (pitch / deg).toFixed(1) + '°')
         set(readings.accel, g(run.acceleration))
         set(readings.power, run.power ? g(run.power) : 'Off')
         set(readings.spent, speed(run.spent))
@@ -542,13 +532,18 @@ export function orbitalDeck(host, campaign, { selected, practice, fast, commit, 
         run,
         index: i,
         point,
-        power: before && i ? hypot(node.ax || 0, node.ay || 0) : run.power,
-        facing: face,
+        power: before && i ? hypot(node.ax || 0, node.ay || 0, node.az || 0) : run.power,
+        facing,
+        pitch,
         focus: !!focus,
         helm,
       },
       dirty,
     )
+    if (dirty || a('edge').getAttribute('aria-pressed') !== String(plot.edgeOn)) {
+      toggle('course', !focus && !helm && !plot.edgeOn)
+      toggle('edge', plot.edgeOn)
+    }
     dirty = false
   }
   function step(count) {
@@ -635,12 +630,21 @@ export function orbitalDeck(host, campaign, { selected, practice, fast, commit, 
       helpDialog.showModal()
       return
     }
+    if (id === 'fleet' && practice) {
+      intercept()
+      return
+    }
     if (id === 'exit') {
       exit(null)
       return
     }
     if (!run) return
     if (id.startsWith('seek-')) return seek(Number(id.slice(5)))
+    if (id === 'edge') {
+      plot.edge()
+      dirty = true
+      return
+    }
     if (['course', 'flyby', 'ship'].includes(id)) {
       if (id === 'flyby' && !run.plan.pass) return
       if (id === 'flyby' && run.status === 'plot') seek(run.plan.pass.near)
@@ -739,6 +743,7 @@ export function orbitalDeck(host, campaign, { selected, practice, fast, commit, 
       Equal: 'plus',
       Minus: 'minus',
       KeyF: 'flyby',
+      KeyB: 'edge',
       KeyC: 'course',
       KeyV: 'ship',
     }[k]

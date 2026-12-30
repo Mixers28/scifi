@@ -15,6 +15,7 @@ import {
   slip,
   propagate,
 } from '../src/sol/gravity.js'
+import { axis, vectorAngle } from '../src/sol/orbitAxes.js'
 import { plotOrbit, turnAngle } from '../src/sol/intercept.js'
 import { OrbitRun, coastTrack, readyToFly } from '../src/sol/orbitRun.js'
 const fresh = () => ({ ...newCampaign(), cleared: ['earth'] })
@@ -64,7 +65,7 @@ test('solar and local frames agree on moon positions, including retrograde Trito
     const p = f.body(id, 41500),
       q = sol.body(id, 41500),
       a = sol.body(primary, 41500)
-    for (const k of ['x', 'y', 'vx', 'vy']) check(q[k] - a[k], p[k], 0.000003)
+    for (const k of ['x', 'y', 'z', 'vx', 'vy', 'vz']) check(q[k] - a[k], p[k], 0.000003)
     assert.equal(Math.sign(p.x * p.vy - p.y * p.vx), id === 'triton' ? -1 : 1)
     assert.ok(length(p, f.body(id, 41500 + DAY * localOrbits[id][1])) < 0.001)
   }
@@ -72,6 +73,7 @@ test('solar and local frames agree on moon positions, including retrograde Trito
     atOrigin = gravity({ x: 0, y: 0 }, f.frame(2334))
   check(atOrigin.ax, 0, 1e-17)
   check(atOrigin.ay, 0, 1e-17)
+  check(atOrigin.az, 0, 1e-17)
   assert.equal(systemFor('ceres', 'vesta'), 'sun')
 })
 test('swept impacts detect a moving moon crossing between endpoints and ignore a near miss', () => {
@@ -92,12 +94,13 @@ test('the lunar assist is a free coast, with speed changes of opposite sign in t
       const n = p.nodes[i]
       assert.equal(n.ax, 0)
       assert.equal(n.ay, 0)
+      assert.equal(n.az, 0)
       assert.ok(alt(i) >= alt(near) - 0.001)
       a = propagate(a, n, p.nodes[i + 1])
     }
     check(length(a, p.track[exit]), 0)
     const before = p.track[entry]
-    check(Math.hypot(a.vx, a.vy) - Math.hypot(before.vx, before.vy), gain)
+    check(Math.hypot(a.vx, a.vy, a.vz) - Math.hypot(before.vx, before.vy, before.vz), gain)
     check(finish(new OrbitRun(p)).gain, gain)
   }
   assert.ok(practice({ altitude: 0.17 }).pass.gain > practice({ altitude: 1.1 }).pass.gain)
@@ -121,7 +124,7 @@ test('final turn starts before ignition, brakes toward the predicted port and ne
   g.advance(5000)
   assert.equal(g.status, 'cue')
   const before = g.p,
-    heading = g.facing
+    heading = axis(g.facing, g.pitch)
   assert.equal(g.untilFlip, 0)
   assert.ok(g.untilBurn >= 60 && g.untilBurn < 300)
   g.advance(20)
@@ -133,7 +136,7 @@ test('final turn starts before ignition, brakes toward the predicted port and ne
     g.tick()
     assert.ok(Math.abs(turnAngle(angle, g.facing)) < 0.36)
   }
-  check(turnAngle(heading, g.facing), p.yaw)
+  check(vectorAngle(heading, axis(g.facing, g.pitch)), p.yaw)
   assert.ok(slip(before, g.p) < 0.01)
   assert.ok(length(before, g.p) > 100)
   g.tick()

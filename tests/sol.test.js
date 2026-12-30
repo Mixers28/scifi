@@ -380,11 +380,15 @@ test('The orbit view has every destination, follows its solar period and keeps m
     assert.ok(size[id] > 0)
     for (const day of [0, 301.73, 41551.138, 356000]) {
       const first = position(id, day)
-      const parent = localOrbits[id] ? position(n.group, day) : { x: 0, z: 0 }
-      approx(Math.hypot(first.x - parent.x, first.z - parent.z), localOrbits[id]?.[0] ?? orbitRadius[id])
+      const parent = localOrbits[id] ? position(n.group, day) : { x: 0, y: 0, z: 0 }
+      approx(
+        Math.hypot(first.x - parent.x, first.y - parent.y, first.z - parent.z),
+        localOrbits[id]?.[0] ?? orbitRadius[id],
+      )
       if (!localOrbits[id]) {
         const end = position(id, day + 365.256 * n.au ** 1.5)
         approx(end.x, first.x)
+        approx(end.y, first.y)
         approx(end.z, first.z)
       }
     }
@@ -419,7 +423,7 @@ test('Every 3D transfer meets its moving destination on the planned day, includi
         assert.deepEqual(curve(0), position(from.id, s.day))
         assert.deepEqual(curve(1), position(to.id, last))
         const p = curve(0.57)
-        assert.ok(Number.isFinite(p.x + p.y + p.z) && p.y >= 0)
+        assert.ok(Number.isFinite(p.x + p.y + p.z) && p.y >= curve(0).y * 0.43 + curve(1).y * 0.57 - 1e-8)
       }
     }
 })

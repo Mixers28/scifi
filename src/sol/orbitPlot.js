@@ -2,6 +2,8 @@ import { byId, parent } from './atlas.js'
 import { art, picture } from './media.js'
 import { orbitHull } from './orbitHull.js'
 import { coastTrack } from './orbitRun.js'
+import { axis, plus, dot, vectorAngle, mixAxes, north, deg } from './orbitAxes.js'
+import { lens, tip, cameraGestures } from './navigationView.js'
 import { length, radius } from './gravity.js'
 
 const { sin, cos, min, max, abs, hypot, PI, atan2, round } = Math
@@ -36,7 +38,7 @@ const bearing = (a, b) => atan2(b.y - a.y, b.x - a.x)
 
 // Course view is in the primary frame. During an encounter, subtract the
 // moving body's position at every sample, including the free-fall forecast.
-function sceneFor(p, close, helm, w, h) {
+function sceneFor(p, close, helm, w, h, yaw, elevation) {
   const { field, pass, via, track, nodes } = p
   const small = h < 325 || w < 565
   const t = pass?.near
@@ -53,9 +55,8 @@ function sceneFor(p, close, helm, w, h) {
   const v = close ? atan2(track[t].vy - near.vy, track[t].vx - near.vx) : bearing(point(0), far)
   const vTurn = point(p.flip)
   const rotation = helm ? 0.22 - atan2(vTurn.vy, vTurn.vx) : -v + (close ? 0.22 : pass ? 0.21 : 0.31)
-  const c = cos(rotation),
-    s = sin(rotation)
-  const rotate = (x, y) => ({ x: c * x - s * y, y: -s * x - c * y })
+  const camera = lens(yaw - rotation, elevation)
+  const rotate = (x, y, z) => camera.project({ x, y, z })
   let midX = 0,
     midY = 0,
     ratio
@@ -79,7 +80,7 @@ function sceneFor(p, close, helm, w, h) {
       up = Infinity,
       down = -Infinity
     for (const q of points) {
-      const { x, y } = rotate(q.x, q.y)
+      const { x, y } = rotate(q.x, q.y, q.z)
       left = min(left, x)
       right = max(right, x)
       up = min(up, y)
@@ -94,7 +95,6 @@ function sceneFor(p, close, helm, w, h) {
   }
   const cx = w / 2,
     cy = top + spanH / 2
-  const center = (id, t) => (id === null ? { x: 0, y: 0 } : field.body(id, t))
   const bodies = close ? [via] : field.ids.filter((id) => id !== 'l1')
   const traces = []
   if (!close && !helm) {
@@ -113,8 +113,7 @@ function sceneFor(p, close, helm, w, h) {
   }
   return {
     rotate,
-    rotation,
-    center,
+    camera,
     ratio,
     cx: cx - midX,
     cy: cy - midY,
@@ -140,7 +139,9 @@ export function orbitPlot(canvas, state, change) {
     dx = 0,
     dy = 0,
     lastForecast
-  const gestures = new Map()
+  const defaultTilt = 55 * deg
+  let yaw = 0,
+    elevation = defaultTilt
   const label = canvas.getAttribute('aria-label')
   let dirty = true
   const galaxy = picture('world_galaxy')
@@ -164,7 +165,9 @@ export function orbitPlot(canvas, state, change) {
   function reset() {
     zoom = 1
     dx = dy = 0
-    gestures.clear()
+    yaw = 0
+    elevation = defaultTilt
+    scene = null
     invalidate()
   }
   function scale(f, x = w / 2, y = h / 2) {
@@ -180,37 +183,18 @@ export function orbitPlot(canvas, state, change) {
     zoom *= k
     invalidate()
   }
-  canvas.onwheel = (e) => {
-    e.preventDefault()
-    scale(e.deltaY < 0 ? 1.25 : 0.8, e.offsetX, e.offsetY)
-  }
-  // Anchor a pinch at the original midpoint, then translate by how far
-  // that midpoint moved. Lifting either finger leaves the other free to pan.
-  const pointer = (e) => ({ x: e.offsetX, y: e.offsetY })
-  canvas.onpointerdown = (e) => {
-    if (gestures.size >= 2) return
-    canvas.setPointerCapture(e.pointerId)
-    gestures.set(e.pointerId, pointer(e))
-  }
-  canvas.onpointermove = (e) => {
-    const prev = gestures.get(e.pointerId)
-    if (!prev) return
-    const point = pointer(e)
-    gestures.set(e.pointerId, point)
-    if (gestures.size === 2) {
-      const other = [...gestures.values()].find((p) => p !== point)
-      const span = length(prev, other)
-      if (span > 4) scale(length(point, other) / span, (prev.x + other.x) / 2, (prev.y + other.y) / 2)
+  const disposeGestures = cameraGestures(canvas, scale, (x, y, pan) => {
+    if (pan) {
+      if (helm) return
+      dx += x
+      dy += y
+    } else {
+      yaw -= x * 0.007
+      elevation = tip(elevation + y * 0.007)
+      scene = null
     }
-    if (helm) return
-    dx += (point.x - prev.x) / gestures.size
-    dy += (point.y - prev.y) / gestures.size
     invalidate()
-  }
-  canvas.onlostpointercapture =
-    canvas.onpointerup =
-    canvas.onpointercancel =
-      (e) => gestures.delete(e.pointerId)
+  })
   canvas.ondblclick = reset
   function line(points, color, width = 1, dash = []) {
     ctx.beginPath()
@@ -313,7 +297,7 @@ export function orbitPlot(canvas, state, change) {
     circle(x, y, 2.4, color, 1, true)
   }
   function draw(frame, force) {
-    const { run, index: i, point: ship, power, facing, focus } = frame
+    const { run, index: i, point: ship, power, facing, pitch, focus } = frame
     const p = run?.plan
     if (p !== plan || focus !== close || helm !== frame.helm) {
       plan = p
@@ -329,22 +313,22 @@ export function orbitPlot(canvas, state, change) {
       w = canvas.clientWidth
       h = canvas.clientHeight
       if (!w || !h) return
-      canvas.width = round(w * dpr)
-      canvas.height = round(h * dpr)
+      if (canvas.width !== round(w * dpr)) canvas.width = round(w * dpr)
+      if (canvas.height !== round(h * dpr)) canvas.height = round(h * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      if (p) scene = sceneFor(p, close, helm, w, h)
+      if (p) scene = sceneFor(p, close, helm, w, h, yaw, elevation)
     }
     back()
     if (!p) return
     const { via, pass, track, nodes, field, flip } = p
-    const { small, solar, ids, bodies, ratio, rotate, rotation } = scene
+    const { small, solar, ids, bodies, ratio, rotate, camera } = scene
     const t = nodes[i].t,
       k = ratio * zoom
     const visible = (q, r = 2) => q.x >= -r && q.y >= -r && q.x <= w + r && q.y <= h + r
     const screen = (q, at = t) => {
       const ref = helm ? ship : close ? field.body(via, at) : null
-      const b = ref ? rotate(q.x - ref.x, q.y - ref.y) : rotate(q.x, q.y)
-      return { x: scene.cx + dx + k * b.x, y: scene.cy + dy + k * b.y }
+      const b = ref ? rotate(q.x - ref.x, q.y - ref.y, q.z - ref.z) : rotate(q.x, q.y, q.z)
+      return { x: scene.cx + dx + k * b.x, y: scene.cy + dy + k * b.y, depth: k * b.depth }
     }
     const T = (index) => screen(track[index], nodes[index].t)
     const marker = screen(ship)
@@ -361,7 +345,16 @@ export function orbitPlot(canvas, state, change) {
       }
     }
     for (const { id, arc, orbit } of scene.traces) {
-      if (orbit && orbit.r * k < 4500) circle(focusPt.x, focusPt.y, orbit.r * k, '#9bc2ed2e', 1)
+      if (orbit && orbit.r * k < 4500) {
+        const center = field.body(solar && parent(id) !== id ? parent(id) : field.root, t)
+        const { u, v } = orbit.plane
+        line(
+          Array.from({ length: 151 }, (_, j) =>
+            screen(plus(center, mixAxes(u, v, (TAU * j) / 150), orbit.r)),
+          ),
+          '#9bc2ed34',
+        )
+      }
       line(
         arc.map((q) => screen(q)),
         id === 'target' ? mint + 'b3' : '#8caed797',
@@ -424,8 +417,10 @@ export function orbitPlot(canvas, state, change) {
       if (close) {
         for (const f of [1.5, 2.5, 4, 6]) circle(q.x, q.y, r * f, '#91cfff37')
         const near = T(pass.near)
-        const d = length(near, q)
-        const limb = { x: q.x + ((near.x - q.x) * r) / d, y: q.y + ((near.y - q.y) * r) / d }
+        const limb = {
+          x: q.x + ((near.x - q.x) * radius(via)) / (radius(via) + p.alt),
+          y: q.y + ((near.y - q.y) * radius(via)) / (radius(via) + p.alt),
+        }
         line([near, limb], white, 1.4, [2, 2])
         pin(near, 10, distLabel(p.alt) + ' ALT', white, '', 0)
       }
@@ -434,6 +429,34 @@ export function orbitPlot(canvas, state, change) {
     }
     const path = (list, start = 0) => list.map((q, j) => screen(q, nodes[start + j].t))
     const trail = path(track)
+    // A true orthogonal drop to the ecliptic (or the moving flyby
+    // plane) makes a tilted trajectory legible even in an edge view.
+    const normal = close ? field.orbits[via].plane.normal : north
+    const foot = (q, t) => {
+      const home = close ? field.body(via, t) : field.body(field.root, t)
+      const h = dot(q, normal) - dot(home, normal)
+      return { q: screen(plus(q, normal, -h), t), h }
+    }
+    const level = foot(ship, t)
+    if (!helm) {
+      const drop = track.map((q, i) => foot(q, nodes[i].t).q)
+      const stride = max(1, Math.floor(track.length / 30))
+      if (trail.some((q, i) => length(q, drop[i]) > 4)) {
+        line(drop, cyan + '68', 1, [3, 6])
+        for (let j = 0; j < track.length - 1; j += stride) {
+          const m = min(track.length - 1, j + stride)
+          ctx.beginPath()
+          for (const q of [trail[j], trail[m], drop[m], drop[j]]) ctx.lineTo(q.x, q.y)
+          ctx.fillStyle = cyan + '0b'
+          ctx.fill()
+          line([trail[j], drop[j]], cyan + '36', 1)
+        }
+      }
+      if (length(marker, level.q) > 8) {
+        line([marker, level.q], cyan, 1.2, [4, 3])
+        reticle(level.q, cyan, 4, true)
+      }
+    }
     const forecastKey = before ? i : run.i
     if (
       !lastForecast ||
@@ -521,9 +544,10 @@ export function orbitPlot(canvas, state, change) {
     if (visible(marker, size / 2)) {
       const { x, y } = marker
       const d = close ? min(size, 0.15 * h) : size
-      const angle = -(facing + rotation)
-      const a = close ? field.body(via, t) : { vx: 0, vy: 0 }
-      const heading = -atan2(ship.vy - a.vy, ship.vx - a.vx) - rotation
+      const nose = axis(facing, pitch)
+      const { angle, pitch: tilt } = camera.direction(nose)
+      const a = field.body(close ? via : field.root, t)
+      const heading = camera.direction({ x: ship.vx - a.vx, y: ship.vy - a.vy, z: ship.vz - a.vz }).angle
       if (helm) {
         const r = d * 0.93
         circle(x, y, r, '#010815c2', 1, true)
@@ -540,7 +564,8 @@ export function orbitPlot(canvas, state, change) {
             '#a4d9fb89',
           )
         }
-        const burn = -nodes[p.fire].facing - rotation
+        const target = axis(nodes[p.fire].facing, nodes[p.fire].pitch)
+        const burn = camera.direction(target).angle
         const vector = (a, name, color, len = 1) => {
           const z = { x: x + cos(a) * r * len, y: y + sin(a) * r * len }
           line([{ x: x + cos(a) * r * 0.38, y: y + sin(a) * r * 0.38 }, z], color, 1.65, [3, 4])
@@ -558,7 +583,7 @@ export function orbitPlot(canvas, state, change) {
             ctx.strokeStyle = amber
             ctx.stroke()
           }
-          const str = run.manual ? 'MANUAL' : round((abs(err) * 180) / PI) + '° TO ALIGN'
+          const str = run.manual ? 'MANUAL' : round(vectorAngle(nose, target) / deg) + '° TO ALIGN'
           text(x - str.length * 3.7, y + r + 23, str, amber, 13)
         }
       }
@@ -582,7 +607,7 @@ export function orbitPlot(canvas, state, change) {
         ctx.restore()
       }
       arrow(marker, heading, d * 0.76, white)
-      hull.draw(ctx, x, y, angle, d)
+      hull.draw(ctx, x, y, angle, d, tilt)
       const u = d * 0.59
       line(
         [-0.135, 0, 0.135].map((a, j) => ({
@@ -669,9 +694,28 @@ export function orbitPlot(canvas, state, change) {
     )
     text(edge + 9, sy - 2, distLabel(unit), '#b2cbde', small ? 10 : 12)
     const scaleLabel = '×' + zoom.toFixed(1)
-    const summary = label + ' Zoom ' + scaleLabel + '.'
+    const axisName = close ? 'ORBIT' : 'ECLIPTIC'
+    const height = (level.h < -0.001 ? '−' : '+') + distLabel(abs(level.h))
+    const readout = helm ? 'Pitch ' + (pitch / deg).toFixed(1) + '°' : height
+    const summary =
+      label +
+      ' Zoom ' +
+      scaleLabel +
+      '. ' +
+      axisName +
+      ' ' +
+      readout +
+      '. Camera ' +
+      round(elevation / deg) +
+      ' degrees.'
     if (canvas.getAttribute('aria-label') !== summary) canvas.setAttribute('aria-label', summary)
-    if (small && zoom !== 1) text(w - 46, sy - 2, scaleLabel, '#b2cbde', 10)
+    if (small) {
+      const corner = zoom !== 1 ? scaleLabel : readout
+      text(w - 12 - 6.1 * corner.length, sy - 2, corner, cyan, 10)
+    } else {
+      const status = (helm ? '' : axisName + ' ') + readout + '  /  ' + round(elevation / deg) + '°'
+      text(w / 2 - 3.4 * status.length, sy - 2, status, cyan, 11)
+    }
     if (!small)
       text(
         w - 180,
@@ -686,20 +730,22 @@ export function orbitPlot(canvas, state, change) {
   return {
     draw,
     reset,
+    get edgeOn() {
+      return elevation === 0
+    },
+    edge() {
+      const restore = elevation === 0
+      reset()
+      if (!restore) elevation = 0
+    },
     scale,
     name: hull.name,
     dispose() {
       resize.disconnect()
       events.abort()
       hull.dispose()
-      canvas.onwheel =
-        canvas.onpointerdown =
-        canvas.onpointermove =
-        canvas.onpointerup =
-        canvas.onpointercancel =
-        canvas.onlostpointercapture =
-        canvas.ondblclick =
-          null
+      disposeGestures()
+      canvas.ondblclick = null
     },
   }
 }

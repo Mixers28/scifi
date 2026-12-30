@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { random, picture } from './media.js'
+import { byId } from './atlas.js'
 import { stone, relay } from './bodies.js'
 const { cos, sin, PI, sqrt } = Math
 const TAU = 2 * PI
@@ -98,7 +99,7 @@ const day =
     return mix(lowTint,highTint,clamp(mixValue,0.,1.))*(.87+.28*relief);
   }
   void main(){
-    vec3 n=normalize(vNorm),eye=normalize(cameraPosition-vWorld);
+    vec3 n=normalize(vNorm),eye=chartLight>0.?vec3(0.,0.,1.):normalize(cameraPosition-vWorld);
     float slope=dot(n,sun);
     float facing=clamp(dot(n,eye),0.,1.);
     float daylight=smoothstep(-.16,.52,slope);
@@ -119,16 +120,27 @@ const day =
 const halo =
   common +
   `
+ uniform float chartLight;
  void main(){
-    vec3 eye=normalize(cameraPosition-vWorld);
+    vec3 eye=chartLight>0.?vec3(0.,0.,1.):normalize(cameraPosition-vWorld);
     float x=dot(normalize(vNorm),-eye);
     float day=.46+.54*smoothstep(-.4,.6,dot(normalize(vNorm),sun));
     // The atmosphere shell extends 2.8 percent above the surface.
     float falloff=smoothstep(.01,.24,x);
-    gl_FragColor=vec4(haze*day*power*(.09*falloff+.87*pow(falloff,4.)),1.);
+    float air=.09*falloff+.87*pow(falloff,4.);
+    gl_FragColor=chartLight>0.?vec4(haze*day*power,air):vec4(haze*day*power*air,1.);
  }`
+const rocky = (site) => site.art?.startsWith('rock') && !satellites[site.id]
 export function planet(scene, g, tex, model = false) {
   const site = g.site
+  if (rocky(site) && model) {
+    const globe = new T.Mesh(
+      stone(Number(site.art.slice(-1)), 12),
+      new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.93 }),
+    )
+    scene.add(globe)
+    return { globe, radius: 1 }
+  }
   if (site.id === 'bennu' || site.id === 'vesta' || site.id === 'psyche') return
   const surface = satellites[site.id]
   const id = surface
@@ -291,18 +303,38 @@ function debris(scene, g) {
     scene.add(layer)
   }
 }
-export function buildSky(scene, g, ready) {
+export function buildSky(scene, g, ready, space = scene) {
   const maps = new Map()
   const tex = (id) => {
     if (!maps.has(id)) maps.set(id, texture(id, ready))
     return maps.get(id)
   }
   sky(scene, tex)
-  planet(scene, g, tex)
+  // The distant stars can be cached. Render the moving primary and its
+  // moons with the ships so the limb moves smoothly at the flight rate.
+  const moving = []
+  if (g.orbit) {
+    for (const id of g.orbit.frame.field.ids) {
+      if (id === 'l1') continue
+      const site = byId[id]
+      const mesh = planet(space, { site }, tex, rocky(site))
+      if (mesh) moving.push({ id, ...mesh })
+    }
+  } else planet(scene, g, tex)
+  function move() {
+    for (const { id, globe, radius } of moving) {
+      const p = g.orbit.body(id)
+      // Keep distant moons inside the camera's far plane while preserving
+      // their angular size and direction as seen from the battle origin.
+      const k = Math.min(1, 22000 / Math.hypot(p.x, p.y, p.z))
+      globe.position.set(p.x, p.z, p.y).multiplyScalar(k)
+      globe.scale.setScalar((k * p.radius) / radius)
+    }
+  }
   // Place the parent in the distant sky of a satellite, so changing the
   // viewing angle reveals the actual relative depth of the two bodies.
   const site = g.site
-  if (site.id === 'luna' || (satellites[site.id] && site.id !== 'pluto')) {
+  if (!g.orbit && (site.id === 'luna' || (satellites[site.id] && site.id !== 'pluto'))) {
     const parent = planet(scene, { site: { id: site.group, group: site.group } }, tex)
     parent.globe.position.set(-510, -4670, -7850)
     parent.globe.scale.setScalar((site.group === 'earth' ? 605 : 845) / parent.radius)
@@ -315,6 +347,7 @@ export function buildSky(scene, g, ready) {
   }
   debris(scene, g)
   return {
+    move,
     dispose() {
       for (const t of maps.values()) t.dispose()
     },
@@ -329,10 +362,15 @@ export class Horizon {
   constructor(space, g, ready) {
     this.scene = new T.Scene()
     this.stale = true
-    this.world = buildSky(this.scene, g, () => {
-      this.stale = true
-      ready()
-    })
+    this.world = buildSky(
+      this.scene,
+      g,
+      () => {
+        this.stale = true
+        ready()
+      },
+      space,
+    )
 
     this.cam = new T.PerspectiveCamera()
     this.map = new T.WebGLRenderTarget(1, 1, { depthBuffer: true })
@@ -384,6 +422,7 @@ export class Horizon {
     return true
   }
   draw(gl, camera) {
+    this.world.move()
     if (
       !this.stale &&
       this.cam.position.distanceToSquared(camera.position) < 112 * 112 &&

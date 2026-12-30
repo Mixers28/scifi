@@ -113,9 +113,10 @@ export function drive(a, dt, force, powered, turn, input, error, braking = false
 
 // Predict the actual flip and braking arc using the fixed-step control law,
 // including counter-torque, a partially spent boost tank, and vertical slip.
-// This is a free-space prediction. Terrain is checked separately.
+// Integrate tidal drift in a copy of the moving reference. Terrain is checked separately.
 export function stopPrediction(g) {
   const a = { ...g.ship }
+  const well = g.orbit?.copy()
   const dt = 1 / 60,
     force = g.boostRate,
     rate = steeringRate(a, g.mass)
@@ -124,6 +125,10 @@ export function stopPrediction(g) {
     delay = 0,
     distance = 0
   for (; n < 3600 && hypot(a.vx, a.vy, a.vz) > 0.0001; n++) {
+    if (well) {
+      well.kick(a, dt / 2)
+      well.advance(dt)
+    }
     const flip = drive(a, dt, force, tank > 0 && !a.disabled[2], rate, {}, { x: -a.vx, y: -a.vy }, true)
     if (flip) delay += dt
     if (a.main > force + 1e-6) tank -= 36 * dt
@@ -131,6 +136,13 @@ export function stopPrediction(g) {
     a.x += a.vx * dt
     a.y += a.vy * dt
     a.z += a.vz * dt
+    if (well) {
+      if (hypot(a.vx, a.vy, a.vz) < 0.0001) {
+        n++
+        break
+      }
+      well.kick(a, dt / 2)
+    }
   }
   return { x: a.x, y: a.y, z: a.z, seconds: n * dt, delay, distance, complete: n < 3600 }
 }
@@ -140,5 +152,11 @@ export function stopPrediction(g) {
 export function guidance(g) {
   const stop = stopPrediction(g)
   const ignore = g.dest?.target && stop.complete && stop.distance + 4 < g.clearance ? g.dest.target : null
-  return { at: g.elapsed, stop, threat: hazard(g, 3, ignore) }
+  return {
+    at: g.elapsed,
+    stop,
+    threat: hazard(g, 3, ignore),
+    coast: g.orbit?.coast(g.ship),
+    contactTrack: g.orbit && g.target ? g.orbit.coast(g.target) : null,
+  }
 }

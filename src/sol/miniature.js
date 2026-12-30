@@ -26,6 +26,8 @@ function render(key, fit, flat) {
   }
   return key
 }
+// Salvage and intercept views use the same model as tactical combat.
+render('foe4', 'archon', true)
 for (let i = 0; i < 4; i++) {
   render('unit' + i, i, true)
   render('hero' + i, i, false)

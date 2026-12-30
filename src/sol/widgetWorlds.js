@@ -1,5 +1,5 @@
 // The small Page has a 256 KiB byte cap. Keep the original Earth, Luna,
-// Saturn, enemy hull and sky. Shade the remaining tiny disks and rocks
+// Saturn and sky. Shade the remaining tiny disks and rocks
 // from deterministic surface fields when the Page starts.
 import { random } from './media.js'
 const { atan2, sin, cos, hypot, sqrt, max } = Math

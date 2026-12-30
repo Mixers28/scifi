@@ -39,6 +39,7 @@ import { barred, stranded } from './recovery.js'
 import { condition, hullPercent } from './integrity.js'
 import { callout } from './panels.js'
 import { sortie } from './sortie.js'
+import { fleetDeck } from './fleetDeck.js'
 import { orbitalDeck } from './orbitalDeck.js'
 import { inspection, attachModel } from './inspector.js'
 import { yardHTML, shipyard } from './shipyard.js'
@@ -544,6 +545,44 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
     map.resize()
     document.activeElement?.blur()
   }
+  let drillApproach
+  function fleetIntercept(practice = false, retry = false) {
+    if (!practice) {
+      if (!encounter(s) || availableSalvage(s, s.here)) return
+      if (barred(s, 'fight') || stranded(s) != null) return repairs(stranded(s) ?? s.hull)
+    }
+    if (mission) bridge()
+    hide()
+    strategy.hidden = true
+    q('solToast').hidden = true
+    const current = practice
+      ? {
+          ...structuredClone(s),
+          here: retry ? drillApproach.here : 'earth',
+          day: 0,
+          damage: undefined,
+          airDamage: undefined,
+          escort: null,
+        }
+      : s
+    const leave = () => {
+      orbit.destroy()
+      orbit = null
+    }
+    orbit = fleetDeck(q('orbital'), current, {
+      practice,
+      preset: retry ? drillApproach.settings : null,
+      exit: () => {
+        leave()
+        bridge()
+      },
+      engage(entry, settings) {
+        if (practice) drillApproach = { here: current.here, settings }
+        leave()
+        start(practice ? 'ambush' : 'fight', false, entry, current)
+      },
+    })
+  }
   function openOrbit(practice) {
     if (!practice && barred(s, 'fly')) return repairs(stranded(s))
     if (!practice && (selected === s.here || gate(s, selected))) return
@@ -557,6 +596,11 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
       selected,
       fast,
       commit: apply,
+      intercept() {
+        orbit.destroy()
+        orbit = null
+        fleetIntercept(true)
+      },
       exit(arrival) {
         orbit.destroy()
         orbit = null
@@ -573,9 +617,9 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
       },
     })
   }
-  function start(mode, guide = false) {
+  function start(mode, guide = false, entry = null, formation = s) {
     const n = byId[s.here]
-    if (mode !== 'drift' && barred(s, mode)) return repairs(s.hull)
+    if (mode !== 'ambush' && mode !== 'drift' && barred(s, mode)) return repairs(s.hull)
     if (mode === 'fight' && (!encounter(s) || availableSalvage(s, s.here))) return
     if (mode === 'extract' && (!n.ore || hostile(s, n.id))) return
     if (mode === 'salvage' && !availableSalvage(s, n.id)) return
@@ -583,9 +627,10 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
     q('solToast').hidden = true
     hide()
     strategy.hidden = true
-    if (mode !== 'trial' && mode !== 'drift') saved()
-    const state = mode === 'trial' ? trialState(s, design.id, design.fit) : s
+    if (mode !== 'trial' && mode !== 'drift' && mode !== 'ambush') saved()
+    const state = mode === 'trial' ? trialState(s, design.id, design.fit) : formation
     mission = sortie(state, mode, {
+      insertion: entry || (mode === 'fight' && !guide && !pilotDrill),
       range: !!design?.airSeed,
       guide,
       finish,
@@ -602,6 +647,31 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
     mission.handle('inspectSystems')
   }
   function finish(g) {
+    if (g.mode === 'ambush') {
+      const entry = g.orbit.entry
+      const won = g.phase === 'victory'
+      dialog(
+        'result',
+        top('Flight school · ' + g.site.name, won ? 'Fleet intercepted' : 'Carrier disabled', 'bridge') +
+          text(
+            (entry.position.x < 0 ? 'Stern sweep' : 'Head-on') +
+              ' · ' +
+              (entry.bank
+                ? Math.abs(entry.bank) + '° ' + (entry.bank > 0 ? 'above' : 'below') + ' the enemy plane'
+                : 'In the enemy plane') +
+              '. Your campaign is unchanged.',
+          ) +
+          tags([
+            ['Gravity turn', Math.round((entry.bend * 180) / Math.PI) + '°'],
+            ['Time masked', Math.round(entry.cover) + ' s'],
+            ['Enemies down', g.kills + g.boarded],
+            ['Hull', Math.max(0, Math.ceil((100 * g.ship.hp) / g.ship.max)) + '%'],
+          ]) +
+          report(g) +
+          foot(button('bridge', 'System map', 'system') + launch('retry', 'Fly again', 'reset')),
+      )
+      return
+    }
     if (g.mode === 'drift') {
       const success = g.phase === 'victory'
       dialog(
@@ -998,6 +1068,7 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
         mission.plan(true)
         break
       case 'retry':
+        if (mission.g.mode === 'ambush') return fleetIntercept(true, true)
         if (mission.g.mode !== 'fight') start(mission.g.mode)
         break
       case 'withdraw':
@@ -1095,6 +1166,12 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
           open('raids')
           sound('blocked')
         }
+        break
+      case 'ambush':
+        fleetIntercept(true)
+        break
+      case 'flank':
+        fleetIntercept()
         break
       case 'planAttack':
         planAttack()
@@ -1255,6 +1332,7 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
       choose(s.here)
       map.reset()
     }
+    if (e.code === 'KeyI') return fleetIntercept(!encounter(s) || !!availableSalvage(s, s.here))
     if (e.code === 'KeyG') openOrbit(selected === s.here || !!gate(s, selected))
     if (e.code === 'KeyO') action('orbits')
     if (e.code === 'KeyD') repairs()
@@ -1307,6 +1385,7 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
     else if (drillActive || location.hash === '#damage') repairs()
     if (['#orbit', '#gravity'].includes(location.hash)) openOrbit(true)
     if (location.hash === '#drift') start('drift')
+    if (['#ambush', '#flank', '#intercept'].includes(location.hash)) fleetIntercept(true)
     if (location.hash === '#wing') openHangar()
     if (location.hash === '#cloud') sync.open()
     if (location.hash === '#plans') openYard({ id: null, fit: newGrid(s), library: true })

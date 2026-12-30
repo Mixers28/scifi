@@ -78,6 +78,7 @@ const html = read('src/index.html')
       read('src/sol/pilotRoom.css') +
       read('src/sol/navConsole.css') +
       read('src/sol/orbital.css') +
+      read('src/sol/fleetDeck.css') +
       read('src/sol/recovery.css') +
       '</style>',
   )

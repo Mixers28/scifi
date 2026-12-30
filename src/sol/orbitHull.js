@@ -10,16 +10,16 @@ import { railMount } from './balance.js'
 import { portrait } from './blueprint.js'
 import { picture } from './media.js'
 
-export function orbitHull(state) {
+export function orbitHull(state, raster = 288) {
   const ship = vessel(state)
   ship.d = 128
   const fallback = picture(portrait(state, state.hull, 'unit'))
   const scene = new T.Scene()
   const cam = new T.OrthographicCamera(-1, 1, 1, -1, 1, 800)
   const stamp = document.createElement('canvas')
-  stamp.width = stamp.height = 288
+  stamp.width = stamp.height = raster
   const ink = stamp.getContext('2d')
-  let gl, model, prev
+  let gl, model, prev, oldPitch
   try {
     gl = engine()
     if (gl) {
@@ -54,10 +54,11 @@ export function orbitHull(state) {
   } catch {
     gl = null
   }
-  function draw(ctx, x, y, angle, d) {
+  function draw(ctx, x, y, angle, d, pitch = 0) {
     if (gl && !gl.getContext().isContextLost()) {
-      if (prev !== angle) {
-        model.rotation.set(0.41, Math.PI - angle, 0, 'YZX')
+      if (prev !== angle || oldPitch !== pitch) {
+        oldPitch = pitch
+        model.rotation.set(0.41, Math.PI - angle, -pitch, 'YZX')
         gl.render(scene, cam)
         ink.clearRect(0, 0, stamp.width, stamp.height)
         ink.drawImage(gl.domElement, 0, 0)

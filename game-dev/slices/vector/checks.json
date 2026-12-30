@@ -1,0 +1,1663 @@
+{
+  "version": "7.0.0",
+  "game": {
+    "bytes": 16685618,
+    "sha256": "8766689cf7fbaf961b339e6f670a3905fa41540258c5f5beca3f87ed1f891703"
+  },
+  "compact": {
+    "bytes": 260996,
+    "sha256": "9432cc855b89b9a8840dd2ac4f5b418343839ab8e8868407084aa59e4e4b1063"
+  },
+  "tools": {
+    "node": "v24.22.3",
+    "python": "3.12.14",
+    "playwright": "1.62.0",
+    "chromium": "156.0.8078.79",
+    "three": "0.180.0",
+    "esbuild": "0.28.2"
+  },
+  "unit": {
+    "tests": 235,
+    "pass": 235,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "rebuilt": {
+    "dist/index.html": {
+      "sha256": "8766689cf7fbaf961b339e6f670a3905fa41540258c5f5beca3f87ed1f891703",
+      "bytes": 16685618,
+      "repeats": [
+        "8766689cf7fbaf961b339e6f670a3905fa41540258c5f5beca3f87ed1f891703",
+        "8766689cf7fbaf961b339e6f670a3905fa41540258c5f5beca3f87ed1f891703"
+      ]
+    },
+    "page/orbital-vanguard.html": {
+      "sha256": "9432cc855b89b9a8840dd2ac4f5b418343839ab8e8868407084aa59e4e4b1063",
+      "bytes": 260996,
+      "repeats": [
+        "9432cc855b89b9a8840dd2ac4f5b418343839ab8e8868407084aa59e4e4b1063",
+        "9432cc855b89b9a8840dd2ac4f5b418343839ab8e8868407084aa59e4e4b1063"
+      ]
+    }
+  },
+  "fleet": {
+    "sites": 19,
+    "cutoffs": 532,
+    "approaches": 532,
+    "byPlanet": {
+      "earth": 28,
+      "luna": 28,
+      "mercury": 28,
+      "venus": 28,
+      "mars": 28,
+      "bennu": 28,
+      "vesta": 28,
+      "ceres": 28,
+      "psyche": 28,
+      "jupiter": 28,
+      "io": 28,
+      "europa": 28,
+      "saturn": 28,
+      "titan": 28,
+      "uranus": 28,
+      "miranda": 28,
+      "neptune": 28,
+      "triton": 28,
+      "pluto": 28
+    },
+    "lateApproaches": 42,
+    "maxMissKm": 1.2677759437514547e-07,
+    "maxSlipKmS": 4.4668959707053004e-11,
+    "maxPassErrorFraction": 9.883263375254359e-06,
+    "minMaskedFraction": 0.4404523530773614,
+    "maxHandoffKm": 3.637978807091713e-12,
+    "maxHandoffKmS": 1.7763568394002505e-15,
+    "examples": [
+      {
+        "world": "earth",
+        "bank": 38,
+        "bendDeg": 102.82268758311919,
+        "coverSeconds": 1488.9287091975818,
+        "coastSeconds": 2507.7947556933577,
+        "referenceMissKm": 6.260477260651605e-07,
+        "referenceSlipKmS": 5.277053045475446e-10,
+        "withoutGravityKm": 16436.532414585818,
+        "heightKm": 117.91127132025508
+      },
+      {
+        "world": "earth",
+        "bank": -38,
+        "bendDeg": 102.82268365167154,
+        "coverSeconds": 1488.9287091975818,
+        "coastSeconds": 2507.7947556933577,
+        "referenceMissKm": 6.261332354087372e-07,
+        "referenceSlipKmS": 5.277777733107636e-10,
+        "withoutGravityKm": 16436.531826836122,
+        "heightKm": -117.91127132021211
+      },
+      {
+        "world": "luna",
+        "bank": 38,
+        "bendDeg": 102.82566421411852,
+        "coverSeconds": 1912.797614687485,
+        "coastSeconds": 3220.1574430443306,
+        "referenceMissKm": 1.7952638948599134e-07,
+        "referenceSlipKmS": 1.1793573280886079e-10,
+        "withoutGravityKm": 4482.625601457513,
+        "heightKm": 32.15660425023201
+      },
+      {
+        "world": "luna",
+        "bank": -38,
+        "bendDeg": 102.82538113267137,
+        "coverSeconds": 1912.797614687485,
+        "coastSeconds": 3220.1574430443306,
+        "referenceMissKm": 1.795315815578582e-07,
+        "referenceSlipKmS": 1.1794067403054948e-10,
+        "withoutGravityKm": 4482.626997807088,
+        "heightKm": -32.15660425024493
+      },
+      {
+        "world": "jupiter",
+        "bank": 38,
+        "bendDeg": 102.8226024154147,
+        "coverSeconds": 3036.7719022320657,
+        "coastSeconds": 5113.314593823059,
+        "referenceMissKm": 7.701294030703693e-06,
+        "referenceSlipKmS": 3.191252338922582e-09,
+        "withoutGravityKm": 180362.83699458616,
+        "heightKm": 1293.874784728211
+      },
+      {
+        "world": "jupiter",
+        "bank": -38,
+        "bendDeg": 102.82250194399587,
+        "coverSeconds": 3036.7719022320657,
+        "coastSeconds": 5113.314593823059,
+        "referenceMissKm": 7.701934716148814e-06,
+        "referenceSlipKmS": 3.1915151702255092e-09,
+        "withoutGravityKm": 180362.6401565389,
+        "heightKm": -1293.8747847280247
+      }
+    ],
+    "battles": [
+      {
+        "here": "earth",
+        "side": 1,
+        "stern": true,
+        "seen": 1.3833333333333333,
+        "elapsed": 13.950000000000273,
+        "hull": 1170.86
+      },
+      {
+        "here": "earth",
+        "side": -1,
+        "stern": true,
+        "seen": 1.3833333333333333,
+        "elapsed": 13.950000000000273,
+        "hull": 1170.86
+      },
+      {
+        "here": "earth",
+        "side": 0,
+        "stern": true,
+        "seen": 1.3833333333333333,
+        "elapsed": 13.950000000000273,
+        "hull": 1170.86
+      },
+      {
+        "here": "earth",
+        "side": 1,
+        "stern": false,
+        "seen": 0,
+        "elapsed": 13.450000000000248,
+        "hull": 1124.6566666667243
+      },
+      {
+        "here": "earth",
+        "side": -1,
+        "stern": false,
+        "seen": 0,
+        "elapsed": 13.450000000000248,
+        "hull": 1124.6566666667243
+      },
+      {
+        "here": "earth",
+        "side": 0,
+        "stern": false,
+        "seen": 0,
+        "elapsed": 13.450000000000248,
+        "hull": 1124.6566666667243
+      },
+      {
+        "here": "luna",
+        "side": 1,
+        "stern": true,
+        "seen": 1.3833333333333333,
+        "elapsed": 13.950000000000273,
+        "hull": 1170.86
+      },
+      {
+        "here": "luna",
+        "side": -1,
+        "stern": true,
+        "seen": 1.3833333333333333,
+        "elapsed": 13.950000000000273,
+        "hull": 1170.86
+      },
+      {
+        "here": "luna",
+        "side": 0,
+        "stern": true,
+        "seen": 1.3833333333333333,
+        "elapsed": 13.950000000000273,
+        "hull": 1170.86
+      },
+      {
+        "here": "luna",
+        "side": 1,
+        "stern": false,
+        "seen": 0,
+        "elapsed": 13.450000000000248,
+        "hull": 1124.6566666667243
+      },
+      {
+        "here": "luna",
+        "side": -1,
+        "stern": false,
+        "seen": 0,
+        "elapsed": 13.450000000000248,
+        "hull": 1124.6566666667243
+      },
+      {
+        "here": "luna",
+        "side": 0,
+        "stern": false,
+        "seen": 0,
+        "elapsed": 13.450000000000248,
+        "hull": 1124.6566666667243
+      },
+      {
+        "here": "jupiter",
+        "side": 1,
+        "stern": true,
+        "seen": 1.3833333333333333,
+        "elapsed": 13.950000000000273,
+        "hull": 1170.86
+      },
+      {
+        "here": "jupiter",
+        "side": -1,
+        "stern": true,
+        "seen": 1.3833333333333333,
+        "elapsed": 13.950000000000273,
+        "hull": 1170.86
+      },
+      {
+        "here": "jupiter",
+        "side": 0,
+        "stern": true,
+        "seen": 1.3833333333333333,
+        "elapsed": 13.950000000000273,
+        "hull": 1170.86
+      },
+      {
+        "here": "jupiter",
+        "side": 1,
+        "stern": false,
+        "seen": 0,
+        "elapsed": 13.450000000000248,
+        "hull": 1124.6566666667243
+      },
+      {
+        "here": "jupiter",
+        "side": -1,
+        "stern": false,
+        "seen": 0,
+        "elapsed": 13.450000000000248,
+        "hull": 1124.6566666667243
+      },
+      {
+        "here": "jupiter",
+        "side": 0,
+        "stern": false,
+        "seen": 0,
+        "elapsed": 13.450000000000248,
+        "hull": 1124.6566666667243
+      }
+    ],
+    "crossings": [
+      {
+        "side": 1,
+        "early": false,
+        "crossingSeconds": 8.683,
+        "initialCoverSeconds": 5.662,
+        "remainingCoverSeconds": 0
+      },
+      {
+        "side": 1,
+        "early": true,
+        "crossingSeconds": 5.05,
+        "initialCoverSeconds": 5.662,
+        "remainingCoverSeconds": 0.612
+      },
+      {
+        "side": -1,
+        "early": false,
+        "crossingSeconds": 8.683,
+        "initialCoverSeconds": 5.662,
+        "remainingCoverSeconds": 0
+      },
+      {
+        "side": -1,
+        "early": true,
+        "crossingSeconds": 5.05,
+        "initialCoverSeconds": 5.662,
+        "remainingCoverSeconds": 0.612
+      }
+    ],
+    "bankedFlybys": 24,
+    "campaignFormations": [
+      {
+        "site": "venus",
+        "enemies": 4,
+        "grade": 2
+      },
+      {
+        "site": "earth",
+        "enemies": 3,
+        "grade": 1
+      },
+      {
+        "site": "mars",
+        "enemies": 4,
+        "grade": 2
+      },
+      {
+        "site": "ceres",
+        "enemies": 4,
+        "grade": 3
+      },
+      {
+        "site": "jupiter",
+        "enemies": 5,
+        "grade": 4
+      },
+      {
+        "site": "io",
+        "enemies": 5,
+        "grade": 4
+      },
+      {
+        "site": "saturn",
+        "enemies": 6,
+        "grade": 5
+      },
+      {
+        "site": "uranus",
+        "enemies": 6,
+        "grade": 6
+      },
+      {
+        "site": "neptune",
+        "enemies": 7,
+        "grade": 7
+      },
+      {
+        "site": "pluto",
+        "enemies": 7,
+        "grade": 8
+      }
+    ],
+    "hulls": [
+      {
+        "name": "Leviathan-L",
+        "turnSeconds": 135
+      },
+      {
+        "name": "Phalanx",
+        "turnSeconds": 135
+      },
+      {
+        "name": "Colossus",
+        "turnSeconds": 135
+      },
+      {
+        "name": "Nomad",
+        "turnSeconds": 135
+      },
+      {
+        "name": "Kite",
+        "turnSeconds": 172.14508229660532
+      },
+      {
+        "name": "Harrier",
+        "turnSeconds": 229.8151291174022
+      },
+      {
+        "name": "Prospect",
+        "turnSeconds": 266.4959731631707
+      },
+      {
+        "name": "Auriga",
+        "turnSeconds": 415.1978072339998
+      },
+      {
+        "name": "Longbow",
+        "turnSeconds": 415.1978072339998
+      },
+      {
+        "name": "Calypso",
+        "turnSeconds": 372.01926470438184
+      },
+      {
+        "name": "Breakwater",
+        "turnSeconds": 415.1978072339998
+      },
+      {
+        "name": "Javelin",
+        "turnSeconds": 395.0694351787565
+      },
+      {
+        "name": "Orrery",
+        "turnSeconds": 415.1978072339998
+      },
+      {
+        "name": "Vigil",
+        "turnSeconds": 415.1978072339998
+      },
+      {
+        "name": "Shearwater",
+        "turnSeconds": 352.55045232554494
+      },
+      {
+        "name": "Wayfarer",
+        "turnSeconds": 235.14376201280447
+      }
+    ]
+  },
+  "opening": {
+    "epoch": 0,
+    "sites": 21,
+    "direct": 420,
+    "largestErrorKm": 3.1025838654983725e-05,
+    "largestSlip": 9.914307127608574e-11,
+    "worstRefinement": {
+      "from": "earth",
+      "to": "pluto",
+      "percent": 5.506238939459689e-05,
+      "km": 3316.703092,
+      "spanKm": 6023536443.467492,
+      "slip": 0.000128
+    },
+    "tests": [
+      {
+        "from": "earth",
+        "to": "l1",
+        "via": "luna",
+        "side": 1,
+        "altKm": 608.09,
+        "speedIn": 2.145328,
+        "speedOut": 2.678653,
+        "gain": 0.533325,
+        "referenceGain": 0.533325,
+        "gainWithoutBody": -0.075817,
+        "coastSeconds": 29654.745674,
+        "flip": 212105.570322,
+        "turnS": 135,
+        "yawDeg": 178.220273,
+        "coastingMissKm": 48485.385471,
+        "dv": 8.871012,
+        "directDv": 5.792819,
+        "days": 4,
+        "directDays": 4
+      },
+      {
+        "from": "earth",
+        "to": "l1",
+        "via": "luna",
+        "side": -1,
+        "altKm": 608.09,
+        "speedIn": 2.727574,
+        "speedOut": 2.06899,
+        "gain": -0.658584,
+        "referenceGain": -0.658584,
+        "gainWithoutBody": -0.049304,
+        "coastSeconds": 29654.745674,
+        "flip": 212105.570322,
+        "turnS": 135,
+        "yawDeg": 174.911308,
+        "coastingMissKm": 50171.003425,
+        "dv": 11.524481,
+        "directDv": 5.792819,
+        "days": 4,
+        "directDays": 4
+      },
+      {
+        "from": "jupiter",
+        "to": "europa",
+        "via": "io",
+        "side": 1,
+        "altKm": 637.56,
+        "speedIn": 17.005692,
+        "speedOut": 17.998377,
+        "gain": 0.992685,
+        "referenceGain": 0.992685,
+        "gainWithoutBody": -0.6043,
+        "coastSeconds": 6715.968181,
+        "flip": 40213.993724,
+        "turnS": 135,
+        "yawDeg": 165.863679,
+        "coastingMissKm": 69428.272917,
+        "dv": 82.948525,
+        "directDv": 83.119463,
+        "days": 6,
+        "directDays": 6
+      },
+      {
+        "from": "jupiter",
+        "to": "europa",
+        "via": "io",
+        "side": -1,
+        "altKm": 637.56,
+        "speedIn": 18.578072,
+        "speedOut": 16.371364,
+        "gain": -2.206709,
+        "referenceGain": -2.206709,
+        "gainWithoutBody": -0.613179,
+        "coastSeconds": 6715.968181,
+        "flip": 40213.993724,
+        "turnS": 135,
+        "yawDeg": 171.30656,
+        "coastingMissKm": 70046.765644,
+        "dv": 85.8055,
+        "directDv": 83.119463,
+        "days": 6,
+        "directDays": 6
+      },
+      {
+        "from": "earth",
+        "to": "saturn",
+        "via": "venus",
+        "side": 1,
+        "altKm": 2118.200057,
+        "speedIn": 33.042314,
+        "speedOut": 38.757489,
+        "gain": 5.715176,
+        "referenceGain": 5.715176,
+        "gainWithoutBody": -0.296499,
+        "coastSeconds": 110528.569487,
+        "flip": 15550271.96978,
+        "turnS": 135,
+        "yawDeg": 177.688694,
+        "coastingMissKm": 32865862.180654,
+        "dv": 326.248187,
+        "directDv": 342.186311,
+        "days": 255,
+        "directDays": 205
+      },
+      {
+        "from": "earth",
+        "to": "saturn",
+        "via": "venus",
+        "side": -1,
+        "altKm": 2118.200057,
+        "speedIn": 39.00828,
+        "speedOut": 32.745814,
+        "gain": -6.262466,
+        "referenceGain": -6.262466,
+        "gainWithoutBody": -0.250936,
+        "coastSeconds": 110528.569487,
+        "flip": 15550271.96978,
+        "turnS": 135,
+        "yawDeg": 177.498332,
+        "coastingMissKm": 32927828.462186,
+        "dv": 335.627919,
+        "directDv": 342.186311,
+        "days": 255,
+        "directDays": 205
+      }
+    ],
+    "hulls": [
+      {
+        "name": "Leviathan-L",
+        "flip": 212105.570322,
+        "turnS": 135,
+        "gain": 0.533325
+      },
+      {
+        "name": "Phalanx",
+        "flip": 212105.570322,
+        "turnS": 135,
+        "gain": 0.533325
+      },
+      {
+        "name": "Colossus",
+        "flip": 212105.570322,
+        "turnS": 135,
+        "gain": 0.533325
+      },
+      {
+        "name": "Nomad",
+        "flip": 212105.570322,
+        "turnS": 135,
+        "gain": 0.533325
+      },
+      {
+        "name": "Kite",
+        "flip": 220149.380935,
+        "turnS": 172.145082,
+        "gain": 0.53333
+      },
+      {
+        "name": "Harrier",
+        "flip": 167907.210767,
+        "turnS": 229.815129,
+        "gain": 0.533315
+      },
+      {
+        "name": "Prospect",
+        "flip": 151312.806005,
+        "turnS": 266.495973,
+        "gain": 0.533314
+      },
+      {
+        "name": "Auriga",
+        "flip": 143168.63188,
+        "turnS": 447.598792,
+        "gain": 0.533367
+      },
+      {
+        "name": "Longbow",
+        "flip": 158036.752162,
+        "turnS": 500,
+        "gain": 0.533314
+      },
+      {
+        "name": "Calypso",
+        "flip": 290561.111358,
+        "turnS": 372.019265,
+        "gain": 0.533376
+      },
+      {
+        "name": "Breakwater",
+        "flip": 264358.85876,
+        "turnS": 500,
+        "gain": 0.533316
+      },
+      {
+        "name": "Javelin",
+        "flip": 201271.6358,
+        "turnS": 395.069435,
+        "gain": 0.533321
+      },
+      {
+        "name": "Orrery",
+        "flip": 168184.782802,
+        "turnS": 500,
+        "gain": 0.533315
+      },
+      {
+        "name": "Vigil",
+        "flip": 290895.789604,
+        "turnS": 500,
+        "gain": 0.533375
+      },
+      {
+        "name": "Shearwater",
+        "flip": 160344.382254,
+        "turnS": 352.550452,
+        "gain": 0.533314
+      },
+      {
+        "name": "Wayfarer",
+        "flip": 206648.157563,
+        "turnS": 235.143762,
+        "gain": 0.533323
+      }
+    ],
+    "circle": {
+      "radiusKm": 14000,
+      "periodS": 16485.534592,
+      "maxRadiusFraction": 1.305606178725327e-09,
+      "maxSpeedFraction": 1.3021763667353525e-09,
+      "closureM": 0.09686519786866604
+    },
+    "windows": [
+      {
+        "from": "earth",
+        "to": "l1",
+        "via": "luna",
+        "attempts": 300,
+        "arrivals": 300,
+        "unavailable": 0,
+        "maxErrorKm": 3.1671176444761995e-08,
+        "maxSlip": 6.498950155885221e-13
+      },
+      {
+        "from": "jupiter",
+        "to": "europa",
+        "via": "io",
+        "attempts": 300,
+        "arrivals": 300,
+        "unavailable": 0,
+        "maxErrorKm": 1.1555309887703004e-06,
+        "maxSlip": 9.914307127608574e-11
+      },
+      {
+        "from": "earth",
+        "to": "saturn",
+        "via": "venus",
+        "attempts": 300,
+        "arrivals": 300,
+        "unavailable": 0,
+        "maxErrorKm": 3.1025838654983725e-05,
+        "maxSlip": 3.0797424391589904e-12
+      }
+    ]
+  },
+  "later": {
+    "sites": 21,
+    "direct": 420,
+    "assists": 406,
+    "immediate": 399,
+    "deferred": [
+      {
+        "from": "mercury",
+        "to": "saturn",
+        "day": 1241,
+        "via": "earth",
+        "side": -1,
+        "wait": 1
+      },
+      {
+        "from": "luna",
+        "to": "phobos",
+        "day": 1262,
+        "via": "mercury",
+        "side": 1,
+        "wait": 1
+      },
+      {
+        "from": "psyche",
+        "to": "miranda",
+        "day": 2172,
+        "via": "mercury",
+        "side": 1,
+        "wait": 1
+      },
+      {
+        "from": "jupiter",
+        "to": "neptune",
+        "day": 5009,
+        "via": "mars",
+        "side": -1,
+        "wait": 5
+      },
+      {
+        "from": "triton",
+        "to": "io",
+        "day": 901,
+        "via": "mars",
+        "side": -1,
+        "wait": 3
+      },
+      {
+        "from": "triton",
+        "to": "saturn",
+        "day": 4458,
+        "via": "jupiter",
+        "side": 1,
+        "wait": 50
+      },
+      {
+        "from": "pluto",
+        "to": "mars",
+        "day": 1642,
+        "via": "mercury",
+        "side": 1,
+        "wait": 2
+      }
+    ],
+    "largestErrorKm": 0.00011775947134565135,
+    "largestSlip": 9.177993745673914e-11
+  },
+  "browsers": [
+    {
+      "case": "quick-touch-phone-lite",
+      "browser": "chromium",
+      "version": "156.0.8078.79",
+      "viewport": [
+        390,
+        844
+      ],
+      "checks": [
+        "masked pass",
+        "actual out-of-plane position, gravity well and sensor status at battle entry",
+        "touch selection of a boat and the lead interceptor in portrait 3D"
+      ],
+      "errors": [],
+      "entry": {
+        "z": -115,
+        "rate": "↑0.21 km/s",
+        "signal": "Hidden aft · 5.4s · Below 115 km",
+        "gravity": "earth",
+        "approach": "aft"
+      }
+    },
+    {
+      "case": "hud-layout-cut-lite",
+      "browser": "chromium",
+      "version": "156.0.8078.79",
+      "viewport": [
+        1440,
+        900
+      ],
+      "checks": [
+        "14 viewport layouts and command hit targets",
+        "3D camera rotation and reset",
+        "14 viewport layouts and command hit targets",
+        "early shutdown preserves the forecast vertical velocity",
+        "masked pass",
+        "actual out-of-plane position, gravity well and sensor status at battle entry",
+        "14 sizes with orbital instruments inside the viewport",
+        "live tactical victory leaves the campaign untouched",
+        "retry preserves the selected approach and exit returns to the map"
+      ],
+      "errors": [],
+      "entry": {
+        "z": 134,
+        "rate": "↓0.52 km/s",
+        "signal": "Hidden aft · 5.3s · Above 134 km",
+        "gravity": "earth",
+        "approach": "aft"
+      },
+      "result": "Flight school · EarthFleet interceptedStern sweep · 60° above the enemy plane. Your campaign is unch"
+    },
+    {
+      "case": "quick-touch-phone",
+      "browser": "chromium",
+      "version": "156.0.8078.79",
+      "viewport": [
+        390,
+        844
+      ],
+      "checks": [
+        "masked pass",
+        "actual out-of-plane position, gravity well and sensor status at battle entry",
+        "touch selection of a boat and the lead interceptor in portrait 3D"
+      ],
+      "errors": [],
+      "entry": {
+        "z": -115,
+        "rate": "↑0.21 km/s",
+        "signal": "Hidden aft · 5.4s · Below 115 km",
+        "gravity": "earth",
+        "approach": "aft"
+      }
+    },
+    {
+      "case": "manual-cut-lite",
+      "browser": "chromium",
+      "version": "156.0.8078.79",
+      "viewport": [
+        1440,
+        900
+      ],
+      "checks": [
+        "banked flyby preview, manual pitch and direct link to the combat exercise",
+        "3D camera rotation and reset",
+        "level plan, moon, head-on entry, unbraked miss and retry",
+        "early shutdown preserves the forecast vertical velocity",
+        "direct pass",
+        "actual out-of-plane position, gravity well and sensor status at battle entry",
+        "live tactical victory leaves the campaign untouched",
+        "retry preserves the selected approach and exit returns to the map"
+      ],
+      "errors": [],
+      "entry": {
+        "z": 36,
+        "rate": "↓0.11 km/s",
+        "signal": "Tracked · Above 36 km",
+        "gravity": "luna",
+        "approach": "front"
+      },
+      "result": "Flight school · LunaFleet interceptedHead-on · 60° above the enemy plane. Your campaign is unchanged"
+    },
+    {
+      "case": "manual-phone-lite",
+      "browser": "chromium",
+      "version": "156.0.8078.79",
+      "viewport": [
+        390,
+        844
+      ],
+      "checks": [
+        "banked flyby preview, manual pitch and direct link to the combat exercise",
+        "3D camera rotation and reset with touch zoom",
+        "level plan, moon, head-on entry, unbraked miss and retry",
+        "finishing the burn changes entry speed",
+        "direct pass",
+        "actual out-of-plane position, gravity well and sensor status at battle entry",
+        "live tactical victory leaves the campaign untouched",
+        "retry preserves the selected approach and exit returns to the map"
+      ],
+      "errors": [],
+      "entry": {
+        "z": -38,
+        "rate": "↑55 m/s",
+        "signal": "Tracked · Below 38 km",
+        "gravity": "luna",
+        "approach": "front"
+      },
+      "result": "Flight school · LunaFleet interceptedHead-on · 60° below the enemy plane. Your campaign is unchanged"
+    },
+    {
+      "case": "campaign-layout-lite",
+      "browser": "chromium",
+      "version": "156.0.8078.79",
+      "viewport": [
+        1440,
+        900
+      ],
+      "checks": [
+        "14 viewport layouts and command hit targets",
+        "bridge intercept command, clean abort and campaign re-entry",
+        "finishing the burn changes entry speed",
+        "masked pass",
+        "actual out-of-plane position, gravity well and sensor status at battle entry",
+        "a real intercept resolves to a campaign checkpoint",
+        "campaign checkpoint survives a reload"
+      ],
+      "errors": [],
+      "entry": {
+        "z": 140,
+        "rate": "↓0.26 km/s",
+        "signal": "Hidden aft · 5.3s · Above 140 km",
+        "gravity": "earth",
+        "approach": "aft"
+      },
+      "result": "Earth / After actionOrbit securedThe launch sites survived. Inside the wrecks, engineers found a mat"
+    },
+    {
+      "case": "campaign-phone-lite",
+      "browser": "chromium",
+      "version": "156.0.8078.79",
+      "viewport": [
+        390,
+        844
+      ],
+      "checks": [
+        "bridge intercept command, clean abort and campaign re-entry",
+        "finishing the burn changes entry speed",
+        "masked pass",
+        "actual out-of-plane position, gravity well and sensor status at battle entry",
+        "a real intercept resolves to a campaign checkpoint",
+        "campaign checkpoint survives a reload"
+      ],
+      "errors": [],
+      "entry": {
+        "z": -140,
+        "rate": "↑0.26 km/s",
+        "signal": "Hidden aft · 5.3s · Below 140 km",
+        "gravity": "earth",
+        "approach": "aft"
+      },
+      "result": "Earth / After actionOrbit securedThe launch sites survived. Inside the wrecks, engineers found a mat"
+    },
+    {
+      "case": "desktop-layout",
+      "browser": "chromium",
+      "version": "156.0.8078.79",
+      "viewport": [
+        1440,
+        900
+      ],
+      "checks": [
+        "14 viewport layouts and command hit targets",
+        "3D camera rotation and reset",
+        "14 viewport layouts and command hit targets",
+        "finishing the burn changes entry speed",
+        "masked pass",
+        "actual out-of-plane position, gravity well and sensor status at battle entry",
+        "live tactical victory leaves the campaign untouched",
+        "retry preserves the selected approach and exit returns to the map"
+      ],
+      "errors": [],
+      "entry": {
+        "z": 140,
+        "rate": "↓0.26 km/s",
+        "signal": "Hidden aft · 5.3s · Above 140 km",
+        "gravity": "earth",
+        "approach": "aft"
+      },
+      "result": "Flight school · EarthFleet interceptedStern sweep · 60° above the enemy plane. Your campaign is unch"
+    },
+    {
+      "case": "phone",
+      "browser": "chromium",
+      "version": "156.0.8078.79",
+      "viewport": [
+        390,
+        844
+      ],
+      "checks": [
+        "3D camera rotation and reset with touch zoom",
+        "finishing the burn changes entry speed",
+        "masked pass",
+        "actual out-of-plane position, gravity well and sensor status at battle entry",
+        "live tactical victory leaves the campaign untouched",
+        "retry preserves the selected approach and exit returns to the map"
+      ],
+      "errors": [],
+      "entry": {
+        "z": -140,
+        "rate": "↑0.26 km/s",
+        "signal": "Hidden aft · 5.3s · Below 140 km",
+        "gravity": "earth",
+        "approach": "aft"
+      },
+      "result": "Flight school · EarthFleet interceptedStern sweep · 60° below the enemy plane. Your campaign is unch"
+    },
+    {
+      "case": "offline-webkit",
+      "browser": "webkit",
+      "version": "26.5",
+      "viewport": [
+        1440,
+        900
+      ],
+      "checks": [
+        "masked pass",
+        "actual out-of-plane position, gravity well and sensor status at battle entry"
+      ],
+      "errors": [],
+      "entry": {
+        "z": 115,
+        "rate": "↓0.21 km/s",
+        "signal": "Hidden aft · 5.4s · Above 115 km",
+        "gravity": "earth",
+        "approach": "aft"
+      }
+    },
+    {
+      "case": "offline-phone-webkit",
+      "browser": "webkit",
+      "version": "26.5",
+      "viewport": [
+        390,
+        844
+      ],
+      "checks": [
+        "masked pass",
+        "actual out-of-plane position, gravity well and sensor status at battle entry"
+      ],
+      "errors": [],
+      "entry": {
+        "z": -115,
+        "rate": "↑0.21 km/s",
+        "signal": "Hidden aft · 5.4s · Below 115 km",
+        "gravity": "earth",
+        "approach": "aft"
+      }
+    },
+    {
+      "case": "offline-firefox",
+      "browser": "firefox",
+      "version": "153.0",
+      "viewport": [
+        1440,
+        900
+      ],
+      "checks": [
+        "masked pass",
+        "actual out-of-plane position, gravity well and sensor status at battle entry"
+      ],
+      "errors": [],
+      "entry": {
+        "z": 115,
+        "rate": "↓0.21 km/s",
+        "signal": "Hidden aft · 5.4s · Above 115 km",
+        "gravity": "earth",
+        "approach": "aft"
+      }
+    },
+    {
+      "case": "offline-phone-firefox",
+      "browser": "firefox",
+      "version": "153.0",
+      "viewport": [
+        390,
+        844
+      ],
+      "checks": [
+        "masked pass",
+        "actual out-of-plane position, gravity well and sensor status at battle entry"
+      ],
+      "errors": [],
+      "entry": {
+        "z": -115,
+        "rate": "↑0.21 km/s",
+        "signal": "Hidden aft · 5.4s · Below 115 km",
+        "gravity": "earth",
+        "approach": "aft"
+      }
+    },
+    {
+      "case": "desktop-layout-lite",
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "viewport": [
+        1440,
+        900
+      ],
+      "checks": [
+        "14 viewport layouts with reachable primary control",
+        "side and altitude change the calculated gain",
+        "unpowered near pass, then automatic hold before the final flip",
+        "finite flip, braking burn, safe match and retry",
+        "early arm at 12× automatically completes the Venus pass to Saturn",
+        "practice preserves storage and returns to the chart"
+      ],
+      "errors": []
+    },
+    {
+      "case": "phone-lite",
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "viewport": [
+        390,
+        844
+      ],
+      "checks": [
+        "two-finger pinch doubles the scale and Course restores the chart",
+        "side and altitude change the calculated gain",
+        "unpowered near pass, then automatic hold before the final flip",
+        "finite flip, braking burn, safe match and retry",
+        "early arm at 12× automatically completes the Venus pass to Saturn",
+        "practice preserves storage and returns to the chart"
+      ],
+      "errors": []
+    },
+    {
+      "case": "manual-lite",
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "viewport": [
+        1440,
+        900
+      ],
+      "checks": [
+        "a late coast misses by the displayed ballistic forecast",
+        "manual coast and replot from the measured state return to a matched intercept",
+        "pause, resume, manual control and loss of focus",
+        "15 launch dates compared and the selected solar assist completed"
+      ],
+      "errors": []
+    },
+    {
+      "case": "campaign-lite",
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "viewport": [
+        1440,
+        900
+      ],
+      "checks": [
+        "aborted leg leaves the original checkpoint intact",
+        "missed course preserves the active fleet and clock",
+        "G reopens the plan. Dock advances time once. The fitted ship and checkpoint survive reload",
+        "menu flight school leaves the career checkpoint in place"
+      ],
+      "errors": []
+    },
+    {
+      "case": "hud-quick-bennu-lite",
+      "browser": "chromium",
+      "version": "156.0.8078.79",
+      "viewport": [
+        1440,
+        900
+      ],
+      "checks": [
+        "change to the selected gravity well and replot the encounter",
+        "masked pass",
+        "actual out-of-plane position, gravity well and sensor status at battle entry",
+        "14 sizes with orbital instruments inside the viewport"
+      ],
+      "errors": [],
+      "entry": {
+        "z": 4,
+        "rate": "↓0.0037 m/s",
+        "signal": "Hidden aft · 5.4s · Above 4 m",
+        "gravity": "bennu",
+        "approach": "aft"
+      }
+    },
+    {
+      "case": "quick-saturn",
+      "browser": "chromium",
+      "version": "156.0.8078.79",
+      "viewport": [
+        1440,
+        900
+      ],
+      "checks": [
+        "change to the selected gravity well and replot the encounter",
+        "masked pass",
+        "actual out-of-plane position, gravity well and sensor status at battle entry"
+      ],
+      "errors": [],
+      "entry": {
+        "z": 1048,
+        "rate": "↓0.67 km/s",
+        "signal": "Hidden aft · 5.4s · Above 1048 km",
+        "gravity": "saturn",
+        "approach": "aft"
+      }
+    },
+    {
+      "case": "quick-below-io",
+      "browser": "chromium",
+      "version": "156.0.8078.79",
+      "viewport": [
+        1440,
+        900
+      ],
+      "checks": [
+        "change to the selected gravity well and replot the encounter",
+        "masked pass",
+        "actual out-of-plane position, gravity well and sensor status at battle entry"
+      ],
+      "errors": [],
+      "entry": {
+        "z": -32,
+        "rate": "↑47 m/s",
+        "signal": "Hidden aft · 5.5s · Below 32 km",
+        "gravity": "io",
+        "approach": "aft"
+      }
+    }
+  ],
+  "campaign": {
+    "actions": 69,
+    "visited": [
+      "earth",
+      "l1",
+      "luna",
+      "bennu",
+      "mars",
+      "venus",
+      "mercury",
+      "phobos",
+      "vesta",
+      "psyche",
+      "ceres",
+      "jupiter",
+      "io",
+      "europa",
+      "saturn",
+      "titan",
+      "uranus",
+      "miranda",
+      "neptune",
+      "triton",
+      "pluto"
+    ],
+    "outbound": 0,
+    "errors": 0
+  },
+  "exchange": [
+    {
+      "sha256": "8766689cf7fbaf961b339e6f670a3905fa41540258c5f5beca3f87ed1f891703",
+      "writes": [
+        [
+          "Patrol",
+          200,
+          "campaign",
+          2
+        ]
+      ],
+      "browser": "156.0.8078.79",
+      "auth": "simulated",
+      "sameCheckpoint": true,
+      "battles": 1,
+      "day": 1
+    },
+    {
+      "sha256": "8766689cf7fbaf961b339e6f670a3905fa41540258c5f5beca3f87ed1f891703",
+      "day": 109,
+      "here": "l1",
+      "writes": [
+        [
+          "Navigator",
+          200,
+          "campaign",
+          2
+        ]
+      ],
+      "sameCheckpoint": true,
+      "auth": "simulated",
+      "browser": "156.0.8078.79"
+    }
+  ],
+  "page": {
+    "host": "official local script-only host",
+    "types": [
+      "Earth",
+      "salvage",
+      "Fire control module selection and subsystem focus",
+      "orbital, rampart, delta and halo patterns, early round parts and revisions",
+      "Calypso pressure sphere cut, 8 of 18 remaining, undo and redo with no host writes",
+      "Luna",
+      "mining",
+      "ion",
+      "export",
+      "import",
+      "orbital navigation, missed flip, lunar pass and solar intercept",
+      "banked course, masked fleet intercept and combat from below the plane",
+      "host update",
+      "Neptune",
+      "victory",
+      "Pluto",
+      "shipyard",
+      "salvaged drive",
+      "trial",
+      "build",
+      "refit",
+      "recycle",
+      "save code",
+      "eight saved blueprints",
+      "full custom fleet",
+      "freeform 3D hulls, 6 faces, move, rotate, mirror",
+      "freeform trial, plans, commissioning and refit",
+      "freeform save codes and reload",
+      "Persistent pilot roster, manual rescue in orbit and battle, reassignment and saved careers",
+      "Persistent wing, shipyard and carrier work orders with salvaged kits"
+    ],
+    "maxWriteBytes": 4650,
+    "career": true
+  },
+  "recording": {
+    "game": "8766689cf7fbaf961b339e6f670a3905fa41540258c5f5beca3f87ed1f891703",
+    "fps": 24,
+    "proof": false,
+    "chapters": [
+      {
+        "frame": 0,
+        "label": "FLEET ORBIT",
+        "caption": "Drag to turn the chart. The red line tracks the enemy orbit."
+      },
+      {
+        "frame": 74,
+        "label": "BELOW",
+        "caption": "The violet lines measure height below the plane. Follow the ship and its projection."
+      },
+      {
+        "frame": 125,
+        "label": "ABOVE",
+        "caption": "Choose Above to cross from the other side. Keep Stern sweep for an aft attack."
+      },
+      {
+        "frame": 193,
+        "label": "IN COVER",
+        "caption": "Earth blocks the line of sight. Coast with the main engine off."
+      },
+      {
+        "frame": 295,
+        "label": "LOW PASS",
+        "caption": "Gravity bends the flight path by 103 degrees before ignition."
+      },
+      {
+        "frame": 389,
+        "label": "SIGHT",
+        "caption": "The green mark is where the fleet can first see past the limb of Earth."
+      },
+      {
+        "frame": 463,
+        "label": "INTERCEPT",
+        "caption": "Both ships keep moving. The orange diamond marks the start of the flip."
+      },
+      {
+        "frame": 503,
+        "label": "FLIP CUE",
+        "caption": "Time holds here. Press X to turn and brake onto the intercept."
+      },
+      {
+        "frame": 556,
+        "label": "ROTATION",
+        "caption": "The carrier turns 154 degrees while its velocity keeps carrying it forward."
+      },
+      {
+        "frame": 644,
+        "label": "BRAKING",
+        "caption": "The engine fires against the approach velocity. Watch the relative speed fall."
+      },
+      {
+        "frame": 744,
+        "label": "BURN END",
+        "caption": "Cut early to dive faster or let the engine finish the burn."
+      },
+      {
+        "frame": 808,
+        "label": "AFT ENTRY",
+        "caption": "The carrier is 118 km above the fleet plane and descending toward the enemy."
+      },
+      {
+        "frame": 871,
+        "label": "SILENT RUN",
+        "caption": "Position and speed carry into battle. The blue dashes predict free fall."
+      },
+      {
+        "frame": 927,
+        "label": "FIRST STRIKE",
+        "caption": "Fire a salvo from the blind side. A hit will reveal the carrier."
+      },
+      {
+        "frame": 999,
+        "label": "PURSUIT",
+        "caption": "In the moving battle frame, gravity pulls differently on each ship and round."
+      },
+      {
+        "frame": 1073,
+        "label": "CONTACT",
+        "caption": "Watch the last contacts close as the carrier crosses the orbital plane."
+      },
+      {
+        "frame": 1129,
+        "label": "DRILL COMPLETE",
+        "caption": "Return to the map for a campaign intercept. Training leaves your save intact."
+      }
+    ],
+    "frames": 1181,
+    "checks": [
+      {
+        "frame": 503,
+        "event": "cue",
+        "time": "T+ 00:39:33"
+      },
+      {
+        "frame": 808,
+        "event": "arrived",
+        "time": "T+ 00:47:37"
+      },
+      {
+        "frame": 1129,
+        "event": "exercise complete",
+        "result": "Flight school · EarthFleet interceptedStern sweep · 38° above the enemy plane. Your campaign is unchanged.Gravity turn103°Time masked1489 sEnemies down3Hull87%Damage "
+      }
+    ],
+    "errors": [],
+    "browser": "156.0.8078.79",
+    "duration": 49.208,
+    "file": {
+      "bytes": 7914302,
+      "sha256": "385643b9b7347f317aa8b16f9059e26436acb7f3d58f763f49fc3ec60673596d"
+    }
+  },
+  "captures": [
+    {
+      "name": "orbit",
+      "title": "Choose the intercept",
+      "note": "Compare two moving paths. The green segment is time behind the planet.",
+      "source": "controls/desktop-layout-orbit.png",
+      "path": "captures/orbit.webp",
+      "width": 1440,
+      "height": 900,
+      "bytes": 97244,
+      "sha256": "222ab5a558dfb1cf0b1162873ce0f6e3c1222068275f758a91263a1c2327c6cd"
+    },
+    {
+      "name": "side",
+      "title": "Read the plane",
+      "note": "The ribbon drops from the carrier path to the enemy orbital plane.",
+      "source": "controls/desktop-layout-side.png",
+      "path": "captures/side.webp",
+      "width": 1440,
+      "height": 900,
+      "bytes": 91356,
+      "sha256": "ce72dff4f885ad9ac8f5ae09d226f29cc779b399e74f9565f06a299187738035"
+    },
+    {
+      "name": "masked",
+      "title": "Coast in cover",
+      "note": "The planet obscures the carrier while the fleet keeps moving.",
+      "source": "controls/desktop-layout-masked.png",
+      "path": "captures/masked.webp",
+      "width": 1440,
+      "height": 900,
+      "bytes": 93386,
+      "sha256": "4a2aa8bde7ca4f577dcdc95e2c371643a65f963a21a538c3e19d2b64c73d19c4"
+    },
+    {
+      "name": "flip",
+      "title": "Turn before thrust",
+      "note": "The clock waits for the flip command. Velocity persists through the turn.",
+      "source": "controls/desktop-layout-flip.png",
+      "path": "captures/flip.webp",
+      "width": 1440,
+      "height": 900,
+      "bytes": 89372,
+      "sha256": "60827ab2f87aae8440ac17ce9f15c0f3c3e5c0904945e7c3c63831fc81a726e7"
+    },
+    {
+      "name": "cutoff",
+      "title": "Choose a crossing speed",
+      "note": "Compare an early shutdown with the rest of the braking burn.",
+      "source": "controls/desktop-layout-cutoff.png",
+      "path": "captures/cutoff.webp",
+      "width": 1440,
+      "height": 900,
+      "bytes": 76476,
+      "sha256": "d37d3974b50a36f8b7b830a7304e4b0fbb0e909fb439f61289c32f5f1f758918"
+    },
+    {
+      "name": "contact",
+      "title": "Check the separation",
+      "note": "Close view uses the same screen directions as the opening battle camera.",
+      "source": "controls/desktop-layout-contact.png",
+      "path": "captures/contact.webp",
+      "width": 1440,
+      "height": 900,
+      "bytes": 70694,
+      "sha256": "b20173a57f76151d913fb807f37122d06969df58c8ab1971d75c438deb61464b"
+    },
+    {
+      "name": "entry",
+      "title": "Enter behind the fleet",
+      "note": "Height and vertical speed are measured relative to the fleet plane at contact.",
+      "source": "controls/desktop-layout-entry.png",
+      "path": "captures/entry.webp",
+      "width": 1440,
+      "height": 900,
+      "bytes": 64256,
+      "sha256": "4ed9cdda112ace1a5a0c22a0f3bc8aeec277c60315c17fd0720198965ebc061a"
+    },
+    {
+      "name": "engaged",
+      "title": "Commit the attack",
+      "note": "Direct a salvo and launch a strike while the formation closes.",
+      "source": "controls/desktop-layout-engaged.png",
+      "path": "captures/engaged.webp",
+      "width": 1440,
+      "height": 900,
+      "bytes": 69786,
+      "sha256": "5728d4086972d477b8e99ef82a906d0711ff8030e3a36b2fd53cc28117fc2cb8"
+    },
+    {
+      "name": "result",
+      "title": "Repeat the drill",
+      "note": "Retry preserves your approach choices. Practice leaves the campaign untouched.",
+      "source": "controls/desktop-layout-result.png",
+      "path": "captures/result.webp",
+      "width": 1440,
+      "height": 900,
+      "bytes": 24304,
+      "sha256": "7415ad703b5377634e27adb50bce962afe1f156bd3277604052f25e7852f22c1"
+    },
+    {
+      "name": "return",
+      "title": "Fight for the campaign",
+      "note": "The bridge intercept ends in a persistent combat result.",
+      "source": "controls/campaign-layout-lite-result.png",
+      "path": "captures/return.webp",
+      "width": 1440,
+      "height": 900,
+      "bytes": 36562,
+      "sha256": "875b37fdd1909f66e9d34cedf1d847b655c50d8ba0555df77071b85d1661c0bb"
+    },
+    {
+      "name": "phone",
+      "title": "Pass underneath",
+      "note": "Preview a negative entry height in portrait.",
+      "source": "controls/phone-side.png",
+      "path": "captures/phone.webp",
+      "width": 390,
+      "height": 844,
+      "bytes": 38696,
+      "sha256": "e8460c314d9f3a0bdcb29153224a37d3c46c0a9d7d08d989a5770c1fefa65566"
+    },
+    {
+      "name": "lock",
+      "title": "Pick a ship",
+      "note": "A tap switches the lock from the lead interceptor to the missile boat.",
+      "source": "controls/quick-touch-phone-lock.png",
+      "path": "captures/lock.webp",
+      "width": 390,
+      "height": 844,
+      "bytes": 28572,
+      "sha256": "886f852ba2e413190bf858b8d8823fce30b0db16800a863712274ccb29635b29"
+    },
+    {
+      "name": "lite",
+      "title": "Lightweight renderer",
+      "note": "The same tap picks the same boat without WebGL.",
+      "source": "controls/quick-touch-phone-lite-lock.png",
+      "path": "captures/lite.webp",
+      "width": 390,
+      "height": 844,
+      "bytes": 53230,
+      "sha256": "578a620d03ddc87416b94a3f364f6c4adbff823acbf0134f455817ea0fabbeca"
+    },
+    {
+      "name": "compact",
+      "title": "Compact edition",
+      "note": "The Page flight school uses a smaller chart and the shared flight calculation.",
+      "source": "compact/page-below.png",
+      "path": "captures/compact.webp",
+      "width": 375,
+      "height": 960,
+      "bytes": 20962,
+      "sha256": "4cffe4ad5b8061ec50171a6538abeb0eb149e03fc16150f731cc75c69f3599fa"
+    },
+    {
+      "name": "saturn",
+      "title": "Dive over Saturn",
+      "note": "A change of primary replots the trajectory and changes the braking speed.",
+      "source": "wells/quick-saturn-world.png",
+      "path": "captures/saturn.webp",
+      "width": 1440,
+      "height": 900,
+      "bytes": 83792,
+      "sha256": "af146e6b99238752ab94747657bf49f242a9d6581d80f17b07d610a611fd09e3"
+    },
+    {
+      "name": "io",
+      "title": "Rise toward the patrol",
+      "note": "A low arrival at Io starts below the fleet plane with an upward velocity.",
+      "source": "wells/quick-below-io-entry.png",
+      "path": "captures/io.webp",
+      "width": 1440,
+      "height": 900,
+      "bytes": 60820,
+      "sha256": "59fafd1a770a74ea0a68458d1b5efb01299d23b691f841810d36ff9c430fdafe"
+    },
+    {
+      "name": "bank",
+      "title": "Bank around Luna",
+      "note": "An inclined gravity assist on the port route to L1.",
+      "source": "controls/manual-cut-lite-flyby.png",
+      "path": "captures/bank.webp",
+      "width": 1440,
+      "height": 900,
+      "bytes": 85128,
+      "sha256": "119f31c9ed09e8708315c5421e5cfcbf3857c599bff9a19bb2c51d5257e09012"
+    },
+    {
+      "name": "miss",
+      "title": "Miss and retry",
+      "note": "A coast past the braking cue fails to match the fleet.",
+      "source": "controls/manual-cut-lite-miss.png",
+      "path": "captures/miss.webp",
+      "width": 1440,
+      "height": 900,
+      "bytes": 79570,
+      "sha256": "3864a6332ccc1cfe12c6e4255956c3aa93c38b0b6123928d613995eb588e3129"
+    }
+  ],
+  "additionalSpend": 0,
+  "humanPlaytest": "pending",
+  "physicalDevices": "pending"
+}

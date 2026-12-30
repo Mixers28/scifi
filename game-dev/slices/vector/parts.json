@@ -1,0 +1,169 @@
+{
+  "parts": [
+    {
+      "id": "space",
+      "parent": null,
+      "pivot": "The primary at the origin, right-handed XYZ in km",
+      "motion": "Inclined paths, signed periods, indirect acceleration, swept sphere tests",
+      "sources": [
+        "src/sol/gravity.js",
+        "src/sol/orbitAxes.js",
+        "src/sol/ephemeris.js",
+        "src/sol/orrery.js"
+      ]
+    },
+    {
+      "id": "port",
+      "parent": "space",
+      "pivot": "Target orbit and departure port",
+      "motion": "Solve for position and velocity at a moving mooring, rotate the assist plane, fly or replot",
+      "sources": [
+        "src/sol/intercept.js",
+        "src/sol/orbitRun.js",
+        "src/sol/orbitalDeck.js",
+        "src/sol/orbitControls.js",
+        "src/sol/orbitPlot.js"
+      ]
+    },
+    {
+      "id": "patrol",
+      "parent": "space",
+      "pivot": "Primary centre and moving lead ship",
+      "motion": "Predict the hostile formation, integrate a finite burn, measure line of sight",
+      "sources": [
+        "src/sol/encounterFrame.js",
+        "src/sol/formation.js",
+        "src/sol/fleetCourse.js"
+      ]
+    },
+    {
+      "id": "approach",
+      "parent": "patrol",
+      "pivot": "Physical planet centre or midpoint of the two ships",
+      "motion": "Scrub, orbit, tilt and frame the close pass, then match the battle lens",
+      "sources": [
+        "src/sol/fleetDeck.js",
+        "src/sol/fleetPlot.js",
+        "src/sol/navigationView.js"
+      ]
+    },
+    {
+      "id": "carrier",
+      "parent": "approach",
+      "pivot": "Fitted hull centre and attachment sockets",
+      "motion": "Reuse campaign meshes, silhouettes and engine direction on the chart",
+      "sources": [
+        "src/sol/approachModels.js",
+        "src/sol/orbitHull.js",
+        "src/sol/bodies.js"
+      ]
+    },
+    {
+      "id": "encounter",
+      "parent": "patrol",
+      "pivot": "Freely falling reference at contact, axes fixed in inertial space",
+      "motion": "Carry position, velocity and heading through the handoff. Integrate differential gravity on free bodies",
+      "sources": [
+        "src/sol/battleOrbit.js",
+        "src/sol/flight.js",
+        "src/sol/helm.js",
+        "src/sol/airOps.js"
+      ]
+    },
+    {
+      "id": "camera",
+      "parent": "encounter",
+      "pivot": "Orbit centre, carrier or tracked object",
+      "motion": "Project, unproject, roll for touch, predict short coasts and report physical units",
+      "sources": [
+        "src/sol/tactical.js",
+        "src/sol/volume.js",
+        "src/sol/orbitSky.js",
+        "src/sol/lite.js",
+        "src/sol/sortie.js",
+        "src/sol/navConsole.js",
+        "src/sol/flightUnits.js"
+      ]
+    },
+    {
+      "id": "campaign",
+      "parent": "space",
+      "pivot": "Existing campaign clock and checkpoint",
+      "motion": "Enter from the bridge, settle real encounters, keep practice separate",
+      "sources": [
+        "src/sol/index.js",
+        "src/sol/dashboard.js",
+        "src/sol/panels.js",
+        "src/sol/miniature.js"
+      ]
+    },
+    {
+      "id": "compact",
+      "parent": "campaign",
+      "pivot": "Local chart and shared tactical frame",
+      "motion": "Compact Page presentation of the same spatial simulation",
+      "sources": [
+        "src/sol/widget.js",
+        "src/sol/widgetOrbit.js",
+        "src/sol/widgetWorlds.js"
+      ]
+    }
+  ],
+  "sha256": {
+    "src/sol/gravity.js": "08dda0e552eeb35e771c23cada01a256c509590788f7290a5b18c3fa9dae5409",
+    "src/sol/orbitAxes.js": "5890f658fedde720792b53f9f6e7aa87a9e8e6fd9023acb2cf9ac28735170be5",
+    "src/sol/ephemeris.js": "9558a9430802986eea5476d281ad5ed07ef8c153438f41545c9d338eecc19aaa",
+    "src/sol/orrery.js": "c5334f20d8dfa27debbca7c7ce257345ec68bf6ac242719a61aa84cdaeb69ae3",
+    "src/sol/intercept.js": "929fae4c9efb8fafb7fe097000cfa67c2828d5086fe8422d60756645e17abeba",
+    "src/sol/orbitRun.js": "1038b80c3980a06df503c8bba584f07a994df9850b44c20294b2fd828f7368af",
+    "src/sol/orbitalDeck.js": "df15521aa220cde5be2c515fc394ef1eab02cf5082c5d7a43372c963c5206fd8",
+    "src/sol/orbitControls.js": "52c51d5e4d26fedbc75041f3baf9bf43efbe1262ddd16c0c04d762492b002256",
+    "src/sol/orbitPlot.js": "bda27d806c911e0defb51d0f4c5ce02dfab600c2b538a4821b17d69aebce3829",
+    "src/sol/encounterFrame.js": "3dafd9649b509ec3332632285ef8c7b464c2c465b5075049c25d2b1e27761224",
+    "src/sol/formation.js": "e1376a055023ddb685e81dbfa77e6fb0bffb5eca4c9be33bb9d592308fe340af",
+    "src/sol/fleetCourse.js": "e7f8423bc330c00851fb2290800aa84a9094e74c2602f7b9f9379d288cc565f5",
+    "src/sol/fleetDeck.js": "a8e4ab25576da6be7292d5db8b6262ef99f723b15747abad76126851fc1033e0",
+    "src/sol/fleetPlot.js": "4dfdc03fa24d8c117f01e70df7e6c086ea6f5d7400b43e5cec8119fff8320752",
+    "src/sol/navigationView.js": "8185eaec20aaea0f1afea9d6cd8c81a29a37c4c69cf4a3c8bdcf1468872c29fd",
+    "src/sol/approachModels.js": "07a12609ab0f6a67eaa0378ecac5fbc6fa783c782e7a12caed0760812c45572d",
+    "src/sol/orbitHull.js": "92ff2072b8f92be5d6c416e97544aaf7d4b7ada695a4d281982faf61af6446a9",
+    "src/sol/bodies.js": "90f0e091cbbfb155bacb41f0d568ffdb6b916c39badc0e1b28d59979092bb218",
+    "src/sol/battleOrbit.js": "103ecb4c6d27941fe279b9cacaa4da6edad5e654a4596d74f3e47d3faed31c00",
+    "src/sol/flight.js": "95f56741cc8b5c12931215f70ad0e1adc7568bc944a0c64a24a5be4930635573",
+    "src/sol/helm.js": "d0352c1379eb002b580b068ee49217c7a5297f285db4c4e812e2114783ec5d2b",
+    "src/sol/airOps.js": "c33d4dc236471e085c7eb04232a890a9e305ec627e5e5fda9d54236fc3b0092a",
+    "src/sol/tactical.js": "95c2c6eea26e1ec3e50fbd52208e1816e68e70d1891f4924890f4d37f4c58390",
+    "src/sol/volume.js": "2105dccdad4cc899068cc9a84383b128d3110b57616327ca506dcd265a50eb21",
+    "src/sol/orbitSky.js": "dd2514c91d2d5bb27ca0a6c5dc5cbce4ecb35522ee6b4edb184b67757dca3039",
+    "src/sol/lite.js": "2a663d7b96721193ff74b4db58512e08151f9c2265580ffb7ee47be70b3ce562",
+    "src/sol/sortie.js": "31d6b8909b197c27b28322044bf21deb4cd2a234c03d240a960938b85fa049e5",
+    "src/sol/navConsole.js": "ee9a6da433e35fc4437880409d9510b4469d881406d30736f958acb3797081b7",
+    "src/sol/flightUnits.js": "9e3923a21ea5690057e4c35ac52aa1549f2fae1494651a62b22c890d33151ada",
+    "src/sol/index.js": "f4126f292aa781f75cc3baf7dfbc57dfed7cb172a0c5e229eee9ad53806ab07f",
+    "src/sol/dashboard.js": "7110d57b03d2872582a4811bb7a8db438abfadf8dfceaf7ca21273329fcc8609",
+    "src/sol/panels.js": "1a23ed9ff492e3c16b563ac6ed4df9248d1a15a712732186175374a8bc35f352",
+    "src/sol/miniature.js": "bf2d2ef29aa4fc08ec7b396c55908a4723e1add34baf9fd05ddfa845f6f77c3b",
+    "src/sol/widget.js": "f2ee5a4ac62201a70e6062866c785bc7a5d6fad460574e1bb8e57dbe52c92737",
+    "src/sol/widgetOrbit.js": "6b301032ae0c4cbb33dbbbbf44fc8682c6f548aadbc9aeeed1b9cc65bae307aa",
+    "src/sol/widgetWorlds.js": "0c5ee450096c6dcd21a28b62b3da111d9cb4d8c87facef2bc03b62677e527adc",
+    "src/sol/orbital.css": "96d49f4d3d3ca7a100f4406f927143c620bdc92defb9204729c723c7d59bd429",
+    "src/sol/fleetDeck.css": "879abc3cf5a8d00021bcd3389bfc7eb9380a45e2cd7f7079467386eebd8a9a8e",
+    "tools/build.js": "10e7d5d5bddfdc86090b6dcd500f3f009e4c2918351378b672757b1979eca36c",
+    "tools/build-widget.js": "536247786e0696cee836157b69d2ba947cb86df9c7f31e176cff3c5d95335c9f",
+    "tools/widget-catalog.js": "82bba300aced76c7818f0d010e0292e2c64580370104f69283b964ff0a40a06c",
+    "tools/vector-sweep.js": "1e62297654bb930650f5a4d542479368c604ae59310ad173c1f76effb2263174",
+    "tools/orbit-sweep.js": "fb3359e6c06932c30abe764198cd8f63c8ab1f4c071feec572c142494cee5302",
+    "tests/vector.test.js": "da0c0c3f39d42a6d7937822fb78dc552db285afe360a9b313e90160c9b330a39",
+    "tools/vector-browser.py": "1323495c3e501707ad28206480ebe42915017501213dfe5e207d0c8c6f998532",
+    "tools/wing-record.py": "57b87bb73013d65fc26b048e6190ea411afdb71f48e7f2c4344b9af0fdce9f4e",
+    "tools/check-widget.py": "13f231ed958ad06e95502e0cb5102e1718610efb9aaab689f91e7d2561ff282d",
+    "tools/cloud-browser.py": "32a029ae3b86003e4620885bf7cca06bc684f2aa527a6d3e5f6da4d4929d8cd0",
+    "tools/sol-browser.py": "c17fe8b2c7e201cbffe681664fd552c74407b76c8f3c99dac5dd5524d2f78e52",
+    "package-lock.json": "e10851e14532dd92da353672c14e8803306014f0ccd5157e5ab09929fda66b00"
+  },
+  "provenance": [
+    "Project art, fitted modular spacecraft and procedural geometry. No new texture or mesh service.",
+    "Solar System Scope • CC BY 4.0 • https://www.solarsystemscope.com/textures/",
+    "See assets/NOTICE.txt and the repository credits for original assets."
+  ]
+}

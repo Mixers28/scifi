@@ -1,4 +1,4 @@
-"""Record an Air wing trial, --maintenance, --orbit, --drift or --pilots drill with the built game, in-game controls and sound.
+"""Record an Air wing trial, --maintenance, --vector, --orbit, --drift or --pilots drill with the built game, in-game controls and sound.
 Advance Chromium's clock at 24 fps to let the renderer finish each frame.
 A short caption strip beneath the unmodified play area explains the orders.
 Use --proof for a small storyboard. A full pass needs FFmpeg with drawtext.
@@ -16,14 +16,17 @@ import wave
 from pathlib import Path
 from datetime import datetime, timezone
 
-orbit = "--orbit" in sys.argv
+vector = "--vector" in sys.argv
+orbit = "--orbit" in sys.argv or vector
 drift = "--drift" in sys.argv
 service = "--maintenance" in sys.argv
 pilots = "--pilots" in sys.argv
 proof = "--proof" in sys.argv
 source = Path(os.getenv("GAME_DIR", "dist"))
 out = Path(
-    "scratch/orbit"
+    os.getenv("VECTOR_TAKE", "scratch/vector/intercept")
+    if vector
+    else "scratch/orbit"
     if orbit
     else "scratch/vector"
     if drift
@@ -63,7 +66,7 @@ with sync_playwright() as pw:
     p.on("console", lambda m: errors.append(m.text[:200]) if m.type == "error" else None)
     p.clock.install()
     p.add_init_script("""
-    const bus=new OfflineAudioContext(1,48000*55,48000)
+    const bus=new OfflineAudioContext(1,48000*64,48000)
     window.renderBus=bus
     window.AudioContext=function(){
       return new Proxy(bus,{get(o,k){
@@ -74,7 +77,19 @@ with sync_playwright() as pw:
     }""")
     p.goto(
         serve(str(source))
-        + ("#orbit" if orbit else "#drift" if drift else "#rescue-flight" if pilots else "#wing-drill" if service else "#wing")
+        + (
+            "#ambush"
+            if vector
+            else "#orbit"
+            if orbit
+            else "#drift"
+            if drift
+            else "#rescue-flight"
+            if pilots
+            else "#wing-drill"
+            if service
+            else "#wing"
+        )
     )
     p.wait_for_selector(
         "#orbital [data-orbit=launch]"
@@ -165,7 +180,166 @@ with sync_playwright() as pw:
     try:
         if not (pilots or drift or orbit):
             assert p.get_attribute("#awViewport", "data-renderer") == "webgl"
-        if orbit:
+        if vector:
+            before = p.evaluate("localStorage.getItem('ov-sol-v1')")
+            p.mouse.click(8, 8)
+
+            def flight_phase(name, limit):
+                for _ in range(limit):
+                    if p.get_attribute("#orbital", "data-phase") == name:
+                        records.append(
+                            dict(
+                                frame=current_frame,
+                                event=name,
+                                time=p.locator(".ov-time").text_content(),
+                            )
+                        )
+                        return
+                    take(1)
+                raise AssertionError((name, current_frame))
+
+            def order(key):
+                click('[data-orbit="' + key + '"]')
+
+            cue(
+                "FLEET ORBIT",
+                "Drag to turn the chart. The red line tracks the enemy orbit.",
+            )
+            rest(26)
+            x, y = center(".ov-space canvas")
+            p.mouse.move(x, y)
+            p.mouse.down()
+
+            def sweep(i):
+                t = math.sin(math.pi * (i + 1) / 48)
+                p.mouse.move(x - 98 * t, y - 62 * t)
+
+            take(48, sweep)
+            p.mouse.up()
+            p.mouse.move(8, 8)
+            order("side")
+            click('[data-choice=side][data-value="-1"]')
+            cue(
+                "BELOW",
+                "The violet lines measure height below the plane. Follow the ship and its projection.",
+            )
+            rest(51)
+            click('[data-choice=side][data-value="1"]')
+            cue(
+                "ABOVE",
+                "Choose Above to cross from the other side. Keep Stern sweep for an aft attack.",
+            )
+            rest(56)
+            p.keyboard.press("r")
+            rest(12)
+            order("launch")
+            cue(
+                "IN COVER",
+                "Earth blocks the line of sight. Coast with the main engine off.",
+            )
+            take(102)
+            assert p.locator("[data-reading=power]").text_content() == "Off"
+            cue(
+                "LOW PASS",
+                "Gravity bends the flight path by 103 degrees before ignition.",
+            )
+            take(94)
+            cue(
+                "SIGHT",
+                "The green mark is where the fleet can first see past the limb of Earth.",
+            )
+            take(74)
+            assert "Line of sight" in p.locator(".ov-clock").text_content()
+            cue(
+                "INTERCEPT",
+                "Both ships keep moving. The orange diamond marks the start of the flip.",
+            )
+            flight_phase("cue", 70)
+            cue(
+                "FLIP CUE",
+                "Time holds here. Press X to turn and brake onto the intercept.",
+            )
+            rest(53)
+            p.keyboard.press("x")
+            cue(
+                "ROTATION",
+                "The carrier turns 154 degrees while its velocity keeps carrying it forward.",
+            )
+            take(88)
+            cue(
+                "BRAKING",
+                "The engine fires against the approach velocity. Watch the relative speed fall.",
+            )
+            for _ in range(120):
+                if p.locator('[data-orbit="finish"]').is_visible():
+                    break
+                take(1)
+            assert p.locator('[data-orbit="finish"]').is_visible()
+            cue(
+                "BURN END",
+                "Cut early to dive faster or let the engine finish the burn.",
+            )
+            flight_phase("arrived", 210)
+            assert p.get_attribute("[data-orbit=pair]", "aria-pressed") == "true"
+            assert "Behind the fleet" in p.locator(".ov-report").text_content()
+            cue(
+                "AFT ENTRY",
+                "The carrier is 118 km above the fleet plane and descending toward the enemy.",
+            )
+            rest(60)
+            order("engage")
+            take(3)
+            assert p.get_attribute("#sortie", "data-approach") == "aft"
+            assert p.get_attribute("#sortie", "data-gravity") == "earth"
+            assert "Hidden aft" in p.locator("#signal").text_content()
+            cue(
+                "SILENT RUN",
+                "Position and speed carry into battle. The blue dashes predict free fall.",
+            )
+            take(56)
+            click("#cmd0")
+            click("#cmd1")
+            cue(
+                "FIRST STRIKE",
+                "Fire a salvo from the blind side. A hit will reveal the carrier.",
+            )
+            take(72)
+            click("#cmd4")
+            click("#cmd6")
+            click("#rate")
+            cue(
+                "PURSUIT",
+                "In the moving battle frame, gravity pulls differently on each ship and round.",
+            )
+            take(74)
+            cue(
+                "CONTACT",
+                "Watch the last contacts close as the carrier crosses the orbital plane.",
+            )
+            for i in range(225):
+                if p.locator("#solDialog").is_visible():
+                    break
+                if i % 15 == 0:
+                    for key in [0, 1, 2, 6]:
+                        b = p.locator("#cmd" + str(key))
+                        if b.is_enabled() and "ready" in b.inner_text().lower():
+                            order_button = "#cmd" + str(key)
+                            click(order_button)
+                take(1)
+            result = p.locator("#solDialog").text_content()
+            assert "Fleet intercepted" in result, result[:140]
+            records.append(
+                dict(
+                    frame=current_frame, event="exercise complete", result=result[:166]
+                )
+            )
+            cue(
+                "DRILL COMPLETE",
+                "Return to the map for a campaign intercept. Training leaves your save intact.",
+            )
+            rest(52)
+            assert before == p.evaluate("localStorage.getItem('ov-sol-v1')")
+        elif orbit:
 
             def at(selector, phrase, limit=260):
                 for _ in range(limit):
@@ -604,7 +778,7 @@ effects = [
 metadata = [
     ";FFMETADATA1",
     "title=Orbital Vanguard | "
-    + ("Orbital flight" if orbit else "Drift run" if drift else "Pilot rescue" if pilots else "Wing service" if service else "Air Wing"),
+    + ("3D fleet intercept" if vector else "Orbital flight" if orbit else "Drift run" if drift else "Pilot rescue" if pilots else "Wing service" if service else "Air Wing"),
     "artist=Orbital Vanguard",
 ]
 for i, cue in enumerate(cues):
@@ -675,7 +849,9 @@ command = [
     str(
         out
         / (
-            "Orbital-Vanguard-Orbital-Flight.mp4"
+            "Orbital-Vanguard-Fleet-Intercept.mp4"
+            if vector
+            else "Orbital-Vanguard-Orbital-Flight.mp4"
             if orbit
             else "Orbital-Vanguard-Drift-Run.mp4"
             if drift

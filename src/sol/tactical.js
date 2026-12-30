@@ -2,6 +2,7 @@ import { attitude } from './balance.js'
 import { jets } from './inertialView.js'
 import { picture, random, art } from './media.js'
 import { craft } from '../craft.js'
+import { flightDistance } from './flightUnits.js'
 import { bounds, clamp, speed, dist, lead, rayHit, ahead, systems } from './flight.js'
 import { byId } from './atlas.js'
 import { aim, location } from './damage.js'
@@ -451,9 +452,32 @@ export class Plane {
         c.restore()
       }
     }
+    const { coast, contactTrack } = this.prediction
+    if (coast) {
+      for (const line of [coast, contactTrack]) {
+        if (!line) continue
+        const color = line === coast ? '#85e3ffbd' : '#ff947da8'
+        let prev = this.point(line[0])
+        for (let i = 1; i < line.length; i++) {
+          const next = this.point(line[i])
+          if (!next.behind && !prev.behind) {
+            if (i % 2) path(c, prev.x, prev.y, next.x, next.y, color, 1.5)
+            if (i % 6 === 0) disc(c, next.x, next.y, 2.5, color)
+          }
+          prev = next
+        }
+      }
+      if (this.volume && Math.abs(a.z) > 30) {
+        const level = this.point({ ...a, z: 0 })
+        if (!level.behind) {
+          path(c, p.x, p.y, level.x, level.y, '#83cbf789', 1, [3, 5])
+          ring(c, level.x, level.y, 5, '#83cbf789', 1)
+        }
+      }
+    }
     if (speed(a) < 2 && !threat) return
     const d = this.point(ahead(a, { x: a.vx, y: a.vy, z: a.vz }, 2.8))
-    if (!d.behind && speed(a) > 3) {
+    if (!coast && !d.behind && speed(a) > 3) {
       path(c, p.x, p.y, d.x, d.y, '#96dfff91', 1.35, [6, 7])
       for (let t = 0.5; t <= 2.5; t += 0.5) {
         const v = this.point({ x: a.x + a.vx * t, y: a.y + a.vy * t, z: a.z + a.vz * t })
@@ -696,7 +720,7 @@ export class Plane {
       if (!this.volume && selected && Math.abs(a.z - g.ship.z) > 30) {
         label(
           c,
-          (a.z > g.ship.z ? '↑ ' : '↓ ') + Math.round(Math.abs(a.z - g.ship.z)),
+          (a.z > g.ship.z ? '↑ ' : '↓ ') + flightDistance(g, Math.abs(a.z - g.ship.z)),
           x,
           y + d * 0.49 + 27,
           cyan,
@@ -732,15 +756,34 @@ export class Plane {
             ? 'FIRING IN ' + a.charge.toFixed(1)
             : a.name.toUpperCase()
         const yy = y - r - (a.human ? 18 : 15)
-        const labelY = yy < this.top + 7 ? barY + 15 : yy
-        label(
-          c,
-          msg,
-          clamp(x, 51, this.w - 51),
-          labelY,
-          a.human ? cyan : a.charge > 0 ? danger : orange,
-          this.font * 0.93,
-        )
+        // In a steep approach the portrait projection can put the target
+        // label over a second contact. Keep its hull and health bar visible.
+        const overlaps = (tx, ty) =>
+          selected &&
+          this.volume &&
+          g.enemies.some((b) => {
+            if (b === a || b.hp <= 0) return false
+            const q = this.point(b)
+            const reach = max(11, q.k * b.d * 0.54)
+            return (
+              !q.behind &&
+              Math.abs(q.x - tx) < reach + this.font * msg.length * 0.32 &&
+              Math.abs(q.y - ty) < reach + 10
+            )
+          })
+        let labelX = clamp(x, 51, this.w - 51)
+        let labelY = yy < this.top + 7 || (overlaps(labelX, yy) && barY + 24 < this.bottom) ? barY + 15 : yy
+        if (overlaps(labelX, labelY)) {
+          const half = this.font * msg.length * 0.32
+          const offset = r + half + 16
+          for (const tx of [x + offset, x - offset]) {
+            if (tx - half < 6 || tx + half > this.w - 6 || overlaps(tx, y)) continue
+            labelX = tx
+            labelY = y
+            break
+          }
+        }
+        label(c, msg, labelX, labelY, a.human ? cyan : a.charge > 0 ? danger : orange, this.font * 0.93)
       }
     }
     for (const d of g.swarm) {

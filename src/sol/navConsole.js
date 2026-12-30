@@ -1,3 +1,4 @@
+import { flightSpeed, rangeText } from './flightUnits.js'
 import { speed } from './flight.js'
 import { relativeSpeed, guidance } from './helm.js'
 import { icon } from '../icons.js'
@@ -126,8 +127,8 @@ export function navigation(g, root, plane, signal) {
     get('driftNeedle').style.opacity = flat > 0.5 ? '1' : '0'
     const pitch = Math.round(((a.pitch || 0) * 180) / Math.PI)
     get('velocityDial').setAttribute('aria-label', 'Pitch ' + pitch + ' degrees')
-    text('vecSpeed', Math.round(v) + ' u/s')
-    text('vecStop', stop.complete ? Math.round(stop.distance) + ' u' : '—')
+    text('vecSpeed', flightSpeed(g, v))
+    text('vecStop', stop.complete ? rangeText(g, stop.distance) : '—')
     const aim = g.job || g.target
     const alert = threat?.closing > 18
     get('vectorData').classList.toggle('danger', !!alert)
@@ -137,7 +138,7 @@ export function navigation(g, root, plane, signal) {
       alert
         ? threat.seconds.toFixed(1) + ' s'
         : aim
-          ? relativeSpeed(a, aim).toFixed(1) + ' u/s'
+          ? flightSpeed(g, relativeSpeed(a, aim), 1)
           : Math.round(((a.omega || 0) * 180) / Math.PI) + '°/s',
     )
   }

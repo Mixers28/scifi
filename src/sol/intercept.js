@@ -5,8 +5,24 @@ import { activeStats } from './recovery.js'
 import { steeringRate } from './helm.js'
 import { gravityField, length, slip, mu, radius, circle, DAY, propagate, impact } from './gravity.js'
 
+import {
+  plus,
+  times,
+  cross,
+  dot,
+  mag,
+  unit3,
+  vel,
+  pose,
+  axis,
+  vectorAngle,
+  direction,
+  slew,
+  swivel,
+  deg,
+} from './orbitAxes.js'
 const { hypot, cos, sin, atan2, sqrt, max, min, abs, PI, round } = Math
-const norm = (p) => hypot(p.vx, p.vy)
+const norm = (p) => hypot(p.vx, p.vy, p.vz)
 // A flight from the local parking ring to a moving moon, relay or the
 // inbound ring. A solar transfer hands off to the local tug at a high gate
 // outside the planet's moon system. The station is comoving with its planet.
@@ -16,31 +32,27 @@ function terminal(field, id, at, other, toward, backward = false, offset = 0) {
     const base = parent(id)
     const pos = body(base, at)
     const speed = backward ? -1 : 1
-    const theta =
-      atan2(
-        toward.y - pos.y - speed * toward.span * pos.vy,
-        toward.x - pos.x - speed * toward.span * pos.vx,
-      ) + offset
+    const corridor = plus(plus(toward, pos, -1), vel(pos), -speed * toward.span)
+    const local = swivel(unit3(corridor), field.orbits[base].plane.normal, offset)
     const r = max(30000, 130 * radius(base))
     return (t) => {
       const b = body(base, t)
-      b.x += r * cos(theta)
-      b.y += r * sin(theta)
-      return b
+      return pose(plus(b, local, r), vel(b))
     }
   }
   if (id === root) {
     const b = body(other, at)
-    const r = max(2 * radius(root), 0.36 * hypot(b.x, b.y))
+    const { u, v } = field.orbits[other].plane
+    const r = max(2 * radius(root), 0.36 * mag(b))
     const w = sqrt(mu(root) / r ** 3) * Math.sign(field.orbits[other].w)
-    const theta = atan2(b.y, b.x) + (backward ? 0.42 : -0.44) * Math.sign(w) + offset
-    return (t) => circle(theta + w * (t - at), r, w)
+    const theta = atan2(dot(b, v), dot(b, u)) + (backward ? 0.42 : -0.44) * Math.sign(w) + offset
+    return (t) => circle(theta + w * (t - at), r, w, field.orbits[other].plane)
   }
   if (id === 'l1') return (t) => body(id, t)
   const o = field.orbits[id]
   // The moon port stays on the near side, turning with the moon.
   const r = o.r - max(2 * radius(id), 0.046 * o.r)
-  return (t) => circle(o.phase + o.w * t, r, o.w)
+  return (t) => circle(o.phase + o.w * t, r, o.w, o.plane)
 }
 
 function frames(field, start, end, n, cluster = false) {
@@ -52,24 +64,32 @@ function frames(field, start, end, n, cluster = false) {
   }
   return out
 }
-const delta = (to, from, t) => [(to.x - from.x) / t, (to.y - from.y) / t, to.vx - from.vx, to.vy - from.vy]
+const delta = (to, from, t) => [
+  (to.x - from.x) / t,
+  (to.y - from.y) / t,
+  (to.z - from.z) / t,
+  to.vx - from.vx,
+  to.vy - from.vy,
+  to.vz - from.vz,
+]
 
-// Solve the four-dimensional position/velocity correction with pivoting.
+// Solve the six-dimensional position/velocity correction with pivoting.
 function correct(columns, residual) {
+  const count = residual.length
   const rows = residual.map((r, i) => [...columns.map((c) => c[i]), r])
-  for (let i = 0; i < 4; i++) {
-    for (let k = i + 1; k < 4; k++)
+  for (let i = 0; i < count; i++) {
+    for (let k = i + 1; k < count; k++)
       if (abs(rows[k][i]) > abs(rows[i][i])) [rows[i], rows[k]] = [rows[k], rows[i]]
     const pivot = rows[i][i]
     if (abs(pivot) < 1e-12) return null
-    for (let j = i; j < 5; j++) rows[i][j] /= pivot
-    for (let k = 0; k < 4; k++) {
+    for (let j = i; j <= count; j++) rows[i][j] /= pivot
+    for (let k = 0; k < count; k++) {
       if (k === i) continue
       const scale = rows[k][i]
-      for (let j = i; j < 5; j++) rows[k][j] -= rows[i][j] * scale
+      for (let j = i; j <= count; j++) rows[k][j] -= rows[i][j] * scale
     }
   }
-  return rows.map((r) => r[4])
+  return rows.map((r) => r[count])
 }
 
 // Two finite burns with an unpowered turn in between. Start with the
@@ -115,8 +135,8 @@ function resolved(field, nodes, p, q) {
     const f = nodes[i],
       next = nodes[i + 1]
     const m = field.frame((f.t + next.t) / 2)
-    const half = propagate(a, f, m, f.ax, f.ay)
-    const end = propagate(half, m, next, f.ax, f.ay)
+    const half = propagate(a, f, m, f.ax, f.ay, f.az)
+    const end = propagate(half, m, next, f.ax, f.ay, f.az)
     if (impact(a, half, f, m) >= 0 || impact(half, end, m, next) >= 0) return false
     a = end
   }
@@ -130,7 +150,8 @@ function shoot(nodes, start, end, p, q, n, cut, fire, flip, both, guess) {
     t2 = last / 2
   const u = (q.x - p.x - total * p.vx - t2 * (q.vx - p.vx)) / (t1 - t2)
   const v = (q.y - p.y - total * p.vy - t2 * (q.vy - p.vy)) / (t1 - t2)
-  let burns = guess || [u, v, q.vx - p.vx - u, q.vy - p.vy - v]
+  const w = (q.z - p.z - total * p.vz - t2 * (q.vz - p.vz)) / (t1 - t2)
+  let burns = guess || [u, v, w, q.vx - p.vx - u, q.vy - p.vy - v, q.vz - p.vz - w]
   // Shoot from both stations toward a common midpoint. This avoids high
   // sensitivity when only the far end of a leg is deep in a gravity well.
   const step = (burns, keep = false) => {
@@ -138,21 +159,32 @@ function shoot(nodes, start, end, p, q, n, cut, fire, flip, both, guess) {
       b = q
     const x1 = burns[0] / first,
       y1 = burns[1] / first,
-      x2 = burns[2] / last,
-      y2 = burns[3] / last
+      z1 = burns[2] / first,
+      x2 = burns[3] / last,
+      y2 = burns[4] / last,
+      z2 = burns[5] / last
     for (let j = 0; j < n; j++) {
       const i = both && j >= n / 2 ? n - 1 - j + n / 2 : j
       const ax = i < cut ? x1 : i < fire ? 0 : x2,
-        ay = i < cut ? y1 : i < fire ? 0 : y2
+        ay = i < cut ? y1 : i < fire ? 0 : y2,
+        az = i < cut ? z1 : i < fire ? 0 : z2
       if (keep) {
         nodes[i].ax = ax
         nodes[i].ay = ay
+        nodes[i].az = az
       }
-      if (both && i >= n / 2) b = propagate(b, nodes[i + 1], nodes[i], ax, ay)
-      else a = propagate(a, nodes[i], nodes[i + 1], ax, ay)
+      if (both && i >= n / 2) b = propagate(b, nodes[i + 1], nodes[i], ax, ay, az)
+      else a = propagate(a, nodes[i], nodes[i + 1], ax, ay, az)
     }
     return both
-      ? { x: q.x + (a.x - b.x), y: q.y + (a.y - b.y), vx: q.vx + (a.vx - b.vx), vy: q.vy + (a.vy - b.vy) }
+      ? {
+          x: q.x + (a.x - b.x),
+          y: q.y + (a.y - b.y),
+          z: q.z + (a.z - b.z),
+          vx: q.vx + (a.vx - b.vx),
+          vy: q.vy + (a.vy - b.vy),
+          vz: q.vz + (a.vz - b.vz),
+        }
       : a
   }
   let aim = step(burns)
@@ -195,21 +227,21 @@ function shoot(nodes, start, end, p, q, n, cut, fire, flip, both, guess) {
 // At periapsis set the velocity perpendicular to the radius. Integrate
 // both ways in time without thrust to find the flyby's boundary states.
 // The outgoing speed and deflection emerge only from gravitational forces.
-function swing(field, id, t, total, alt, side, n) {
+function swing(field, id, t, total, alt, side, n, bank) {
   const moon = field.body(id, t),
     r = radius(id) + alt
   // A slight tangential lead keeps the outbound turn clear of Luna
   // when returning to the L1 relay on a slow carrier.
-  const angle = atan2(moon.vy, moon.vx) + (id === 'luna' ? 0.24 : 0)
+  const normal = field.orbits[id].plane.normal
+  const along = swivel(unit3(vel(moon)), normal, id === 'luna' ? 0.24 : 0)
   const vinf = 1.13 * sqrt(mu(id) / radius(id))
   const v = sqrt(vinf ** 2 + (2 * mu(id)) / r)
-  const dir = Math.sign(moon.x * moon.vy - moon.y * moon.vx)
-  const mid = {
-    x: moon.x - side * r * cos(angle),
-    y: moon.y - side * r * sin(angle),
-    vx: moon.vx + v * dir * sin(angle),
-    vy: moon.vy - v * dir * cos(angle),
-  }
+  // Rotate the periapsis radius around the relative velocity. This banks
+  // the whole flyby, keeping tangency and the requested surface clearance.
+  const dir = Math.sign(field.orbits[id].w)
+  const path = times(cross(along, normal), dir)
+  const peri = plus(times(along, -side * cos(bank * deg)), normal, sin(bank * deg))
+  const mid = pose(plus(moon, peri, r), plus(vel(moon), path, v))
   // Keep the unpowered sampling window inside the local Hill sphere.
   // In particular, Jupiter dominates a long coast on either side of Io.
   const hill = field.orbits[id].r * Math.cbrt(mu(id) / (3 * mu(field.root)))
@@ -230,6 +262,7 @@ function swing(field, id, t, total, alt, side, n) {
   for (const f of nodes) {
     f.ax = 0
     f.ay = 0
+    f.az = 0
   }
   return { start: nodes[0].t, end: nodes.at(-1).t, incoming: before.a, outgoing: after.a, nodes }
 }
@@ -243,10 +276,10 @@ export function flightPass(field, nodes, initial) {
   for (let j = 0; j < nodes.length - 1; j++) {
     const f = nodes[j],
       b = nodes[j + 1]
-    const q = propagate(a, f, b, f.ax, f.ay)
+    const q = propagate(a, f, b, f.ax, f.ay, f.az)
     const hit = impact(a, q, f, b)
     if (hit >= 0 && !collision) collision = field.sources[hit]
-    const thrust = hypot(f.ax, f.ay)
+    const thrust = hypot(f.ax, f.ay, f.az)
     peak = max(peak, thrust)
     dv += thrust * (b.t - f.t)
     track.push(q)
@@ -254,7 +287,7 @@ export function flightPass(field, nodes, initial) {
   }
   return { track, collision, dv, peak }
 }
-const heading = (f) => atan2(f.ay, f.ax)
+const thrust = (f) => unit3({ x: f.ax, y: f.ay, z: f.az })
 export const turnAngle = (a, b) => atan2(sin(b - a), cos(b - a))
 function assemble(seed, leg, initial, startLeg, coast, alignment) {
   let nodes = leg.nodes
@@ -283,26 +316,27 @@ function assemble(seed, leg, initial, startLeg, coast, alignment) {
   const offset = pass?.exit || (alignment ? alignment.length - 1 : 0)
   const cut = leg.cut + offset,
     fire = leg.fire + offset
-  const yaw = turnAngle(heading(nodes[cut - 1]), heading(nodes[fire]))
+  const yaw = vectorAngle(thrust(nodes[cut - 1]), thrust(nodes[fire]))
   const flip = leg.flip + offset
   // Align in all coasts, including the outbound leg of an assist. The final
   // flip gets a separate cue before its ignition rather than firing mid-turn.
-  let facing = seed.angle ?? heading(nodes[0])
+  let bow = seed.bow ?? thrust(nodes[0])
   for (let i = 0; i < nodes.length; ) {
     const f = nodes[i]
-    if (f.ax || f.ay) {
-      f.facing = facing = heading(f)
+    if (f.ax || f.ay || f.az) {
+      bow = thrust(f)
+      Object.assign(f, direction(bow))
       i++
       continue
     }
     let j = i + 1
-    while (j < nodes.length && !nodes[j].ax && !nodes[j].ay) j++
-    const change = j < nodes.length ? turnAngle(facing, heading(nodes[j])) : 0
+    while (j < nodes.length && !nodes[j].ax && !nodes[j].ay && !nodes[j].az) j++
+    const aim = j < nodes.length ? thrust(nodes[j]) : bow
     const first = j === fire ? flip : j === startLeg?.fire ? startLeg.flip : i
     for (let k = i; k < j; k++) {
       const progress =
         j === nodes.length ? 0 : max(0, (nodes[k].t - nodes[first].t) / (nodes[j].t - nodes[first].t))
-      nodes[k].facing = facing + change * (0.5 - 0.5 * cos(progress * PI))
+      Object.assign(nodes[k], direction(slew(bow, aim, 0.5 - 0.5 * cos(progress * PI))))
     }
     i = j
   }
@@ -315,11 +349,13 @@ export const orbitPace = (s, id, fast = false, wait = 0, via = null) => {
 export function plotOrbit(
   s,
   to,
-  { via = null, altitude = 0.35, side = 1, fast = false, wait = 0, resolution = 400 } = {},
+  { via = null, altitude = 0.35, side = 1, bank = 0, fast = false, wait = 0, resolution = 400 } = {},
 ) {
   const from = s.here,
     root = systemFor(from, to)
   if (
+    !Number.isFinite(bank) ||
+    abs(bank) > 75 ||
     !Number.isFinite(wait) ||
     !Number.isInteger(wait) ||
     wait < 0 ||
@@ -340,14 +376,14 @@ export function plotOrbit(
   if (!flight.available) return null
   // If the first approach is obstructed, use a different port on the
   // high ring, or stage a little earlier for a local interception.
-  for (const offset of [0, 1.35, -0.3, 0.65]) {
-    const plan = attempt(s, to, via, altitude, side, fast, wait, resolution, root, flight, offset)
+  for (const offset of [0, 1.35, -0.3, 0.65, -0.7]) {
+    const plan = attempt(s, to, via, altitude, side, fast, wait, resolution, root, flight, offset, bank)
     if (plan) return plan
   }
   return null
 }
 
-function attempt(s, to, via, altitude, side, fast, wait, resolution, root, flight, offset) {
+function attempt(s, to, via, altitude, side, fast, wait, resolution, root, flight, offset, bank) {
   const from = s.here
   const stats = activeStats(s)
   const turn = steeringRate({ stats }, 1)
@@ -366,7 +402,22 @@ function attempt(s, to, via, altitude, side, fast, wait, resolution, root, fligh
   const endDay = s.day + flight.days + wait
   const field = gravityField(root, endDay - total / DAY)
   const alt = via ? radius(via) * altitude : 0
-  const seed = { from, to, hull: s.hull, via, alt, side, fast, wait, field, turn, flight, endDay, total }
+  const seed = {
+    from,
+    to,
+    hull: s.hull,
+    via,
+    alt,
+    side,
+    bank,
+    fast,
+    wait,
+    field,
+    turn,
+    flight,
+    endDay,
+    total,
+  }
   // Point the interplanetary gates into the approach corridor. Aim at
   // the destination's future position, not the planet's current bearing.
   const here = field.body(local ? from : parent(from), 0)
@@ -376,7 +427,7 @@ function attempt(s, to, via, altitude, side, fast, wait, resolution, root, fligh
     const m = field.body(via, total / 2)
     const ratio = length(here, m) / (length(here, m) + length(there, m))
     const t = total * (local ? 0.51 : max(0.3, min(0.7, ratio)))
-    coast = swing(field, via, t, total, alt, side, round(0.6 * resolution))
+    coast = swing(field, via, t, total, alt, side, round(0.6 * resolution), bank)
   }
   const next = { ...(coast?.incoming || there), span: coast?.start || total }
   const last = { ...(coast?.outgoing || here), span: total - (coast?.end || 0) }
@@ -402,7 +453,7 @@ function attempt(s, to, via, altitude, side, fast, wait, resolution, root, fligh
 
 // After a manual burn solve again from the measured position and velocity.
 // Reserve the first part of the remaining flight for realigning the hull.
-export function correction(plan, i, p, angle) {
+export function correction(plan, i, p, angle, pitch = 0) {
   const { nodes, field, total, goal } = plan
   const start = nodes[i].t,
     left = total - start
@@ -411,11 +462,12 @@ export function correction(plan, i, p, angle) {
   for (const f of align) {
     f.ax = 0
     f.ay = 0
+    f.az = 0
   }
   const a = flightPass(field, align, p)
   if (a.collision) return null
   const leg = legSolution(field, align.at(-1).t, total, a.track.at(-1), goal, 400, plan.turn)
   if (!leg) return null
-  const updated = assemble({ ...plan, via: null, angle }, leg, p, null, null, align)
+  const updated = assemble({ ...plan, via: null, bow: axis(angle, pitch) }, leg, p, null, null, align)
   return updated && updated.peak <= plan.limit ? updated : null
 }

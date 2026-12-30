@@ -1,3 +1,4 @@
+import { flightSpeed, flightDistance, lengthUnit } from './flightUnits.js'
 import { EdgeMarkers } from './edgeMarkers.js'
 import { DriftRun } from './drift.js'
 import { navigation, navDeck, exercisePanel } from './navConsole.js'
@@ -93,7 +94,7 @@ function produce(g) {
   ${wingDisplay(g)}
   <div id="levels">
      ${control('raise', 'Ascend one level [E]', 'plus')}
-     <button id="altitude" data-cmd="zero" title="Return to orbital plane [Z]"><span>Alt</span><strong id="heightRead">0</strong><small id="desiredHeight"></small></button>
+     <button id="altitude" data-cmd="zero" title="Return to orbital plane [Z]"><span>${g.orbit ? 'Alt ' + lengthUnit(g) : 'Alt'}</span><strong id="heightRead">0</strong>${g.orbit ? '<small id="planeRate" title="Vertical speed relative to the fleet plane"></small>' : ''}<small id="desiredHeight"></small></button>
      ${control('lower', 'Descend one level [Q]', 'minus')}
   </div>
   <div id="signal" role="status"></div>
@@ -130,14 +131,20 @@ const meter = (id, ratio) => {
   if (bar.style.transform !== value) bar.style.transform = value
 }
 const minutes = (t) => pad(Math.floor(t / 60)) + ':' + pad(Math.floor(t) % 60)
-export function sortie(s, mode, { range, finish, menu, settle, guide = false }) {
-  const g = mode === 'drift' ? new DriftRun(s) : new Flight(s, mode)
+export function sortie(
+  s,
+  mode,
+  { range, finish, menu, settle, guide = false, insertion = mode === 'fight' },
+) {
+  const g = mode === 'drift' ? new DriftRun(s) : new Flight(s, mode, insertion)
   if (g.test && range && g.air) flightRange(g)
   for (const a of g.humans) if (a.fit) a.sprite = picture(portrait(s, a.fleetId, 'unit'))
   const weaponLabel = gunName(s)
   const root = q('sortie')
   root.hidden = false
   root.classList.toggle('manualHelm', g.direct)
+  root.dataset.gravity = g.orbit?.frame.field.root || ''
+  root.dataset.approach = g.orbit?.entry ? (g.orbit.entry.position.x < 0 ? 'aft' : 'front') : ''
   root.classList.toggle('driftRun', mode === 'drift')
   root.innerHTML = produce(g)
   const canvas = q('battlePlane')
@@ -221,7 +228,7 @@ export function sortie(s, mode, { range, finish, menu, settle, guide = false }) 
     }
     return active
   }
-  camera(g.mode === 'drift' ? 0 : preferred)
+  camera(g.mode === 'drift' || g.orbit?.entry ? 0 : preferred)
   const consoleWing =
     g.air &&
     airConsole(g, root, {
@@ -241,15 +248,21 @@ export function sortie(s, mode, { range, finish, menu, settle, guide = false }) 
       },
     })
   function resize() {
-    const top = plane.clean ? 0 : q('flightHeader').getBoundingClientRect().bottom + 3
+    let top = plane.clean ? 0 : q('flightHeader').getBoundingClientRect().bottom + 3
     const bottom = plane.clean ? root.clientHeight : q('flightBottom').getBoundingClientRect().top - 3
     root.style.setProperty('--flightTop', Math.ceil(top) + 'px')
     root.style.setProperty('--flightBase', Math.ceil(root.clientHeight - bottom) + 'px')
-    plane.trails.clear()
-    plane.resize(top, bottom)
     const controls = [q('viewModes'), q('damageBoard')]
       .filter(Boolean)
       .map((el) => el.getBoundingClientRect())
+    // Keep the controls anchored to the header. In a short viewport
+    // frame the formation below them so the wingmen remain selectable.
+    if (!plane.clean && g.orbit?.entry) {
+      const occluded = Math.max(top, ...controls.map((el) => el.bottom - 10)) - top
+      top += clamp(420 - (bottom - top), 0, occluded)
+    }
+    plane.trails.clear()
+    plane.resize(top, bottom)
     plane.markers.resize(plane, controls, q('levels').getBoundingClientRect())
     if (g.air && volume) {
       const panel = q('wingDisplay')
@@ -665,7 +678,7 @@ export function sortie(s, mode, { range, finish, menu, settle, guide = false }) 
           break
         case 'contact':
           sound('impact')
-          flash((e.part || 'Hull') + ' · Impact at ' + Math.round(e.speed) + ' u/s', 1.4, 'warn')
+          flash((e.part || 'Hull') + ' · Impact at ' + flightSpeed(g, e.speed), 1.4, 'warn')
           break
         case 'missed':
           delay = 0.6
@@ -707,15 +720,20 @@ export function sortie(s, mode, { range, finish, menu, settle, guide = false }) 
     txt('shieldState', g.ship.maxShield ? 'Shield ' + Math.ceil(g.ship.shield) : weaponLabel)
     txt('wingState', wing ? 'Escort ' + Math.ceil((wing.hp / wing.max) * 100) + '%' : '')
     txt('timer', minutes(g.elapsed))
-    const altitude = Math.round(g.ship.z)
+    const altitude = flightDistance(g, g.ship.z)
     txt('heightRead', (altitude > 0 ? '+' : '') + altitude)
+    if (g.orbit) {
+      const vz = g.ship.vz
+      const rate = flightSpeed(g, Math.abs(vz))
+      txt('planeRate', (parseFloat(rate) ? (vz < 0 ? '↓' : '↑') : '') + rate)
+    }
     const pitch = Math.round(((g.ship.pitch || 0) * 180) / Math.PI)
     txt(
       'desiredHeight',
       g.direct && pitch
         ? (pitch > 0 ? '↗ ' : '↘ ') + Math.abs(pitch) + '°'
         : g.altHold && Math.abs(g.altitude - g.ship.z) > 2
-          ? '→ ' + Math.round(g.altitude)
+          ? '→ ' + flightDistance(g, g.altitude)
           : '',
     )
     q('viewHint').classList.toggle('quiet', g.elapsed > 7 && !planning)
@@ -764,7 +782,10 @@ export function sortie(s, mode, { range, finish, menu, settle, guide = false }) 
       const inbound = g.missiles.filter((m) => !m.human && m.wait <= 0 && dist(m, g.ship) < 525)
       const count = threats.length
       txt('contactCount', count + ' hostile' + (count === 1 ? '' : 's') + (g.marked > 0 ? ' · Marked' : ''))
-      txt('heatReadout', g.rail ? 'Rail charging' : g.hot ? 'Cooling' : 'Heat')
+      txt(
+        'heatReadout',
+        g.rail ? 'Rail charging' : g.hot ? 'Cooling' : g.orbit?.alert ? 'Auto fire held' : 'Heat',
+      )
       txt('flightHeat', Math.round(g.heat) + '%')
       meter('heatTrack', g.heat / 100)
       const target = g.target
@@ -789,7 +810,7 @@ export function sortie(s, mode, { range, finish, menu, settle, guide = false }) 
         signal = 'Missiles closing · Fire flak'
         style = 'warn'
       } else if (!signal && g.obstruction) signal = 'Asteroid cover · Change altitude to fire'
-      else if (!signal && g.elapsed < 8.5)
+      else if (!signal && g.elapsed < 8.5 && (!g.orbit?.entry || g.elapsed >= 7))
         signal = g.part ? 'Focus fire · ' + systems[g.part] : 'Fire control · Choose an enemy system'
       for (const { el, i, ready, reload } of armory) {
         const left = g.cds[i],
@@ -882,6 +903,16 @@ export function sortie(s, mode, { range, finish, menu, settle, guide = false }) 
       signal = 'Sector edge · Return burn active'
       style = 'warn'
     }
+    if (g.orbit?.entry && g.elapsed < 7 && !signal) {
+      const sector = altitude > 0 ? 'Above' : altitude < 0 ? 'Below' : 'Level'
+      const distance = altitude ? ' ' + Math.abs(altitude) + ' ' + lengthUnit(g) : ''
+      signal =
+        (g.orbit.alert ? 'Hidden aft · ' + g.orbit.alert.toFixed(1) + 's' : 'Tracked') +
+        ' · ' +
+        sector +
+        distance
+      style = g.orbit.alert ? 'ok' : ''
+    }
     if (g.phase !== 'active') signal = ''
     if (planning) signal = ''
     txt('signal', signal)
@@ -956,6 +987,8 @@ export function sortie(s, mode, { range, finish, menu, settle, guide = false }) 
       inspecting?.close()
       watcher.disconnect()
       events.abort()
+      delete root.dataset.gravity
+      delete root.dataset.approach
       root.classList.remove('cinema', 'manualHelm', 'driftRun')
       clearTimeout(hintTimer)
       volume?.dispose()

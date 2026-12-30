@@ -13,7 +13,7 @@ import html
 import hashlib
 import subprocess
 
-root = Path("scratch/widget")
+root = Path(os.environ.get("WIDGET_WORK", "scratch/widget"))
 root.mkdir(parents=True, exist_ok=True)
 target = Path(os.environ.get("EVIDENCE", "game-dev/slices/recovery/evidence"))
 target.mkdir(parents=True, exist_ok=True)
@@ -142,8 +142,9 @@ with sync_playwright() as pw:
         f.locator('[data-do="pause"]').wait_for(state="detached", timeout=65000)
         assert not errors, errors[:2]
 
-    def fight():
-        cmd("fight")
+    def fight(launch=True):
+        if launch:
+            cmd("fight")
         cmd("rate")
         f.evaluate("""() => {
            function action(i){let el=document.querySelector('[data-do="fire:'+i+'"]');if(el)el.click()}
@@ -312,7 +313,10 @@ with sync_playwright() as pw:
         cmd("load")
         start = writes()[-1]["privateContent"]["campaign"]
         assert start == readcode(data)
-        assert start["alloy"] == 24 and start["yard"]["made"] == {"boost": 1, "strike": 1}
+        assert start["alloy"] == 24 and start["yard"]["made"] == {
+            "boost": 1,
+            "strike": 1,
+        }
         cmd("yard")
         cmd("library")
         cmd("copy:0")
@@ -321,9 +325,19 @@ with sync_playwright() as pw:
         assert f.locator("[data-do=review]").is_enabled()
         cmd("review")
         snap("page-magpie-order")
-        cmd("confirmFit")
+        # The full-page capture resizes the outer iframe while the host
+        # restores its scroll position. Use native keyboard activation
+        # here. The other two commissioning cases use pointer input.
+        confirm = f.locator("[data-do=confirmFit]")
+        assert confirm.is_visible() and confirm.is_enabled()
+        confirm.press("Enter")
+        confirm.wait_for(state="detached")
         ship = writes()[-1]["privateContent"]["campaign"]
-        assert ship["hull"] == 4 and ship["yard"]["ships"]["4"] == plan
+        assert ship["hull"] == 4 and ship["yard"]["ships"]["4"] == plan, (
+            ship["hull"],
+            ship["yard"]["ships"].get("4"),
+            text()[-400:],
+        )
         assert ship["cores"] == start["cores"] == 3 and ship["day"] == start["day"] + 8
         snap("page-magpie")
         cmd("log")
@@ -346,7 +360,10 @@ with sync_playwright() as pw:
             + "\n"
         )
         cmd("map")
-        print("Page restored, commissioned and exported Magpie with both captured systems.", flush=True)
+        print(
+            "Page restored, commissioned and exported Magpie with both captured systems.",
+            flush=True,
+        )
 
     def hull_suite():
         def field(key):
@@ -798,6 +815,67 @@ with sync_playwright() as pw:
             flush=True,
         )
 
+    def vector_suite(career=False):
+        begin = len(writes())
+        size(375, 960)
+        cmd("orbit")
+        f.locator('[data-nav="bank"]').select_option("60")
+        assert "+0.24" in text(), text()
+        cmd("nav:edge")
+        snap("page-banked")
+        f.locator('[data-nav="case"]').select_option("4")
+        assert "103°" in text(), text()
+        f.locator('[data-nav="stern"]').select_option("0")
+        assert "Masked 00:00:00" in text()
+        f.locator('[data-nav="stern"]').select_option("1")
+        f.locator('[data-nav="level"]').select_option("-1")
+        snap("page-below")
+        cmd("nav:go")
+        cmd("nav:step")
+        assert "Z -" in text(), text()
+        for _ in range(2):
+            cmd("nav:step")
+        assert "Clock held" in text()
+        cmd("nav:arm")
+        for _ in range(2):
+            cmd("nav:step")
+        assert "Cut early" in text(), text()
+        cmd("nav:cut")
+        f.get_by_text("Engage fleet", exact=True).wait_for()
+        assert "Behind the fleet" in text()
+        cmd("nav:engage")
+        f.wait_for_function(
+            '()=>document.getElementById("ov-status")?.innerText.includes("Alt -")'
+        )
+        assert "Hidden aft" in f.locator("#ov-feedback").inner_text()
+        snap("page-ambush")
+        if career:
+            fight(False)
+            f.locator("#ov-hull").wait_for(state="detached", timeout=42000)
+            assert "Fleet intercepted" in text(), text()
+            cmd("home")
+        else:
+            cmd("abort")
+        assert len(writes()) == begin and not errors, errors
+        size(1000, 1000)
+        if career:
+            cmd("flank")
+            assert "Practice" not in text(), text()
+            cmd("nav:go")
+            cmd("nav:arm")
+            for _ in range(6):
+                cmd("nav:step")
+            cmd("nav:engage")
+            assert "Alt -" not in f.locator("#ov-status").inner_text()
+            assert len(writes()) == begin
+            fight(False)
+            f.locator("#ov-hull").wait_for(state="detached", timeout=42000)
+            p.wait_for_timeout(380)
+            assert len(writes()) == begin + 1, (len(writes()), text()[:180])
+            assert writes()[-1]["privateContent"]["campaign"]["day"] > 0
+        assert not errors, errors
+        print("Page flight plane, combat handoff and save isolation passed", flush=True)
+
     def orbit_suite(career=False):
         begin = len(writes())
         cmd("orbit")
@@ -884,6 +962,9 @@ with sync_playwright() as pw:
         )
 
     try:
+        if os.environ.get("VECTOR_ONLY"):
+            vector_suite(True)
+            raise SystemExit(0)
         if os.environ.get("ORBIT_ONLY"):
             orbit_suite(True)
             raise SystemExit(0)
@@ -910,6 +991,7 @@ with sync_playwright() as pw:
             raise SystemExit(0)
         snap("page-open")
         orbit_suite()
+        vector_suite()
         drift_suite()
         assert not writes()
         cmd("yard")
@@ -1109,6 +1191,7 @@ with sync_playwright() as pw:
                 "export",
                 "import",
                 "orbital navigation, missed flip, lunar pass and solar intercept",
+                "banked course, masked fleet intercept and combat from below the plane",
                 "host update",
                 "Neptune",
                 "victory",

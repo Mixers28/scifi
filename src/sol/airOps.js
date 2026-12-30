@@ -176,7 +176,7 @@ function destroy(g, d) {
 // knocking out its battery all protect a wing. There are no random rolls.
 function defend(g, units, dt) {
   for (const b of g.enemies) {
-    if (!alive(b) || b.disabled[1] || g.jammed > 0) continue
+    if (!alive(b) || b.disabled[1] || g.jammed > 0 || g.orbit?.alert) continue
     b.aa = (b.aa ?? 0.65) - dt * b.bus
     if (b.aa > 0) continue
     let range = b.pd ? 234 : 170,

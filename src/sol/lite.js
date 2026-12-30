@@ -1,3 +1,4 @@
+import { orbitCamera } from './navigationView.js'
 import { pilotView } from './inertialView.js'
 import { railShift } from './departure.js'
 import { tracked } from './watch.js'
@@ -685,6 +686,7 @@ export class LiteCamera {
     this.tilt = 0
   }
   drag(x, y) {
+    if (this.rolled) [x, y] = [y, -x]
     this.twist -= x * 0.007
     this.tilt = clamp(this.tilt + y * 0.005, -0.4, 0.78)
   }
@@ -692,9 +694,13 @@ export class LiteCamera {
     this.zoom = clamp(this.zoom * f, 0.59, this.watch ? 1.77 : 2.1)
   }
   relative(x, y) {
+    return this.rolled ? this.axis(y, -x) : this.axis(x, y)
+  }
+  axis(x, y) {
     return { x: x * this.c + y * this.s, y: -x * this.s + y * this.c }
   }
-  camera(yaw, pitch, d, f, center, cx, cy) {
+  camera(yaw, pitch, d, f, center, cx, cy, rolled = false) {
+    this.rolled = rolled
     this.c = cos(yaw)
     this.s = sin(yaw)
     this.cp = cos(pitch)
@@ -714,18 +720,26 @@ export class LiteCamera {
       v = y * this.c + x * this.s
     const depth = this.range - v * this.cp - z * this.sp,
       k = this.f / max(10, abs(depth))
-    return { x: this.cx + u * k, y: this.cy + (v * this.sp - z * this.cp) * k, k, depth, behind: depth < 6 }
+    const dy = v * this.sp - z * this.cp
+    return {
+      x: this.cx + (this.rolled ? -dy : u) * k,
+      y: this.cy + (this.rolled ? u : dy) * k,
+      k,
+      depth,
+      behind: depth < 6,
+    }
   }
   ground(x, y, z) {
-    const a = (x - this.cx) / this.f,
-      b = (y - this.cy) / this.f,
-      h = z - this.center.z
+    let a = (x - this.cx) / this.f,
+      b = (y - this.cy) / this.f
+    if (this.rolled) [a, b] = [b, -a]
+    const h = z - this.center.z
     const d = (this.sp * this.range - h) / (this.sp + b * this.cp)
     if (d < 1) return null
-    const axis = this.relative(d * a, (b * d + h * this.cp) / this.sp)
+    const axis = this.axis(d * a, (b * d + h * this.cp) / this.sp)
     return { x: this.center.x + axis.x, y: this.center.y + axis.y }
   }
-  draw() {
+  updateCamera() {
     const p = this.overlay,
       g = p.g,
       a = g.ship
@@ -738,7 +752,11 @@ export class LiteCamera {
     const f = follow || frame ? p.h * 1.2 : range * p.factor * 1.037
     const view = !frame && !follow && g.direct && pilotView(p, this, p.h * 1.56)
     if (view) this.camera(view.yaw, view.tilt, view.range, p.h * 1.56, view.center, p.cx, p.cy)
-    else
+    else if (g.orbit && !frame && !follow) {
+      const focal = p.h / (2 * Math.tan((16 * PI) / 180))
+      const t = orbitCamera(p, this, focal)
+      this.camera(t.heading, t.elevation, t.range, focal, t.center, p.cx, p.cy, t.rolled)
+    } else
       this.camera(
         frame ? frame.heading : (p.rotate ? -PI / 2 : follow ? -0.92 : -0.24) + this.twist,
         tilt,
@@ -753,6 +771,12 @@ export class LiteCamera {
       this.cx -= clamp((q.x - p.cx) * 0.4, -p.w * 0.23, p.w * 0.23)
       this.cy -= clamp((q.y - p.cy) * 0.44, -p.h * 0.14, p.h * 0.14)
     }
+  }
+  draw() {
+    const p = this.overlay,
+      g = p.g,
+      a = g.ship
+    this.updateCamera()
     const c = p.c
     c.drawImage(p.background, 0, 0, p.w, p.h)
     const all = [...g.rocks, ...g.craft, ...g.drones, ...g.swarm, ...g.missiles, ...(g.wreck ? g.jobs : [])]

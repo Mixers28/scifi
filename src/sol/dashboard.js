@@ -232,7 +232,13 @@ function summary(s, id, fast) {
     if (enemy)
       desc = 'Interdict the raiders to protect this outpost and recover alien cores from their ships.'
     primary = ['fight', 'Engage hostiles', 'go']
-    other = story ? ['planAttack', 'Plan attack', 'crosshair'] : ['intel', 'Battle intel', 'recon']
+    other = ['flank', 'Intercept', 'orbit']
+    foot = control(
+      story ? 'planAttack' : 'intel',
+      story ? 'Plan attack' : 'Battle intel',
+      story ? 'crosshair' : 'recon',
+      'vf-options',
+    )
   } else if (n.ore) {
     tag = n.kind
     const [low, high] = yieldRange(s, id)
@@ -271,6 +277,8 @@ function summary(s, id, fast) {
     desc = shipName(s) + ' needs service. Repair the ship or choose another flagship from Fleet.'
     if (!debris) other = ['fleet', 'Fleet', 'ship']
   }
+  if (here && primary[0] !== 'repairs' && !foot && other?.[0] === 'fight')
+    foot = control('flank', 'Intercept fleet [I]', 'orbit', 'vf-options')
   return `<div class="missionTag eyebrow bars">${tag}${badge}</div>
     <h1 class="${title.length > 14 ? 'long' : ''}">${title}</h1>
     <p>${desc}</p>

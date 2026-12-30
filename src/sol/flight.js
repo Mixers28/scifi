@@ -1,6 +1,7 @@
 // Deterministic local space simulation. All quantities are game units.
 // World x/y lie on the orbital plane. Positive z points up from the plane.
 // Both the overhead display and the 3D camera steer this same simulation.
+import { deployment } from './battleOrbit.js'
 import { clearance, collide, contact, extent, skim } from './contact.js'
 import { drive, steeringRate, relativeSpeed } from './helm.js'
 import { crew } from './pilots.js'
@@ -24,6 +25,7 @@ import {
 import { disabledHull } from './integrity.js'
 import { byId } from './atlas.js'
 import { has, encounter, yieldFor } from './campaign.js'
+import { groups } from './formation.js'
 export const STEP = 1 / 60
 export const bounds = { w: 1330, h: 690, d: 468 }
 export const altitudeStep = 60,
@@ -39,17 +41,6 @@ const delta = (a, b) => atan2(sin(b - a), cos(b - a))
 export { systems }
 export const statusNames = ['Salvo', 'Strike', 'Repair', 'Jammer', 'Recon', 'Lance', 'Flak', 'Railgun']
 export const orderIcons = ['missile', 'strike', 'repair', 'jam', 'recon', 'beam', 'flak', 'rail']
-const groups = [
-  [],
-  ['dart', 'dart', 'skiff'],
-  ['dart', 'skiff', 'dart', 'skiff'],
-  ['frigate', 'dart', 'skiff', 'dart'],
-  ['cruiser', 'skiff', 'dart', 'dart', 'skiff'],
-  ['cruiser', 'frigate', 'skiff', 'dart', 'skiff', 'dart'],
-  ['cruiser', 'frigate', 'frigate', 'skiff', 'skiff', 'dart'],
-  ['archon', 'frigate', 'cruiser', 'skiff', 'skiff', 'dart', 'dart'],
-  ['archon', 'archon', 'cruiser', 'skiff', 'frigate', 'skiff', 'frigate'],
-]
 const enemyDesigns = {
   dart: { name: 'Interceptor', hp: 242, r: 19, d: 54, gun: 22, delay: 0.95, range: 255, boost: 58 },
   skiff: {
@@ -231,18 +222,20 @@ function alien(kind, i, grade) {
   }
 }
 export class Flight {
-  constructor(s, mode = 'fight') {
+  constructor(s, mode = 'fight', orbital = false) {
     this.site = byId[s.here]
     this.mode = mode
     this.test = mode === 'trial'
-    this.combat = mode === 'fight' || this.test
+    this.combat = mode === 'fight' || this.test || mode === 'ambush'
     this.mine = mode === 'extract'
     this.wreck = mode === 'salvage'
     this.info = this.test
       ? { grade: 3, type: 'trial', title: 'Weapons trial' }
-      : this.combat
-        ? encounter(s)
-        : null
+      : mode === 'ambush'
+        ? { grade: 1, type: 'exercise', title: 'Fleet intercept' }
+        : this.combat
+          ? encounter(s)
+          : null
     this.grade = this.info?.grade || 1
     this.phase = 'active'
     this.elapsed = 0
@@ -342,6 +335,7 @@ export class Flight {
       if (this.grade >= 3) this.rocks.push(rock(3, -406, -222, 51, 1), rock(4, 98, -269 * side, 38, 0))
       if (this.grade >= 5) this.rocks.push(rock(5, 525, 16, 40, 1))
     }
+    if (orbital && this.combat && !this.test) deployment(this, orbital === true ? null : orbital)
   }
   resetCycles() {
     const s = this.state,
@@ -800,6 +794,9 @@ export class Flight {
       a.since += dt
       if (a.since >= 4) a.shield = min(a.maxShield, a.shield + dt * 13)
       this.defense(a, dt)
+      // The commander gets the first shot. Explicit orders (salvos, rail,
+      // fighters) still work during the sensor gap.
+      if (this.orbit?.alert) continue
       if (a.escort && a.fit && live(this.target)) {
         a.supportTimer -= dt * a.bus
         if (a.supportTimer <= 0) {
@@ -833,6 +830,11 @@ export class Flight {
     }
   }
   advanceFoe(e, dt) {
+    if (this.orbit?.alert) {
+      e.ax = e.ay = e.az = 0
+      forward(e, dt)
+      return
+    }
     const secondary = live(this.wing) && (e.id % 3 === 0 || dist(e, this.wing) < dist(e, this.ship) - 112)
     const b = secondary ? this.wing : this.ship
     const d = dist(e, b),
@@ -1184,6 +1186,8 @@ export class Flight {
       m.vx = cos(m.angle) * cos(m.pitch) * m.velocity
       m.vy = sin(m.angle) * cos(m.pitch) * m.velocity
       m.vz = sin(m.pitch) * m.velocity
+      // The seeker requests a new engine vector on every tick.
+      this.orbit?.kick(m, dt)
       forward(m, dt)
       if (this.rocks.some((o) => dist(o, m) < o.r + 2)) {
         this.destroyMissile(m)
@@ -1250,6 +1254,11 @@ export class Flight {
   tick(dt = STEP) {
     if (this.phase !== 'active') return
     this.elapsed += dt
+    if (this.orbit) {
+      this.orbit.sense(this, dt)
+      this.orbit.halfStep(this, dt)
+      this.orbit.advance(dt)
+    }
     this.pilot(dt)
     if (!this.combat) {
       this.resolveBodies(dt)
@@ -1281,6 +1290,7 @@ export class Flight {
       if (!d.wait && !d.formation && d.phase !== 'dock') skim(d, this.rocks, (d.d || 18) * 0.24)
     for (const d of this.swarm) skim(d, this.rocks)
     this.moveShots(dt)
+    this.orbit?.halfStep(this, dt)
     if (!live(this.ship)) this.finish('defeat')
     else if (!live(this.target)) {
       this.target = this.alive[0]

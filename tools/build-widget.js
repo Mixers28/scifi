@@ -1,3 +1,4 @@
+import { catalog } from './widget-catalog.js'
 import { build, transform } from 'esbuild'
 import {
   readFileSync as file,
@@ -25,11 +26,11 @@ function inlineSprite(bytes) {
 const assets = {}
 for (const name of ls('assets/snap').sort()) {
   // Other small disks are drawn in widgetWorlds. No external requests.
-  if (!/^(foe4|world_(earth|luna|saturn|galaxy))\.webp$/.test(name)) continue
+  if (!/^world_(earth|luna|saturn|galaxy)\.webp$/.test(name)) continue
   assets[name.slice(0, -5)] =
     'data:image/webp;base64,' + inlineSprite(file('assets/snap/' + name)).toString('base64')
 }
-const js = (
+const main = (
   await build({
     entryPoints: ['src/sol/widget.js'],
     bundle: true,
@@ -46,6 +47,7 @@ const js = (
     charset: 'utf8',
   })
 ).outputFiles[0].text
+const js = catalog(main)
 const css = (await transform(file('src/sol/widget.css', 'utf8'), { loader: 'css', minify: true })).code
 const output = file('src/sol/widget.html', 'utf8')
   .replace('<!--STYLE-->', () => '<style>' + css + '</style>')

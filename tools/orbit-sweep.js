@@ -27,24 +27,28 @@ const result = {
 // With the perturber removed, all other bodies still follow their orbits.
 function referencePass(p, skip) {
   const { field, nodes, pass } = p
-  function derivative([x, y, vx, vy], t) {
+  function derivative([x, y, z, vx, vy, vz], t) {
     let ax = 0,
-      ay = 0
+      ay = 0,
+      az = 0
     for (const id of field.sources) {
       if (id === skip || !mu(id)) continue
       const b = field.body(id, t),
         dx = b.x - x,
-        dy = b.y - y
-      const f = mu(id) / hypot(dx, dy) ** 3
+        dy = b.y - y,
+        dz = b.z - z
+      const f = mu(id) / hypot(dx, dy, dz) ** 3
       ax += f * dx
       ay += f * dy
+      az += f * dz
       if (id !== field.root) {
-        const tide = mu(id) / hypot(b.x, b.y) ** 3
+        const tide = mu(id) / hypot(b.x, b.y, b.z) ** 3
         ax -= tide * b.x
         ay -= tide * b.y
+        az -= tide * b.z
       }
     }
-    return [vx, vy, ax, ay]
+    return [vx, vy, vz, ax, ay, az]
   }
   const add = (v, k, scale) => v.map((a, i) => a + k[i] * scale)
   const a = p.track[pass.entry]
@@ -52,19 +56,19 @@ function referencePass(p, skip) {
     duration = nodes[pass.exit].t - start
   const n = 8000,
     dt = duration / n
-  let q = [a.x, a.y, a.vx, a.vy],
+  let q = [a.x, a.y, a.z, a.vx, a.vy, a.vz],
     alt = Infinity
   for (let j = 0; j < n; j++) {
     const t = start + j * dt
-    alt = min(alt, length({ x: q[0], y: q[1] }, field.body(p.via, t)) - radius(p.via))
+    alt = min(alt, length({ x: q[0], y: q[1], z: q[2] }, field.body(p.via, t)) - radius(p.via))
     const k = derivative(q, t)
     const l = derivative(add(q, k, dt / 2), t + dt / 2)
     const m = derivative(add(q, l, dt / 2), t + dt / 2)
     const h = derivative(add(q, m, dt), t + dt)
     q = q.map((a, i) => a + (dt * (k[i] + 2 * l[i] + 2 * m[i] + h[i])) / 6)
   }
-  const [x, y, vx, vy] = q
-  return { x, y, vx, vy, alt, gain: hypot(vx, vy) - hypot(a.vx, a.vy) }
+  const [x, y, z, vx, vy, vz] = q
+  return { x, y, z, vx, vy, vz, alt, gain: hypot(vx, vy, vz) - hypot(a.vx, a.vy, a.vz) }
 }
 function finish(p) {
   const g = new OrbitRun(p)
@@ -90,7 +94,7 @@ function refinement(p) {
     const a = p.nodes[i],
       b = p.nodes[i + 1],
       m = field.frame((a.t + b.t) / 2)
-    q = propagate(propagate(q, a, m, a.ax, a.ay), m, b, a.ax, a.ay)
+    q = propagate(propagate(q, a, m, a.ax, a.ay, a.az), m, b, a.ax, a.ay, a.az)
     span = max(span, length(p.initial, p.track[i + 1]))
   }
   const error = length(q, p.goal),
@@ -230,7 +234,7 @@ function openingDates() {
       const dv = abs(gain - ref.gain)
       assert.ok(abs(ref.alt - p.alt) < 1 && dv < 0.001, JSON.stringify({ via, side, dv, ref }))
       assert.ok((gain - other.gain) * side > 0)
-      for (let i = entry; i < exit; i++) assert.equal(hypot(p.nodes[i].ax, p.nodes[i].ay), 0)
+      for (let i = entry; i < exit; i++) assert.equal(hypot(p.nodes[i].ax, p.nodes[i].ay, p.nodes[i].az), 0)
       const start = p.nodes[p.flip]
       const g = new OrbitRun(p)
       g.launch()

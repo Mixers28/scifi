@@ -1,3 +1,4 @@
+import { orbitCamera } from './navigationView.js'
 import { pilotView, jets } from './inertialView.js'
 import { railShift } from './departure.js'
 import { airModel } from './airModel.js'
@@ -83,7 +84,7 @@ export function createVolume(plane, failed) {
     return null
   }
 }
-class Volume {
+export class Volume {
   constructor(plane, gl, failed) {
     this.gl = gl
     this.overlay = plane
@@ -142,6 +143,7 @@ class Volume {
     this.twist = 0
     this.tilt = 0
     this.yaw = null
+    this.rolled = false
     this.dirty = true
   }
   setMode(index) {
@@ -164,6 +166,7 @@ class Volume {
     this.dirty = true
   }
   drag(dx, dy) {
+    if (this.rolled) [dx, dy] = [dy, -dx]
     this.twist -= dx * 0.0061
     this.tilt = clamp(this.tilt + dy * 0.0047, this.mode ? -0.26 : -0.49, this.mode ? 1.06 : 0.83)
     this.dirty = true
@@ -177,7 +180,7 @@ class Volume {
     this.dirty = true
   }
   relative(x, y) {
-    const u = this.yaw || 0
+    const u = (this.yaw || 0) + (this.rolled ? PI / 2 : 0)
     return { x: x * cos(u) + y * sin(u), y: -x * sin(u) + y * cos(u) }
   }
   // Project screen taps onto the horizontal plane at the requested altitude.
@@ -223,6 +226,9 @@ class Volume {
     let offsetX = 0,
       offsetY = 0
     const follow = !focus && this.mode === 1
+    // Portrait still looks toward the primary. Roll the camera to keep
+    // prograde up the long screen axis, along with the input basis.
+    this.rolled = false
     cam.fov = follow ? 42 : 32
     this.focal = h / (2 * Math.tan((cam.fov * PI) / 360))
     let heading, elev, range
@@ -250,14 +256,12 @@ class Volume {
       range = view.range
       world(out, view.center)
     } else {
-      heading = (rotate ? -PI / 2 - 0.061 : -0.225) + this.twist
-      elev = clamp((rotate ? 0.66 : 0.692) + this.tilt, 0.14, 1.516)
-      const horizontal = 1160 * abs(cos(heading)) + 555 * abs(sin(heading))
-      const vertical = (1040 * abs(sin(heading)) + 474 * abs(cos(heading))) * sin(elev) + 96 * cos(elev)
-      range = (g.framing * (this.focal * max(horizontal / (w * 0.975), vertical / play) + 149)) / this.zoom
-      // At high zoom keep the action near the flagship in sight.
-      const amount = clamp((this.zoom - 1) * 0.84, 0, 1)
-      world(out, a).multiplyScalar(amount)
+      const view = orbitCamera(this.overlay, this, this.focal)
+      this.rolled = view.rolled
+      heading = view.heading
+      elev = view.elevation
+      range = view.range
+      world(out, view.center)
     }
     this.yaw = heading
     this.elevation = elev
@@ -268,6 +272,7 @@ class Volume {
       .add(out)
     cam.up.copy(yAxis)
     cam.lookAt(out)
+    if (this.rolled) cam.rotateZ(PI / 2)
     cam.updateMatrixWorld()
     if (follow && aim) {
       // Frame the selected contact without moving the carrier into the HUD.
