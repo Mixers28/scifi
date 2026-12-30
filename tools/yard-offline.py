@@ -57,6 +57,7 @@ def session(pw, engine):
         p.screenshot(path=ev / (engine + "-" + key + ".png"))
 
     def profile():
+        p.locator('#saveWarning[aria-busy="true"]').wait_for(state="detached")
         return p.evaluate(
             """() => {try{return JSON.parse(localStorage.getItem('ov-sol-workshop-v1'))}catch{return null}}"""
         )
@@ -86,12 +87,8 @@ def session(pw, engine):
         c("backYard")
         p.wait_for_selector("#yardName:visible")
         assert p.input_value("#yardName") == "Auriga", p.input_value("#yardName")
-        # Launching the first sortie writes a checkpoint. A brand-new workshop
-        # has no stored file until then. Check its entire state against the seed.
+        # A trial must leave even a previously unused workshop untouched.
         current = profile()
-        if current is not None and prev is None:
-            prev = json.loads(Path("examples/07-Shipyard.json").read_text())
-            del prev["yard"]
         assert current == prev, "Trial changed the workshop"
         report["verified_initial_checkpoint"] = current is not None
         action("Test flight and return to the draft")

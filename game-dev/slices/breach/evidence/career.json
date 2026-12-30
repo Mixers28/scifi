@@ -327,9 +327,10 @@
       "buttons": [
         "manifest",
         "select:15854",
+        "remove",
         "cat:bay",
         "tool:hive",
-        "swap",
+        "step:5",
         "manifest",
         "select:14831",
         "cat:extra",

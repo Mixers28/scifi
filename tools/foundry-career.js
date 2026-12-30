@@ -62,7 +62,12 @@ function modify(s, stage) {
     add(hub, 'solar', 2)
     add(hub, 'tank', 3)
   } else if (stage === 1) {
-    swap([0, 0, -1], 'hive')
+    // Swap on a cargo hold now opens the flight-deck editor. Pioneer II
+    // replaces the whole section with a standalone bay on the same face.
+    select([0, 0, -1])
+    buttons.push('remove')
+    check(d.edit('remove'))
+    add(hub, 'hive', 5)
     add(bow, 'radiator', 3)
     add(bow, 'solar', 5)
     add(bow, 'bastion', 4)

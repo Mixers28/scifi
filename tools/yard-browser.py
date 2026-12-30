@@ -642,18 +642,16 @@ class Run:
         self.y("stock")
         self.fill("Endeavour")
         self.y("apply")
-        # Capture the committed state and press Skip in the same browser task.
-        # Waiting across rendered frames can exceed the entire 3.85 s animation on a slow GPU.
-        data = p.locator('[data-yd="confirm"]:visible').evaluate("""confirm => {
+        # Skip in the same frame, then wait for the asynchronous save lock.
+        p.locator('[data-yd="confirm"]:visible').evaluate("""confirm => {
             confirm.click()
             const skip = document.querySelector('[data-yd="skipBuild"]')
             if (!skip.getClientRects().length) throw Error('Missing Skip during construction')
-            const saved = JSON.parse(localStorage.getItem('ov-sol-v1'))
             skip.click()
-            return saved
         }""")
+        data = self.state()
+        assert not p.is_visible("#buildStrip")
         assert data["yard"]["ships"][str(data["hull"])]["name"] == "Endeavour"
-        assert not p.is_visible("#buildStrip") and data == self.state()
         p.emulate_media(reduced_motion="reduce")
         self.y("new")
         self.y("stock")
@@ -808,7 +806,7 @@ class Run:
         self.press("Escape")
         self.c("backYard")
         assert p.input_value("#yardName") == "Tethys"
-        assert "yard" not in sandbox()
+        assert sandbox() is None and self.state() == old
         self.fill("Horizon")
         self.y("plans")
         self.y("record")

@@ -41,7 +41,8 @@ else:
     base = "<meta charset=utf-8><style>body{margin:0;font:14px sans-serif;--foreground:#111;--border:#ccc} .viz-row{display:flex;flex-wrap:wrap;gap:6px}</style>"
     data = html.escape(base + fragment.read_text(), quote=True)
     (root / "index.html").write_text(
-        '<iframe sandbox="allow-scripts" style="border:0;width:99%;height:100vh" srcdoc="'
+        '<!doctype html><meta charset="utf-8"><style>body{margin:0}iframe{display:block;width:100%;height:100vh;border:0}</style>'
+        '<iframe sandbox="allow-scripts" srcdoc="'
         + data
         + '"></iframe>'
     )
@@ -286,7 +287,9 @@ with sync_playwright() as pw:
             if which.startswith("07"):
                 cmd("yard")
                 cmd("library")
-                cmd("copy:7")
+                # The eighth plan can be below the frame's scroll edge.
+                # Exercise keyboard activation on the last New ship button.
+                f.locator('[data-do="copy:7"]').press("Enter")
                 assert f.locator("#ov-name").input_value() == "Peregrine"
                 assert f.locator('[data-do="review"]').is_enabled()
                 cmd("map")
@@ -321,7 +324,9 @@ with sync_playwright() as pw:
         assert f.locator("[data-do=review]").is_enabled()
         cmd("review")
         snap("page-magpie-order")
-        cmd("confirmFit")
+        confirm = f.locator('[data-do="confirmFit"]')
+        assert confirm.is_visible() and confirm.is_enabled()
+        confirm.press("Enter")
         ship = writes()[-1]["privateContent"]["campaign"]
         assert ship["hull"] == 4 and ship["yard"]["ships"]["4"] == plan
         assert ship["cores"] == start["cores"] == 3 and ship["day"] == start["day"] + 8
