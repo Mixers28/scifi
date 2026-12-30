@@ -1,7 +1,7 @@
 {
   "name": "orbital-vanguard",
   "private": true,
-  "version": "6.4.0",
+  "version": "7.0.0",
   "type": "module",
   "scripts": {
     "build": "node tools/build.js && node tools/build-widget.js",
@@ -10,6 +10,17 @@
     "start": "python3 -m http.server 3000 -b 0.0.0.0 -d dist",
     "test": "node --test --test-isolation=none tests/*.test.js",
     "tour": "node tools/sol-tour.js --recovery",
+    "test:vector": "node --test tests/vector.test.js && node tools/vector-sweep.js",
+    "test:vector-browser": "python3 tools/vector-browser.py",
+    "test:vector-cloud": "VECTOR_ONLY=1 python3 tools/cloud-browser.py",
+    "test:vector-page": "VECTOR_ONLY=1 python3 tools/check-widget.py",
+    "record:vector": "python3 tools/wing-record.py --vector",
+    "review:vector": "python3 tools/vector-review.py",
+    "test:orbit": "node --test tests/orbit.test.js && node tools/orbit-sweep.js",
+    "test:orbit-cloud": "ORBIT_ONLY=1 python3 tools/cloud-browser.py",
+    "test:orbit-browser": "python3 tools/orbit-browser.py",
+    "record:orbit": "python3 tools/wing-record.py --orbit",
+    "review:orbit": "python3 tools/orbit-review.py",
     "test:inertia": "node --test tests/inertia.test.js && node tools/inertia-sweep.js",
     "test:inertia-browser": "python3 tools/inertia-browser.py",
     "record:drift": "python3 tools/wing-record.py --drift",
@@ -70,7 +81,8 @@
     "three": "0.180.0"
   },
   "devDependencies": {
+    "acorn": "8.19.2",
     "prettier": "3.6.2"
   },
-  "description": "Orbital Vanguard, a 3D carrier campaign with inertial flight, persistent pilots, rescue drones, fighter wings, repairs, cloud checkpoints, shipbuilding, damage and salvage"
+  "description": "Orbital Vanguard, a 3D carrier campaign with orbital gravity, flybys, intercepts, inertial flight, persistent pilots, rescue drones, fighter wings, repairs, cloud checkpoints, shipbuilding, damage and salvage"
 }

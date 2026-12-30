@@ -305,6 +305,18 @@ export const sites = [
 ]
 export const byId = Object.fromEntries(sites.map((s) => [s.id, s]))
 export const body = (id) => byId[id].art || id
+// A moon or station uses its planet's high port for a solar transfer.
+// Belt objects have their own orbits despite sharing a chart group.
+export const parent = (id) => (byId[id]?.local ? byId[id].group : id)
+export const systemFor = (from, to) => (parent(from) === parent(to) ? parent(from) : 'sun')
+export function swingBodies(from, to) {
+  const root = systemFor(from, to)
+  const possible =
+    root === 'sun'
+      ? ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune']
+      : sites.filter((n) => n.local && n.id !== 'l1' && n.group === root).map((n) => n.id)
+  return possible.filter((id) => id !== from && id !== to && id !== parent(from) && id !== parent(to))
+}
 export const campaign = ['earth', 'mars', 'ceres', 'jupiter', 'saturn', 'uranus', 'neptune']
 export const region = {
   mercury: 'Mercury',

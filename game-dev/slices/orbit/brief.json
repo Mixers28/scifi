@@ -1,0 +1,23 @@
+{
+  "name": "Orbital flight",
+  "platform": "Orbital Vanguard, browser, Three.js r180, Canvas, keyboard and touch",
+  "loop": "Plot a moving rendezvous, select a flyby, launch, see the turn cue, flip and burn, match the target or correct a miss. Try it in flight school or fly a campaign leg.",
+  "hypothesis": "A distinct powered path and ballistic prediction, a visible moving destination and a pausable flip cue let players anticipate a gravity turn and brake at the right time.",
+  "baseline": {
+    "commit": "0402faaad0d8d86d57b9f81852d5fe3738b21297",
+    "tests": 202,
+    "build": "0953229fca02b3f7f3df9ef8246fec409c1b1c54457c91f31e80adb3e8bcb15e",
+    "behavior": "Strategic routes use departure separation and a decorative curve. The local helm coasts with constant velocity."
+  },
+  "art": "Existing original orbital art, carrier models, blue-white plotting marks and amber commands, with separate markers for the actual and future target.",
+  "axes": "Orbital plane x,y in kilometres with positive y north on the plot, elapsed seconds and km/s. Three.js uses x and z on the plane. Combat remains in its local frame.",
+  "acceptance": [
+    "Check a circular orbit against its analytic period. Radius and speed drift below 0.1% over one period.",
+    "Confirm a genuine unpowered flyby around a moving body can increase or decrease primary-frame speed. Check altitude and energy against independent runs.",
+    "Fly the plotted legs with finite burns. Standard moving-target routes should arrive with less than 1 km position error and 0.001 km/s slip. Coasting through the flip must miss.",
+    "Verify practice, cancel, retry and failed intercepts leave saves untouched. Successful campaign flights obey drive, cost and discovery rules and settle once.",
+    "Inspect the flight on desktop and phone layouts, check input, timing and recovery. Preserve previous campaign fixtures, local flight and builds."
+  ],
+  "scope": "Planar restricted gravity with circular mean orbits, powered transfers between staging points and time compression. No real mission prediction or 3D inclinations.",
+  "authorizedSpend": 0
+}

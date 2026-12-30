@@ -6,10 +6,10 @@ import { portrait } from './blueprint.js'
 import { q } from '../intro.js'
 import { sites, byId, body } from './atlas.js'
 import { route, raid } from './campaign.js'
-import { orbitRadius, localOrbits, position, size, arc } from './ephemeris.js'
+import { orbitRadius, localOrbits, position, size, arc, chartPoint } from './ephemeris.js'
 import { picture, random, art } from './media.js'
 import { planet, texture } from './orbitSky.js'
-import { stone, relay } from './bodies.js'
+import { relay } from './bodies.js'
 import { clamp } from './flight.js'
 const { min, max, abs, cos, sin, PI, hypot } = Math
 const TAU = PI * 2
@@ -44,12 +44,6 @@ function globeModels(canvas, request, fail) {
       const globe = relay()
       scene.add(globe)
       return { globe, radius: 36 }
-    }
-    if (['bennu', 'vesta', 'psyche', 'phobos'].includes(id)) {
-      const geo = stone(+body(id).slice(-1), 5)
-      const model = new T.Mesh(geo, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.93 }))
-      scene.add(model)
-      return { globe: model, radius: 1 }
     }
     return planet(scene, { site: byId[id] }, tex, true)
   }
@@ -206,9 +200,13 @@ function orrery(host, pick) {
       g.clearRect(0, 0, w, h)
     }
     const sun = project(sunCenter)
-    const path = (p, r, color, lw = 1) => {
+    const path = (id, origin, color, lw = 1) => {
       c.beginPath()
-      c.ellipse(p.x, p.y, r * k, r * k * py, 0, 0, TAU)
+      for (let j = 0; j <= 112; j++) {
+        const p = project(chartPoint(id, (TAU * j) / 112, origin))
+        if (j) c.lineTo(p.x, p.y)
+        else c.moveTo(p.x, p.y)
+      }
       c.lineWidth = lw
       c.strokeStyle = color
       c.stroke()
@@ -223,7 +221,7 @@ function orrery(host, pick) {
           : primary.includes(id)
             ? '#9ac4ff49'
             : '#7ba1c52e'
-      path(sun, orbitRadius[id], color, focus ? 1.5 : 1)
+      path(id, sunCenter, color, focus ? 1.5 : 1)
     }
     c.fillStyle = '#becee678'
     for (const b of belt) {
@@ -252,8 +250,7 @@ function orrery(host, pick) {
       const margin = r * (id === 'saturn' ? 2.5 : 1) + 24
       const visible =
         p.x > -margin && p.x < w + margin && p.y > upper - margin - 30 && p.y < lower + margin + 20
-      if (local && visible)
-        path(project(position(site.group, today)), local[0], id === dest ? '#f68d4496' : '#9aa3b545')
+      if (local && visible) path(id, position(site.group, today), id === dest ? '#f68d4496' : '#9aa3b545')
       points.push({
         ...p,
         r,

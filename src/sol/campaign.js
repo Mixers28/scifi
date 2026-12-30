@@ -1,4 +1,14 @@
-import { byId, sites, gates, hullPlans, techs, research, campaign } from './atlas.js'
+import {
+  byId,
+  sites,
+  gates,
+  hullPlans,
+  techs,
+  research,
+  campaign,
+  swingBodies,
+  systemFor,
+} from './atlas.js'
 import { saveCraft, forgetCraft, validLibrary, design } from './airframe.js'
 import { fleet } from '../fleet.js'
 import { serviceWing, wingLog } from './wingService.js'
@@ -135,6 +145,17 @@ export function route(s, id) {
   return { au, days, quick: Math.ceil(0.54 * days), cost: Math.ceil(au * 1.1 + 3) }
 }
 export const canFastBurn = (s, plan) => plan.quick < plan.days && s.alloy >= plan.cost
+// A solar flyby books two transfer legs. Estimate the second at the
+// intermediate epoch for each engine mode. A local pass still fits within
+// the same departure and arrival slots as local quick travel.
+export function flightRoute(s, id, via) {
+  if (!via || systemFor(s.here, id) !== 'sun') return route(s, id)
+  const a = route(s, via)
+  const second = (days) => route({ ...s, day: s.day + days, here: via }, id)
+  const b = second(a.days),
+    quick = second(a.quick)
+  return { days: a.days + b.days, quick: a.quick + quick.quick, cost: a.cost + quick.cost }
+}
 // A tug uses the fleet's drive research and its own engines. The disabled
 // carrier and its consorts travel together. The order never spends alloy.
 export function towRoutes(s) {
@@ -323,12 +344,15 @@ export function act(s, type, arg) {
     if (barred(s, 'fly')) return null
     const dest = arg?.id
     if (!Object.hasOwn(byId, dest) || dest === id || gate(s, dest)) return null
-    const plan = route(s, dest)
+    const wait = arg.wait ?? 0
+    if (!Number.isInteger(wait) || wait < 0 || wait > 60) return null
+    if (arg.via && (!swingBodies(id, dest).includes(arg.via) || gate(s, arg.via))) return null
+    const plan = flightRoute(wait ? { ...s, day: s.day + wait } : s, dest, arg.via)
     if (arg.fast) {
       if (!canFastBurn(s, plan)) return null
       s.alloy -= plan.cost
     }
-    const days = arg.fast ? plan.quick : plan.days
+    const days = wait + (arg.fast ? plan.quick : plan.days)
     const income = tick(s, days)
     s.here = dest
     if (!s.visited.includes(dest)) s.visited.push(dest)
@@ -338,6 +362,7 @@ export function act(s, type, arg) {
         byId[dest].name +
         ' from ' +
         n.name +
+        (arg.via && !arg.diverted ? ' via ' + byId[arg.via].name : '') +
         ' after ' +
         days +
         ' days.' +

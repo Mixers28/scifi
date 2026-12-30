@@ -119,6 +119,178 @@ def snap(p, name):
     print(name, flush=True)
 
 
+def checkpoint(p):
+    # Compare the actual player exports without reading internal game state.
+    with p.expect_download() as dl:
+        hit(p, "sync:backup")
+    return json.loads(dl.value.path().read_text())["profiles"]["campaign"]
+
+
+def vector_exchange(b):
+    desktop = device(b, "Patrol")
+    page = go(desktop, "https://cloud.test/#cloud")
+    seed = json.loads(
+        subprocess.check_output(
+            [
+                "node",
+                "--input-type=module",
+                "-e",
+                "import {newCampaign} from './src/sol/campaign.js';console.log(JSON.stringify(newCampaign()))",
+            ]
+        )
+    )
+    backup = out / "patrol.ovfleet"
+    backup.write_text(
+        json.dumps({"format": "ov-fleet-1", "profiles": {"campaign": seed}})
+    )
+    page.set_input_files("#fleetFile", backup)
+    page.wait_for_selector(".syncImport")
+    hit(page, "sync:apply")
+    saved(page)
+    start = checkpoint(page)
+    hit(page, "close")
+    initial = len(writes)
+
+    def order(key):
+        page.locator('[data-orbit="' + key + '"]:visible').first.click()
+
+    def approach():
+        page.locator('[data-choice=side][data-value="-1"]').click()
+        for key in ["launch", "arm", "rate", "rate"]:
+            order(key)
+        page.wait_for_selector("#orbital[data-phase=arrived]", timeout=45000)
+        assert "Behind the fleet" in page.text_content(".ov-report")
+        assert len(writes) == initial
+
+    hit(page, "menu")
+    hit(page, "ambush")
+    approach()
+    order("exit")
+    hit(page, "flank")
+    approach()
+    snap(page, "campaign-approach")
+    order("engage")
+    assert "Below" in page.text_content("#signal")
+    page.keyboard.press("Space")
+    for key in ["5", "1", "2"]:
+        page.keyboard.press(key)
+    page.wait_for_selector(".weapon.queued")
+    page.keyboard.press("Space")
+    hit(page, "rate")
+    page.evaluate("""() => {
+      const fire = () => {
+        if(!document.querySelector('#timer') || document.querySelector('#solDialog').open)return
+        for(const k of [0,1,2,4,6]){
+          const w = document.getElementById('cmd'+k)
+          if(w && /ready/i.test(w.textContent)) w.click()
+        }
+        setTimeout(fire,310)
+      }
+      fire()
+    }""")
+    page.wait_for_selector("#solDialog[open]", timeout=64000)
+    assert "Orbit secured" in page.text_content("#solDialog"), page.text_content(
+        "#solDialog"
+    )[:156]
+    saved(page)
+    snap(page, "campaign-result")
+    verify = go(desktop, "https://cloud.test/#cloud")
+    verify.wait_for_selector(".syncSlot")
+    saved(verify)
+    after = checkpoint(verify)
+    assert after["day"] > start["day"] and "earth" in after["cleared"]
+    assert after["battles"] == start["battles"] + 1
+    desktop.close()
+    phone = device(b, "Patrol", phone=True)
+    resume = go(phone, "https://cloud.test/#cloud")
+    resume.wait_for_selector(".syncSlot")
+    saved(resume)
+    assert checkpoint(resume) == after
+    assert len(writes) == initial + 1 and writes[-1] == [
+        "Patrol",
+        200,
+        "campaign",
+        2,
+    ], writes
+    assert not errors, errors
+    snap(resume, "campaign-phone")
+    phone.close()
+    data=dict(sha256=digest,writes=writes[initial:],browser=b.version,auth="simulated",
+       sameCheckpoint=True,battles=after["battles"],day=after["day"])
+    (out/"fleet.json").write_text(json.dumps(data,indent=2)+"\n")
+    print("PASS","Training and planning isolated, Earth battle persisted and opened on a clean phone",flush=True)
+
+
+def orbit_exchange(b):
+    # Dock a fitted ship in one client. A new client must see that exact
+    # checkpoint, without intermediate saves for a launch or a missed turn.
+    desktop = device(b, "Navigator")
+    page = go(desktop, "https://cloud.test/#cloud")
+    seed = json.loads(Path("examples/recovery/fixed.json").read_text())
+    backup = out / "orbit.ovfleet"
+    backup.write_text(json.dumps({"format": "ov-fleet-1", "profiles": {"campaign": seed}}))
+    page.set_input_files("#fleetFile", backup)
+    page.wait_for_selector(".syncImport")
+    hit(page, "sync:apply")
+    saved(page)
+
+    before = checkpoint(page)
+    hit(page, "close")
+    initial = len(writes)
+    assert before["here"] == "earth" and before["yard"] == seed["yard"]
+    hit(page, "select:l1")
+    page.keyboard.press("g")
+    page.wait_for_selector('[data-course=via]')
+    assert page.input_value("[data-course=via]") == "luna"
+
+    def order(key):
+        page.locator('[data-orbit="' + key + '"]:visible').first.click()
+
+    order("launch")
+    for _ in range(4):
+        order("next")
+    page.wait_for_selector('#orbital[data-phase="cue"]')
+    order("cut")
+    # Once the crew declines the turn, normal flight resumes. A real
+    # animation frame can take the ship past ignition before the next tap.
+    page.wait_for_selector('#orbital[data-phase="missed"]', timeout=55000)
+    order("reset")
+    order("launch")
+    order("arm")
+    order("rate")
+    order("rate")
+    page.wait_for_selector('#orbital[data-phase="arrived"]', timeout=55000)
+    assert len(writes) == initial
+    order("dock")
+    sync(page)
+    saved(page)
+    after = checkpoint(page)
+    assert after["here"] == "l1" and "via Luna" in after["log"][0]["text"]
+    assert len(writes) == initial + 1 and writes[-1] == ["Navigator", 200, "campaign", 2]
+    snap(page, "orbit-desktop")
+    desktop.close()
+
+    phone = device(b, "Navigator", phone=True)
+    resume = go(phone, "https://cloud.test/#cloud")
+    resume.wait_for_selector(".syncSlot")
+    saved(resume)
+    assert checkpoint(resume) == after
+    assert len(writes) == initial + 1 and not errors, errors
+    snap(resume, "orbit-phone")
+    phone.close()
+    record = dict(
+        sha256=digest,
+        day=after["day"],
+        here=after["here"],
+        writes=writes[initial:],
+        sameCheckpoint=True,
+        auth="simulated",
+        browser=b.version,
+    )
+    (out / "orbit.json").write_text(json.dumps(record, indent=2) + "\n")
+    print("PASS", "Desktop missed, retried, docked and synced one checkpoint to a clean phone", flush=True)
+
+
 def run(b):
     global offline
     pc = device(b)
@@ -384,7 +556,12 @@ try:
     with sync_playwright() as pw:
         b = game_browser(pw, lite=True)
         try:
-            run(b)
+            if os.environ.get("VECTOR_ONLY"):
+                vector_exchange(b)
+            elif os.environ.get("ORBIT_ONLY"):
+                orbit_exchange(b)
+            else:
+                run(b)
         finally:
             b.close()
 finally:

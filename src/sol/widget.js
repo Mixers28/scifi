@@ -1,5 +1,6 @@
 // Contained Page edition. Shares the campaign, forces, piloting, ballistics,
 // collision detection, effects and world art with the full browser release.
+import './widgetWorlds.js'
 import { sites, byId, techs, campaign, research, hullPlans } from './atlas.js'
 import {
   act,
@@ -56,7 +57,9 @@ import { canLaunch } from './airOps.js'
 import { assigned, tail, airStatus, needsWork, remapWing, craftPercent } from './airCondition.js'
 import { wingOrder, wingBill, wingLog } from './wingService.js'
 import { DriftRun } from './drift.js'
+import { widgetOrbit } from './widgetOrbit.js'
 import { relativeSpeed, guidance } from './helm.js'
+import { flightSpeed, flightDistance, rangeText } from './flightUnits.js'
 import { Flight, STEP, statusNames, systems, speed, orderReadout } from './flight.js'
 import { Plane } from './tactical.js'
 import disabledDrill from '../../examples/recovery/adrift.json'
@@ -173,7 +176,7 @@ cameraGestures(
         ? stage
         : page === 'inspect' || page === 'yard' || page === 'service'
           ? viewer
-          : plane?.volume,
+          : navigation || plane?.volume,
   () =>
     scopeSide
       ? { pick: scopePick }
@@ -198,6 +201,7 @@ let page = 'map',
   clock = 0,
   stamp = 0,
   travel = null,
+  navigation = null,
   hitAreas = [],
   raf
 // Parsed saves can have the same fields in a different order from the
@@ -286,6 +290,7 @@ function fill() {
     oldWidth = w
     oldHeight = h
     ctx.setTransform(d, 0, 0, d, 0, 0)
+    if (navigation) return navigation.paint(w, h)
     if (page === 'inspect' || page === 'yard' || page === 'service') {
       ctx.fillStyle = '#040a17'
       ctx.fillRect(0, 0, w, h)
@@ -514,6 +519,7 @@ function mapPanel() {
     if (fight) commands += btn('fight', 'Patrol')
     commands += btn('free', 'Free flight')
   }
+  if (local && !loot && fight) commands += btn('flank', 'Intercept')
   if (!local && !lock && barred(s, 'fly')) {
     desc = 'A disabled ship is holding the fleet here. Request a tow or visit the local yard.'
     commands = ''
@@ -533,7 +539,11 @@ function mapPanel() {
     note(desc) +
     row(
       commands +
-        (local ? btn('drift', 'Drift run') : '') +
+        (local
+          ? btn('drift', 'Drift run') + btn('orbit', 'Flight school')
+          : !lock && !barred(s, 'fly')
+            ? btn('orbit', 'Plot intercept')
+            : '') +
         (game.pilots?.some((p) => p[6]) ? btn('pilots', 'Pilot SOS', true) : '') +
         serviceButton() +
         shopButton(game.owned.find((i) => game.airDamage?.[i])) +
@@ -1601,6 +1611,8 @@ function display(tab) {
   feedback(hostUnavailable ? 'Use Log → Save codes to keep progress.' : '')
 }
 function resetScene() {
+  navigation?.stop()
+  navigation = null
   cancelAnimationFrame(raf)
   travel = null
   scopeSide = null
@@ -1638,6 +1650,13 @@ function transfer(fast) {
 function result() {
   const mode = g.mode
   let report = ''
+  if (mode === 'ambush') {
+    summary =
+      note((g.phase === 'victory' ? 'Fleet intercepted' : 'Carrier disabled') + ' · Practice only') +
+      row(btn('home', 'System', true))
+    resetScene()
+    return display('result')
+  }
   if (mode === 'drift') {
     summary =
       '<h3>' +
@@ -1730,12 +1749,12 @@ function result() {
   display('result')
 }
 
-function begin(mode) {
+function begin(mode, entry, formation = game) {
   resetScene()
-  if (mode !== 'drift' && barred(game, mode)) return openService(game.hull)
-  const data = mode === 'trial' ? trialState(game, berth, draft) : game
+  if (mode !== 'ambush' && mode !== 'drift' && barred(game, mode)) return openService(game.hull)
+  const data = mode === 'trial' ? trialState(game, berth, draft) : formation
   if (!data) return
-  g = mode === 'drift' ? new DriftRun(data) : new Flight(data, mode)
+  g = mode === 'drift' ? new DriftRun(data) : new Flight(data, mode, entry || mode === 'fight')
   for (const a of g.humans) a.sprite = picture(labelArt(data, a.fleetId, true))
   page = 'fly'
   const a = g.ship
@@ -1762,7 +1781,7 @@ function begin(mode) {
     btn('boost', 'Boost') +
     btn('lower', '− Alt') +
     btn('raise', '+ Alt') +
-    btn('abort', g.test ? 'End trial' : g.combat ? 'Withdraw' : 'Leave')
+    btn('abort', g.mode === 'ambush' ? 'System' : g.test ? 'End trial' : g.combat ? 'Withdraw' : 'Leave')
   el('tabs').innerHTML = controls
   el('stock').innerHTML =
     `<strong>${g.test ? 'Trial · ' : ''}${a.name}</strong><span id="ov-hull"></span><span id="ov-status"></span>`
@@ -1927,13 +1946,12 @@ function updateFlight() {
             ? 'Recovery'
             : 'Free flight') +
       ' · Alt ' +
-      Math.round(a.z) +
+      (g.orbit ? rangeText(g, a.z) : Math.round(a.z)) +
       ' · ' +
-      Math.round(speed(a)) +
-      ' u/s · Stop ' +
-      Math.round(plane.prediction.stop.distance) +
-      ' u' +
-      (Math.abs(g.altitude - a.z) > 3 ? ' → ' + Math.round(g.altitude) : ''),
+      flightSpeed(g, speed(a)) +
+      ' · Stop ' +
+      rangeText(g, plane.prediction.stop.distance) +
+      (Math.abs(g.altitude - a.z) > 3 ? ' → ' + flightDistance(g, g.altitude) : ''),
   )
   el('stick').hidden = !g.direct
   rename('helm', g.direct ? 'Helm on' : 'Helm')
@@ -2068,10 +2086,16 @@ function updateFlight() {
       'Practice · ' +
       (g.stage === 3 ? 'Hold below 4 u/s alongside the wreck.' : 'Tap the highlighted order to advance.')
   }
+  if (g.orbit?.entry && g.elapsed < 7)
+    hint =
+      (g.orbit.alert ? 'Hidden aft · ' + g.orbit.alert.toFixed(1) + ' s · Salvo to fire' : 'Tracked') +
+      ' · ' +
+      (a.z < -0.5 ? 'Below' : a.z > 0.5 ? 'Above' : 'On') +
+      ' fleet plane'
   const warning = plane.prediction.threat
   if (g.dest?.safe) hint = 'Sector edge · Return burn'
   else if (warning?.closing > 18) hint = 'Impact in ' + warning.seconds.toFixed(1) + ' s'
-  else if (g.bump && g.elapsed - g.bump.when < 1.4) hint = 'Contact · ' + Math.round(g.bump.speed) + ' u/s'
+  else if (g.bump && g.elapsed - g.bump.when < 1.4) hint = 'Contact · ' + flightSpeed(g, g.bump.speed)
   update('feedback', scopeSide ? 'Drag to rotate · Pick a section' : hint)
 }
 function loop(t) {
@@ -2109,12 +2133,35 @@ function loop(t) {
 }
 function command(key) {
   const [action, arg] = key.split(':')
+  if (navigation) return navigation.command(arg)
+  if (action === 'orbit' || action === 'flank') {
+    page = 'orbit'
+    canvas.classList.add('rotates')
+    el('tabs').replaceChildren()
+    canvas.setAttribute('aria-label', 'Orbit plot. Amber marks the flip. Dashes predict unpowered flight.')
+    navigation = widgetOrbit(
+      game,
+      selected,
+      ctx,
+      drawImage,
+      el('details'),
+      btn,
+      row,
+      note,
+      commit,
+      returnMap,
+      action === 'flank',
+      (entry, state) => begin(entry.practice ? 'ambush' : 'fight', entry, state),
+    )
+    return fill()
+  }
   if (g) {
     if (action === 'home') {
       returnMap()
       return
     }
     if (action === 'abort') {
+      if (g.mode === 'ambush') return returnMap()
       if (g.test) {
         resetScene()
         return display('yard')
@@ -2423,6 +2470,7 @@ root.addEventListener('input', (e) => {
   }
 })
 root.addEventListener('change', (e) => {
+  if (navigation) return navigation.command(e.target.dataset.nav, e.target.value)
   if (page === 'pilots' && e.target === el('person')) {
     pilotId = +e.target.value
     return display('pilots')
@@ -2494,10 +2542,12 @@ window.addEventListener('keydown', (e) => {
 })
 window.addEventListener('keyup', (e) => keys.delete(e.code))
 window.addEventListener('blur', () => {
+  navigation?.pause()
   keys.clear()
   if (g) paused = true
 })
 document.addEventListener('visibilitychange', () => {
+  if (document.hidden) navigation?.pause()
   if (document.hidden && g) paused = true
 })
 new ResizeObserver(fill).observe(canvas)

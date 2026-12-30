@@ -1,3 +1,4 @@
+import { catalog } from './widget-catalog.js'
 import { build, transform } from 'esbuild'
 import {
   readFileSync as file,
@@ -24,11 +25,11 @@ function inlineSprite(bytes) {
 }
 const assets = {}
 for (const name of ls('assets/snap').sort()) {
-  // Render ships from their plans and reuse the map's Earth for orbital views.
-  if (!name.endsWith('.webp') || /^(unit|hero)\d/.test(name) || name === 'earth.webp') continue
+  // Other small disks are drawn in widgetWorlds. No external requests.
+  if (!/^world_(earth|luna|saturn|galaxy)\.webp$/.test(name)) continue
   assets[name.slice(0, -5)] = inlineSprite(file('assets/snap/' + name)).toString('base64')
 }
-const js = (
+const main = (
   await build({
     entryPoints: ['src/sol/widget.js'],
     bundle: true,
@@ -39,13 +40,14 @@ const js = (
     // Never shorten a save field, DOM API or property accessed via a string.
     // In particular, Fire control looks up ship, wing and target by name.
     mangleProps:
-      /^(airborne|altHold|altitude|angle|assistBurn|attitudeJets|beamTimer|behind|boarded|boostDelay|boostRate|boosting|bump|captured|charge|clearance|closing|collected|combat|cooldownSeconds|craft|debris|derelict|dest|destroyMissile|direct|elapsed|enemies|event|flightPath|flip|formation|framing|goal|gunTimer|hazard|human|humans|impacts|inertial|intercepts|jammed|job|jobs|lateral|launchPitch|launchTimer|magazine|marked|maxShield|missiles|omega|orderBlock|particles|phase|pilotReport|pitch|pitchJet|pitchRate|point|prediction|priority|recalled|revision|rocks|rounds|sections|since|slide|stats|steering|supportTimer|swarm|targetVelocity|throttle|torque|velocity|viewAngle|volleys|volume)$/,
+      /^(airborne|altHold|altitude|angle|assistBurn|attitudeJets|beamTimer|behind|boarded|boostDelay|boostRate|boosting|bump|captured|charge|clearance|closing|collected|craft|debris|derelict|dest|destroyMissile|direct|elapsed|enemies|event|flightPath|flip|formation|framing|gunTimer|hazard|human|humans|impacts|inertial|intercepts|jammed|job|jobs|lateral|launchPitch|marked|maxShield|missiles|omega|particles|phase|pilotReport|pitch|pitchJet|pitchRate|prediction|priority|revision|rocks|rounds|sections|since|slide|stats|steering|supportTimer|swarm|targetVelocity|throttle|torque|velocity|viewAngle|volleys|volume|acceleration|armed|available|corrections|coastTrack|diverted|endDay|entrySpeed|epoch|facing|flight|inSpeed|initial|manual|mismatch|nodes|original|outSpeed|pass|practice|propagate|remaining|replot|settled|sourcesAt|struck|track|untilBurn|untilFlip|point|lost|combat|fleetId|fighters|inertialView|field|sample|orbits|objective|steeringRate|coasting|derelicts|trail|near|advance|muzzle|trails|plume|terrain|sourceId|cooldownSeconds|goal|launchTimer|magazine|orderBlock|recalled)$/,
 
     legalComments: 'none',
     target: 'es2020',
     charset: 'utf8',
   })
 ).outputFiles[0].text
+const js = catalog(main)
 const css = (await transform(file('src/sol/widget.css', 'utf8'), { loader: 'css', minify: true })).code
 const output = file('src/sol/widget.html', 'utf8')
   .replace('<!--STYLE-->', () => '<style>' + css + '</style>')

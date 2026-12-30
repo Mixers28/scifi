@@ -1,0 +1,23 @@
+{
+  "name": "3D fleet intercept",
+  "platform": "Orbital Vanguard · Three.js r180, browser, Canvas, keyboard and touch",
+  "loop": "Choose high or low entry, fly through planetary cover, flip to brake, carry the actual velocity into a running battle, then earn an outcome or retry in flight school.",
+  "hypothesis": "Tilting a 3D plot and seeing the fleet plane, line of sight and entry vectors makes a planetary swing into the enemy's blind sector understandable and actionable.",
+  "art": "Keep the campaign starfield, rendered solar bodies, fitted modular hulls, cyan navigation marks, amber braking cue and coral enemy contacts.",
+  "coordinates": "Kilometres, km/s and seconds. Right-handed XY ecliptic and north +Z. A tactical axis is defined by the hostile orbital velocity at contact, with +Z the orbital normal. Render-space and battle units convert at the boundary.",
+  "baseline": {
+    "commit": "95f80b7bafac0fbbbd0157b0923897c8fea36a8d",
+    "tests": 215,
+    "build": "acd906ce6f608b1d9ed1e5c9be4b70775847744a00137b70c9490c6bb20157a4",
+    "behavior": "Restricted coplanar port transfers and a separate inertial battle with preset spawns."
+  },
+  "acceptance": [
+    "Inclined and retrograde trajectories conserve circular radius and velocity in a one-body test. Swept hits use all axes.",
+    "Solve position and velocity for moving ports in 3D. Pilot out of plane, coast, replan and reach the port within 1 km and 1 m/s.",
+    "Two opposing approach signs yield opposite signed height and vertical velocity at the same moving enemy formation. Planetary cover depends on the sight line.",
+    "Check the unpowered swing against a separate calculation, then compare a no-gravity coast. Verify both position and velocity at handoff and under tactical gravity.",
+    "Complete practice, miss and retry, then test an actual campaign battle. Saves and pilots must remain isolated during practice.",
+    "Check the mobile and desktop builds, verify content on the published editions and review captured frames."
+  ],
+  "authorizedSpend": 0
+}

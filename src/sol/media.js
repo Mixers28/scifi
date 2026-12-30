@@ -8,7 +8,14 @@ export function picture(name) {
   }
   return images[name]
 }
-export const art = (id) => (body(id) === 'station' ? 'unit1' : 'world_' + body(id))
+export const art = (id) => {
+  const key = 'world_' + id
+  return typeof assets !== 'undefined' && assets[key]
+    ? key
+    : body(id) === 'station'
+      ? 'unit1'
+      : 'world_' + body(id)
+}
 export function fillArt(node) {
   for (const el of node.querySelectorAll('img[data-art]')) el.src = picture(el.dataset.art).src
 }

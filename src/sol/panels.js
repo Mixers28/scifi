@@ -224,6 +224,11 @@ function help(page) {
         ) +
         manual(
           'orbit',
+          'Read the drift.',
+          'Blue dashes show your next eight seconds in free fall. Red shows the selected contact. Each dot is two seconds apart. After a stern sweep your turrets hold fire while you stay hidden. Press 1 for a salvo. Boosting, a hit or crossing into view can break cover.',
+        ) +
+        manual(
+          'orbit',
           'Change view.',
           'Drag to orbit and scroll or pinch to zoom in 3D. V switches between orbit, follow and overhead. J tracks an enemy close up. Use Home to reset the camera. Press H for a clear view, then tap or press H again to restore controls.',
         ) +
@@ -282,6 +287,16 @@ function help(page) {
           'system',
           'Select a destination.',
           'Select a planet on the chart or use Destinations. Set course advances the calendar. A fast burn saves time at an alloy cost.',
+        ) +
+        manual(
+          'target',
+          'Intercept a fleet.',
+          'Press I at a hostile site or choose Intercept. Pick Above or Below and a Stern sweep. Let gravity bend your path and press X when the clock holds. Cut early for a different entry speed or finish the burn. Engage fleet starts the battle. Try the Fleet intercept drill in Menu to practice.',
+        ) +
+        manual(
+          'target',
+          'Meet a port.',
+          'Select a reachable destination and press G or choose Plot course → Plot intercept. Launch, then press X to arm the flip or wait for the cue. Dock to save. Try a lunar flyby without changing your campaign in Menu → Orbital flight school.',
         ) +
         manual(
           'orbit',
@@ -347,6 +362,8 @@ function menu(s) {
      ${cmd('repairs', 'Damage control', 'repair')}
      ${drillActive ? cmd('exitDrill', 'Return to campaign', 'left') : cmd('switchProfile', workshopActive ? 'Return to campaign' : 'Practice workshop', 'yard')}
      ${!drillActive && !workshopActive ? cmd('startDrill', 'Recovery drill', 'salvage') + cmd('startWingDrill', 'Wing drill', 'strike') + cmd('startPilotDrill', 'Rescue drill', 'beacon') : ''}
+     ${cmd('ambush', 'Fleet intercept drill', 'crosshair')}
+     ${cmd('orbit', 'Orbital flight school', 'orbit')}
      ${cmd('drift', 'Drift run', 'speed')}
      ${cmd('free', 'Free flight', 'ship')}
      ${cmd('skirmish', 'Play skirmish', 'battle')}
@@ -454,9 +471,9 @@ export function callout(s, page, arg, data, syncing = false) {
             n.name +
             ' to ' +
             byId[arg].name +
-            '. Use normal thrust or spend alloy on disposable boosters to arrive earlier.',
+            '. Plot an intercept and fly the leg yourself, or set the engine mode for quick travel.',
         ) +
-        `<div class="menuList">${cmd('normal', 'Standard · ' + path.days + ' days', 'orbit') + cmd('fast', 'Fast · ' + path.quick + ' days · ' + path.cost + ' alloy', 'speed', '', disabled(s.alloy < path.cost))}</div>`
+        `<div class="menuList">${cmd('intercept', 'Plot intercept · G', 'target') + cmd('normal', 'Standard · ' + path.days + ' days', 'orbit') + (path.days > path.quick ? cmd('fast', 'Fast · ' + path.quick + ' days · ' + path.cost + ' alloy', 'speed', '', disabled(s.alloy < path.cost)) : '')}</div>`
       )
     }
     case 'buildInfo':
@@ -493,7 +510,7 @@ export function callout(s, page, arg, data, syncing = false) {
         description(n.desc) +
         description('Contact strength ' + encounter(s).grade + ' / 8. Recovery estimate after victory.') +
         amounts(encounter(s).reward) +
-        `<footer class="buttons">${sub('help:combat', 'Flight manual', 'help') + launch('fight', 'Engage')}</footer>`
+        `<footer class="buttons">${sub('help:combat', 'Flight manual', 'help') + sub('flank', 'Intercept', 'orbit') + launch('fight', 'Engage')}</footer>`
       )
   }
 }

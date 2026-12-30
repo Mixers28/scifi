@@ -1,0 +1,375 @@
+{
+  "parts": [
+    {
+      "id": "frame",
+      "parent": null,
+      "pivot": "Primary centre",
+      "motion": "Coplanar km and km/s. Transfer time in seconds.",
+      "files": [
+        {
+          "path": "src/sol/gravity.js",
+          "bytes": 5311,
+          "sha256": "ebd16ee1c75129e2dc03530a183d97e080725cb4bb01f6b8098cd3558c1d2e70"
+        },
+        {
+          "path": "src/sol/ephemeris.js",
+          "bytes": 2217,
+          "sha256": "0769596ff6ca35ec7e3a75c874faa600b04b1eb7e4a7bb55d5b97a378d7fde2e"
+        },
+        {
+          "path": "src/sol/atlas.js",
+          "bytes": 13531,
+          "sha256": "13e686305a262ba2e1f0c52563046cd1f87c837695ab74946fc37c449df36404"
+        },
+        {
+          "path": "src/sol/campaign.js",
+          "bytes": 26436,
+          "sha256": "426e43c7696e4f635df7231e9c721353f4ba5f099112495f741fc7f63624a11e"
+        }
+      ]
+    },
+    {
+      "id": "bodies",
+      "parent": "frame",
+      "pivot": "Mean orbital centre",
+      "motion": "Prescribed circular position and velocity. Swept surface contact at physical radius.",
+      "files": [
+        {
+          "path": "src/sol/orbitSky.js",
+          "bytes": 14207,
+          "sha256": "d2fb1c1a9258f309c4fa73e9fbc1b54d04f3c64843f7ea4986270281e214ee42"
+        },
+        {
+          "path": "src/sol/media.js",
+          "bytes": 668,
+          "sha256": "ffc865e1758f6661eae97aa6369a16ad92b0912eadb7cc4978ab694a128bd880"
+        },
+        {
+          "path": "tools/orbit-globes.js",
+          "bytes": 1452,
+          "sha256": "476e04c6eec7612c8d1c992dae0bdb6aca9dcdc534689fe85aceae7c495d03f9"
+        },
+        {
+          "path": "tools/orbit-globes.py",
+          "bytes": 1419,
+          "sha256": "c04f4332ca4c9483cc540839ffc1d2f06e172336eeb2c00ef7f783e11996bfd0"
+        },
+        {
+          "path": "assets/NOTICE.txt",
+          "bytes": 799,
+          "sha256": "0e07e45f33fac1ba7eb62e358492db3221ecb81da79de88bbab532f1470aa7ae"
+        },
+        {
+          "path": "assets/surfaces/luna.webp",
+          "bytes": 250152,
+          "sha256": "6893a36b00b6d295c5c12edd97fc66ae7f0104ac4fc6c8018983543e696d4ea5"
+        },
+        {
+          "path": "assets/surfaces/venus.webp",
+          "bytes": 11566,
+          "sha256": "69217acf4c71d0c34e1928e6e3b942ff44cd47f5104e9f1dacb819e8f41abde7"
+        },
+        {
+          "path": "assets/surfaces/ceres.webp",
+          "bytes": 295038,
+          "sha256": "7c11a614d0d73100daecabaabcd5dd351c06372da6c36d6580056d587554023a"
+        },
+        {
+          "path": "assets/worlds/ceres.webp",
+          "bytes": 200694,
+          "sha256": "d72b419f7606cc234076303ee685c3f22cb449a10216a3270b6f8f7640c6e3d2"
+        },
+        {
+          "path": "assets/worlds/earth.webp",
+          "bytes": 246112,
+          "sha256": "c7d5f2d990163314de33043106379c92164d64fc1a99359aa09559e19a074c4e"
+        },
+        {
+          "path": "assets/worlds/europa.webp",
+          "bytes": 20722,
+          "sha256": "89e588c71923839e4aa21d5b63f465b30533d51be1767d5f52825aafed0195ff"
+        },
+        {
+          "path": "assets/worlds/galaxy.webp",
+          "bytes": 217386,
+          "sha256": "2e5cc46c29b1907e267c26c4ad37d71f3b3790607c22a37caccfe3cf0a1a3a09"
+        },
+        {
+          "path": "assets/worlds/io.webp",
+          "bytes": 31080,
+          "sha256": "1ec065af08afb9dbcc9ec7a2caff66e24a17c057ddd6b414c38c261df5b83c57"
+        },
+        {
+          "path": "assets/worlds/jupiter.webp",
+          "bytes": 112638,
+          "sha256": "535273a23ec521c51c1456350dd4a96df41746d5d85685e078d67c1fea7e2898"
+        },
+        {
+          "path": "assets/worlds/luna.webp",
+          "bytes": 143756,
+          "sha256": "68969fa4152593f0f1bdacfd47add54083db06f6fcc7682b1d8d5a08a6cb2ef8"
+        },
+        {
+          "path": "assets/worlds/mars.webp",
+          "bytes": 126570,
+          "sha256": "437e5b8d25e548635bf8dc86df26f86ceb529b04cbde5e8443d847e686676a22"
+        },
+        {
+          "path": "assets/worlds/mercury.webp",
+          "bytes": 144188,
+          "sha256": "a1834271f43fce27ba94359b296ce735089211f60e4b224f35c660fdd22b5b3e"
+        },
+        {
+          "path": "assets/worlds/miranda.webp",
+          "bytes": 16940,
+          "sha256": "dad50cc00c77c4bd5cb8b1012777ed6de2f2e5529165c5d72acb418f62419060"
+        },
+        {
+          "path": "assets/worlds/neptune.webp",
+          "bytes": 73404,
+          "sha256": "09f0e4d018717c588e00e1f3845741411a12be99f6e78ceb1cc9c98b62f1343b"
+        },
+        {
+          "path": "assets/worlds/pluto.webp",
+          "bytes": 20180,
+          "sha256": "0af76a93c34b163d17878b2d41a572aa4be249f0587e77cc027476abeaa85c9b"
+        },
+        {
+          "path": "assets/worlds/rock0.webp",
+          "bytes": 77200,
+          "sha256": "a3133fee3c8156683de7c67d8adda33d211a0d7aa1caa6a12a14e413782ed364"
+        },
+        {
+          "path": "assets/worlds/rock1.webp",
+          "bytes": 95402,
+          "sha256": "f9f1b72b9f1d6545540651fab965604888e39e28d6584b08c6beddf8e36a9a2f"
+        },
+        {
+          "path": "assets/worlds/rock2.webp",
+          "bytes": 63848,
+          "sha256": "722050ae0e6ef39d60920f1671bcae03bf5a7187b8807e6b5fa7a52d2f4109e9"
+        },
+        {
+          "path": "assets/worlds/rock3.webp",
+          "bytes": 97794,
+          "sha256": "c4a7406833ad3754eb5465dca09888383edbc6329becbca6855e070e7fc5647d"
+        },
+        {
+          "path": "assets/worlds/rock4.webp",
+          "bytes": 82808,
+          "sha256": "85b6aa7dbd33234220022a4d90184a3ffda2329dbb3cca4381cd173786d7fc4f"
+        },
+        {
+          "path": "assets/worlds/saturn.webp",
+          "bytes": 304850,
+          "sha256": "907f7bd868601bf0a3f49bf31fb849951142fedc7d95d6282d35683343ea1410"
+        },
+        {
+          "path": "assets/worlds/sun.webp",
+          "bytes": 582936,
+          "sha256": "3cc560df2ec5b3bd2211a39205a4dc739bed138987cab3ce228d2b0c544e505c"
+        },
+        {
+          "path": "assets/worlds/titan.webp",
+          "bytes": 12112,
+          "sha256": "e2bd3b05b61008f3a3b8e46b8d3eb28458030300e3a161758fba30e326966e3a"
+        },
+        {
+          "path": "assets/worlds/triton.webp",
+          "bytes": 21872,
+          "sha256": "77df3877d57c2b05d2e0981489896c85ca1fbc053a087e4ffae7b9f89fac4dda"
+        },
+        {
+          "path": "assets/worlds/uranus.webp",
+          "bytes": 53730,
+          "sha256": "157929e7cf539daba8b32d8ab681d11e01fa9cd3b6441bf1cae5d75bbc56b67d"
+        },
+        {
+          "path": "assets/worlds/venus.webp",
+          "bytes": 69522,
+          "sha256": "7ce2c89ed210956493af5eb273f751cf9bd851e541e466af3cabc44d4a3168c1"
+        }
+      ]
+    },
+    {
+      "id": "transfer",
+      "parent": "frame",
+      "pivot": "Initial state at the launch gate",
+      "motion": "Time-sampled acceleration. Engine-off passes. Position and velocity tolerances at capture.",
+      "files": [
+        {
+          "path": "src/sol/intercept.js",
+          "bytes": 16965,
+          "sha256": "bd54193e7709d57e81639a1348a99ad9681df1f07e29291c24208e87fe912e3b"
+        },
+        {
+          "path": "src/sol/orbitRun.js",
+          "bytes": 6110,
+          "sha256": "d00533838e5d6f8c3f9440de4b3df313124e38bb72a4c75509babf86cbb02243"
+        }
+      ]
+    },
+    {
+      "id": "hull",
+      "parent": "transfer",
+      "pivot": "Centre of the fitted hull",
+      "motion": "Inertial facing in radians. Display rotation around model Y. Fitted guns share the grid.",
+      "files": [
+        {
+          "path": "src/sol/orbitHull.js",
+          "bytes": 2707,
+          "sha256": "21723c676385091b5c93b6e2c73a21d65bdd7e2111386d56087b45b9b7411024"
+        },
+        {
+          "path": "src/sol/bodies.js",
+          "bytes": 24168,
+          "sha256": "90f0e091cbbfb155bacb41f0d568ffdb6b916c39badc0e1b28d59979092bb218"
+        },
+        {
+          "path": "src/sol/forge3d.js",
+          "bytes": 10711,
+          "sha256": "f0a71be42cfa0296365955de9bbb02429f8318dc0a77b256e45ff6275c8c38c0"
+        },
+        {
+          "path": "src/sol/modules3d.js",
+          "bytes": 24901,
+          "sha256": "5f59c878fe2eab6167114539673274441633f0448d4b00b4ab2777d5f7c327c1"
+        },
+        {
+          "path": "src/sol/damage.js",
+          "bytes": 10457,
+          "sha256": "0feef36f900d7b4cf761f639c2e0644f924d914b64abaa508eaff4cbe65c19f8"
+        },
+        {
+          "path": "src/sol/blueprint.js",
+          "bytes": 1785,
+          "sha256": "9c25c6918f01f12a471cd61fa054b0bc403e5440351d86d02fc61740b35d7d91"
+        }
+      ]
+    },
+    {
+      "id": "plot",
+      "parent": "frame",
+      "pivot": "Course, moving body or carrier",
+      "motion": "Rigid projection. Dynamic screen scale. Icons are enlarged in course view.",
+      "files": [
+        {
+          "path": "src/sol/orbitPlot.js",
+          "bytes": 24431,
+          "sha256": "2c1736c2ab29afa200a12b74ee28cb4f6a75961f393a63b83faa1e86fd878b89"
+        },
+        {
+          "path": "src/sol/orbitalDeck.js",
+          "bytes": 32105,
+          "sha256": "385ab68fdf181ecdc9948a76dea13bb59554a34181283310804f30e0326cbb3c"
+        },
+        {
+          "path": "src/sol/orbital.css",
+          "bytes": 17442,
+          "sha256": "9150631937fc4a22df74b44988bd5e845a4bf8bc68cb9a44f686d1656cd9e745"
+        },
+        {
+          "path": "src/sol/index.js",
+          "bytes": 42597,
+          "sha256": "a9cbe68af6067755c2ed0d7036991746b8651576b6c920508abb7a2457de5365"
+        },
+        {
+          "path": "src/sol/panels.js",
+          "bytes": 27428,
+          "sha256": "38c19e87fa8bab38ec8055528b73e28124240c5a6df937269b49bd9050343011"
+        },
+        {
+          "path": "src/sol/dashboard.js",
+          "bytes": 14980,
+          "sha256": "1b5b2eb9d8f698dd5583c978b86242d7d90998de666489612f60cc9b609ee503"
+        }
+      ]
+    },
+    {
+      "id": "compact",
+      "parent": "frame",
+      "pivot": "Primary centre",
+      "motion": "Same integrator and capture check, fitted portrait and software chart.",
+      "files": [
+        {
+          "path": "src/sol/widgetOrbit.js",
+          "bytes": 10858,
+          "sha256": "b3e9733e363d144a82119b2a32695d22f4ec8f93a7aa092ecb60fb6809786af9"
+        },
+        {
+          "path": "src/sol/widgetWorlds.js",
+          "bytes": 2195,
+          "sha256": "5acc94c23d062cf990e7cd3d46e639860b7dd73b4b154b13924fcc00643b8a17"
+        },
+        {
+          "path": "src/sol/widget.js",
+          "bytes": 86979,
+          "sha256": "9192a2cce322d60d671829dc7d6abab0d1ca96546921c79fedea30b27f21574c"
+        },
+        {
+          "path": "tools/build-widget.js",
+          "bytes": 3439,
+          "sha256": "059172b751e03a8f1cfc2a7af4176cd1ebda7b3bef032307102b062ab44df9cd"
+        }
+      ]
+    },
+    {
+      "id": "checks",
+      "parent": "frame",
+      "pivot": "Starting date or named save",
+      "motion": "Independent RK4 encounters, browser controls and rendered film.",
+      "files": [
+        {
+          "path": "tools/build.js",
+          "bytes": 3624,
+          "sha256": "c18c51e674d9475ddb896cc9f3d36fbdd680e637c80cf923f3ff5f60fece289f"
+        },
+        {
+          "path": "tools/orbit-browser.py",
+          "bytes": 16928,
+          "sha256": "c33a28ffe0f95860dd02e8638e4ec016f9b45bc016eb964202cb9d41ca4fc48a"
+        },
+        {
+          "path": "tools/orbit-sweep.js",
+          "bytes": 10056,
+          "sha256": "b6befd8c392694ff8586932fb3c36d7510923fb0ef2c4ce473ff0cbbcc81b677"
+        },
+        {
+          "path": "tests/orbit.test.js",
+          "bytes": 10217,
+          "sha256": "32abe9307d020d893ad9fe0de1cca9c0b24c4ba3c72cbe628bea4dc29c6ec3c0"
+        },
+        {
+          "path": "tools/wing-record.py",
+          "bytes": 25135,
+          "sha256": "f3b1aefe3f7f87e74478d0d6b0d40db472a333e2f5b028261acd5c3033f147a1"
+        },
+        {
+          "path": "tools/check-widget.py",
+          "bytes": 41059,
+          "sha256": "0ddf9fe891e285629c24b5ef4093bdd652e99b7beafa41d77b78770b91717292"
+        },
+        {
+          "path": "tools/cloud-browser.py",
+          "bytes": 16798,
+          "sha256": "1fc8a8be62bb5455ef31a0213a06cb5bda18ee0a987c54c8b78f685b2e5ea1e8"
+        },
+        {
+          "path": "tools/sol-browser.py",
+          "bytes": 16629,
+          "sha256": "c17fe8b2c7e201cbffe681664fd552c74407b76c8f3c99dac5dd5524d2f78e52"
+        }
+      ]
+    }
+  ],
+  "art": "Existing original Orbital Vanguard models and shader variants. Chart disks are baked from Three.js at 448 px. Surface and sky textures by Solar System Scope, CC BY 4.0. See assets/NOTICE.txt.",
+  "rebake": "python3 tools/orbit-globes.py --verify",
+  "newDisks": [
+    "io",
+    "europa",
+    "miranda",
+    "titan",
+    "triton",
+    "pluto"
+  ]
+}

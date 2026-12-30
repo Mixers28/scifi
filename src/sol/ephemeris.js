@@ -1,5 +1,6 @@
 // The orrery uses the transfer planner's circular-orbit angles. Display
 // radii are deliberately compressed and moon orbits exaggerated for selection.
+import { orbitalPlane, circle } from './orbitAxes.js'
 import { byId } from './atlas.js'
 import { orbitalAngle } from './campaign.js'
 export const orbitRadius = {
@@ -52,19 +53,17 @@ export const localOrbits = {
   miranda: [19, 1.413, 0.31],
   triton: [22, -5.88, 2.54],
 }
+const planes = new Map()
+export function chartPoint(id, angle, origin = { x: 0, y: 0, z: 0 }) {
+  if (!planes.has(id)) planes.set(id, orbitalPlane(id))
+  const p = circle(angle, localOrbits[id]?.[0] ?? orbitRadius[id], 0, planes.get(id))
+  return { x: p.x + origin.x, y: p.z + origin.y, z: p.y + origin.z }
+}
 export function position(id, day) {
   const n = byId[id]
-  const a = orbitalAngle({ day }, n)
-  const r = orbitRadius[id] || orbitRadius[n.group]
-  let x = r * Math.cos(a),
-    z = r * Math.sin(a)
-  if (localOrbits[id]) {
-    const [radius, period, phase] = localOrbits[id]
-    const b = phase + (Math.PI * 2 * day) / period
-    x += Math.cos(b) * radius
-    z += Math.sin(b) * radius
-  }
-  return { x, y: 0, z }
+  if (!localOrbits[id]) return chartPoint(id, orbitalAngle({ day }, n))
+  const [, period, phase] = localOrbits[id]
+  return chartPoint(id, phase + (Math.PI * 2 * day) / period, position(n.group, day))
 }
 // A visual transfer curve with fixed endpoints at departure and arrival.
 // It never determines the cost or arrival day.
@@ -78,6 +77,10 @@ export function arc(from, to, first, last) {
   return (t) => {
     const s = 1 - t,
       k = 2 * t * s
-    return { x: a.x * s * s + k * mx + b.x * t * t, y: k * d * 0.19, z: a.z * s * s + k * mz + b.z * t * t }
+    return {
+      x: a.x * s * s + k * mx + b.x * t * t,
+      y: s * a.y + t * b.y + k * d * 0.19,
+      z: a.z * s * s + k * mz + b.z * t * t,
+    }
   }
 }
