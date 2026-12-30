@@ -6,12 +6,13 @@ import { byId, body } from './atlas.js'
 import { availableSalvage, towRoutes, date, manifest } from './campaign.js'
 import { vessel, patches, casualties } from './damage.js'
 import { cmd, control } from './dashboard.js'
+import { assigned, airSummary } from './airCondition.js'
 import { parts, shipName, partName, spare } from './yard.js'
 import { condition, hullPercent, wounded, needed, partPercent } from './integrity.js'
 import { canReach, donorParts, port, priorityPart, repairOrder, role, stranded } from './recovery.js'
 import { scope } from './scope.js'
 import { rescueRig } from './rescueRig.js'
-import { drillActive } from './workshop.js'
+import { drillActive, drillName, wingDrill } from './workshop.js'
 
 const pad = (i) => String(i + 1).padStart(2, '0')
 const dname = (s, k) => (parts[k] ? partName(s, parts[k]) : '')
@@ -103,7 +104,7 @@ export function damageControl(root, s, initial, apply, refresh, focus, requested
     if (!issues.includes(q)) showAll = true
     const station = port(s)
     sel('#dcLabel').textContent =
-      (drillActive ? 'Recovery drill' : 'Fleet service') +
+      (drillActive ? drillName() : 'Fleet service') +
       ' / ' +
       byId[s.here].name +
       (station ? ' shipyard' : ' orbit')
@@ -259,6 +260,15 @@ export function damageControl(root, s, initial, apply, refresh, focus, requested
     const next = wounded(s).find((i) => i !== id)
     const salvage = availableSalvage(s, s.here)
     const history = note ? receipt(note) : ''
+    const wing = s.airDamage?.[id] && airSummary(assigned(s, id))
+    const serviceLink = wing
+      ? cmd(
+          'wingService:' + id,
+          'Wing service · ' + wing.damaged + ' damaged · ' + wing.lost + ' lost',
+          'strike',
+          'dcSecondary',
+        )
+      : ''
     const extra = salvage
       ? `<article>${subhead('salvage', 'Wreck in orbit')}<p>${manifest(s.crates?.[s.here]) || 'Recover parts and alloy before you leave.'}</p>${button('recover', 'Send recovery drones', 'salvage', 'dcSecondary')}</article>`
       : ''
@@ -283,11 +293,12 @@ export function damageControl(root, s, initial, apply, refresh, focus, requested
           s,
           a.sections.find((p) => p.slot === 'engine'),
         )} online.</p>
-    ${next != null ? button('ship:' + next, 'Service ' + shipName(s, next), 'repair', 'dcCommit') : drillActive && id === 4 && s.here === 'earth' ? cmd('drillMars', 'Return to Mars', 'go', 'dcCommit') : cmd('close', 'Return to map', 'system', 'dcCommit')}
+    ${next != null ? button('ship:' + next, 'Service ' + shipName(s, next), 'repair', 'dcCommit') : drillActive && !wingDrill && id === 4 && s.here === 'earth' ? cmd('drillMars', 'Return to Mars', 'go', 'dcCommit') : cmd('close', 'Return to map', 'system', 'dcCommit')}
     ${held ? cmd('yard:fit-' + requested, 'Fit ' + dname(s, requested), 'cube', 'dcSecondary') : cmd('yard:' + id, 'Refit ship', 'yard', 'dcQuiet')}</article>`
       : ''
     orders.innerHTML =
       history +
+      serviceLink +
       reservation +
       (clean
         ? done + active

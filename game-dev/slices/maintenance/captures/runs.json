@@ -1,0 +1,666 @@
+{
+  "game": "52b41c8186d8072e59bbdee0cc1bd3b637e7bb7ebed41b416099fdd29040aa8c",
+  "node": {
+    "tests": 166,
+    "pass": 166,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "browsers": {
+    "campaign-lite": {
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "errors": [],
+      "viewport": [
+        1440,
+        900
+      ],
+      "status": 200,
+      "renderer": "canvas",
+      "hp": {
+        "0": [
+          79,
+          84
+        ]
+      },
+      "paid": {
+        "0": [
+          92,
+          84
+        ]
+      },
+      "nextBattle": [
+        "Peregrine 01\nReady\n100%\n8/8",
+        "Peregrine 02\nReady\n91%\n8/8"
+      ],
+      "actions": 14
+    },
+    "drill-phone": {
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "errors": [],
+      "viewport": [
+        390,
+        844
+      ],
+      "status": 200,
+      "renderer": "webgl",
+      "conditions": [
+        {
+          "1": [
+            68,
+            16,
+            50
+          ]
+        },
+        null,
+        {
+          "1": [
+            68,
+            16,
+            0
+          ]
+        }
+      ],
+      "actions": 21
+    },
+    "drill": {
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "errors": [],
+      "viewport": [
+        1440,
+        900
+      ],
+      "status": 200,
+      "renderer": "webgl",
+      "conditions": [
+        {
+          "1": [
+            68,
+            16,
+            50
+          ]
+        },
+        null,
+        {
+          "1": [
+            68,
+            16,
+            0
+          ]
+        }
+      ],
+      "actions": 21
+    },
+    "layout-lite": {
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "errors": [],
+      "viewport": [
+        1440,
+        900
+      ],
+      "status": 200,
+      "renderer": "canvas",
+      "service": [
+        [
+          320,
+          568,
+          []
+        ],
+        [
+          375,
+          667,
+          []
+        ],
+        [
+          390,
+          844,
+          []
+        ],
+        [
+          430,
+          932,
+          []
+        ],
+        [
+          640,
+          360,
+          []
+        ],
+        [
+          740,
+          360,
+          []
+        ],
+        [
+          844,
+          390,
+          []
+        ],
+        [
+          932,
+          430,
+          []
+        ],
+        [
+          768,
+          1024,
+          []
+        ],
+        [
+          900,
+          700,
+          []
+        ],
+        [
+          1000,
+          600,
+          []
+        ],
+        [
+          1280,
+          720,
+          []
+        ],
+        [
+          1440,
+          900,
+          []
+        ],
+        [
+          1920,
+          1080,
+          []
+        ]
+      ],
+      "designer": [
+        [
+          320,
+          568,
+          []
+        ],
+        [
+          375,
+          667,
+          []
+        ],
+        [
+          390,
+          844,
+          []
+        ],
+        [
+          430,
+          932,
+          []
+        ],
+        [
+          640,
+          360,
+          []
+        ],
+        [
+          740,
+          360,
+          []
+        ],
+        [
+          844,
+          390,
+          []
+        ],
+        [
+          932,
+          430,
+          []
+        ],
+        [
+          768,
+          1024,
+          []
+        ],
+        [
+          900,
+          700,
+          []
+        ],
+        [
+          1000,
+          600,
+          []
+        ],
+        [
+          1280,
+          720,
+          []
+        ],
+        [
+          1440,
+          900,
+          []
+        ],
+        [
+          1920,
+          1080,
+          []
+        ]
+      ],
+      "actions": 1
+    },
+    "sortie-phone-lite": {
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "errors": [],
+      "viewport": [
+        390,
+        844
+      ],
+      "status": 200,
+      "renderer": "canvas",
+      "actions": 19
+    },
+    "stress-lite": {
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "errors": [],
+      "viewport": [
+        1440,
+        900
+      ],
+      "status": 200,
+      "renderer": "canvas",
+      "full": [
+        [
+          320,
+          568,
+          []
+        ],
+        [
+          375,
+          667,
+          []
+        ],
+        [
+          390,
+          844,
+          []
+        ],
+        [
+          430,
+          932,
+          []
+        ],
+        [
+          640,
+          360,
+          []
+        ],
+        [
+          740,
+          360,
+          []
+        ],
+        [
+          844,
+          390,
+          []
+        ],
+        [
+          932,
+          430,
+          []
+        ],
+        [
+          768,
+          1024,
+          []
+        ],
+        [
+          900,
+          700,
+          []
+        ],
+        [
+          1000,
+          600,
+          []
+        ],
+        [
+          1280,
+          720,
+          []
+        ],
+        [
+          1440,
+          900,
+          []
+        ],
+        [
+          1920,
+          1080,
+          []
+        ]
+      ],
+      "amount": 16,
+      "alloy": 36,
+      "kits": 14,
+      "day": 551,
+      "actions": 5
+    },
+    "yard-lite": {
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "errors": [],
+      "viewport": [
+        1440,
+        900
+      ],
+      "status": 200,
+      "renderer": "canvas",
+      "spent": 2,
+      "kits": 1,
+      "day": 535,
+      "actions": 16
+    },
+    "yard-phone-lite": {
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "errors": [],
+      "viewport": [
+        390,
+        844
+      ],
+      "status": 200,
+      "renderer": "canvas",
+      "spent": 2,
+      "kits": 1,
+      "day": 535,
+      "actions": 16
+    },
+    "drill-phone-offline": {
+      "engine": "webkit",
+      "version": "26.5",
+      "errors": [],
+      "viewport": [
+        390,
+        844
+      ],
+      "status": 0,
+      "renderer": "webgl",
+      "conditions": [
+        {
+          "1": [
+            68,
+            16,
+            50
+          ]
+        },
+        null,
+        {
+          "1": [
+            68,
+            16,
+            0
+          ]
+        }
+      ],
+      "actions": 21
+    },
+    "sortie-phone-offline": {
+      "engine": "webkit",
+      "version": "26.5",
+      "errors": [],
+      "viewport": [
+        390,
+        844
+      ],
+      "status": 0,
+      "renderer": "webgl",
+      "actions": 19
+    },
+    "yard-phone-offline": {
+      "engine": "webkit",
+      "version": "26.5",
+      "errors": [],
+      "viewport": [
+        390,
+        844
+      ],
+      "status": 0,
+      "renderer": "webgl",
+      "spent": 2,
+      "kits": 1,
+      "day": 535,
+      "actions": 16
+    },
+    "campaign-offline": {
+      "engine": "firefox",
+      "version": "153.0",
+      "errors": [],
+      "viewport": [
+        1440,
+        900
+      ],
+      "renderer": "canvas",
+      "hp": {
+        "0": [
+          83,
+          84
+        ]
+      },
+      "paid": {
+        "0": [
+          92,
+          84
+        ]
+      },
+      "nextBattle": [
+        "Peregrine 01\nReady\n100%\n8/8",
+        "Peregrine 02\nReady\n91%\n8/8"
+      ],
+      "actions": 14
+    },
+    "drill-offline": {
+      "engine": "firefox",
+      "version": "153.0",
+      "errors": [],
+      "viewport": [
+        1440,
+        900
+      ],
+      "renderer": "canvas",
+      "conditions": [
+        {
+          "1": [
+            68,
+            16,
+            50
+          ]
+        },
+        null,
+        {
+          "1": [
+            68,
+            16,
+            0
+          ]
+        }
+      ],
+      "actions": 21
+    },
+    "yard-offline": {
+      "engine": "firefox",
+      "version": "153.0",
+      "errors": [],
+      "viewport": [
+        1440,
+        900
+      ],
+      "renderer": "canvas",
+      "spent": 2,
+      "kits": 1,
+      "day": 535,
+      "actions": 16
+    }
+  },
+  "sync": {
+    "sha256": "52b41c8186d8072e59bbdee0cc1bd3b637e7bb7ebed41b416099fdd29040aa8c",
+    "writes": [
+      [
+        "Ada",
+        200,
+        "campaign",
+        1
+      ],
+      [
+        "Ada",
+        200,
+        "workshop",
+        1
+      ],
+      [
+        "Ada",
+        200,
+        "campaign",
+        2
+      ],
+      [
+        "Ada",
+        409,
+        null,
+        null
+      ],
+      [
+        "Ada",
+        200,
+        "workshop",
+        2
+      ],
+      [
+        "Pilot",
+        200,
+        "campaign",
+        1
+      ],
+      [
+        "Pilot",
+        200,
+        "campaign",
+        2
+      ],
+      [
+        "Pilot",
+        200,
+        "campaign",
+        3
+      ],
+      [
+        "Pilot",
+        200,
+        "campaign",
+        4
+      ],
+      [
+        "Pilot",
+        200,
+        "campaign",
+        5
+      ],
+      [
+        "Air crew",
+        200,
+        "campaign",
+        1
+      ],
+      [
+        "Air crew",
+        200,
+        "campaign",
+        2
+      ],
+      [
+        "Grace",
+        200,
+        "campaign",
+        1
+      ],
+      [
+        "Grace",
+        200,
+        "workshop",
+        1
+      ]
+    ],
+    "errors": [],
+    "browser": "chromium 156.0.8078.79",
+    "auth": "simulated",
+    "database": "SQLite"
+  },
+  "page": {
+    "bytes": 260220,
+    "sha256": "91c6a7f3e6f470abfc7efa471cb2b2d0de02898138c8e93f6760d200c1f978ef",
+    "browser": "156.0.8078.79",
+    "host": "official local script-only host",
+    "errors": [],
+    "largestObservedWrite": 4657,
+    "service": "Page reopened the Saturn wing, blocked a free replacement, canceled, repaired and rebuilt"
+  },
+  "film": {
+    "fps": 24,
+    "duration": 28.083,
+    "chapters": [
+      {
+        "frame": 0,
+        "label": "SATURN",
+        "caption": "Two fighters came back damaged. Shrike 02 was lost."
+      },
+      {
+        "frame": 54,
+        "label": "CARRIER",
+        "caption": "Spend one alloy to repair Peregrine 01 on board Phalanx."
+      },
+      {
+        "frame": 148,
+        "label": "GROUNDED",
+        "caption": "Shrike 01 is below the 35% launch threshold. Send it to the yard."
+      },
+      {
+        "frame": 257,
+        "label": "BLUEPRINT",
+        "caption": "An empty berth keeps the lost craft’s original design."
+      },
+      {
+        "frame": 323,
+        "label": "SALVAGE",
+        "caption": "A captured hull kit takes two alloy off the replacement cost."
+      },
+      {
+        "frame": 410,
+        "label": "REBUILD",
+        "caption": "The yard fits the new interceptor with its original weapons and drive."
+      },
+      {
+        "frame": 475,
+        "label": "PATROL",
+        "caption": "Four days later the whole wing is back on the flight line."
+      },
+      {
+        "frame": 543,
+        "label": "RELAUNCH",
+        "caption": "Follow the replacement Shrike through the carrier port."
+      },
+      {
+        "frame": 609,
+        "label": "CONTACT",
+        "caption": "All three craft are back in combat. Recall early to protect them."
+      }
+    ],
+    "browser": "156.0.8078.79",
+    "errors": [],
+    "sha256": "78c2cdb7bdb351453215b4976887fd7804847c3823e620243195b6796a3e2acf",
+    "frames": 674
+  }
+}

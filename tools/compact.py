@@ -1,11 +1,11 @@
 """Reproduce the compact game sprites for the embedded campaign."""
 
 from pathlib import Path
-import base64, sys
+import base64, os, sys
 from browser import chrome, serve, sync_playwright
 
 foundry = "--foundry" in sys.argv or "--page" in sys.argv
-target = Path("assets/snap" if foundry else "assets/compact")
+target = Path(os.getenv("OUT", "assets/snap" if foundry else "assets/compact"))
 target.mkdir(parents=True, exist_ok=True)
 with sync_playwright() as pw:
     b = chrome(pw)

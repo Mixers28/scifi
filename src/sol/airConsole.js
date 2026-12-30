@@ -1,5 +1,6 @@
 import { icon } from '../icons.js'
 import { sound } from '../sound.js'
+import { tail as call, craftPercent } from './airCondition.js'
 import { canLaunch, canRecall } from './airOps.js'
 import { craftIcon } from './hangar.js'
 import { decks, exitPose } from './departure.js'
@@ -17,13 +18,13 @@ const statuses = {
   dock: 'Docking',
   service: 'Servicing',
   lost: 'Lost',
+  grounded: 'Grounded',
   hold: 'No port',
 }
-const call = (d) => d.name + ' ' + String(d.number).padStart(2, '0')
 function status(d) {
   if (d.reserve && !d.airborne && d.hp) return 'Reserve'
   if (d.phase === 'service')
-    return d.hp < d.max
+    return d.hp < d.ceiling
       ? d.ammo < d.spec.ammo
         ? 'Repair + rearm'
         : 'Repairing'
@@ -174,19 +175,20 @@ export function airConsole(g, root, events) {
     if (watching() && !watching().hp) follow(null)
     if (drawer.hidden) return
     const list = scope()
-    const cycling = list.some((d) => d.hp) && list.every((d) => d.cycle || !d.hp)
+    const active = list.filter((d) => d.hp && d.phase !== 'grounded')
+    const cycling = active.length > 0 && active.every((d) => d.cycle)
     const tracking = watching() && list.includes(watching())
     set(q('awScope'), chosen ? call(chosen) : 'All craft')
     q('awAll').hidden = !chosen
     q('awFollow').setAttribute('aria-pressed', !!tracking)
-    q('awFollow').disabled = !list.some((d) => d.hp)
+    q('awFollow').disabled = !active.length
     q('awLaunch').disabled = !list.some(canLaunch)
     q('awRecall').disabled = !list.some((d) => canRecall(d) || d.cycle || plans.get(d) === 'launch')
-    q('awCycle').disabled = !list.some((d) => d.hp && !d.reserve)
+    q('awCycle').disabled = !active.some((d) => !d.reserve)
     q('awCycle').setAttribute('aria-pressed', cycling)
     for (const [d, row] of cache) {
       const progress = plans.has(d) ? text[plans.get(d)] : status(d)
-      const hp = Math.ceil((d.hp * 100) / d.max)
+      const hp = craftPercent(d)
       const key = [progress, d.phase, hp, d.ammo, d === chosen, d === watching(), d.cycle].join()
       if (row.key === key) continue
       row.key = key
@@ -195,7 +197,7 @@ export function airConsole(g, root, events) {
       row.el.classList.toggle('tracking', d === watching())
       row.el.setAttribute('aria-pressed', d === chosen)
       row.hull.style.width = hp + '%'
-      row.hull.style.background = hp <= 35 ? '#ff776d' : '#69e7be'
+      row.hull.style.background = hp <= 35 ? '#ff776d' : hp < 100 ? '#ffbd72' : '#69e7be'
       row.ammo.style.width = (d.ammo * 100) / d.spec.ammo + '%'
       set(row.health, hp + '%')
       set(row.rounds, d.ammo + '/' + d.spec.ammo)
@@ -260,10 +262,14 @@ export function airConsole(g, root, events) {
     } else if (op === 'unit' || op === 'all') {
       const target = air.units[+n]
       chosen = target && chosen !== target ? target : null
-      if (watching() && chosen?.hp) follow(chosen)
+      if (watching() && chosen?.hp && chosen.phase !== 'grounded') follow(chosen)
     } else if (op === 'follow') {
       const list = scope()
-      follow(list.includes(watching()) ? null : list.find((d) => d.airborne) || list.find((d) => d.hp))
+      follow(
+        list.includes(watching())
+          ? null
+          : list.find((d) => d.airborne) || list.find((d) => d.hp && d.phase !== 'grounded'),
+      )
     } else order(op)
     sound('click')
     update()

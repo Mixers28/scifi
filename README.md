@@ -1,14 +1,16 @@
-# Orbital Vanguard · Air Wing
+# Orbital Vanguard · Wing Service
 
-**[Design a fighter](https://mixers28.github.io/scifi/#wing)** · **[Play the campaign](https://mixers28.github.io/scifi/)** · **[Build a ship](https://mixers28.github.io/scifi/#workshop/build)** · **[Try the recovery drill](https://mixers28.github.io/scifi/#recovery)**
+**[Try the Saturn wing drill](https://mixers28.github.io/scifi/#wing-drill)** · **[Design a fighter](https://mixers28.github.io/scifi/#wing)** · **[Play the campaign](https://mixers28.github.io/scifi/)** · **[Build a ship](https://mixers28.github.io/scifi/#workshop/build)** · **[Try the recovery drill](https://mixers28.github.io/scifi/#recovery)**
 
 You command the only human drone carrier ready to launch. Break the attack on Earth, recover captured hardware and build a route through the Solar System. Build a carrier in orbit, fit it with parts from the last wreck, and lead a two-ship formation to Neptune. The campaign has 21 destinations and nine research projects. Start a hull with a single command core, or refit one of four classic carrier frames. Skirmish is a separate three-wave game.
 
-[![Peregrine in the 3D small craft designer](game-dev/slices/wing/captures/fighter.webp)](https://mixers28.github.io/scifi/#wing)
+In the [Saturn drill](https://mixers28.github.io/scifi/#wing-drill), Phalanx comes home with one fighter still able to fly, one interceptor grounded and another lost. Inspect the damage in 3D, salvage a hull kit for a replacement and take the rebuilt wing on patrol. The drill keeps its own save in this tab.
+
+[![Inspecting the damaged Peregrine in Phalanx’s hangar after the Saturn battle](game-dev/slices/maintenance/captures/damage.webp)](https://mixers28.github.io/scifi/#wing-drill)
 
 **[Service your fleet](https://mixers28.github.io/scifi/#damage)** · **[Try a spine shot](https://mixers28.github.io/scifi/#workshop/breach)** · **[3D ship library](#local-3d-ship-library)** · **[Fly a heavy carrier](https://mixers28.github.io/scifi/#workshop/longbow)** · **[See the flight tests](game-dev/slices/recovery/review.html)** · **[Inspect the recovery rig](models/recovery/README.md)** · **[Edit the 3D models](models/breach/README.md)**
 
-[Launch a wing](#design-and-fly-a-wing) · [Air Wing test report](game-dev/slices/wing/report.md) · [Fit a flight deck](#fit-a-flight-deck) · [Move a campaign to your phone](#switch-between-pc-and-phone) · [Flight Deck test report](game-dev/slices/flightdeck/report.md)
+[Repair a wing](#repair-a-wing) · [Wing Service test report](game-dev/slices/maintenance/report.md) · [Launch a wing](#design-and-fly-a-wing) · [Air Wing test report](game-dev/slices/wing/report.md) · [Fit a flight deck](#fit-a-flight-deck) · [Move a campaign to your phone](#switch-between-pc-and-phone) · [Flight Deck test report](game-dev/slices/flightdeck/report.md)
 
 GitHub Pages and the standalone file keep your progress in this browser. The [private cloud game](https://orbital-vanguard-save.regal-frog-1906.chatgpt.site/) adds automatic sync for the owner. You can keep playing locally and use **Menu → Cloud saves → Back up both** for a portable copy.
 
@@ -32,7 +34,7 @@ npm ci
 npm run build
 ```
 
-Open `dist/index.html` in a browser and choose **Menu → Recovery drill**. The game runs offline. To serve it locally with Python 3, run `python3 -m http.server 3000 --bind 127.0.0.1 --directory dist` and open [the campaign](http://127.0.0.1:3000/) or [the drill](http://127.0.0.1:3000/#recovery).
+Open `dist/index.html` in a browser and choose **Menu → Wing drill**. The game runs offline. To serve it locally with Python 3, run `python3 -m http.server 3000 --bind 127.0.0.1 --directory dist` and open [the campaign](http://127.0.0.1:3000/) or [the drill](http://127.0.0.1:3000/#wing-drill).
 
 The game shortcuts in this guide open GitHub Pages. To use one offline, append the part starting with `#` to your local game URL, for example `dist/index.html#workshop/build`.
 
@@ -48,7 +50,7 @@ For the optional illustrated ship library, install Python 3.11 or newer and FFmp
 2. Choose **Save design** to keep a reusable blueprint. Pick a carrier and **Assign** to put a copy aboard. Use **+** and **−** for duplicates. Select a roster row and **Refit** to update all its copies on this carrier. Editing or deleting a library entry leaves assigned craft alone.
 3. Use **Test craft** before assigning or **Test wing** to fly the current roster. Launch, watch hull and ammunition drop, and try a recall. The range holds back heavy weapons and stops targeting a craft at emergency hull strength. Choose **Flight menu → End trial** to return to the design. A trial spends no campaign time or resources.
 4. In combat use **Launch** or **2** for the flagship. Escorts fly automatically. In **Air wing**, choose the carrier and then a craft for individual orders. Choose **All** to command that carrier’s group. **Follow** tracks a craft through attack and docking. Drag and zoom to inspect it.
-5. Use **Recall** or **L** to bring them home and stop automatic launches. Craft also return with an empty magazine or at 35% hull. **Auto** sends them out again after both bars fill. Space pauses combat for orders. Select an enemy and use **C** to change the subsystem your wing attacks.
+5. Use **Recall** or **L** to bring them home and stop automatic launches. Craft also return with an empty magazine or at 35% hull. **Auto** relaunches each flightworthy craft once the crew finishes patching it and rearming. Space pauses combat for orders. Select an enemy and use **C** to change the subsystem your wing attacks.
 
 | Starter | Length | Berths | Suggested role |
 |---|---:|---:|---|
@@ -62,9 +64,38 @@ A starting Leviathan-L has three berths. Try a fighter and a gunship together. E
 
 [![Fighter approaching its carrier through a live port](game-dev/slices/wing/captures/docking.webp)](https://mixers28.github.io/scifi/#workshop/wing)
 
-A damaged carrier can lose berths. Returning craft divert to an intact port or hold if every port is gone. Launch and recovery share the same lane. The power bus, repair capacity and reload rate affect service times. Jamming and destroying enemy guns protect your wing. Losses are final for that battle. The next engagement restores the assigned complement. Carrier damage still persists and can keep a wing in reserve.
+A damaged carrier can lose berths. Returning craft divert to an intact port or hold if every port is gone. Launch and recovery share the same lane. The power bus, repair capacity and reload rate affect service times. Jamming and destroying enemy guns protect your wing. Carrier damage can keep a wing in reserve.
 
-For PC and phone, use the [private Air wing](https://orbital-vanguard-save.regal-frog-1906.chatgpt.site/#wing) on both devices. Wait for **Cloud saved** after saving or assigning. Uncommitted edits and battles in progress stay on the current device. [Transfer an existing local save](#switch-between-pc-and-phone) once if you started on GitHub Pages.
+## Repair a wing
+
+**[Open Wing service](https://mixers28.github.io/scifi/#wing-service)** or press **A → Wing service** from the map. You can also go straight from the debrief, **Fleet** or the carrier’s **Damage control** screen. If you have no custom craft yet, assign one in **Air wing** first.
+
+Each named interceptor, fighter and gunship has a numbered berth on its carrier. Victory, withdrawal and defeat all save its remaining hull. A parked craft survives a disabled carrier. Ammunition refills between battles. A combat turnaround patches some of the latest damage. A repair rig makes those patches more effective and reduces lasting damage.
+
+| Condition | Next launch |
+|---|---|
+| Damaged | Above 35% hull, the craft can launch with the HP it has left. |
+| Grounded | At 35% or less, a surviving craft needs structural repairs before it can launch again. |
+| Lost | The berth stays empty. Select its blueprint to rebuild the same craft, including its equipment and paint. |
+
+1. Recover the wreck after a win to collect alloy and any hull kits. Mining also supplies alloy.
+2. Choose a carrier and a tail number. Compare **Carrier** with **Shipyard**. A working flight deck can service its own craft away from port. A yard can service a disabled carrier and run several jobs in parallel. Use Earth, a friendly outpost or secured Mars, Jupiter or Saturn. A blockade closes a remote yard.
+3. Choose **Repair**, **Rebuild** or **Restore wing**. The confirmation shows the cost and completion date. A repair scales with missing hull and costs at least one alloy. **Use salvaged hull kits** spends one kit per replacement, up to the available stock. Each kit saves two alloy. Leave it off to save kits for ship repairs.
+4. Confirm to advance campaign time. Outposts keep producing and raids keep approaching. You can fly the repaired craft immediately if the carrier has a working port and a free launch berth.
+
+| Replacement | On the carrier | At a shipyard |
+|---|---|---|
+| Interceptor | 3 alloy · 3 days | 2 alloy · 2 days |
+| Fighter | 4 alloy · 4 days | 3 alloy · 2 days |
+| Gunship | 6 alloy · 5 days | 5 alloy · 3 days |
+
+[![Blueprint of a missing interceptor on the wing service screen](game-dev/slices/maintenance/captures/blueprint.webp)](https://mixers28.github.io/scifi/#wing-drill)
+
+Try **Shipyard → Use salvaged hull kits → Restore wing** in the [Saturn drill](https://mixers28.github.io/scifi/#wing-drill). All three fly again in two days for two alloy and one kit. **Menu → Reset drill** restores the original losses. **Exit drill** returns to the campaign. The [replay and checkpoints](examples/wing/README.md) include the fight that caused this damage.
+
+Repair or rebuild an affected craft before removing it, changing its equipment or recycling its carrier. You can still reorder flights, repaint craft or edit library designs. Hull plans, test flights and campaigns from earlier versions start with healthy craft. Standard strike waves, support drones and Skirmish retain their existing rules.
+
+For PC and phone, use the [private Air wing](https://orbital-vanguard-save.regal-frog-1906.chatgpt.site/#wing) on both devices. Wait for **Cloud saved** after the battle or service order. Uncommitted edits and battles in progress stay on the current device. [Transfer an existing local save](#switch-between-pc-and-phone) once if you started on GitHub Pages.
 
 ## Fit a flight deck
 
@@ -95,7 +126,7 @@ The [private cloud game](https://orbital-vanguard-save.regal-frog-1906.chatgpt.s
 
 The map checks for changes when you return to an idle tab. A battle, editor or pending order stays open. If two devices progress independently, **Review saves** shows competing versions. Back up the local copy before choosing **Use cloud** or **Keep this device**. These choices replace a whole profile. The other slot is independent.
 
-An offline edit in an open cloud game queues locally and retries when the connection returns. If you see **Keep tab open**, browser storage is unavailable. Reconnect and check for **Cloud saved** before closing. Opening the private game requires a connection. Mid-battle positions, unsaved drafts, the recovery drill and Skirmish scores are excluded. For deployment details see the [save service guide](cloud/README.md).
+An offline edit in an open cloud game queues locally and retries when the connection returns. If you see **Keep tab open**, browser storage is unavailable. Reconnect and check for **Cloud saved** before closing. Opening the private game requires a connection. Mid-battle positions, unsaved drafts, both drills and Skirmish scores are excluded. For deployment details see the [save service guide](cloud/README.md).
 
 ## Bring Calypso home
 
@@ -118,7 +149,7 @@ Try the same drill again with the Vector drive or rebuild the original engine. C
 | Missing section | The blueprint keeps the socket. Tow or fly to a yard, select the gap and fit a compatible stored module or build the original. Reconnect the branch from the core outward. The quote checks power, technology, mount type and stock. |
 | Stranded | A missing main drive or derelict grounds the convoy. A tug carries it to a reachable, visited shipyard for zero alloy. The nearest eligible yard is selected first. Transit advances mines and raid deadlines. Uncollected wrecks stay behind. |
 | In port | Earth always provides repairs. Liberate Mars, Jupiter or Saturn, or build an outpost, to add ports. A blockade closes a remote yard. **Restore ship** uses stored copies and fabricates the balance. **Reserve rebuild** uses available parts and spends extra campaign days instead of charging alloy or cores. |
-| Wreck in orbit | Collect intact enemy equipment and surviving detached hardware after a win. Hull kits can replace a structural section or basic mount. A broken weapon, engine or bay leaves no duplicate in storage. |
+| Wreck in orbit | Collect intact enemy equipment and surviving detached hardware after a win. Hull kits can replace a structural section or basic mount, or reduce the cost of a new small craft. A broken weapon, engine or bay leaves no duplicate in storage. |
 
 The ship editor, recycling and trial flights respect these rules. Repair the physical ship before applying a redesign or recycling it. You can still edit a draft, stress-test a joint or fly a pristine design in a simulator. Trial damage and salvage stay in the simulation. Active battles resume from the previous checkpoint on reload. Use **Withdraw** to leave deliberately and keep that battle’s damage.
 
@@ -311,8 +342,8 @@ Gun heat, projectile speed and recoil matter. Use a rock as cover, then climb un
 The campaign autosaves after completed actions. The private game syncs these checkpoints. The local game uses browser storage. Skirmish scores stay separate. A reload during a sortie returns you to the last campaign checkpoint. A committed transfer saves its arrival immediately. Some browsers restrict storage for a directly opened HTML file. Export a save before changing browser, location or device.
 
 - **JSON** — Use **Menu → Export save**. To restore, use **Menu → Import save**, inspect the proposed checkpoint and choose **Load campaign**.
-- **Save code** — Use **Menu → Save codes** in the full game or **Log → Save codes** in the Page. Copy the complete `OV1.` code, paste it into the other copy, then review and confirm the import. The code includes campaign progress and up to 15 recent log entries. It also carries your ships, spares, hull styles, plans and uncollected wreck inventory. Transfers are manual. The two versions have separate storage. Use the current release on both sides when transferring a fleet with hull-mounted launch ports. The code preserves damage by ship and socket, uncollected hardware, hull kits and salvaged replacements. Earlier campaigns and fixed-frame ships can still be opened here.
-- **Air wing on the Page** — In **Fleet**, choose **Air wing** beside a carrier. Save a design and assign a copy. **Strike** launches the flagship’s small craft. **Recall** and **Auto** act on all custom wings in the formation. The full game adds detailed individual models, the follow camera, per-craft orders and the dedicated practice range.
+- **Save code** — Use **Menu → Save codes** in the full game or **Log → Save codes** in the Page. Copy the complete `OV1.` code, paste it into the other copy, then review and confirm the import. The code includes campaign progress and up to 15 recent log entries. It also carries your ships, spares, hull styles, plans and uncollected wreck inventory. Transfers are manual. The two versions have separate storage. Use the current release on both sides when transferring a fleet with hull-mounted launch ports. The code preserves damage by ship, socket and numbered craft, empty berths, uncollected hardware, hull kits and salvaged replacements. Earlier campaigns and fixed-frame ships can still be opened here.
+- **Air wing on the Page** — In **Fleet**, choose **Air wing** beside a carrier. Save a design and assign a copy. **Strike** launches the flagship’s small craft. **Recall** and **Auto** act on all custom wings in the formation. **Wing service** opens the list of losses. Select a craft or **All affected**, choose a site and confirm the cost. The full game adds detailed individual models, the follow camera, per-craft orders and the dedicated practice range.
 - **Page edition** — `page/orbital-vanguard.html` is a fragment for the Page host. It shares the shipyard, flight and campaign logic, with lower-detail software 3D, a smaller interface and a schematic map. It has twelve modular hull examples, the Asteria trial and eight player blueprint slots. On a fitted pressure section, choose **Port equipment** and an exit face to install a flight group. Tap a part on the ship or choose it in the fitted module list. Select a joint for its risk count. **Test hit** keeps the surviving parts in the draft. Choose **Undo** to reverse it. In combat, use **Fire control** to pause, choose a target or prioritize repairs. Choose a module and a **+** button to attach it. The illustrated bank of eight fixed examples, drag-and-drop editor, local design files, GLB export and separate practice save are in the full game. On the Page, field repairs, tow and fitting orders resolve immediately with the same campaign costs. The full game includes animated recovery, the detailed 3D system map, exploded assemblies, sound and the separate Skirmish. If the Page host cannot store progress, use save codes.
 
 ## Skirmish
@@ -345,6 +376,8 @@ python3 tools/rebuild.py
 | `src/sol/atlas.js`, `campaign.js`, `portable.js` | Sites, research, routes, events, storage validation and checkpoint codes |
 | `src/sol/chart.js`, `ephemeris.js`, `orrery.js` | Schematic chart, common planetary positions and the 3D map |
 | `src/sol/damage.js`, `grid.js` | Health by section, support graph, breakage, motion, loss of capability, repair and salvage |
+| `src/sol/airCondition.js`, `airOps.js`, `wingService.js` | Numbered craft, automatic flight, hull loss, repair and replacement quotes |
+| `src/sol/wingBench.js`, `airWear.js`, `wingBench.css` | Carrier selection, 3D wear, blueprint preview and work orders |
 | `src/sol/integrity.js`, `recovery.js` | Persistent condition, missing mounts, fleet repair quotes, towing and inventory consumption |
 | `src/sol/damageControl.js`, `rescueRig.js`, `recovery.css` | Inspection, parts, in-space drone and tug sequences, orbital repairs |
 | `src/sol/impact.js`, `impactView.js` | Isolated damage tests, surviving layouts, transfer to the practice yard |
@@ -376,6 +409,8 @@ For browser checks install `playwright==1.62.0` for Python and a Chromium execut
 npm run build:library
 npm run test:recovery
 npm run test:recovery-sweep
+npm run test:maintenance
+npm run test:maintenance-browser
 npm run test:wing
 npm run test:wing-browser
 npm run test:wing-glb
@@ -419,6 +454,8 @@ Run `npm run test:flightdeck-sweep` to break every module on all 20 included shi
 The browser test for the opening engagement exports the wreck as a save code. `node tools/breach-starter.js --verify` compares this with a fresh simulation and tries the same opening orders on six different targets. It also verifies the Magpie build and the cost when a component is missing. `MAGPIE_ONLY=1 python3 tools/check-widget.py` checks just this checkpoint in the compact game. Both Blender tests take their GLBs from the browser exports in `scratch/breach/exported`.
 
 The campaign test operates the visible game from Earth through Pluto. The `--foundry` route commissions one player-built ship after Earth and upgrades the same ship three times. `node tools/foundry-career.js` regenerates the four paired blueprints and checkpoints in `examples/breach`. `tools/sol-tour.js` can also write earned saves with `CHECKPOINTS=scratch/checkpoints node tools/sol-tour.js`. The Page test uses a local script-only host when the official developer frame is absent. Neither test writes to a live Page.
+
+To re-create the 6.2 offline package, follow the [Wing Service run notes](game-dev/slices/maintenance/report.md#reproduce). The package includes the game, three carrier plans, three GLB exports, Saturn checkpoints and a local flight guide. The gameplay video is included when recorded.
 
 To regenerate artwork, use `python3 tools/get-maps.py` for optional source maps. It verifies the downloads against `game-dev/slices/sol/planet-inputs.sha256`. For a local audit run `python3 tools/get-maps.py --verify-only`. With the maps installed, run the following from the project root.
 

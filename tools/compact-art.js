@@ -40,13 +40,13 @@ window.compact = async (small = false) => {
     // Keep the full set of distinct worlds. In the Page map they are
     // small icons. Preserve the Earth's wide first-flight background.
     const size = small
-      ? { sun: 80, earth: 108, galaxy: 610, saturn: 164, jupiter: 120 }[name] ||
-        Math.round(width * (name.startsWith('rock') ? 0.61 : 0.85))
+      ? { sun: 70, earth: 108, galaxy: 538, saturn: 158, jupiter: 112 }[name] ||
+        Math.round(width * (name.startsWith('rock') ? 0.54 : 0.8))
       : width
     files['world_' + name] = await draw(
       'worlds/' + name + '.webp',
       size,
-      name === 'galaxy' ? 0.7 : small ? 0.59 : 0.68,
+      small ? (name === 'galaxy' ? 0.64 : name === 'earth' ? 0.59 : 0.54) : name === 'galaxy' ? 0.7 : 0.68,
     )
   }
   files.earth = await draw('earth.png', small ? 520 : 606, 0.62)

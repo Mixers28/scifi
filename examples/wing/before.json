@@ -1,0 +1,164 @@
+{
+  "version": 1,
+  "day": 529,
+  "here": "saturn",
+  "alloy": 868,
+  "cores": 23,
+  "hull": 1,
+  "escort": 0,
+  "owned": [
+    0,
+    1
+  ],
+  "tech": [
+    "ion",
+    "coil",
+    "fab",
+    "screen",
+    "fusion",
+    "twin"
+  ],
+  "cleared": [
+    "earth",
+    "l1",
+    "mars",
+    "venus",
+    "vesta",
+    "ceres",
+    "jupiter",
+    "io",
+    "europa"
+  ],
+  "visited": [
+    "earth",
+    "l1",
+    "luna",
+    "bennu",
+    "mars",
+    "venus",
+    "mercury",
+    "phobos",
+    "vesta",
+    "psyche",
+    "ceres",
+    "jupiter",
+    "io",
+    "europa",
+    "saturn"
+  ],
+  "wreck": {},
+  "mined": {
+    "luna": 1,
+    "bennu": 1,
+    "mercury": 1,
+    "phobos": 1,
+    "psyche": 1
+  },
+  "bases": [
+    "luna",
+    "mercury"
+  ],
+  "raiders": [
+    {
+      "id": "mercury",
+      "eta": 563,
+      "grade": 3
+    }
+  ],
+  "battles": 6,
+  "patrols": 0,
+  "drops": 41,
+  "log": [
+    {
+      "day": 529,
+      "text": "Arrived at Saturn from Europa after 54 days. Outposts delivered 112 alloy."
+    },
+    {
+      "day": 475,
+      "text": "Recovered 15 alloy and 3 alien cores at Europa."
+    },
+    {
+      "day": 475,
+      "text": "The crew extracted three alien cores. The impact also exposed metal-rich debris under the ice."
+    },
+    {
+      "day": 473,
+      "text": "Arrived at Europa from Io after 2 days."
+    },
+    {
+      "day": 471,
+      "text": "Phalanx drones patched Phalanx in 1 day."
+    },
+    {
+      "day": 470,
+      "text": "Stored intact modules · 2× Torch cluster, Strike deck, Tender bay."
+    },
+    {
+      "day": 470,
+      "text": "Recovered 49 alloy and 6 alien cores at Io."
+    },
+    {
+      "day": 468,
+      "text": "With the pickets gone, our ships can slip through Jupiter’s radiation belts unnoticed."
+    },
+    {
+      "day": 468,
+      "text": "Fire watchers complete. Damage control reports 1 damaged ship."
+    },
+    {
+      "day": 467,
+      "text": "Arrived at Io from Jupiter after 2 days."
+    },
+    {
+      "day": 465,
+      "text": "Research complete. Twin railgun installed on the fleet."
+    },
+    {
+      "day": 452,
+      "text": "Shipyard restored Phalanx in 1 day."
+    },
+    {
+      "day": 451,
+      "text": "Shipyard restored Leviathan-L in 1 day."
+    },
+    {
+      "day": 450,
+      "text": "Stored intact modules · 2× Torch cluster, Strike deck."
+    },
+    {
+      "day": 450,
+      "text": "Recovered 55 alloy and 8 alien cores at Jupiter."
+    }
+  ],
+  "yard": {
+    "ships": {
+      "1": {
+        "frame": 1,
+        "name": "Phalanx",
+        "paint": 0,
+        "wing": [
+          {
+            "name": "Peregrine",
+            "kit": "111020",
+            "n": 1
+          },
+          {
+            "name": "Shrike",
+            "kit": "000101",
+            "n": 2
+          }
+        ],
+        "gun": "battery",
+        "engine": "main",
+        "bay": "mixed",
+        "power": "solar",
+        "extra": "bare"
+      }
+    },
+    "made": {
+      "boost": 9,
+      "strike": 4,
+      "hospital": 3
+    }
+  }
+}

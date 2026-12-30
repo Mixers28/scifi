@@ -41,6 +41,8 @@ import {
   presets,
 } from './airframe.js'
 import { canLaunch } from './airOps.js'
+import { assigned, tail, airStatus, needsWork, remapWing, craftPercent } from './airCondition.js'
+import { wingOrder, wingBill, wingLog } from './wingService.js'
 import { Flight, STEP, statusNames, systems, speed } from './flight.js'
 import { Plane } from './tactical.js'
 import disabledDrill from '../../examples/recovery/adrift.json'
@@ -516,7 +518,7 @@ function mapPanel() {
   return (
     `<div class="ov-head"><h3>${title}</h3>${game.here === n.id ? btn('forge', 'Build hull') : ''}${small(n.kind)}</div>` +
     note(desc) +
-    row(commands + serviceButton() + goalUI) +
+    row(commands + serviceButton() + shopButton(game.owned.find((i) => game.airDamage?.[i])) + goalUI) +
     select +
     (s.raiders.length
       ? row(
@@ -769,6 +771,54 @@ function serviceCommand(action, arg) {
   if (r) openService(id, condition(game, id) ? undefined : serviceFocus.i, game.log[0].text)
 }
 
+let ticket, reviewing
+const shopButton = (id) => (game.airDamage?.[id] ? btn('bench:' + id, 'Wing service', true) : '')
+function benchPanel() {
+  const units = assigned(game, subject),
+    r = wingOrder(game, ticket)
+  const { index, where, kits } = ticket
+  const noun = index === 'all' ? 'Restore wing' : units[index].hp ? 'Repair' : 'Rebuild'
+  const nav = btn('air:' + subject, 'Air wing') + btn('fleet', 'Fleet')
+  const frames = game.yard.frames
+  return (
+    '<h3>' +
+    shipName(game, subject) +
+    ' · Wing service</h3>' +
+    note('Damage carries over. At 35% hull or less, surviving craft stay grounded.') +
+    row(
+      units
+        .map((d) =>
+          btn(
+            'tail:' + d.index,
+            tail(d) + ' · ' + airStatus(d) + ' · ' + d.hp + '/' + d.max,
+            index === d.index,
+            !needsWork(d),
+          ),
+        )
+        .join(''),
+    ) +
+    (game.airDamage?.[subject]
+      ? row(btn('tail:all', 'All affected', index === 'all')) +
+        row(
+          btn('site:carrier', 'Carrier', where === 'carrier') +
+            btn('site:yard', 'Shipyard', where === 'yard', !port(game)),
+        ) +
+        (frames && r.lost
+          ? row(
+              btn('useKit', (kits ? '✓ ' : '') + 'Use hull kits · ' + frames + ' in stock', kits) +
+                small('Save 2 alloy per replacement'),
+            )
+          : '') +
+        note(r.name + ' · ' + wingBill(r) + (r.error ? ' · ' + r.error : '')) +
+        row(
+          (reviewing
+            ? btn('payWing', 'Confirm ' + noun.toLowerCase(), true) + btn('backWing', 'Cancel')
+            : btn('bookWing', noun, true, !!r.error)) + nav,
+        )
+      : note('All craft at full hull.') + row(nav))
+  )
+}
+
 let smallCraft = presets[1]
 function flightPanel() {
   const f = fitFor(game, subject),
@@ -781,6 +831,7 @@ function flightPanel() {
     note(
       occupied(list) + ' / ' + vessel(game, subject, false).stats.fighters + ' berths · Gunships use two.',
     ) +
+    shopButton(subject) +
     row(list.map((c, i) => btn('land:' + i, '− ' + c.name + ' ×' + c.n)).join('')) +
     '<div class="viz-controls"><label class="form-label">Craft name<input id="ov-pilot" maxlength="18" class="form-control" value="' +
     smallCraft.name +
@@ -839,9 +890,11 @@ function fleetPanel() {
         if (owned)
           action =
             btn('air:' + i, 'Air wing') +
+            shopButton(i) +
             (condition(game, i) ? btn('service:' + i, 'Damage control', true) : btn('yard:' + i, 'Refit')) +
             action
-        if (i >= 4 && !flag && !escort && !condition(game, i)) action += btn('scrap:' + i, 'Recycle')
+        if (i >= 4 && !flag && !escort && !condition(game, i) && !game.airDamage?.[i])
+          action += btn('scrap:' + i, 'Recycle')
         return `<div class="ov-tile ov-rule"><div class="ov-head"><img width="128" height="68" data-sprite="${labelArt(game, i)}" alt=""><strong>${shipName(game, i)}</strong></div>${small((flag ? 'Flagship' : escort ? 'Escort' : owned ? 'Reserve' : f.type) + ' · ' + (condition(game, i) ? Math.ceil(vessel(game, i, false).hp) + ' / ' : '') + profile(game, fit).hull + ' hull')}${note(gear)}${row(btn('inspect:' + i, 'View 3D') + action)}</div>`
       })
       .join('')}</div>`
@@ -1396,6 +1449,7 @@ function display(tab) {
           (game.hull === subject ? btn('free', 'Free flight', true) : ''),
       )
   }
+  if (tab === 'bench') content = benchPanel()
   if (tab === 'air') content = flightPanel()
   if (tab === 'fleet') content = fleetPanel()
   if (tab === 'yard') {
@@ -1527,6 +1581,10 @@ function result() {
       lootUI(r) +
       row(btn('next', objective(game).task, true) + btn('home', 'System'))
   }
+  if (game.airDamage)
+    report += row(
+      shopButton(game.owned.find((i) => game.airDamage[i])) + small('Wing damage and losses carry over.'),
+    )
   if (g.phase !== 'defeat' && game.damage)
     report += row(serviceButton() + small('Damage carries into the next sortie.'))
   if (hits.length)
@@ -1754,7 +1812,7 @@ function updateFlight() {
         g.air.units
           .map(
             (d) =>
-              d.name +
+              tail(d) +
               ' ' +
               (canLaunch(d)
                 ? 'ready'
@@ -1764,7 +1822,7 @@ function updateFlight() {
                     ? 'repair + rearm'
                     : d.phase) +
               ' ' +
-              Math.ceil((100 * d.hp) / d.max) +
+              craftPercent(d) +
               '% · ' +
               d.ammo +
               '/' +
@@ -1949,6 +2007,27 @@ function command(key) {
     if (action === 'skip') returnMap()
     return
   }
+  if (action === 'bench') {
+    subject = +arg
+    ticket = { id: subject, index: 'all', where: port(game) ? 'yard' : 'carrier', kits: false }
+    reviewing = false
+    return display('bench')
+  }
+  if (page === 'bench' && ['site', 'tail', 'bookWing', 'backWing', 'payWing', 'useKit'].includes(action)) {
+    let r
+    if (action === 'site') ticket.where = arg
+    if (action === 'tail') ticket.index = arg === 'all' ? arg : +arg
+    if (action === 'useKit') ticket.kits = !ticket.kits
+    if (action === 'payWing' && reviewing) {
+      r = commit('serviceWing', ticket)
+      ticket.index = 'all'
+      ticket.kits = false
+    }
+    reviewing = action === 'bookWing'
+    display('bench')
+    if (r) feedback(wingLog(r))
+    return
+  }
   if (action === 'air') {
     subject = +arg
     smallCraft = fitFor(game, subject).wing?.[0] || game.hangar?.[0] || presets[1]
@@ -1975,12 +2054,14 @@ function command(key) {
         if (!other) list.push({ ...c, n: 1 })
         else if (other.kit === c.kit) other.n++
         else other.kit = c.kit
+        if (!remapWing(game, subject, list)) return feedback('Use Wing service before refitting.')
         if (!commit('assignWing', { id: subject, wing: list }))
           return feedback('Check berths and craft name')
         smallCraft = c
         return display('air')
       }
-      commit('assignWing', { id: subject, wing: list })
+      if (!commit('assignWing', { id: subject, wing: list }))
+        return feedback('Use Wing service before removing this craft.')
     }
     return display('air')
   }

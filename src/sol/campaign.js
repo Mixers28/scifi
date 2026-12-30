@@ -1,6 +1,8 @@
 import { byId, sites, gates, hullPlans, techs, research, campaign } from './atlas.js'
 import { saveCraft, forgetCraft, validLibrary, design } from './airframe.js'
 import { fleet } from '../fleet.js'
+import { serviceWing, wingLog } from './wingService.js'
+import { validAirDamage, airSummary } from './airCondition.js'
 import { condition, disabledHull, wounded } from './integrity.js'
 import {
   activeStats,
@@ -267,6 +269,13 @@ function unload(s, id) {
 export function act(s, type, arg) {
   const id = s.here,
     n = byId[id]
+  if (type === 'serviceWing') {
+    const job = serviceWing(s, arg)
+    if (!job) return null
+    const income = tick(s, job.days)
+    event(s, wingLog(job))
+    return { ...job, ...income }
+  }
   if (type === 'service') {
     const order = performRepair(s, arg)
     if (!order) return null
@@ -339,6 +348,14 @@ export function act(s, type, arg) {
     const loss = recordLosses(s, g)
     if (!loss) return null
     g.resolved = true
+    if (g.air) {
+      const { damaged, lost } = airSummary(g.air.units)
+      if (damaged || lost)
+        event(
+          s,
+          'Air wing · ' + damaged + ' damaged · ' + lost + ' lost. Open Wing service to restore them.',
+        )
+    }
     if (g.phase === 'victory') {
       if (loss.frames || Object.keys(loss.returns).length) {
         s.drift ??= {}
@@ -395,7 +412,9 @@ export function act(s, type, arg) {
                 ' damaged ship' +
                 (wounded(s).length === 1 ? '' : 's') +
                 '.'
-              : ' Fleet intact.')
+              : s.airDamage
+                ? ' Carrier hulls intact.'
+                : ' Fleet intact.')
         : battle.title + ' complete. Repairs took ' + days + (days === 1 ? ' day.' : ' days.'),
     )
     if (battle.type === 'siege') event(s, n.after)
@@ -418,7 +437,10 @@ export function act(s, type, arg) {
     event(s, 'Recovered ' + received(gain) + ' at ' + n.name + '.')
     if (Object.keys(intact).length) event(s, 'Stored intact modules · ' + manifest(intact) + '.')
     if (frames)
-      event(s, 'Salvaged ' + frames + ' hull kit' + (frames === 1 ? '' : 's') + ' for drydock repairs.')
+      event(
+        s,
+        'Salvaged ' + frames + ' hull kit' + (frames === 1 ? '' : 's') + ' for ships or replacement craft.',
+      )
     if (scrap) event(s, 'Storage full. Recycled ' + scrap + ' spare parts for alloy.')
     return {
       gain,
@@ -500,6 +522,7 @@ export function act(s, type, arg) {
   if (type === 'recycle') {
     if (
       condition(s, arg) ||
+      s.airDamage?.[arg] ||
       !Number.isInteger(arg) ||
       arg < 4 ||
       arg === s.hull ||
@@ -674,6 +697,10 @@ export function readSave(raw) {
     if ('damage' in s) {
       clean.damage = s.damage
       if (!validFleet(clean)) return null
+    }
+    if ('airDamage' in s) {
+      clean.airDamage = s.airDamage
+      if (!validAirDamage(clean)) return null
     }
     return clean
   } catch {

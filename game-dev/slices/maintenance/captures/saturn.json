@@ -1,0 +1,79 @@
+{
+  "campaignDay": 532,
+  "location": "saturn",
+  "flightSeconds": 23.4,
+  "captures": 5,
+  "salvage": {
+    "alloy": 58,
+    "kits": 5
+  },
+  "roster": [
+    {
+      "tail": "Peregrine 01",
+      "status": "Damaged",
+      "hp": 68,
+      "max": 92
+    },
+    {
+      "tail": "Shrike 01",
+      "status": "Grounded",
+      "hp": 16,
+      "max": 50
+    },
+    {
+      "tail": "Shrike 02",
+      "status": "Lost",
+      "hp": 0,
+      "max": 50
+    }
+  ],
+  "onboard": {
+    "id": 1,
+    "where": "carrier",
+    "index": "all",
+    "alloy": 6,
+    "days": 5,
+    "frames": 0,
+    "damaged": 2,
+    "lost": 1,
+    "name": "Phalanx wing",
+    "error": ""
+  },
+  "dock": {
+    "id": 1,
+    "where": "yard",
+    "index": "all",
+    "alloy": 4,
+    "days": 2,
+    "frames": 0,
+    "damaged": 2,
+    "lost": 1,
+    "name": "Phalanx wing",
+    "error": ""
+  },
+  "dockWithKit": {
+    "id": 1,
+    "where": "yard",
+    "index": "all",
+    "alloy": 2,
+    "days": 2,
+    "frames": 1,
+    "damaged": 2,
+    "lost": 1,
+    "name": "Phalanx wing",
+    "error": ""
+  },
+  "followUp": {
+    "phase": "victory",
+    "sorties": [
+      2,
+      3,
+      3
+    ],
+    "hp": [
+      43,
+      41,
+      41
+    ]
+  }
+}

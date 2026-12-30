@@ -274,6 +274,55 @@ def run(b):
     assert "Osprey" not in hangar.text_content("#awRoster")
     maker.close()
     receiver.close()
+
+    # Transfer an earned post-battle checkpoint. Rebuild a lost craft on
+    # the phone and verify the exact remaining HP and stores on the PC.
+    pilot = device(b, "Air crew")
+    desktop = go(pilot, "https://cloud.test/#cloud")
+    wing_profile = json.loads(Path("examples/wing/after.json").read_text())
+    wing_backup = out / "wing.ovfleet"
+    wing_backup.write_text(
+        json.dumps({"format": "ov-fleet-1", "profiles": {"campaign": wing_profile}})
+    )
+    desktop.set_input_files("#fleetFile", wing_backup)
+    desktop.wait_for_selector(".syncImport")
+    hit(desktop, "sync:apply")
+    saved(desktop)
+    handheld = device(b, "Air crew", phone=True)
+    stand = go(handheld, "https://cloud.test/#wing-service")
+    stand.wait_for_selector(".wbCraft")
+    states = "els=>els.map(e=>e.dataset.state)"
+    assert stand.locator(".wbCraft").evaluate_all(states) == [
+        "damaged",
+        "grounded",
+        "lost",
+    ]
+    stand.locator('[data-air="inspect:2"]').tap()
+    stand.locator('[data-air="site:carrier"]').tap()
+    stand.locator("#wbKit").tap()
+    stand.locator("#wbOne").tap()
+    stand.locator("#awConfirm").tap()
+    stand.wait_for_selector("#awSync[data-upload=ok]")
+    assert stand.locator(".wbCraft").evaluate_all(states) == [
+        "damaged",
+        "grounded",
+        "ready",
+    ]
+    snap(stand, "mobile-replacement")
+    handheld.close()
+    desktop.close()
+    resume = go(pilot, "https://cloud.test/#wing-service")
+    resume.wait_for_selector(".wbCraft")
+    assert resume.locator(".wbCraft").evaluate_all(states) == [
+        "damaged",
+        "grounded",
+        "ready",
+    ]
+    assert "68 / 92" in resume.inner_text("#wbList")
+    snap(resume, "desktop-replacement")
+    stock = resume.locator("#wbStock b").all_text_contents()
+    assert stock == ["939", "4"], stock
+    pilot.close()
     # A second identity sees no saves until it explicitly accepts a backup.
     outsider = device(b, "Grace")
     v = go(outsider)

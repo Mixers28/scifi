@@ -298,7 +298,8 @@ export class Flight {
     this.missiles = []
     this.rounds = []
     this.drones = []
-    if (this.combat && this.humans.some((a) => a.fit?.wing?.length)) this.air = new AirOps(this.humans)
+    if (this.combat && this.humans.some((a) => a.fit?.wing?.length))
+      this.air = new AirOps(this.humans, this.test ? undefined : s.airDamage)
     this.events = []
     this.rocks = []
     this.jobs = []

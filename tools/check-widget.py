@@ -682,7 +682,56 @@ with sync_playwright() as pw:
             "Page assigned a fighter and completed a recovery and relaunch", flush=True
         )
 
+    def maintenance_suite():
+        base = json.loads(Path("examples/wing/after.json").read_text())
+        send({"privateContent": {"campaign": base}})
+        begin = len(writes())
+        cmd("fleet")
+        cmd("air:1")
+        cmd("land:1")
+        assert "Wing service" in f.locator("#ov-feedback").inner_text()
+        cmd("bench:1")
+        assert all(s in text() for s in ("Peregrine 01", "Shrike 01", "Shrike 02", "Grounded", "Lost"))
+        assert "4 alloy · 2 days" in text()
+        cmd("site:carrier")
+        assert "6 alloy · 5 days" in text()
+        cmd("tail:0")
+        cmd("bookWing")
+        cmd("backWing")
+        assert len(writes()) == begin
+        cmd("bookWing")
+        cmd("payWing")
+        first = writes()[-1]["privateContent"]["campaign"]
+        assert first["airDamage"]["1"] == [92, 16, 0]
+        cmd("site:yard")
+        cmd("tail:2")
+        cmd("useKit")
+        assert "0 alloy + 1 kit" in text()
+        size(390,844)
+        snap("page-wing-service")
+        cmd("bookWing")
+        cmd("payWing")
+        second = writes()[-1]["privateContent"]["campaign"]
+        assert second["airDamage"]["1"] == [92, 16, 50] and second["yard"]["frames"] == 4
+        assert second["alloy"] == base["alloy"] - 1
+        cmd("bookWing")
+        cmd("payWing")
+        final = writes()[-1]["privateContent"]["campaign"]
+        assert "airDamage" not in final
+        assert final["damage"] == base["damage"]
+        assert final["day"] == base["day"] + 4
+        assert len(writes()) == begin + 3
+        cmd("log")
+        cmd("codes")
+        assert readcode(code()) == final
+        assert not errors, errors
+        size(1000,1000)
+        print("Page reopened the Saturn wing, blocked a free replacement, canceled, repaired and rebuilt", flush=True)
+
     try:
+        if os.environ.get("MAINTENANCE_ONLY"):
+            maintenance_suite()
+            raise SystemExit(0)
         if os.environ.get("WING_ONLY"):
             wing_suite()
             raise SystemExit(0)
@@ -865,6 +914,7 @@ with sync_playwright() as pw:
         hull_suite()
         magpie_suite()
         wing_suite()
+        maintenance_suite()
         lengths = [len(json.dumps(item, ensure_ascii=False).encode()) for item in writes()]
         assert max(lengths) < 16384
         assert not errors, errors
@@ -904,6 +954,7 @@ with sync_playwright() as pw:
                 "freeform 3D hulls, 6 faces, move, rotate, mirror",
                 "freeform trial, plans, commissioning and refit",
                 "freeform save codes and reload",
+                "Persistent wing, shipyard and carrier work orders with salvaged kits",
             ],
             "captures": captures,
             "errors": errors,

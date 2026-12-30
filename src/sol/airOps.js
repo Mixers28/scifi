@@ -1,7 +1,7 @@
-// Persistent airframes within one engagement. The hangar owns every craft,
-// including parked ones. Only physically airborne ones enter Flight.drones.
+// Only physically airborne craft enter Flight.drones. The manifest also
+// tracks parked, grounded and lost craft for the next campaign checkpoint.
 import { decks, exitPose, ejectionSpeed } from './departure.js'
-import { performanceOf } from './airframe.js'
+import { manifest, grounded } from './airCondition.js'
 import { positionId } from './grid.js'
 import { aim } from './damage.js'
 import { ahead, dist, towards, lead, rayHit } from './flight.js'
@@ -115,7 +115,7 @@ function attack(g, d, dt) {
     face(d, b.x - d.x, b.y - d.y, b.z - d.z)
     if (d.fire <= 0 && !blocked(g, d, b)) fire(g, d, b)
   }
-  if (d.ammo <= 0 || d.hp <= d.max * 0.35) state(d, 'return')
+  if (d.ammo <= 0 || grounded(d)) state(d, 'return')
 }
 function approach(g, d, dt, busy) {
   const a = d.source
@@ -152,18 +152,19 @@ function dock(g, d, dt) {
 function service(g, d, dt) {
   const { bus, stats } = d.source
   const step = dt * bus
-  d.hp = min(d.max, d.hp + d.spec.repair * step * sqrt(stats.repair))
+  d.hp = min(d.ceiling, d.hp + d.spec.repair * step * sqrt(stats.repair))
   d.magazine = min(d.spec.ammo, d.magazine + (step * d.spec.ammo) / (d.spec.service * stats.reload))
   d.ammo = Math.floor(d.magazine)
-  if (d.hp === d.max && d.ammo === d.spec.ammo && d.clock >= 0.85) {
-    state(d, 'ready')
+  if (d.hp === d.ceiling && d.ammo === d.spec.ammo && d.clock >= 0.85) {
+    if (grounded(d)) d.cycle = false
+    state(d, grounded(d) ? 'grounded' : 'ready')
     g.event('serviced', { craft: d })
   }
 }
 function destroy(g, d) {
   if (d.airborne) g.event('burst', { at: point(d), small: true })
   d.airborne = false
-  d.hp = 0
+  d.hp = d.ammo = 0
   d.cycle = false
   state(d, 'lost')
   g.event('craftLost', { craft: d })
@@ -179,7 +180,7 @@ function defend(g, units, dt) {
       target
     for (const d of units) {
       // Range safety cuts simulated fire at the emergency withdrawal line.
-      if (!d.airborne || d.phase === 'dock' || (g.airRange && d.hp <= d.max * 0.35)) continue
+      if (!d.airborne || d.phase === 'dock' || (g.airRange && grounded(d))) continue
       const r = dist(b, d)
       if (r < range && !blocked(g, b, d)) {
         range = r
@@ -193,45 +194,41 @@ function defend(g, units, dt) {
       (b.pd ? 12 : 8) * (target.spec.frame === 0 ? 0.79 : 1) * (target.phase === 'return' ? 0.6 : 1),
     )
     target.hp = max(0, target.hp - damage)
+    // Crews patch combat hits on turnaround. Structural damage survives
+    // repeated docking. A repair rig halves the permanent share of a hit.
+    if (!g.test)
+      target.ceiling = max(0, target.ceiling - max(1, Math.round(damage / (target.spec.aux === 0 ? 8 : 4))))
     g.event('droneFire', { at: point(b), to: point(target), enemy: true })
     if (!target.hp) destroy(g, target)
-    else if (target.hp <= target.max * 0.35 && target.phase === 'attack') state(target, 'return')
+    else if (grounded(target) && target.phase === 'attack') state(target, 'return')
   }
 }
 
 export class AirOps {
-  constructor(humans) {
+  constructor(humans, damage) {
     this.carriers = humans.filter((a) => a.fit?.wing?.length)
     this.units = []
     for (const a of this.carriers) {
-      let index = 0
-      for (const c of a.fit.wing) {
-        const spec = performanceOf(c.kit)
-        for (let i = 1; i <= c.n; i++) {
-          this.units.push({
-            craft: true,
-            kind: 1,
-            fighter: true,
-            source: a,
-            spec,
-            kit: c.kit,
-            name: c.name,
-            number: i,
-            index: index++,
-            id: this.units.length,
-            phase: 'ready',
-            clock: 0,
-            age: 0,
-            ammo: spec.ammo,
-            hp: spec.hp,
-            max: spec.hp,
-            sorties: 0,
-            recoveries: 0,
-            shots: 0,
-            airborne: false,
-            cycle: a.escort,
-          })
-        }
+      for (const d of manifest(a.fit.wing, damage?.[a.fleetId])) {
+        this.units.push({
+          ...d,
+          craft: true,
+          kind: 1,
+          fighter: true,
+          source: a,
+          id: this.units.length,
+          phase: !d.hp ? 'lost' : grounded(d) ? 'grounded' : 'ready',
+          clock: 0,
+          age: 0,
+          ammo: d.hp ? d.spec.ammo : 0,
+          start: d.hp,
+          ceiling: d.hp,
+          sorties: 0,
+          recoveries: 0,
+          shots: 0,
+          airborne: false,
+          cycle: a.escort && !grounded(d),
+        })
       }
       this.allocate(a, this.for(a))
     }
@@ -242,7 +239,7 @@ export class AirOps {
   allocate(a, units) {
     let spaces = alive(a) && !a.disabled[4] ? a.stats.fighters : 0
     for (const d of units) {
-      if (!d.hp) continue
+      if (!d.hp || d.phase === 'grounded') continue
       d.reserve = spaces < d.spec.cost
       if (!d.reserve) spaces -= d.spec.cost
       if (d.reserve && d.phase === 'queued') state(d, 'ready')
@@ -251,9 +248,9 @@ export class AirOps {
   order(g, kind, units) {
     if (g.phase !== 'active') return false
     let accepted = false
-    const cycle = units.some((d) => d.hp && !d.cycle)
+    const cycle = units.some((d) => d.hp && d.phase !== 'grounded' && !d.cycle)
     for (const d of units) {
-      if (!d.hp) continue
+      if (!d.hp || d.phase === 'grounded') continue
       if (kind === 'recall') {
         d.cycle = false
         if (!canRecall(d)) continue
@@ -283,9 +280,11 @@ export class AirOps {
       const busy = new Set()
       for (const d of units) {
         if (!d.hp) continue
+        // A disabled carrier can be towed home. Its parked craft survive
+        // and any fighters still outside must hold until the end of combat.
         if (!alive(a)) {
-          destroy(g, d)
-          continue
+          d.cycle = false
+          if (d.airborne && d.phase !== 'hold') state(d, 'hold')
         }
         if (d.airborne) {
           d.age += dt

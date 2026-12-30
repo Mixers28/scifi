@@ -1,4 +1,4 @@
-"""Record an Air wing trial with the built game, in-game controls and sound.
+"""Record an Air wing trial or --maintenance drill with the built game, in-game controls and sound.
 Advance Chromium's clock at 24 fps to let the renderer finish each frame.
 A short caption strip beneath the unmodified play area explains the orders.
 Use --proof for a small storyboard. A full pass needs FFmpeg with drawtext.
@@ -16,9 +16,12 @@ import wave
 from pathlib import Path
 from datetime import datetime, timezone
 
+service = "--maintenance" in sys.argv
 proof = "--proof" in sys.argv
 source = Path(os.getenv("GAME_DIR", "dist"))
-out = Path("scratch/wing") / ("storyboard" if proof else "film")
+out = Path("scratch/maintenance" if service else "scratch/wing") / (
+    "storyboard" if proof else "film"
+)
 out.mkdir(parents=True, exist_ok=True)
 fps = 24
 errors = []
@@ -60,8 +63,8 @@ with sync_playwright() as pw:
         return typeof o[k]=='function'?o[k].bind(o):o[k]
       }})
     }""")
-    p.goto(serve(str(source)) + "#wing")
-    p.wait_for_selector("#awAssign")
+    p.goto(serve(str(source)) + ("#wing-drill" if service else "#wing"))
+    p.wait_for_selector("#wbOne" if service else "#awAssign")
     p.evaluate("document.fonts.ready")
     p.mouse.move(8, 8)
     pause = datetime.fromtimestamp(
@@ -147,74 +150,192 @@ with sync_playwright() as pw:
 
     try:
         assert p.get_attribute("#awViewport", "data-renderer") == "webgl"
-        cue("DESIGN", "Choose a fighter, its wings, weapons, engine and equipment.")
-        x, y = center("#awViewport")
-        p.mouse.move(x, y)
-        p.mouse.down()
-        take(
-            52,
-            lambda i: p.mouse.move(
-                x - 106 * (1 - math.cos((i + 1) * math.pi / 52)),
-                y + 32 * math.sin((i + 1) * math.pi / 52),
-            ),
-        )
-        p.mouse.up()
-        p.mouse.move(4, 5)
-        click('[data-air="view:home"]')
-        p.locator("#awName").evaluate(
-            "e=>{e.value='Aster';e.dispatchEvent(new Event('input',{bubbles:true}))}"
-        )
-        click('[data-air="paint:3"]')
-        cue("ASSIGN", "Save Aster and assign one copy to Leviathan-L.")
-        rest(15)
-        click("#awSave")
-        rest(15)
-        click("#awAssign")
-        rest(28)
-        select("#awPlans", "p2")
-        cue("GUNSHIP", "Add a torpedo gunship to the two remaining berths.")
-        rest(17)
-        click("#awAssign")
-        rest(38)
-        click("#awTest")
-        cue("TRIAL", "Follow Aster in a free trial above Earth.")
-        take(33)
-        assert phase() == "ready"
-        record()
-        # Half speed at the launch rail.
-        speed = '[data-cmd="rate"]'
-        click(speed)
-        click(speed)
-        click("#awLaunch")
-        cue("LAUNCH", "Both craft leave through ports in the hull.")
-        until("launch")
-        until("attack")
-        take(29)
-        click(speed)
-        cue("ATTACK", "Watch the hull and magazine bars as Aster fires its railguns.")
-        until("return")
-        cue("RECOVERY", "Low hull or empty magazines bring a craft home automatically.")
-        until("dock")
-        click(speed)
-        click(speed)
-        cue("DOCK", "Match velocity, retract the wings and glide into the port.")
-        until("service")
-        click(speed)
-        cue("SERVICE", "The deck crew repairs the hull and refills the magazine.")
-        until("ready")
-        assert "100%" in records[-1]["text"] and "8/8" in records[-1]["text"]
-        take(21)
-        click("#awCycle")
-        cue("RELAUNCH", "Auto sends the same fighter back out at full strength.")
-        until("launch")
-        until("attack")
-        take(58)
-        click("#awRecall")
-        cue("RECALL", "Recall cancels automatic launches and brings the wing home.")
-        until("return")
-        until("dock")
-        until("service")
-        take(33)
+        if service:
+
+            def bench(step):
+                click(f'[data-air="{step}"]')
+
+            def work_order():
+                click("#wbOne")
+                rest(29)
+                click("#awConfirm")
+                take(29)
+                rest(10)
+
+            def readiness():
+                rows = p.locator(".wbCraft").evaluate_all(
+                    "items=>items.map(d=>d.dataset.state)"
+                )
+                records.append(dict(frame=current_frame, states=rows))
+                return rows
+
+            assert readiness() == ["damaged", "grounded", "lost"]
+            cue("SATURN", "Two fighters came back damaged. Shrike 02 was lost.")
+            x, y = center("#awViewport")
+            p.mouse.move(x, y)
+            p.mouse.down()
+            take(
+                54,
+                lambda i: p.mouse.move(
+                    x - 92 * (1 - math.cos((i + 1) * math.pi / 54)),
+                    y + 38 * math.sin((i + 1) * math.pi / 54),
+                ),
+            )
+            p.mouse.up()
+            p.mouse.move(5, 5)
+            cue("CARRIER", "Spend one alloy to repair Peregrine 01 on board Phalanx.")
+            bench("site:carrier")
+            rest(26)
+            work_order()
+            assert readiness() == ["ready", "grounded", "lost"]
+            bench("view:home")
+            bench("inspect:1")
+            cue(
+                "GROUNDED",
+                "Shrike 01 is below the 35% launch threshold. Send it to the yard.",
+            )
+            rest(26)
+            bench("site:yard")
+            rest(15)
+            work_order()
+            assert readiness() == ["ready", "ready", "lost"]
+            bench("inspect:2")
+            cue("BLUEPRINT", "An empty berth keeps the lost craft’s original design.")
+            rest(22)
+            p.mouse.move(x, y)
+            p.mouse.down()
+            take(
+                44,
+                lambda i: p.mouse.move(
+                    x + 64 * (1 - math.cos((i + 1) * math.pi / 44)),
+                    y + 28 * math.sin((i + 1) * math.pi / 44),
+                ),
+            )
+            p.mouse.up()
+            p.mouse.move(5, 5)
+            bench("view:home")
+            cue(
+                "SALVAGE",
+                "A captured hull kit takes two alloy off the replacement cost.",
+            )
+            rest(18)
+            click("#wbKit")
+            rest(39)
+            click("#wbOne")
+            rest(30)
+            cue(
+                "REBUILD",
+                "The yard fits the new interceptor with its original weapons and drive.",
+            )
+            click("#awConfirm")
+            take(31)
+            rest(34)
+            assert readiness() == ["ready"] * 3
+            state = p.evaluate(
+                "JSON.parse(sessionStorage.getItem('ov-sol-wing-drill-v1'))"
+            )
+            assert state["yard"]["frames"] == 4 and "airDamage" not in state
+            cue("PATROL", "Four days later the whole wing is back on the flight line.")
+            click("#wbDone")
+            take(24)
+            click('[data-cmd="fight"]')
+            take(26)
+            assert phase() == "ready"
+            record()
+            click("#awUnit2")
+            click("#awFollow")
+            click("#awAll")
+            take(18)
+            click('[data-cmd="rate"]')
+            click('[data-cmd="rate"]')
+            cue("RELAUNCH", "Follow the replacement Shrike through the carrier port.")
+            click("#awLaunch")
+            until("launch")
+            until("attack")
+            take(49)
+            assert p.get_attribute("#awUnit2", "data-phase") == "attack"
+            cue(
+                "CONTACT",
+                "All three craft are back in combat. Recall early to protect them.",
+            )
+            click('[data-cmd="rate"]')
+            take(65)
+            record()
+        else:
+            cue("DESIGN", "Choose a fighter, its wings, weapons, engine and equipment.")
+            x, y = center("#awViewport")
+            p.mouse.move(x, y)
+            p.mouse.down()
+            take(
+                52,
+                lambda i: p.mouse.move(
+                    x - 106 * (1 - math.cos((i + 1) * math.pi / 52)),
+                    y + 32 * math.sin((i + 1) * math.pi / 52),
+                ),
+            )
+            p.mouse.up()
+            p.mouse.move(4, 5)
+            click('[data-air="view:home"]')
+            p.locator("#awName").evaluate(
+                "e=>{e.value='Aster';e.dispatchEvent(new Event('input',{bubbles:true}))}"
+            )
+            click('[data-air="paint:3"]')
+            cue("ASSIGN", "Save Aster and assign one copy to Leviathan-L.")
+            rest(15)
+            click("#awSave")
+            rest(15)
+            click("#awAssign")
+            rest(28)
+            select("#awPlans", "p2")
+            cue("GUNSHIP", "Add a torpedo gunship to the two remaining berths.")
+            rest(17)
+            click("#awAssign")
+            rest(38)
+            click("#awTest")
+            cue("TRIAL", "Follow Aster in a free trial above Earth.")
+            take(33)
+            assert phase() == "ready"
+            record()
+            # Half speed at the launch rail.
+            speed = '[data-cmd="rate"]'
+            click(speed)
+            click(speed)
+            click("#awLaunch")
+            cue("LAUNCH", "Both craft leave through ports in the hull.")
+            until("launch")
+            until("attack")
+            take(29)
+            click(speed)
+            cue(
+                "ATTACK",
+                "Watch the hull and magazine bars as Aster fires its railguns.",
+            )
+            until("return")
+            cue(
+                "RECOVERY",
+                "Low hull or empty magazines bring a craft home automatically.",
+            )
+            until("dock")
+            click(speed)
+            click(speed)
+            cue("DOCK", "Match velocity, retract the wings and glide into the port.")
+            until("service")
+            click(speed)
+            cue("SERVICE", "The deck crew repairs the hull and refills the magazine.")
+            until("ready")
+            assert "100%" in records[-1]["text"] and "8/8" in records[-1]["text"]
+            take(21)
+            click("#awCycle")
+            cue("RELAUNCH", "Auto sends the same fighter back out at full strength.")
+            until("launch")
+            until("attack")
+            take(58)
+            click("#awRecall")
+            cue("RECALL", "Recall cancels automatic launches and brings the wing home.")
+            until("return")
+            until("dock")
+            until("service")
+            take(33)
         report["duration"] = elapsed / 1000
         assert elapsed < 55000 and not errors
         print(current_frame, report["duration"], "seconds", flush=True)
@@ -263,7 +384,7 @@ effects = [
 ]
 metadata = [
     ";FFMETADATA1",
-    "title=Orbital Vanguard | Air Wing",
+    "title=Orbital Vanguard | " + ("Wing service" if service else "Air Wing"),
     "artist=Orbital Vanguard",
 ]
 for i, cue in enumerate(cues):
@@ -273,8 +394,8 @@ for i, cue in enumerate(cues):
     title = f"{i + 1:02d} / " + cue["label"]
     active = f"enable='between(n,{start},{end - 1})'"
     effects += [
-        f"drawtext=fontfile={mono}:text='{title}':x=49:y=760-th/2:fontcolor=0xffa365:fontsize=19:{active}",
-        f"drawtext=fontfile={body}:text='{text}':x=267:y=760-th/2:fontcolor=0xeeffff:fontsize=23:{active}",
+        f"drawtext=expansion=none:fontfile={mono}:text='{title}':x=49:y=760-th/2:fontcolor=0xffa365:fontsize=19:{active}",
+        f"drawtext=expansion=none:fontfile={body}:text='{text}':x=267:y=760-th/2:fontcolor=0xeeffff:fontsize=23:{active}",
     ]
     metadata += [
         "[CHAPTER]",
@@ -331,7 +452,14 @@ command = [
     "144k",
     "-movflags",
     "+faststart",
-    str(out / "Orbital-Vanguard-Air-Wing.mp4"),
+    str(
+        out
+        / (
+            "Orbital-Vanguard-Wing-Service.mp4"
+            if service
+            else "Orbital-Vanguard-Air-Wing.mp4"
+        )
+    ),
 ]
 with subprocess.Popen(command, stdin=subprocess.PIPE) as ff:
     for image in frames:

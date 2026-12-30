@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { airModel } from './airModel.js'
+import { inspectModel, assembly } from './airWear.js'
 import { art } from './media.js'
 import { paint } from './deckView.js'
 import { engine, lightRig, disposeNode } from './forge3d.js'
@@ -15,7 +16,7 @@ export function airView(host, site) {
   planet.classList.toggle('ringed', site === 'saturn')
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(29, 1, 0.1, 300)
-  let gl, canvas, model, frame, kit, turn, tilt, zoom, drag
+  let gl, canvas, model, frame, kit, turn, tilt, zoom, drag, hull, animate
   const gestures = new Map()
   const events = new AbortController()
   const listen = (el, event, fn) => el.addEventListener(event, fn, { signal: events.signal })
@@ -32,7 +33,7 @@ export function airView(host, site) {
       listen(canvas, 'webglcontextlost', () => {
         gl = null
         create()
-        fit(kit, true)
+        fit(kit, hull, true)
       })
   }
   create()
@@ -67,6 +68,10 @@ export function airView(host, site) {
     camera.lookAt(0, 0.14, 0)
     camera.updateProjectionMatrix()
     camera.updateMatrixWorld()
+    if (animate) {
+      if (animate()) refresh()
+      else animate = null
+    }
     if (gl) gl.render(scene, camera)
     else {
       const context = canvas.getContext('2d')
@@ -77,11 +82,14 @@ export function airView(host, site) {
   function refresh() {
     if (!frame) frame = requestAnimationFrame(draw)
   }
-  function fit(code, replace = false) {
-    if (!replace && code === kit) return
+  function fit(code, condition = 1, replace = false) {
+    if (!replace && code === kit && condition === hull) return
+    animate = null
+    hull = condition
     kit = code
     disposeNode(model)
     model = airModel(code, !!gl)
+    inspectModel(model, hull, !!gl)
     scene.add(model)
     refresh()
   }
@@ -145,6 +153,11 @@ export function airView(host, site) {
   view()
   return {
     fit,
+    rebuild() {
+      if (!gl || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      animate = assembly(model.children)
+      refresh()
+    },
     view,
     scale,
     dispose() {

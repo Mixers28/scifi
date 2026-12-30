@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "provenance": "The existing original Air Wing models and the player’s modular carrier study guided the design. Scars and blueprint edges are procedural. The screenshots come from local test campaigns. Environment art credits are in assets/NOTICE.txt.",
+  "coordinates": "Orbital XY with Z elevation. Ship model bow −X, dorsal +Y, port +Z.",
+  "references": [
+    "game-dev/slices/wing/parts.json",
+    "game-dev/slices/wing/captures/models.json",
+    "assets/NOTICE.txt"
+  ],
+  "parts": [
+    {
+      "id": "wing",
+      "parent": null,
+      "pivot": "Carrier ID in the roster",
+      "motion": "One persistent row per hull with casualties. Entries follow flight name and tail number through refits.",
+      "source": "src/sol/airCondition.js",
+      "sha256": "77fda7a1c14ee9bf6decf6fdcc57c498a7824e2d2ea39a2db5df3b13c02d09b5"
+    },
+    {
+      "id": "airframe",
+      "parent": "wing",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "motion": "Each craft reuses the nine original editable components. Pressure body and cabin stay centered. Flight uses the existing lighter assembly.",
+      "source": "src/sol/airModel.js",
+      "sha256": "c665b425cb5344c7594b93a650aa4e71f1ddf1f95e1b431d3a48a8b7973b1345"
+    },
+    {
+      "id": "launch",
+      "parent": "airframe",
+      "pivot": "Current flight port on its carrier",
+      "motion": "Depart with carrier velocity. Approach the moving return point and align in the bay frame. The service ceiling retains structural damage.",
+      "source": "src/sol/airOps.js",
+      "sha256": "d5e59e83bb5260df492d72f3e130fe9ef644f94b7d041b9ff4c230e75a345dc1"
+    },
+    {
+      "id": "stand",
+      "parent": "airframe",
+      "pivot": "Local inspection origin",
+      "motion": "Shared orbit, zoom, fixed views and reduced-motion handling. No changes to exported geometry.",
+      "source": "src/sol/airView.js",
+      "sha256": "80f466aad6f48e1218cf2bf140e0056a4050f8332cc34d1e8370b30a77ed4e17"
+    },
+    {
+      "id": "scars",
+      "parent": "stand",
+      "pivot": "Ray intersections from dorsal +Y",
+      "motion": "Seeded pitting and soot projected on actual plates. Vertex shading carries damage to software rendering.",
+      "source": "src/sol/airWear.js",
+      "sha256": "1f5e7d2babb6f3f9bdc9eb6c213c4e0bb8ce101b7aae4658e735bc4fb2a815af"
+    },
+    {
+      "id": "blueprint",
+      "parent": "stand",
+      "pivot": "Original mesh edges",
+      "motion": "Transparent plates and cyan edges indicate an empty berth. The software view tints each hull blue.",
+      "source": "src/sol/airWear.js",
+      "sha256": "1f5e7d2babb6f3f9bdc9eb6c213c4e0bb8ce101b7aae4658e735bc4fb2a815af"
+    },
+    {
+      "id": "rebuild",
+      "parent": "stand",
+      "pivot": "Original component pivots",
+      "motion": "Separate components move inward from offsets of up to 3.2 construction units in 940 ms. Reduced motion and software rendering show the finished craft immediately.",
+      "source": "src/sol/airWear.js",
+      "sha256": "1f5e7d2babb6f3f9bdc9eb6c213c4e0bb8ce101b7aae4658e735bc4fb2a815af"
+    },
+    {
+      "id": "orders",
+      "parent": "wing",
+      "pivot": "Selected carrier and tail, or all affected tails",
+      "motion": "Recalculate prices from current damage, site and inventory. Only a confirmed order spends alloy and optional kits.",
+      "source": "src/sol/wingService.js",
+      "sha256": "bda355e8607ebdd489406d82bbeb4a5d28129157713d76bb694be0949ae33802"
+    },
+    {
+      "id": "bench",
+      "parent": "orders",
+      "pivot": "Selected flight roster row",
+      "motion": "Site selector, materials toggle, inspection model, quote and confirmation.",
+      "source": "src/sol/wingBench.js",
+      "sha256": "d2c3626f171d60b87ebf050d65a861efa6049db0031b60eea8e51c48245d9cdb"
+    },
+    {
+      "id": "compact",
+      "parent": "orders",
+      "pivot": "Page flight roster",
+      "motion": "Compact controls use the same identities, prices and carrier rules.",
+      "source": "src/sol/widget.js",
+      "sha256": "0328addcb5f3d847ffeed1b753f48a12cd0bcef1e1892575f67068862e50ddc5"
+    }
+  ]
+}

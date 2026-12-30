@@ -1,4 +1,5 @@
 import { validName, validWing, copyWing, occupied } from './airframe.js'
+import { remapWing, saveWing } from './airCondition.js'
 export { validName }
 // One equipment ledger for the campaign, the 3D yard, live flight and the
 // portable edition. Hull ids 0–3 are the original carriers. A commissioned
@@ -485,6 +486,8 @@ function gridBill(s, id, f, old, invalid) {
   const trial = !error
   if (!error) {
     if (!build && condition(s, id)) error = 'Repair this ship in Damage control'
+    else if (!build && s.airDamage?.[id] && !remapWing(s, id, f.wing))
+      error = 'Service affected craft in Air wing first'
     else if (old && sameFit(old, f)) error = 'No changes to apply'
     else if (build && emptyId(s) == null) error = 'All 8 custom berths occupied'
     else if (locks.length) error = locks[0]
@@ -570,6 +573,8 @@ export function order(s, id, f) {
   const trial = !error
   if (!error) {
     if (!build && condition(s, id)) error = 'Repair this ship in Damage control'
+    else if (!build && s.airDamage?.[id] && !remapWing(s, id, f.wing))
+      error = 'Service affected craft in Air wing first'
     else if (make.some((k) => (s.yard?.made[k] || 0) >= limit)) error = 'Fleet module limit reached'
     else if (old && sameFit(old, f)) error = 'Select a module to refit'
     else if (build && emptyId(s) == null) error = 'All 8 custom berths occupied'
@@ -600,6 +605,7 @@ export function fitShip(s, arg, simulate = false) {
     s.alloy += (bill.refund || 0) - bill.alloy
     s.cores -= bill.cores
   }
+  if (s.airDamage?.[key]) saveWing(s, key, simulate ? [] : remapWing(s, key, f.wing))
   s.yard.ships[key] = cleanFit(f)
   if (id === null) {
     s.owned.push(key)
@@ -613,8 +619,11 @@ export function fitShip(s, arg, simulate = false) {
 export function assignWing(s, { id, wing }, capacity) {
   if (!s.owned.includes(id) || !validWing(wing)) return null
   const fit = fitFor(s, id)
+  const mapped = remapWing(s, id, wing)
+  if (!mapped) return null
   if (occupied(wing) > capacity && occupied(wing) >= occupied(fit.wing || [])) return null
   s.yard ??= { ships: {}, made: {} }
+  saveWing(s, id, mapped)
   const next = cleanFit({ ...fit, wing })
   if (id < 4 && sameFit(next, { name: fleet[id].name, frame: id, paint: 0, ...stock }))
     delete s.yard.ships[id]

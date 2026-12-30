@@ -1,5 +1,6 @@
 import { airConsole, wingDisplay } from './airConsole.js'
 import { canLaunch, flightRange } from './airOps.js'
+import { tail } from './airCondition.js'
 import { decks } from './departure.js'
 import { isFighterDeck } from './grid.js'
 import { Flight, STEP, orderIcons, statusNames, systems, speed, dist, clamp } from './flight.js'
@@ -524,15 +525,20 @@ export function sortie(s, mode, { range, finish, menu, settle }) {
           break
         case 'docked':
           if (g.air.units.length <= 4 || volume?.flier === e.craft)
-            flash(e.craft.name + ' docked · Servicing', 1.38, 'ok')
+            flash(tail(e.craft) + ' docked · Servicing', 1.38, 'ok')
           break
         case 'serviced':
           if (g.air.units.length <= 4 || volume?.flier === e.craft)
-            flash(e.craft.name + ' ready to launch', 1.38, 'ok')
+            flash(
+              tail(e.craft) +
+                (e.craft.phase === 'grounded' ? ' grounded · Needs repair' : ' ready to launch'),
+              1.38,
+              e.craft.phase === 'grounded' ? 'warn' : 'ok',
+            )
           sound('refit')
           break
         case 'craftLost':
-          flash(e.craft.name + ' lost', 1.62, 'warn')
+          flash(tail(e.craft) + ' lost', 1.62, 'warn')
           break
         case 'gun':
           if (e.human) sound('gun')
@@ -706,11 +712,13 @@ export function sortie(s, mode, { range, finish, menu, settle }) {
               ? 'Away'
               : list.some((d) => d.phase === 'queued')
                 ? 'Queued'
-                : list.some((d) => d.hp && !d.reserve)
+                : list.some((d) => d.phase === 'service' && !d.reserve)
                   ? 'Service'
-                  : list.some((d) => d.hp)
-                    ? 'Reserve'
-                    : 'Lost'
+                  : list.some((d) => d.phase === 'grounded')
+                    ? 'Grounded'
+                    : list.some((d) => d.hp)
+                      ? 'Reserve'
+                      : 'Lost'
         }
         if (i === 4 && g.marked > 0) status = 'Active'
         if (i === 3 && g.jammed > 0) status = 'Active'

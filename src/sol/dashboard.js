@@ -1,6 +1,6 @@
 import { condition, hullPercent, needed, wounded } from './integrity.js'
 import { stranded, barred, port } from './recovery.js'
-import { workshopActive, drillActive } from './workshop.js'
+import { workshopActive, drillActive, drillName } from './workshop.js'
 import { icon, insignia } from '../icons.js'
 import { pad, number } from '../fleet.js'
 import { shipName, spare, salvageParts } from './yard.js'
@@ -29,10 +29,23 @@ import {
   BASE_COST,
   yieldRange,
 } from './campaign.js'
+import { assigned, airSummary } from './airCondition.js'
 import { chartView, markerStatus, picture } from './chart.js'
 
 export const cmd = (action, label, ic, cls = '', attrs = '') =>
   `<button data-cmd="${action}" class="${cls}" ${attrs}>${ic ? icon(ic, 19) : ''}<span>${label}</span></button>`
+export function wingNotice(s) {
+  if (!s.airDamage) return ''
+  const pending = s.owned.flatMap((id) => (s.airDamage[id] ? assigned(s, id) : []))
+  const { damaged, lost } = airSummary(pending)
+  return cmd(
+    'wingService',
+    'Wing service · ' + (damaged + lost),
+    'strike',
+    'dcNotice wbAlert',
+    'title="Air wing · ' + damaged + ' damaged · ' + lost + ' lost"',
+  )
+}
 export const damageNotice = (s, id, cls = '') => {
   if (!s.damage) return ''
   const ids = wounded(s)
@@ -69,7 +82,7 @@ export const mapView = `
   ${chartView}
   <div id="orrery" role="region" aria-label="Three-dimensional orbit map. Drag to rotate and pinch to zoom. Use the arrow keys or Destinations to select a site." hidden></div>
   <header id="solHead">
-   <div class="wordmark">${insignia}<div>Orbital <span id="profileTitle">${drillActive ? 'Recovery drill' : workshopActive ? 'Workshop' : 'Vanguard'}</span></div></div>
+   <div class="wordmark">${insignia}<div>Orbital <span id="profileTitle">${drillActive ? drillName() : workshopActive ? 'Workshop' : 'Vanguard'}</span></div></div>
    <div class="solTabs">
     ${cmd('overview', 'System', 'system', 'active')}
     ${cmd('fleet', 'Fleet', 'ship')}
@@ -304,7 +317,7 @@ export function updateDashboard(s, id, fast) {
   const showGoal = clear(s, 'earth') || id !== s.here
   const pending = s.raiders[0]
   q('campaignAlerts').innerHTML = `${showGoal ? cmd('next', g.task, 'target', 'missionLink') : ''}
-  ${damageNotice(s)}
+  ${damageNotice(s)}${wingNotice(s)}
   ${pending ? cmd('raids', byId[pending.id].name + (pending.eta <= s.day ? ' blockaded' : ' raid · ' + (pending.eta - s.day) + 'd') + (s.raiders.length > 1 ? ' +' + (s.raiders.length - 1) : ''), 'hazard', 'raidLink') : ''}`
   audioIcons()
 }

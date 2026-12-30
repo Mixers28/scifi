@@ -1,13 +1,15 @@
 import { icon } from '../icons.js'
 import { sound } from '../sound.js'
 import { byId } from './atlas.js'
+import { benchHTML, wingBench } from './wingBench.js'
+import { assigned, needsWork, remapWing } from './airCondition.js'
 import { airView } from './airView.js'
 import { airModel } from './airModel.js'
 import { exportCraft } from './glb.js'
 import { isGrid } from './grid.js'
 import { vessel } from './damage.js'
 import { fitFor, profile, shipName, order } from './yard.js'
-import { workshopActive, drillActive } from './workshop.js'
+import { workshopActive, drillActive, drillName, wingDrill } from './workshop.js'
 import {
   airframes,
   wingShapes,
@@ -41,8 +43,10 @@ const field = (index, ico, title, choices) => `<label class="awChoice"><span>${i
 
 export function hangarHTML(s) {
   return `<header class="awHeader">
- <div class="awBrand">${icon('strike', 28)}<h2 id="modalHeading">Air wing</h2><small>${byId[s.here].name} orbit · ${workshopActive ? 'Workshop' : drillActive ? 'Recovery drill' : 'Campaign'}</small></div>
+ <div class="awBrand">${icon('strike', 28)}<h2 id="modalHeading">Air wing</h2><small>${byId[s.here].name} orbit · ${workshopActive ? 'Workshop' : drillActive ? drillName() : 'Campaign'}</small></div>
  <div class="awTools">
+ ${wingDrill ? '<button data-cmd="exitDrill" id="wbLeave" title="Exit drill" aria-label="Exit drill">' + icon('left', 16) + '<span>Exit drill</span></button>' : ''}
+ ${button('bench', 'repair', 'Wing service', 'Wing service', 'id="awService"')}
  <label id="awLibrary">${icon('bookLog', 17)}<span>Designs</span>${icon('down', 14)}<select aria-label="Load a small craft design" id="awPlans"></select></label>
  ${button('save', 'save', 'Save design', 'Save design', 'id="awSave"')}
  ${button('delete', 'trash', '', 'Delete saved design', 'id="awDelete" hidden')}
@@ -53,7 +57,8 @@ export function hangarHTML(s) {
   <section class="awHero" aria-label="Small craft preview">
     <div class="awStage"><div class="dockPlanet"></div>
       <div id="awViewport" role="application" tabindex="0" aria-label="3D craft. Drag or use arrow keys to orbit. Scroll or pinch to zoom."></div>
-      <div class="awName"><span id="awClass"></span><label>${icon('pencil', 16)}<input id="awName" spellcheck="false" autocomplete="off" maxlength="18" aria-label="Craft name" placeholder="Craft name"></label></div>
+      <div class="awName"><span id="awClass"></span><b id="wbSerial"></b><label>${icon('pencil', 16)}<input id="awName" spellcheck="false" autocomplete="off" maxlength="18" aria-label="Craft name" placeholder="Craft name"></label></div>
+      <div id="wbSweep"></div>
       <div class="awAngles">${['home', 'top', 'side', 'stern'].map((v, i) => button('view:' + v, null, ['3D', 'Top', 'Side', 'Aft'][i])).join('')}</div>
       <div class="awOrbit">${icon('orbit', 16)}Drag to orbit</div>
       <div class="awZoom">${button('out', 'minus', '', 'Zoom out') + button('view:home', 'locate', '', 'Reset view') + button('in', 'plus', '', 'Zoom in')}</div>
@@ -74,14 +79,18 @@ export function hangarHTML(s) {
     <section class="awBay" aria-label="Carrier assignment">
       <div class="awHeading"><h3>Carrier</h3><small id="awCount"></small></div>
       <label class="awHome">${icon('ship', 19)}<select id="awCarrier" aria-label="Carrier"></select>${icon('down', 16)}</label>
+      <button data-air="bench" id="awRepairLink" hidden></button>
       <div id="awBerths"></div>
       <div id="awRoster"></div>
+      ${benchHTML}
     </section>
   </div>
  </div>
  <footer class="awFooter"><div class="awNoticeArea"><span id="awSync" hidden></span><div id="awNotice" role="status"></div></div>
   <div>${button('test', 'battle', 'Test craft', 'Test craft', 'id="awTest"')}
-  ${button('assign', 'plus', 'Assign', 'Assign', 'id="awAssign" class="primary"')}</div>
+  ${button('assign', 'plus', 'Assign', 'Assign', 'id="awAssign" class="primary"')}
+  <button type="button" data-air="restore" id="wbAll" hidden></button><button type="button" data-air="single" id="wbOne" class="primary" hidden></button>
+  ${button('exit', 'check', 'Done', 'Done', 'id="wbDone" hidden')}</div>
  </footer>
  <div id="awQuestion" hidden><div role="alertdialog" aria-labelledby="awPrompt"><h3 id="awPrompt"></h3>
  <p id="awDetail"></p><div>${button('cancel', null, 'Cancel') + button('confirm', null, 'Confirm', 'Confirm', 'id="awConfirm" class="primary"')}</div></div></div>`
@@ -109,7 +118,7 @@ const advice = [
     'Armored drives add hull strength at a speed cost.',
   ],
   [
-    'The rig speeds up repairs after docking.',
+    'Faster deck repairs with less lasting damage.',
     'Extra hull plating slows the craft.',
     'More rounds per flight take longer to reload.',
   ],
@@ -122,7 +131,12 @@ function label(button, value) {
   button.title = value
 }
 
-export function hangar(panel, s, { id = s.hull, draft, craft, dirty: unsaved = false }, events) {
+export function hangar(
+  panel,
+  s,
+  { id = s.hull, draft, craft, dirty: unsaved = false, service = false },
+  events,
+) {
   const q = (k) => panel.querySelector('#' + k)
   const ac = new AbortController()
   const listen = (el, type, fn) => el.addEventListener(type, fn, { signal: ac.signal })
@@ -148,6 +162,28 @@ export function hangar(panel, s, { id = s.hull, draft, craft, dirty: unsaved = f
   const notice = (message, bad = false) => {
     q('awNotice').textContent = message
     q('awNotice').classList.toggle('awWarn', bad)
+  }
+  const bench = wingBench(s, { panel, q, view, apply: events.apply, notice, ask, craftIcon })
+  let servicing = false
+  function showService(on) {
+    servicing = on
+    panel.classList.toggle('inService', on)
+    q('modalHeading').textContent = on ? 'Wing service' : 'Air wing'
+    q('awService').innerHTML = on
+      ? icon('pencil', 17) + '<span>Designer</span>'
+      : icon('repair', 17) + '<span>Wing service</span>'
+    label(q('awService'), on ? 'Designer' : 'Wing service')
+    if (on) bench.open(id)
+    else {
+      for (const k of ['wbOne', 'wbAll', 'wbDone']) q(k).hidden = true
+      delete panel.querySelector('.awStage').dataset.state
+      q('awViewport').setAttribute(
+        'aria-label',
+        '3D craft. Drag or use arrow keys to orbit. Scroll or pinch to zoom.',
+      )
+      refresh()
+    }
+    panel.querySelector('.awContent').scrollTop = panel.querySelector('.awRight').scrollTop = 0
   }
   function options() {
     plans.replaceChildren(new Option('Choose design', ''))
@@ -220,6 +256,22 @@ export function hangar(panel, s, { id = s.hull, draft, craft, dirty: unsaved = f
     const list = roster(),
       space = capacity(),
       used = occupied(list)
+    const damaged = !draft && !!s.airDamage?.[id]
+    const service = q('awService')
+    service.hidden = !!draft
+    service.classList.toggle('awAlert', damaged)
+    q('awRepairLink').hidden = !damaged
+    if (damaged) {
+      const pending = assigned(s, id).filter(needsWork).length
+      q('awRepairLink').innerHTML =
+        icon('repair', 16) +
+        'Wing service · ' +
+        pending +
+        ' need' +
+        (pending === 1 ? 's' : '') +
+        ' work' +
+        icon('right', 16)
+    }
     q('awCount').textContent = used + ' / ' + space + ' berths'
     q('awCount').classList.toggle('awWarn', used > space)
     const slots = list.flatMap((c) => Array(c.n * berths(c.kit)).fill(colors[c.kit[5]][1]))
@@ -258,7 +310,15 @@ export function hangar(panel, s, { id = s.hull, draft, craft, dirty: unsaved = f
     const trial = order(s, id, fit()).trial
     const tooMany = index < 0 && list.length >= maxFlights
     const full = used + required > space
-    assign.disabled = bad || tooMany || full || !space
+    const locked =
+      !draft &&
+      update &&
+      !remapWing(
+        s,
+        id,
+        list.map((c, i) => (i === index ? { ...c, kit: selected.kit } : c)),
+      )
+    assign.disabled = bad || tooMany || full || !space || locked
     label(
       assign,
       update ? 'Refit ×' + present.n : full && space ? 'Deck full' : present ? 'Assign +1' : 'Assign',
@@ -280,15 +340,19 @@ export function hangar(panel, s, { id = s.hull, draft, craft, dirty: unsaved = f
     if (!trial) msg = 'Complete the carrier before flight testing.'
     if (!list.length && trial) msg = 'Test this craft for free or assign it for battle.'
     if (update) msg = 'Refit replaces all ' + present.n + ' copies aboard this carrier.'
-    if (full && space) msg = 'Remove a craft with − to free a berth.'
+    if (full && space)
+      msg = s.airDamage?.[id]
+        ? 'Use Wing service before replacing damaged or lost craft.'
+        : 'Remove a craft with − to free a berth.'
     if (tooMany) msg = 'This carrier can support six designs.'
     if (used > space) msg = 'Berths offline. Excess craft stay in reserve.'
     if (!space)
       msg = draft
         ? 'Add a drone bay or a flight port in the yard.'
         : 'Repair the flight deck to launch this wing.'
+    if (locked) msg = 'Repair or rebuild this flight in Wing service before refitting.'
     if (bad) msg = 'Enter a name starting with a letter or number.'
-    notice(msg, bad || used > space || !space)
+    notice(msg, bad || used > space || !space || locked)
   }
   function refresh() {
     const { kit } = selected,
@@ -312,8 +376,9 @@ export function hangar(panel, s, { id = s.hull, draft, craft, dirty: unsaved = f
     if (draft) {
       if (list.length) draft.fit.wing = copyWing(list)
       else delete draft.fit.wing
-    } else if (!events.apply('assignWing', { id, wing: list }))
-      return notice('Check available berths.', true)
+    } else if (!remapWing(s, id, list))
+      return notice('Service this craft before removing or refitting it.', true)
+    else if (!events.apply('assignWing', { id, wing: list })) return notice('Check available berths.', true)
     sound('refit')
     refresh()
     notice(message + (draft ? ' · Draft only' : ''))
@@ -354,6 +419,8 @@ export function hangar(panel, s, { id = s.hull, draft, craft, dirty: unsaved = f
     if (op === 'exit') return close()
     if (op === 'view') return view.view(arg)
     if (op === 'out' || op === 'in') return view.scale(op === 'out' ? 0.85 : 1.18)
+    if (op === 'bench') return showService(!servicing)
+    if (servicing) return bench.handle(op, arg)
     if (op === 'frame' || op === 'paint') return change(op === 'frame' ? 0 : 5, +arg)
     if (op === 'assign') return add()
     if (op === 'edit') return replace(() => choose(roster()[+arg]))
@@ -424,6 +491,7 @@ export function hangar(panel, s, { id = s.hull, draft, craft, dirty: unsaved = f
   carrier.value = String(id)
   listen(carrier, 'change', () => {
     id = +carrier.value
+    if (servicing) return bench.open(id)
     paintDeck()
     controls()
   })
@@ -462,6 +530,7 @@ export function hangar(panel, s, { id = s.hull, draft, craft, dirty: unsaved = f
   })
   choose(selected)
   dirty = unsaved
+  if (service && !draft) showService(true)
   return {
     cancel: close,
     dispose() {
