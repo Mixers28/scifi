@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "build": "9ba96d0f92f3f1e1d9be0e997d4e527109dda7db4492314c14a9f5674733bec3",
+  "page": "1954aa6394bd056c53f0f6d88833f000f7dde362b1a67c83437bf0f3b7d6dd0a",
+  "checks": [
+    {
+      "id": "career",
+      "type": "simulator",
+      "condition": "Keep the same pilot through losses, promotions, rescue, repair and relaunch in 11 battles.",
+      "status": "passed",
+      "evidence": [
+        "captures/career.json",
+        "captures/captain.webp"
+      ]
+    },
+    {
+      "id": "pickup",
+      "type": "physics",
+      "condition": "Rendezvous and return despite inherited motion, disabled ports and multiple simultaneous ejections.",
+      "status": "passed",
+      "evidence": [
+        "captures/sweep.json",
+        "captures/tow.webp"
+      ]
+    },
+    {
+      "id": "loss",
+      "type": "browser",
+      "condition": "Keep a beacon through withdrawal and allow a later pickup. Keep the hardware lost until paid for.",
+      "status": "passed",
+      "evidence": [
+        "captures/runs.json",
+        "captures/beacon.webp",
+        "captures/order.webp"
+      ]
+    },
+    {
+      "id": "tracking",
+      "type": "browser",
+      "condition": "Switch tracking between a safe returning pilot and a new emergency without losing either.",
+      "status": "passed",
+      "evidence": [
+        "captures/dual.webp",
+        "captures/switch.webp",
+        "captures/runs.json"
+      ]
+    },
+    {
+      "id": "roster",
+      "type": "browser",
+      "condition": "Recruit, swap, rebuild, assign and reload without changing the other saves. Handle pre-career saves.",
+      "status": "passed",
+      "evidence": [
+        "captures/runs.json",
+        "captures/return.webp"
+      ]
+    },
+    {
+      "id": "transfer",
+      "type": "integration",
+      "condition": "Restore the same crew with a simulated account across desktop and phone clients, a local Worker and SQLite.",
+      "status": "passed",
+      "evidence": [
+        "captures/runs.json"
+      ]
+    },
+    {
+      "id": "page",
+      "type": "integration",
+      "condition": "Rescue, reassign and round-trip the portable save in the sandbox preview.",
+      "status": "passed",
+      "evidence": [
+        "captures/runs.json",
+        "captures/page.webp"
+      ]
+    },
+    {
+      "id": "headers",
+      "type": "layout",
+      "condition": "Fit all hangar controls on narrow phones, during drills and with saved designs.",
+      "status": "passed",
+      "evidence": [
+        "captures/runs.json"
+      ]
+    },
+    {
+      "id": "projection",
+      "type": "visual",
+      "condition": "Show the pilot, the drone and the capsule at useful scale with legible controls.",
+      "status": "passed",
+      "evidence": [
+        "captures/touch.webp",
+        "captures/ejection.webp",
+        "captures/reserve.webp"
+      ]
+    },
+    {
+      "id": "rig",
+      "type": "import",
+      "condition": "Reopen all three GLBs, check geometry and measure moving arm pivots in Blender.",
+      "status": "passed",
+      "evidence": [
+        "captures/runs.json"
+      ]
+    },
+    {
+      "id": "player",
+      "type": "human playtest",
+      "condition": "Recognizing the person in the cockpit will make a tactical recall or rescue a meaningful decision.",
+      "status": "pending",
+      "evidence": []
+    }
+  ],
+  "evidenceSha256": {
+    "assigned.webp": "d5e63e35f4035082893c3e19af89d6b50b8a3c92753083e1f56fcfc1a993ec82",
+    "beacon.webp": "30bbcc7b3e50bcac9f3669f9c5847b7283908f44438ebc33213d744ceb09d7f3",
+    "captain.webp": "a57ae76109928f1485c4ab851f66af29e96d4f51a95177207a6e32f11ada0d0b",
+    "career.json": "2134f481ae1ecb54b4b756efe40596678daf13b5e166e8f3952de4374cd378bf",
+    "debrief.webp": "318d1eea40a999eb38e44c23c0d0d6f30ae229e450c56ff99e9390b5185ed328",
+    "dual.webp": "d558c9ef2d12eed495dbf34fd46aff9e2c91ea9cf46e28d5fa38bf20e4d41c28",
+    "ejection.webp": "7216871a788264220160c99b06eaab31b4342fc52c8c083a91ea4aaa9a31acfe",
+    "intercept.webp": "9fae9b3dfb4100938e0730282bf343196468426a8568e353f84846e3609f338c",
+    "order.webp": "17a9264a0b627aa064892d99d1840fd7a5fedda399ab499863813ca7e141fb32",
+    "page.webp": "670b92c31ff73bdfab545df40ac2b85b9294fdf8be296ca675b60c3d70443854",
+    "reserve.webp": "4a0f11e532223d58510778d3ed6f5ea4634419f147be16c2b54f0e781ed31574",
+    "return.webp": "c6e8ef1c0e276dbd29966e2d1c02681da52ed1a65cf100ac5f3af8db4d5f7d1f",
+    "runs.json": "030b989a4ee634ba10eb9f4fc320bc5b08f2fa91657fac7226dd72cf95740e84",
+    "sweep.json": "6e3e424d36405241c36028ee5c86e5be8c23ea069f7341d7056b996fd63426cc",
+    "switch.webp": "e13e33d2114f4dd203989ace2a9c4f0970e3e11fde7287de3efcecd53dcd33e9",
+    "touch.webp": "de25941e020130487a58487c863602e7551f134ee28bdb9bc98cc8b4e136da96",
+    "tow.webp": "0bf8ac36ff3a21f3e00d0ab405223db8051b2d0e8a72ef61c44304aa5c13f84f"
+  }
+}

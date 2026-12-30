@@ -1,0 +1,1004 @@
+{
+  "game": "9ba96d0f92f3f1e1d9be0e997d4e527109dda7db4492314c14a9f5674733bec3",
+  "headers": [
+    {
+      "name": "service",
+      "n": 1275,
+      "errors": []
+    },
+    {
+      "name": "designer",
+      "n": 1275,
+      "errors": []
+    },
+    {
+      "name": "saved",
+      "n": 1275,
+      "errors": []
+    }
+  ],
+  "page": {
+    "sha256": "1954aa6394bd056c53f0f6d88833f000f7dde362b1a67c83437bf0f3b7d6dd0a",
+    "bytes": 258981,
+    "host": "Visualize sandbox preview",
+    "pilotRoundTrip": true
+  },
+  "node": {
+    "version": "v24.22.3",
+    "tests": 181,
+    "pass": 181,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0
+  },
+  "browsers": {
+    "chromium/drill": {
+      "version": "156.0.8078.79",
+      "errors": [],
+      "viewport": [
+        1440,
+        900
+      ],
+      "status": 200,
+      "renderer": "webgl",
+      "saved": [
+        [
+          16,
+          25,
+          1,
+          2,
+          0,
+          -1
+        ],
+        [
+          17,
+          25,
+          1,
+          2,
+          0,
+          -1
+        ],
+        [
+          18,
+          20,
+          1,
+          1,
+          1,
+          -1
+        ],
+        [
+          -1,
+          0,
+          0,
+          0,
+          0,
+          -1
+        ]
+      ],
+      "campaignUnchanged": true,
+      "ok": true
+    },
+    "chromium/drill-phone-lite": {
+      "version": "156.0.8078.79",
+      "errors": [],
+      "viewport": [
+        390,
+        844
+      ],
+      "status": 200,
+      "renderer": "canvas",
+      "saved": [
+        [
+          16,
+          25,
+          1,
+          2,
+          0,
+          -1
+        ],
+        [
+          17,
+          25,
+          1,
+          2,
+          0,
+          -1
+        ],
+        [
+          18,
+          20,
+          1,
+          1,
+          1,
+          -1
+        ],
+        [
+          -1,
+          0,
+          0,
+          0,
+          0,
+          -1
+        ]
+      ],
+      "campaignUnchanged": true,
+      "ok": true
+    },
+    "chromium/guided": {
+      "version": "156.0.8078.79",
+      "errors": [],
+      "viewport": [
+        1440,
+        900
+      ],
+      "status": 200,
+      "renderer": "3D ORBIT",
+      "victory": "Orbit secured",
+      "debrief": [
+        "Vega · Peregrine 01 · Promoted to Lieutenant+25 XP",
+        "Atlas · Shrike 01 · Promoted to Lieutenant+25 XP",
+        "Echo · Shrike 02 · Rescued+20 XP"
+      ],
+      "campaignUnchanged": true,
+      "ok": true
+    },
+    "chromium/guided-phone-lite": {
+      "version": "156.0.8078.79",
+      "errors": [],
+      "viewport": [
+        390,
+        844
+      ],
+      "status": 200,
+      "renderer": "3D LITE",
+      "victory": "Orbit secured",
+      "debrief": [
+        "Vega · Peregrine 01 · Promoted to Lieutenant+25 XP",
+        "Atlas · Shrike 01 · Promoted to Lieutenant+25 XP",
+        "Echo · Shrike 02 · Rescued+20 XP"
+      ],
+      "campaignUnchanged": true,
+      "ok": true
+    },
+    "chromium/career-lite": {
+      "version": "156.0.8078.79",
+      "errors": [],
+      "viewport": [
+        1440,
+        900
+      ],
+      "status": 200,
+      "fresh": [
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          -1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          -1
+        ]
+      ],
+      "veteran": [
+        18,
+        270,
+        11,
+        25,
+        7,
+        -1
+      ],
+      "legacy": true,
+      "locateOnly": true,
+      "ok": true
+    },
+    "chromium/career-phone-lite": {
+      "version": "156.0.8078.79",
+      "errors": [],
+      "viewport": [
+        390,
+        844
+      ],
+      "status": 200,
+      "fresh": [
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          -1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          -1
+        ]
+      ],
+      "veteran": [
+        18,
+        270,
+        11,
+        25,
+        7,
+        -1
+      ],
+      "legacy": true,
+      "locateOnly": true,
+      "ok": true
+    },
+    "chromium/layout-lite": {
+      "version": "156.0.8078.79",
+      "errors": [],
+      "viewport": [
+        1440,
+        900
+      ],
+      "status": 200,
+      "ok": true,
+      "panels": [
+        "active",
+        "air",
+        "assignment",
+        "beacon",
+        "replacement",
+        "service"
+      ],
+      "viewports": [
+        [
+          320,
+          568
+        ],
+        [
+          360,
+          740
+        ],
+        [
+          375,
+          667
+        ],
+        [
+          390,
+          844
+        ],
+        [
+          430,
+          932
+        ],
+        [
+          640,
+          360
+        ],
+        [
+          740,
+          360
+        ],
+        [
+          768,
+          1024
+        ],
+        [
+          820,
+          1180
+        ],
+        [
+          844,
+          390
+        ],
+        [
+          900,
+          700
+        ],
+        [
+          932,
+          430
+        ],
+        [
+          1000,
+          600
+        ],
+        [
+          1280,
+          720
+        ],
+        [
+          1366,
+          768
+        ],
+        [
+          1440,
+          900
+        ],
+        [
+          1920,
+          1080
+        ]
+      ]
+    },
+    "chromium/flight": {
+      "version": "156.0.8078.79",
+      "errors": [],
+      "viewport": [
+        1440,
+        900
+      ],
+      "status": 200,
+      "signal": "ATLAS · SOS",
+      "time": "00:07",
+      "next": "Echo",
+      "saved": [
+        [
+          16,
+          25,
+          1,
+          2,
+          0,
+          -1
+        ],
+        [
+          -1,
+          20,
+          1,
+          1,
+          1,
+          17
+        ],
+        [
+          -1,
+          25,
+          1,
+          2,
+          0,
+          18,
+          "saturn"
+        ]
+      ],
+      "ok": true
+    },
+    "chromium/flight-phone-lite": {
+      "version": "156.0.8078.79",
+      "errors": [],
+      "viewport": [
+        390,
+        844
+      ],
+      "status": 200,
+      "signal": "ATLAS · SOS",
+      "time": "00:07",
+      "saved": [
+        [
+          16,
+          25,
+          1,
+          2,
+          0,
+          -1
+        ],
+        [
+          -1,
+          20,
+          1,
+          1,
+          1,
+          17
+        ],
+        [
+          -1,
+          25,
+          1,
+          2,
+          0,
+          18,
+          "saturn"
+        ]
+      ],
+      "ok": true
+    },
+    "chromium/flight-abandon-lite": {
+      "version": "156.0.8078.79",
+      "errors": [],
+      "viewport": [
+        1440,
+        900
+      ],
+      "status": 200,
+      "signal": "ATLAS · SOS",
+      "time": "00:07",
+      "saved": [
+        [
+          16,
+          18,
+          1,
+          1,
+          0,
+          -1
+        ],
+        [
+          -1,
+          20,
+          1,
+          1,
+          1,
+          17
+        ],
+        [
+          18,
+          25,
+          1,
+          1,
+          0,
+          -1
+        ]
+      ],
+      "ok": true
+    },
+    "chromium/pair-lite": {
+      "version": "156.0.8078.79",
+      "errors": [],
+      "viewport": [
+        1440,
+        900
+      ],
+      "status": 200,
+      "saved": [
+        [
+          16,
+          25,
+          1,
+          2,
+          0,
+          -1
+        ],
+        [
+          -1,
+          20,
+          1,
+          1,
+          1,
+          17
+        ],
+        [
+          -1,
+          25,
+          1,
+          2,
+          0,
+          18,
+          "saturn"
+        ]
+      ],
+      "cycled": true,
+      "ok": true
+    },
+    "chromium/pair-phone-lite": {
+      "version": "156.0.8078.79",
+      "errors": [],
+      "viewport": [
+        390,
+        844
+      ],
+      "status": 200,
+      "saved": [
+        [
+          16,
+          25,
+          1,
+          2,
+          0,
+          -1
+        ],
+        [
+          -1,
+          20,
+          1,
+          1,
+          1,
+          17
+        ],
+        [
+          -1,
+          25,
+          1,
+          2,
+          0,
+          18,
+          "saturn"
+        ]
+      ],
+      "cycled": true,
+      "ok": true
+    },
+    "webkit/drill-phone-offline": {
+      "version": "26.5",
+      "errors": [],
+      "viewport": [
+        390,
+        844
+      ],
+      "status": 0,
+      "renderer": "webgl",
+      "saved": [
+        [
+          16,
+          25,
+          1,
+          2,
+          0,
+          -1
+        ],
+        [
+          17,
+          25,
+          1,
+          2,
+          0,
+          -1
+        ],
+        [
+          18,
+          20,
+          1,
+          1,
+          1,
+          -1
+        ],
+        [
+          -1,
+          0,
+          0,
+          0,
+          0,
+          -1
+        ]
+      ],
+      "campaignUnchanged": true,
+      "ok": true
+    },
+    "webkit/drill-reduced-offline": {
+      "version": "26.5",
+      "errors": [],
+      "viewport": [
+        1440,
+        900
+      ],
+      "status": 0,
+      "renderer": "webgl",
+      "saved": [
+        [
+          16,
+          25,
+          1,
+          2,
+          0,
+          -1
+        ],
+        [
+          17,
+          25,
+          1,
+          2,
+          0,
+          -1
+        ],
+        [
+          18,
+          20,
+          1,
+          1,
+          1,
+          -1
+        ],
+        [
+          -1,
+          0,
+          0,
+          0,
+          0,
+          -1
+        ]
+      ],
+      "campaignUnchanged": true,
+      "ok": true
+    },
+    "firefox/drill-phone-offline": {
+      "version": "153.0",
+      "errors": [],
+      "viewport": [
+        390,
+        844
+      ],
+      "renderer": "canvas",
+      "saved": [
+        [
+          16,
+          25,
+          1,
+          2,
+          0,
+          -1
+        ],
+        [
+          17,
+          25,
+          1,
+          2,
+          0,
+          -1
+        ],
+        [
+          18,
+          20,
+          1,
+          1,
+          1,
+          -1
+        ],
+        [
+          -1,
+          0,
+          0,
+          0,
+          0,
+          -1
+        ]
+      ],
+      "campaignUnchanged": true,
+      "ok": true
+    },
+    "firefox/drill-reduced-offline": {
+      "version": "153.0",
+      "errors": [],
+      "viewport": [
+        1440,
+        900
+      ],
+      "renderer": "canvas",
+      "saved": [
+        [
+          16,
+          25,
+          1,
+          2,
+          0,
+          -1
+        ],
+        [
+          17,
+          25,
+          1,
+          2,
+          0,
+          -1
+        ],
+        [
+          18,
+          20,
+          1,
+          1,
+          1,
+          -1
+        ],
+        [
+          -1,
+          0,
+          0,
+          0,
+          0,
+          -1
+        ]
+      ],
+      "campaignUnchanged": true,
+      "ok": true
+    }
+  },
+  "sync": {
+    "browser": "chromium 156.0.8078.79",
+    "database": "SQLite",
+    "identity": "simulated",
+    "pilotWrites": [
+      [
+        200,
+        1
+      ],
+      [
+        200,
+        2
+      ],
+      [
+        200,
+        3
+      ],
+      [
+        200,
+        4
+      ]
+    ],
+    "conflictDetected": true
+  },
+  "flight": {
+    "sha256": "69682a785be97137e76356dd3775f56669cc82bf544e6a6b046af48455334954",
+    "streams": [
+      {
+        "codec_name": "h264",
+        "width": 1280,
+        "height": 800,
+        "duration": "49.416667",
+        "nb_frames": "1186",
+        "side_data_list": [
+          {}
+        ]
+      },
+      {
+        "codec_name": "aac",
+        "duration": "49.417000",
+        "nb_frames": "2318"
+      }
+    ],
+    "duration": 49.417,
+    "chapters": [
+      {
+        "frame": 0,
+        "label": "SATURN",
+        "caption": "Echo flies Shrike 02. The bridge crew will handle the carrier."
+      },
+      {
+        "frame": 62,
+        "label": "SCRAMBLE",
+        "caption": "The Phalanx opens its hull ports and launches three fighters."
+      },
+      {
+        "frame": 193,
+        "label": "INTERCEPT",
+        "caption": "Follow Echo through the first pass under enemy fire."
+      },
+      {
+        "frame": 321,
+        "label": "EJECTION",
+        "caption": "Shrike 02 is gone. Echo’s capsule is still broadcasting."
+      },
+      {
+        "frame": 383,
+        "label": "RESCUE",
+        "caption": "Send the Ibis drone to match the capsule’s drift."
+      },
+      {
+        "frame": 426,
+        "label": "CAPTURE",
+        "caption": "The arms lock. Echo is safe, even if the fleet withdraws."
+      },
+      {
+        "frame": 521,
+        "label": "ESCORT",
+        "caption": "With Echo back aboard, the other fighters finish the engagement."
+      },
+      {
+        "frame": 684,
+        "label": "DEBRIEF",
+        "caption": "Two promotions. Echo keeps all 20 XP from the battle."
+      },
+      {
+        "frame": 760,
+        "label": "WRECKAGE",
+        "caption": "Send salvage drones for alloy and intact hull kits."
+      },
+      {
+        "frame": 800,
+        "label": "RESERVE",
+        "caption": "Hana “Echo” Sato needs a new interceptor."
+      },
+      {
+        "frame": 866,
+        "label": "SALVAGE",
+        "caption": "A salvaged hull kit reduces the alloy needed for a replacement."
+      },
+      {
+        "frame": 978,
+        "label": "REBUILD",
+        "caption": "Shrike 02 is rebuilt to spec. A relief pilot takes the cockpit."
+      },
+      {
+        "frame": 1034,
+        "label": "ASSIGN",
+        "caption": "Give Echo the new fighter. The relief pilot moves to reserve."
+      },
+      {
+        "frame": 1102,
+        "label": "ON DUTY",
+        "caption": "Same pilot, new craft. Five more XP will earn Echo a promotion."
+      }
+    ],
+    "crew": [
+      {
+        "frame": 684,
+        "event": "victory",
+        "day": 530,
+        "pilots": [
+          [
+            16,
+            25,
+            1,
+            2,
+            0,
+            -1
+          ],
+          [
+            17,
+            25,
+            1,
+            2,
+            0,
+            -1
+          ],
+          [
+            -1,
+            20,
+            1,
+            1,
+            1,
+            18
+          ]
+        ]
+      },
+      {
+        "frame": 1034,
+        "event": "replacement",
+        "day": 534,
+        "pilots": [
+          [
+            16,
+            25,
+            1,
+            2,
+            0,
+            -1
+          ],
+          [
+            17,
+            25,
+            1,
+            2,
+            0,
+            -1
+          ],
+          [
+            -1,
+            20,
+            1,
+            1,
+            1,
+            18
+          ],
+          [
+            18,
+            0,
+            0,
+            0,
+            0,
+            -1
+          ]
+        ]
+      },
+      {
+        "frame": 1186,
+        "event": "assigned",
+        "day": 534,
+        "pilots": [
+          [
+            16,
+            25,
+            1,
+            2,
+            0,
+            -1
+          ],
+          [
+            17,
+            25,
+            1,
+            2,
+            0,
+            -1
+          ],
+          [
+            18,
+            20,
+            1,
+            1,
+            1,
+            -1
+          ],
+          [
+            -1,
+            0,
+            0,
+            0,
+            0,
+            -1
+          ]
+        ]
+      }
+    ]
+  },
+  "models": {
+    "exports": {
+      "three": "180",
+      "contact": 2.185,
+      "assets": [
+        {
+          "name": "Kite",
+          "meshes": 2,
+          "triangles": 1748,
+          "dims": [
+            2.49,
+            2.38756,
+            2
+          ],
+          "tracks": 0,
+          "bytes": 135008,
+          "sha256": "bdc4aa7f9a166d8b82f93a6da4f58929cbcfec94d54503cce3e595bfda0b4a71"
+        },
+        {
+          "name": "Ibis",
+          "meshes": 6,
+          "triangles": 1780,
+          "dims": [
+            4.07268,
+            3.97099,
+            4.07
+          ],
+          "tracks": 2,
+          "bytes": 145924,
+          "sha256": "74d508d9fccd12e3271dcc8d4a39ca8164af8575a6099403f6935edebf0427a9"
+        },
+        {
+          "name": "Capture",
+          "meshes": 8,
+          "triangles": 3528,
+          "dims": [
+            5.169,
+            3.01,
+            4.07
+          ],
+          "tracks": 3,
+          "bytes": 282704,
+          "sha256": "baf1a544c561bb09c6da2ecd97af0c0dff33b4cf50911be8bdea153eaa7a1b91"
+        }
+      ]
+    },
+    "validation": {
+      "blender": "4.3.2",
+      "assets": [
+        {
+          "name": "Kite",
+          "triangles": 1748,
+          "meshes": 2
+        },
+        {
+          "name": "Ibis",
+          "triangles": 1780,
+          "meshes": 6,
+          "pivotSpan": 2.51,
+          "travelRadians": 0.299
+        },
+        {
+          "name": "Capture",
+          "triangles": 3528,
+          "meshes": 8,
+          "pivotSpan": 2.51,
+          "travelRadians": 0.299,
+          "coupledSpacing": 2.185
+        }
+      ]
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { approachOrders } from './rescueTraining.js'
 import { airConsole, wingDisplay } from './airConsole.js'
 import { canLaunch, flightRange } from './airOps.js'
 import { tail } from './airCondition.js'
@@ -123,7 +124,7 @@ const meter = (id, ratio) => {
   if (bar.style.transform !== value) bar.style.transform = value
 }
 const minutes = (t) => pad(Math.floor(t / 60)) + ':' + pad(Math.floor(t) % 60)
-export function sortie(s, mode, { range, finish, menu, settle }) {
+export function sortie(s, mode, { range, finish, menu, settle, guide = false }) {
   const g = new Flight(s, mode)
   if (g.test && range && g.air) flightRange(g)
   for (const a of g.humans) if (a.fit) a.sprite = picture(portrait(s, a.fleetId, 'unit'))
@@ -140,6 +141,8 @@ export function sortie(s, mode, { range, finish, menu, settle }) {
       camera(0)
       flash('Graphics reset · Compact 3D active', 3)
     }) || new LiteCamera(plane)
+  let coached = 0,
+    awaitingPickup = false
   let inspecting,
     raf,
     stopped = false,
@@ -272,8 +275,10 @@ export function sortie(s, mode, { range, finish, menu, settle }) {
     if (stopped || g.phase !== 'active') return
     if (planning === flag) return
     planning = flag
+    if (!flag) awaitingPickup = false
     release()
     q('ordersPaused').hidden = !flag
+    if (guide && flag) q('ordersPaused').textContent = 'Tactical pause · Orders enabled'
     const b = root.querySelector('[data-cmd=plan]')
     b.innerHTML = icon(flag ? 'play' : 'pause', 21)
     b.title = flag ? 'Resume [Space]' : 'Pause to plan [Space]'
@@ -309,7 +314,14 @@ export function sortie(s, mode, { range, finish, menu, settle }) {
   }
   function handle(kind, arg) {
     if (g.phase !== 'active' || stopped || inspecting) return
-    if (kind === 'wing') return consoleWing?.handle(arg)
+    if (kind === 'wing') {
+      consoleWing?.handle(arg)
+      if (awaitingPickup && arg === 'rescue' && g.air.pods.some((p) => p.drone)) {
+        awaitingPickup = false
+        if (planning) plan(false)
+      }
+      return
+    }
     if (kind === 'inspectSystems' && g.combat && g.target) {
       if (plane.clean) cinema(false)
       const resume = !planning
@@ -454,6 +466,7 @@ export function sortie(s, mode, { range, finish, menu, settle }) {
       e.preventDefault()
       handle(binding[e.code])
     }
+    if (consoleWing && e.code === 'KeyB') handle('wing', 'rescue')
     if (consoleWing && e.code === 'KeyK') handle('wing', 'toggle')
     if (consoleWing && e.code === 'KeyL') handle('wing', 'recall')
     const i = hotkeys.indexOf(e.key.toUpperCase())
@@ -537,8 +550,29 @@ export function sortie(s, mode, { range, finish, menu, settle }) {
             )
           sound('refit')
           break
+        case 'ejected':
+          if (guide && g.phase === 'active') {
+            if (plane.clean) cinema(false)
+            plan(true)
+            awaitingPickup = true
+            if (volume?.flier !== e.pod) consoleWing?.follow(e.pod)
+            q('ordersPaused').textContent = e.pod.name + ' ejected · Tap Rescue or press B'
+          }
+          sound('beacon')
+          flash(e.pod.name + ' ejected · Rescue [B]', 2.62, 'warn')
+          break
+        case 'rescueLaunch':
+          flash('Drone dispatched · ' + e.pod.name, 1.67)
+          break
+        case 'secured':
+          sound('secured')
+          flash(e.pod.name + ' secured · Returning', 1.8, 'ok')
+          break
+        case 'rescued':
+          flash(e.pod.name + ' aboard ' + e.pod.home.name, 1.8, 'ok')
+          break
         case 'craftLost':
-          flash(tail(e.craft) + ' lost', 1.62, 'warn')
+          if (!e.craft.pod) flash(tail(e.craft) + ' lost', 1.62, 'warn')
           break
         case 'gun':
           if (e.human) sound('gun')
@@ -790,6 +824,14 @@ export function sortie(s, mode, { range, finish, menu, settle }) {
       acc += dt
       steer()
       while (acc >= STEP) {
+        if (guide) {
+          approachOrders(g, coached)
+          if (coached === 263 && !plane.clean && !volume?.watch && !volume?.flier) {
+            const d = g.air.units[2]
+            if (d?.airborne) consoleWing.follow(d)
+          }
+          coached++
+        }
         g.tick()
         acc -= STEP
       }

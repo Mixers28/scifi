@@ -1,4 +1,5 @@
 import { validName, validWing, copyWing, occupied } from './airframe.js'
+import { refitCrew, relief } from './pilots.js'
 import { remapWing, saveWing } from './airCondition.js'
 export { validName }
 // One equipment ledger for the campaign, the 3D yard, live flight and the
@@ -605,6 +606,7 @@ export function fitShip(s, arg, simulate = false) {
     s.alloy += (bill.refund || 0) - bill.alloy
     s.cores -= bill.cores
   }
+  if (!simulate) refitCrew(s, key, f.wing)
   if (s.airDamage?.[key]) saveWing(s, key, simulate ? [] : remapWing(s, key, f.wing))
   s.yard.ships[key] = cleanFit(f)
   if (id === null) {
@@ -612,6 +614,7 @@ export function fitShip(s, arg, simulate = false) {
     s.escort = s.hull
     s.hull = key
   }
+  if (!simulate) relief(s)
   return { ...bill, id: key, name: f.name }
 }
 // Assignment draws from the carrier's existing strike capacity. It never
@@ -623,11 +626,13 @@ export function assignWing(s, { id, wing }, capacity) {
   if (!mapped) return null
   if (occupied(wing) > capacity && occupied(wing) >= occupied(fit.wing || [])) return null
   s.yard ??= { ships: {}, made: {} }
+  refitCrew(s, id, wing)
   saveWing(s, id, mapped)
   const next = cleanFit({ ...fit, wing })
   if (id < 4 && sameFit(next, { name: fleet[id].name, frame: id, paint: 0, ...stock }))
     delete s.yard.ships[id]
   else s.yard.ships[id] = next
+  relief(s)
   return { id }
 }
 export function trialState(s, id, fit) {

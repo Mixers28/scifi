@@ -37,7 +37,9 @@ const s=readSave(readFileSync('examples/wing/after.json','utf8'))
 const fit=JSON.parse(readFileSync('examples/wing/Vigil-Wing.ovhull','utf8'))
 fit.wing=[{name:'W'.repeat(18),kit:'111020',n:16}]
 const id=act(s,'outfit',{id:null,fit}).id
+import {relief} from './src/sol/pilots.js'
 s.airDamage[id]=Array(16).fill(0)
+relief(s)
 s.yard.frames=14
 if (!readSave(JSON.stringify(s))) throw Error('Invalid stress save')
 console.log(JSON.stringify(s))
@@ -146,7 +148,11 @@ def run(pw, case):
         info[name] = []
         for w, h in [
             (320, 568),
+            (360, 740),
             (375, 667),
+            (377, 812),
+            (416, 896),
+            (440, 896),
             (390, 844),
             (430, 932),
             (640, 360),

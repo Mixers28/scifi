@@ -4,6 +4,7 @@ import { byId } from './atlas.js'
 import { airframes, fittings, weapons } from './airframe.js'
 import { assigned, airStatus, grounded, needsWork, tail, craftPercent } from './airCondition.js'
 import { wingOrder, wingBill, wingLog, deckOffline } from './wingService.js'
+import { crew, post, callsign } from './pilots.js'
 import { shipName } from './yard.js'
 import { port } from './recovery.js'
 import { vessel } from './damage.js'
@@ -47,7 +48,7 @@ const card = (
   <span class="wbState">${airStatus(d)}<small>${d.hp} / ${d.max} HP</small></span>
 </button>`
 
-export function wingBench(s, { panel, q, view, apply, ask, notice, craftIcon }) {
+export function wingBench(s, { panel, q, view, apply, ask, notice, craftIcon, pilot }) {
   let id, index, where, kits
   const slots = q('wbList')
   const hero = panel.querySelector('.awStage')
@@ -57,10 +58,16 @@ export function wingBench(s, { panel, q, view, apply, ask, notice, craftIcon }) 
   const quote = (single) => wingOrder(s, args(single))
 
   function preview(d) {
+    const roster = crew(s)
+    const seat = post(id, d.index)
+    const pilotName = roster.find((p) => p.post === seat) ?? roster.find((p) => p.last === seat)
+    const pilotLabel = pilotName ? ' · ' + callsign(pilotName.id) + (pilotName.at ? ' SOS' : '') : ''
     hero.dataset.state = indicator(d)
     view.fit(d.kit, d.hp / d.max)
     q('awClass').textContent =
-      airframes[d.spec.frame].name + (d.hp ? '   /   ' + d.spec.size.toFixed(1) + ' m' : '   /   Blueprint')
+      airframes[d.spec.frame].name +
+      (d.hp ? '   /   ' + d.spec.size.toFixed(1) + ' m' : '   /   Blueprint') +
+      pilotLabel
     q('wbSerial').textContent = tail(d)
     q('awStats').innerHTML =
       `<div class="wbHull" data-state="${indicator(d)}"><span>${icon('shield', 15)}Hull integrity</span><b>${d.hp} / ${d.max}</b>${meter(d)}</div>
@@ -124,7 +131,14 @@ export function wingBench(s, { panel, q, view, apply, ask, notice, craftIcon }) 
     q('wbAll').classList.toggle('primary', !waiting)
     q('wbOne').hidden = !waiting
     q('wbAll').hidden = !count || (waiting && count === 1)
-    q('wbDone').hidden = !!count
+    const back =
+      pilot?.post != null && assigned(s, id).some((c) => c.hp && post(id, c.index) === pilot.post)
+    q('wbDone').hidden = !!count && !back
+    const button = q('wbDone')
+    const label = back ? 'Pilots' : 'Done'
+    button.querySelector('span').textContent = label
+    button.setAttribute('aria-label', label)
+    button.title = label
     cost(q('wbOne'), one, d?.hp ? 'Repair' : 'Rebuild', waiting)
     cost(q('wbAll'), all, 'Restore wing' + (count ? ' ×' + count : ''), !!count)
     if (!count)
@@ -218,11 +232,11 @@ export function wingBench(s, { panel, q, view, apply, ask, notice, craftIcon }) 
   }
 
   return {
-    open(carrier) {
+    open(carrier, prefer) {
       id = carrier
       kits = false
       where = port(s) ? 'yard' : 'carrier'
-      render()
+      render(prefer)
     },
     handle(op, arg) {
       if (op === 'inspect') {

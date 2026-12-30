@@ -137,6 +137,15 @@ export function sound(id, n = 0) {
       note(523, 525, 0.5, 0.14)
       note(784, 783, 0.76, 0.12, 'sine', 0.17)
       break
+    case 'beacon':
+      for (let i = 0; i < 2; i++) {
+        note(871, 871, 0.13, 0.14, 'sine', i * 0.36)
+        note(652, 652, 0.13, 0.1, 'sine', i * 0.36 + 0.142)
+      }
+      break
+    case 'secured':
+      for (const [i, f] of [392, 587, 784].entries()) note(f, f, 0.46, 0.115, 'sine', i * 0.084, 0.02)
+      break
     case 'launch':
       note(660, 4100, 0.68, 0.23, 'noise', 0, 0.13)
       for (let i = 0; i < 3; i++)

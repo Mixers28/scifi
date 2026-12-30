@@ -5,6 +5,8 @@ import { tracked } from './watch.js'
 // perspective back to the tactical display never advances or resets time.
 import * as T from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { capsuleModel, tenderModel, grip } from './rescueModel.js'
+import { lengthOf } from './lifeboat.js'
 import { clamp, lead } from './flight.js'
 import { hullModel, stone, mineralMaterial, torch, deckMount } from './bodies.js'
 import { Horizon } from './orbitSky.js'
@@ -92,6 +94,7 @@ class Volume {
     this.models = new Map()
     this.drawn = new Map()
     this.scraps = new Map()
+    this.rescueCraft = new Map()
     this.terrain = []
     this.sceneCanvas = gl.domElement
     this.overlay.canvas.before(this.sceneCanvas)
@@ -505,6 +508,28 @@ class Volume {
       obj.scale.setScalar(a.r * (a.taken ? 0.81 : 1))
     }
     this.wreckage()
+    for (const pod of g.air?.pods || []) {
+      for (const body of [pod, pod.drone]) {
+        if (!body) continue
+        let model = this.rescueCraft.get(body)
+        if (pod.phase === 'aboard') {
+          if (model) {
+            this.space.remove(model)
+            this.rescueCraft.delete(body)
+          }
+          continue
+        }
+        if (!model) {
+          model = this.getModel(body.rescue, body === pod ? capsuleModel : tenderModel)
+          this.rescueCraft.set(body, model)
+          this.space.add(model)
+          model.scale.setScalar(body.d / lengthOf(body))
+        }
+        if (body !== pod) grip(model, body.grip)
+        world(model.position, body)
+        model.rotation.set(0, PI - body.angle, -body.launchPitch, 'YZX')
+      }
+    }
     const all = [...g.craft, ...g.drones, ...g.swarm, ...g.missiles, ...(g.wreck ? g.jobs : [])]
     for (const [a, { model, flame, gun, active }] of this.drawn) {
       if (!all.includes(a) || a.hp <= 0) {
@@ -752,6 +777,7 @@ class Volume {
     this.space.clear()
     this.gl.renderLists.dispose()
     this.drawn.clear()
+    this.rescueCraft.clear()
     this.scraps.clear()
     this.models.clear()
   }

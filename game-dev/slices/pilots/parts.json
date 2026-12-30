@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "coordinates": "Simulation X/Y orbital plane and Z altitude. Ship-local bow −X, +Y dorsal, +Z port.",
+  "provenance": "The supplied modular carrier study and existing flight hardware inform both SAR vehicles. All geometry is procedural. OpenAI image generation produced the original crew sheet, encoded as WebP. The game crops the sheet in CSS. No portraits of real pilots were supplied.",
+  "references": [
+    "assets/NOTICE.txt",
+    "game-dev/slices/wing/parts.json",
+    "game-dev/slices/maintenance/parts.json",
+    "examples/pilots/trace.json"
+  ],
+  "parts": [
+    {
+      "id": "crew",
+      "parent": null,
+      "pivot": "Service number",
+      "motion": "The roster follows people through each battle. Pilot and hull records are independent.",
+      "source": "src/sol/pilots.js",
+      "sha256": "f052c78085f106c779a92b562395b39b4b00699533e36a7738a29760efe96551"
+    },
+    {
+      "id": "portrait",
+      "parent": "crew",
+      "pivot": "Cell by service number modulo 16",
+      "motion": "One four-by-four sheet of original adult pilot portraits.",
+      "source": "assets/pilots/crew.webp",
+      "sha256": "87af476f16ce1c7ccd88c5625a6552f857913804b53816423463b3b6382b4ca2"
+    },
+    {
+      "id": "prompt",
+      "parent": "portrait",
+      "pivot": "Static source",
+      "motion": "Accepted generation directions.",
+      "source": "game-dev/slices/pilots/portrait-prompt.txt",
+      "sha256": "ac87e015224fddbab3dbc9fd7006ad14182bd7a6fe076e4ea0ed3b25ea7c2670"
+    },
+    {
+      "id": "record",
+      "parent": "crew",
+      "pivot": "Selected pilot and cockpit",
+      "motion": "Read the log, send drones, rebuild or reassign.",
+      "source": "src/sol/pilotRoom.js",
+      "sha256": "44580e25989312d0920d1f98691226f21d308214b8baa1047e9d5dfa130ce62b"
+    },
+    {
+      "id": "sortie",
+      "parent": "crew",
+      "pivot": "Occupied post",
+      "motion": "Fire intervals use the pilot’s starting rank. A loss releases one capsule.",
+      "source": "src/sol/airOps.js",
+      "sha256": "d6d9ae6ce7dc68e60465d07e846f1abf3a53bad3998e5463195ed843c9ae380b"
+    },
+    {
+      "id": "settlement",
+      "parent": "sortie",
+      "pivot": "Battle receipt",
+      "motion": "Reconcile pilot awards with surviving carriers and their damaged wings.",
+      "source": "src/sol/recovery.js",
+      "sha256": "2eca7cd41f1de1d55cdc489125b1043d392b82bae3dd680b0ee85b6db26f674e"
+    },
+    {
+      "id": "rendezvous",
+      "parent": "sortie",
+      "pivot": "World position and velocity",
+      "motion": "Inherit the launch vector, slow in the orbital frame, intercept and tow to a carrier port.",
+      "source": "src/sol/lifeboat.js",
+      "sha256": "cf34ab1ac042489369a2b15435bd3da975cf56ed41df02582d735d49d2dc611d"
+    },
+    {
+      "id": "kite",
+      "parent": "rendezvous",
+      "pivot": "Capsule center",
+      "motion": "Independent drift. Orientation follows the arms after capture.",
+      "source": "src/sol/rescueModel.js",
+      "sha256": "079f759ccec35c71428a665d05dbbfe00bc1caab905fc3098ac7019d90414b6d"
+    },
+    {
+      "id": "ibis",
+      "parent": "rendezvous",
+      "pivot": "Drone center",
+      "motion": "Steer to the capsule and reverse to tow. The two centers remain 2.185 model units apart.",
+      "source": "src/sol/rescueModel.js",
+      "sha256": "079f759ccec35c71428a665d05dbbfe00bc1caab905fc3098ac7019d90414b6d"
+    },
+    {
+      "id": "dorsal",
+      "parent": "ibis",
+      "pivot": [
+        -0.315,
+        1.255,
+        0
+      ],
+      "motion": "Local Z rotation from −0.299 radians to zero.",
+      "source": "src/sol/rescueModel.js",
+      "sha256": "079f759ccec35c71428a665d05dbbfe00bc1caab905fc3098ac7019d90414b6d"
+    },
+    {
+      "id": "ventral",
+      "parent": "ibis",
+      "pivot": [
+        -0.315,
+        -1.255,
+        0
+      ],
+      "motion": "Local Z rotation from +0.299 radians to zero.",
+      "source": "src/sol/rescueModel.js",
+      "sha256": "079f759ccec35c71428a665d05dbbfe00bc1caab905fc3098ac7019d90414b6d"
+    },
+    {
+      "id": "chase",
+      "parent": "rendezvous",
+      "pivot": "Selected capsule and drone",
+      "motion": "Follow interception, capture and tow. Cycle through active rescues.",
+      "source": "src/sol/airConsole.js",
+      "sha256": "c20d9ed1ca43f0a68ebe61a22ca1d37f913df90dcb2332e5a1525b0ea753e461"
+    },
+    {
+      "id": "orbit",
+      "parent": "record",
+      "pivot": "Local beacon",
+      "motion": "Skippable pickup replay. The order settles before playback.",
+      "source": "src/sol/rescueFeed.js",
+      "sha256": "32607e0c887f99ce77cae1521b9b1d18d8298421c0f83504bf29ec60c5cf2994"
+    },
+    {
+      "id": "orders",
+      "parent": "sortie",
+      "pivot": "60 Hz instructor",
+      "motion": "In the isolated Saturn drill, issue the same normal commands as the checkpoint generator.",
+      "source": "src/sol/rescueTraining.js",
+      "sha256": "5e55c3228584a2ede68be27a5113c7930a72514401d17ef64e23d1e7bf86c74f"
+    },
+    {
+      "id": "page",
+      "parent": "crew",
+      "pivot": "Selected roster entry",
+      "motion": "The compact edition shares the career, assignment and rescue simulation.",
+      "source": "src/sol/widget.js",
+      "sha256": "3d773d142c6b8a49781aa5e344b9606b19518e56f765022d9b8679624ee13799"
+    },
+    {
+      "id": "export",
+      "parent": "ibis",
+      "pivot": "Model origins",
+      "motion": "Write static meshes and an inspection clip using the in-game hinge transforms.",
+      "source": "tools/pilot-models.js",
+      "sha256": "85d51b66aab124fdd6eda7803af87125e490e80198c53b9ed19c95bc0d359a5e"
+    }
+  ]
+}

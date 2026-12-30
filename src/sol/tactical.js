@@ -691,6 +691,59 @@ export class Plane {
       if (!this.volume) this.sprite(craft(d.kind - 1), x, y, max(12, 29 * k), this.viewAngle(d.angle, d))
     }
   }
+  lifesigns() {
+    const c = this.c
+    for (const pod of this.g.air?.pods || []) {
+      if (pod.phase === 'aboard') continue
+      const ink = pod.secured ? green : orange
+      const { x, y, k, behind } = this.point(pod),
+        r = pod.d * (k || this.factor)
+      const drone = pod.drone ? this.point(pod.drone) : null
+      c.save()
+      if (drone && !drone.behind) {
+        const size = (drone.k || this.factor) * pod.drone.d
+        if (!this.volume || size < 19) {
+          light(c, drone.x, drone.y, 14, cyan, 0.72)
+          c.fillStyle = cyan
+          c.fillRect(drone.x - 2, drone.y - 2, 4, 4)
+        }
+        if (!behind && !pod.secured && !this.clean && hypot(drone.x - x, drone.y - y) > 32) {
+          c.beginPath()
+          c.moveTo(x, y)
+          c.lineTo(drone.x, drone.y)
+          c.setLineDash([4, 7])
+          c.lineWidth = 1.35
+          c.strokeStyle = '#90e8ff99'
+          c.stroke()
+          c.setLineDash([])
+        }
+      }
+      if (!behind) {
+        if (!this.volume || r < 19) {
+          light(c, x, y, 18, ink, 0.68)
+          c.fillStyle = ink
+          c.fillRect(x - 3, y - 3, 6, 6)
+        }
+        if (!this.clean && r < 60) {
+          const pulse = this.reduced ? 0 : (this.now * 0.85) % 1
+          const radius = clamp(r * 0.74, 8, 41)
+          c.globalAlpha = 1 - pulse
+          ring(c, x, y, radius + pulse * 12, ink, 1.4)
+          c.globalAlpha = 1
+          ring(c, x, y, radius, ink, 1.5)
+          c.font = '500 ' + clamp(this.font, 11, 14) + 'px Plex'
+          c.textAlign = 'center'
+          const str = (pod.secured ? 'SAFE ' : pod.drone ? 'SAR ' : 'SOS ') + pod.name.toUpperCase()
+          const w = c.measureText(str).width + 12
+          c.fillStyle = '#06101de8'
+          c.fillRect(x - w / 2, y + radius + 7, w, 20)
+          c.fillStyle = ink
+          c.fillText(str, x, y + radius + 21)
+        }
+      }
+      c.restore()
+    }
+  }
   drawWeapons() {
     const c = this.c
     for (const s of this.g.rounds) {
@@ -852,6 +905,7 @@ export class Plane {
     }
     this.drawWeapons()
     this.drawEffects(dt)
+    if (this.g.air?.pods.length) this.lifesigns()
     if (!this.clean) this.volume?.markers(this)
     c.restore()
     this.flash = max(0, this.flash - dt * 2.6)

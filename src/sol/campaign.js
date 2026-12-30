@@ -2,6 +2,7 @@ import { byId, sites, gates, hullPlans, techs, research, campaign } from './atla
 import { saveCraft, forgetCraft, validLibrary, design } from './airframe.js'
 import { fleet } from '../fleet.js'
 import { serviceWing, wingLog } from './wingService.js'
+import { validCrew, relief, rescuePilots, assignPilot, callsign, ranks, refitCrew } from './pilots.js'
 import { validAirDamage, airSummary } from './airCondition.js'
 import { condition, disabledHull, wounded } from './integrity.js'
 import {
@@ -269,9 +270,23 @@ function unload(s, id) {
 export function act(s, type, arg) {
   const id = s.here,
     n = byId[id]
+  if (type === 'rescuePilots') {
+    const pilots = rescuePilots(s)
+    if (!pilots) return null
+    const income = tick(s, 1)
+    event(s, 'Rescue drones · ' + n.name + ' · ' + pilots.length + ' recovered. Assign in Pilots.')
+    return { pilots, days: 1, ...income }
+  }
+  if (type === 'assignPilot') {
+    const result = assignPilot(s, arg)
+    if (result)
+      event(s, callsign(result.id) + ' assigned to ' + result.tail + ' · ' + shipName(s, result.ship) + '.')
+    return result
+  }
   if (type === 'serviceWing') {
     const job = serviceWing(s, arg)
     if (!job) return null
+    relief(s)
     const income = tick(s, job.days)
     event(s, wingLog(job))
     return { ...job, ...income }
@@ -348,6 +363,23 @@ export function act(s, type, arg) {
     const loss = recordLosses(s, g)
     if (!loss) return null
     g.resolved = true
+    if (g.pilotReport) {
+      const rescue = g.pilotReport.filter((r) => r.status === 'rescued').length
+      const waiting = g.pilotReport.filter((r) => r.status === 'adrift').length
+      for (const r of g.pilotReport)
+        if (r.promoted) event(s, callsign(r.id) + ' promoted to ' + ranks[r.rank] + '.')
+      if (rescue) event(s, 'Drones recovered ' + rescue + ' pilot' + (rescue === 1 ? '' : 's') + '.')
+      if (waiting)
+        event(
+          s,
+          n.name +
+            ' · ' +
+            waiting +
+            ' distress beacon' +
+            (waiting === 1 ? '' : 's') +
+            '. Send rescue drones in Pilots.',
+        )
+    }
     if (g.air) {
       const { damaged, lost } = airSummary(g.air.units)
       if (damaged || lost)
@@ -533,6 +565,7 @@ export function act(s, type, arg) {
     const f = fitFor(s, arg)
     const amount = Math.floor(chassisCost(f) / 2)
     s.alloy += amount
+    refitCrew(s, arg, [])
     delete s.yard.ships[arg]
     s.owned = s.owned.filter((k) => k !== arg)
     event(s, f.name + ' recycled. Recovered ' + amount + ' alloy. All modules returned to storage.')
@@ -701,6 +734,10 @@ export function readSave(raw) {
     if ('airDamage' in s) {
       clean.airDamage = s.airDamage
       if (!validAirDamage(clean)) return null
+    }
+    if ('pilots' in s) {
+      clean.pilots = s.pilots
+      if (!validCrew(clean)) return null
     }
     return clean
   } catch {

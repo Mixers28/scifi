@@ -1,4 +1,4 @@
-"""Record an Air wing trial or --maintenance drill with the built game, in-game controls and sound.
+"""Record an Air wing trial, --maintenance or --pilots drill with the built game, in-game controls and sound.
 Advance Chromium's clock at 24 fps to let the renderer finish each frame.
 A short caption strip beneath the unmodified play area explains the orders.
 Use --proof for a small storyboard. A full pass needs FFmpeg with drawtext.
@@ -17,11 +17,12 @@ from pathlib import Path
 from datetime import datetime, timezone
 
 service = "--maintenance" in sys.argv
+pilots = "--pilots" in sys.argv
 proof = "--proof" in sys.argv
 source = Path(os.getenv("GAME_DIR", "dist"))
-out = Path("scratch/maintenance" if service else "scratch/wing") / (
-    "storyboard" if proof else "film"
-)
+out = Path(
+    "scratch/pilots" if pilots else "scratch/maintenance" if service else "scratch/wing"
+) / ("storyboard" if proof else "film")
 out.mkdir(parents=True, exist_ok=True)
 fps = 24
 errors = []
@@ -63,8 +64,13 @@ with sync_playwright() as pw:
         return typeof o[k]=='function'?o[k].bind(o):o[k]
       }})
     }""")
-    p.goto(serve(str(source)) + ("#wing-drill" if service else "#wing"))
-    p.wait_for_selector("#wbOne" if service else "#awAssign")
+    p.goto(
+        serve(str(source))
+        + ("#rescue-flight" if pilots else "#wing-drill" if service else "#wing")
+    )
+    p.wait_for_selector(
+        '[data-cmd="pilotFlight"]' if pilots else "#wbOne" if service else "#awAssign"
+    )
     p.evaluate("document.fonts.ready")
     p.mouse.move(8, 8)
     pause = datetime.fromtimestamp(
@@ -149,8 +155,103 @@ with sync_playwright() as pw:
         raise AssertionError([stage, phase(), current_frame])
 
     try:
-        assert p.get_attribute("#awViewport", "data-renderer") == "webgl"
-        if service:
+        if not pilots:
+            assert p.get_attribute("#awViewport", "data-renderer") == "webgl"
+        if pilots:
+
+            def pilot_record(event):
+                state = p.evaluate(
+                    "JSON.parse(sessionStorage.getItem('ov-sol-pilot-drill-v1'))"
+                )
+                crew = state.get("pilots", [])
+                records.append(
+                    dict(
+                        frame=current_frame, event=event, day=state["day"], pilots=crew
+                    )
+                )
+                return crew
+
+            def wait_for(expression, limit=400):
+                for _ in range(limit):
+                    if p.evaluate(expression):
+                        return
+                    take(1)
+                raise AssertionError([expression, current_frame])
+
+            cue(
+                "SATURN",
+                "Echo flies Shrike 02. The bridge crew will handle the carrier.",
+            )
+            p.mouse.click(*center(".prTutorial"))
+            p.mouse.move(8, 8)
+            rest(62)
+            click('[data-cmd="pilotFlight"]')
+            cue(
+                "SCRAMBLE",
+                "The Phalanx opens its hull ports and launches three fighters.",
+            )
+            take(131)
+            assert "ORBIT" in p.locator("#cameraSwitch").inner_text()
+            cue("INTERCEPT", "Follow Echo through the first pass under enemy fire.")
+            wait_for("!!document.querySelector('#awSAR[data-phase=signal]')")
+            assert p.is_visible("#ordersPaused") and p.is_visible("#awRescue")
+            assert "Echo" in p.locator("#awBeacon").text_content()
+            cue("EJECTION", "Shrike 02 is gone. Echo’s capsule is still broadcasting.")
+            rest(62)
+            click("#awRescue")
+            cue("RESCUE", "Send the Ibis drone to match the capsule’s drift.")
+            wait_for("!!document.querySelector('#awSAR[data-phase=return]')")
+            cue("CAPTURE", "The arms lock. Echo is safe, even if the fleet withdraws.")
+            wait_for("!document.querySelector('#awSAR:not([hidden])')")
+            cue(
+                "ESCORT",
+                "With Echo back aboard, the other fighters finish the engagement.",
+            )
+            click("#rate")
+            wait_for("!!document.querySelector('.prLog.rescued')")
+            assert pilot_record("victory")[2] == [-1, 20, 1, 1, 1, 18]
+            p.locator(".prLog.rescued").evaluate(
+                'b=>b.scrollIntoView({block:"center"})'
+            )
+            cue("DEBRIEF", "Two promotions. Echo keeps all 20 XP from the battle.")
+            rest(76)
+            cue("WRECKAGE", "Send salvage drones for alloy and intact hull kits.")
+            click('[data-cmd="recover"]')
+            take(40)
+            p.keyboard.press("p")
+            cue("RESERVE", "Hana “Echo” Sato needs a new interceptor.")
+            rest(66)
+            click('[data-pr="build"]')
+            cue(
+                "SALVAGE",
+                "A salvaged hull kit reduces the alloy needed for a replacement.",
+            )
+            take(34)
+            click("#wbKit")
+            rest(37)
+            click("#wbOne")
+            rest(41)
+            cue(
+                "REBUILD",
+                "Shrike 02 is rebuilt to spec. A relief pilot takes the cockpit.",
+            )
+            click("#awConfirm")
+            take(56)
+            assert pilot_record("replacement")[3][0] == 18
+            click("#wbDone")
+            cue(
+                "ASSIGN",
+                "Give Echo the new fighter. The relief pilot moves to reserve.",
+            )
+            rest(68)
+            click('[data-pr="assign"]')
+            cue(
+                "ON DUTY",
+                "Same pilot, new craft. Five more XP will earn Echo a promotion.",
+            )
+            rest(84)
+            assert pilot_record("assigned")[2] == [18, 20, 1, 1, 1, -1]
+        elif service:
 
             def bench(step):
                 click(f'[data-air="{step}"]')
@@ -384,7 +485,8 @@ effects = [
 ]
 metadata = [
     ";FFMETADATA1",
-    "title=Orbital Vanguard | " + ("Wing service" if service else "Air Wing"),
+    "title=Orbital Vanguard | "
+    + ("Pilot rescue" if pilots else "Wing service" if service else "Air Wing"),
     "artist=Orbital Vanguard",
 ]
 for i, cue in enumerate(cues):
@@ -455,7 +557,9 @@ command = [
     str(
         out
         / (
-            "Orbital-Vanguard-Wing-Service.mp4"
+            "Orbital-Vanguard-Pilot-Rescue.mp4"
+            if pilots
+            else "Orbital-Vanguard-Wing-Service.mp4"
             if service
             else "Orbital-Vanguard-Air-Wing.mp4"
         )

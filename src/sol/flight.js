@@ -1,6 +1,7 @@
 // Deterministic local space simulation. All quantities are game units.
 // World x/y lie on the orbital plane. Positive z points up from the plane.
 // Both the overhead display and the 3D camera steer this same simulation.
+import { crew } from './pilots.js'
 import { AirOps } from './airOps.js'
 import { fleet } from '../fleet.js'
 import { mountFor, mountOrigin } from './balance.js'
@@ -299,7 +300,11 @@ export class Flight {
     this.rounds = []
     this.drones = []
     if (this.combat && this.humans.some((a) => a.fit?.wing?.length))
-      this.air = new AirOps(this.humans, this.test ? undefined : s.airDamage)
+      this.air = new AirOps(
+        this.humans,
+        this.test ? undefined : s.airDamage,
+        this.test ? undefined : crew(s),
+      )
     this.events = []
     this.rocks = []
     this.jobs = []

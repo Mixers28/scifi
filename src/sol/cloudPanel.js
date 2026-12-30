@@ -33,6 +33,7 @@ function view(slot, raw, caption = '', source = '') {
   const s = raw && readSave(raw)
   const plans = s?.yard?.plans?.map((p) => textSafe(p.name)).join(' · ')
   const damaged = Object.keys(s?.damage || {}).length
+  const waiting = s?.pilots?.filter((r) => r[6]).length
   const air = s?.airDamage && airSummary(s.owned.flatMap((id) => assigned(s, id)))
   return (
     '<section class="syncSlot"><header>' +
@@ -46,6 +47,9 @@ function view(slot, raw, caption = '', source = '') {
     '</p>' +
     (plans ? '<p class="syncPlans">' + plans + '</p>' : '') +
     (air ? '<p class="syncPlans">Air wing · ' + air.damaged + ' damaged · ' + air.lost + ' lost</p>' : '') +
+    (s?.pilots
+      ? '<p class="syncPlans">' + s.pilots.length + ' pilots · ' + waiting + ' awaiting rescue</p>'
+      : '') +
     (s && source
       ? '<p class="syncPlans">' +
         s.alloy +

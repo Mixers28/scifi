@@ -9,6 +9,7 @@ import assert from 'node:assert/strict'
 import { Flight } from '../src/sol/flight.js'
 import { act, newCampaign, readSave } from '../src/sol/campaign.js'
 import { performanceOf } from '../src/sol/airframe.js'
+import { relief } from '../src/sol/pilots.js'
 import { assigned } from '../src/sol/airCondition.js'
 import { canLaunch } from '../src/sol/airOps.js'
 import { wingOrder } from '../src/sol/wingService.js'
@@ -69,6 +70,7 @@ for (let design = 0; design < 243; design++)
     }
     for (const where of ['carrier', 'yard']) {
       copy.airDamage = { 0: [0] }
+      relief(copy)
       copy.yard.frames = 1
       const state = readSave(JSON.stringify(copy))
       const lost = new Flight(state)

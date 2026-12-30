@@ -4,6 +4,7 @@
 import { readDraftRoute } from './impact.js'
 import { braced } from './brace.js'
 import wingAfter from '../../examples/wing/after.json'
+import wingBefore from '../../examples/wing/before.json'
 import disabled from '../../examples/recovery/adrift.json'
 import neptune from '../../examples/07-Shipyard.json'
 import { readSave } from './campaign.js'
@@ -12,22 +13,34 @@ import { patterns as designs, deckPlans } from './ships.js'
 import { fleet } from '../fleet.js'
 
 export const workshopKey = 'ov-sol-workshop-v1'
+export let pilotDrill =
+  typeof location !== 'undefined' && ['#rescue-drill', '#rescue-flight'].includes(location.hash)
+export const pilotDrillKey = 'ov-sol-pilot-drill-v1'
 export let wingDrill = typeof location !== 'undefined' && location.hash === '#wing-drill'
-export let drillActive = wingDrill || (typeof location !== 'undefined' && location.hash === '#recovery')
-export const drillName = () => (wingDrill ? 'Wing drill' : 'Recovery drill')
+export let drillActive =
+  pilotDrill || wingDrill || (typeof location !== 'undefined' && location.hash === '#recovery')
+export const drillName = () => (pilotDrill ? 'Rescue drill' : wingDrill ? 'Wing drill' : 'Recovery drill')
 export const drillKey = 'ov-sol-drill-v1'
 export const wingDrillKey = 'ov-sol-wing-drill-v1'
+export const approachSeed = () => readSave(JSON.stringify(wingBefore))
 export function drillSeed() {
-  return readSave(JSON.stringify(wingDrill ? wingAfter : disabled))
+  return readSave(JSON.stringify(wingDrill || pilotDrill ? wingAfter : disabled))
 }
-export function changeDrill(wing = false) {
+export function changeDrill(wing = false, pilot = false) {
   drillActive = !drillActive
   wingDrill = drillActive && wing
+  pilotDrill = drillActive && pilot
   try {
     history.replaceState(
       null,
       '',
-      drillActive ? (wingDrill ? '#wing-drill' : '#recovery') : location.pathname + location.search,
+      drillActive
+        ? pilotDrill
+          ? '#rescue-drill'
+          : wingDrill
+            ? '#wing-drill'
+            : '#recovery'
+        : location.pathname + location.search,
     )
   } catch {}
 }

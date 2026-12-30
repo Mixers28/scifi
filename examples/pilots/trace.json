@@ -1,0 +1,131 @@
+{
+  "orbit": "saturn",
+  "start": 532,
+  "pilot": "Echo",
+  "history": [
+    {
+      "battle": 1,
+      "day": 532,
+      "xp": 20,
+      "earned": 20,
+      "rank": "Ensign",
+      "bonus": 0,
+      "launches": 1,
+      "rescues": 0,
+      "rescue": "Beacon"
+    },
+    {
+      "battle": 2,
+      "day": 538,
+      "xp": 45,
+      "earned": 25,
+      "rank": "Lieutenant",
+      "bonus": 3,
+      "launches": 4,
+      "rescues": 1,
+      "rescue": "active"
+    },
+    {
+      "battle": 3,
+      "day": 544,
+      "xp": 70,
+      "earned": 25,
+      "rank": "Lt. Commander",
+      "bonus": 6,
+      "launches": 7,
+      "rescues": 1,
+      "rescue": "active"
+    },
+    {
+      "battle": 4,
+      "day": 550,
+      "xp": 95,
+      "earned": 25,
+      "rank": "Lt. Commander",
+      "bonus": 6,
+      "launches": 10,
+      "rescues": 1,
+      "rescue": "active"
+    },
+    {
+      "battle": 5,
+      "day": 556,
+      "xp": 120,
+      "earned": 25,
+      "rank": "Lt. Commander",
+      "bonus": 6,
+      "launches": 13,
+      "rescues": 1,
+      "rescue": "active"
+    },
+    {
+      "battle": 6,
+      "day": 562,
+      "xp": 145,
+      "earned": 25,
+      "rank": "Commander",
+      "bonus": 9,
+      "launches": 15,
+      "rescues": 2,
+      "rescue": "rescued"
+    },
+    {
+      "battle": 7,
+      "day": 570,
+      "xp": 170,
+      "earned": 25,
+      "rank": "Commander",
+      "bonus": 9,
+      "launches": 17,
+      "rescues": 3,
+      "rescue": "rescued"
+    },
+    {
+      "battle": 8,
+      "day": 578,
+      "xp": 195,
+      "earned": 25,
+      "rank": "Commander",
+      "bonus": 9,
+      "launches": 19,
+      "rescues": 4,
+      "rescue": "rescued"
+    },
+    {
+      "battle": 9,
+      "day": 586,
+      "xp": 220,
+      "earned": 25,
+      "rank": "Commander",
+      "bonus": 9,
+      "launches": 21,
+      "rescues": 5,
+      "rescue": "rescued"
+    },
+    {
+      "battle": 10,
+      "day": 594,
+      "xp": 245,
+      "earned": 25,
+      "rank": "Commander",
+      "bonus": 9,
+      "launches": 23,
+      "rescues": 6,
+      "rescue": "rescued"
+    },
+    {
+      "battle": 11,
+      "day": 602,
+      "xp": 270,
+      "earned": 25,
+      "rank": "Captain",
+      "bonus": 12,
+      "launches": 25,
+      "rescues": 7,
+      "rescue": "rescued"
+    }
+  ],
+  "dronePickups": 6,
+  "returnedInCombat": 6,
+  "end": 609
+}

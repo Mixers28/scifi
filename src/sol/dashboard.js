@@ -35,15 +35,28 @@ import { chartView, markerStatus, picture } from './chart.js'
 export const cmd = (action, label, ic, cls = '', attrs = '') =>
   `<button data-cmd="${action}" class="${cls}" ${attrs}>${ic ? icon(ic, 19) : ''}<span>${label}</span></button>`
 export function wingNotice(s) {
-  if (!s.airDamage) return ''
+  const distress = s.pilots?.filter((row) => row[6]) || []
+  const rescue = distress.length
+    ? cmd(
+        'pilots',
+        'Pilot SOS · ' + distress.length,
+        'beacon',
+        'dcNotice prAlert',
+        'title="Open Pilots to recover survivors [P]"',
+      )
+    : ''
+  if (!s.airDamage) return rescue
   const pending = s.owned.flatMap((id) => (s.airDamage[id] ? assigned(s, id) : []))
   const { damaged, lost } = airSummary(pending)
-  return cmd(
-    'wingService',
-    'Wing service · ' + (damaged + lost),
-    'strike',
-    'dcNotice wbAlert',
-    'title="Air wing · ' + damaged + ' damaged · ' + lost + ' lost"',
+  return (
+    rescue +
+    cmd(
+      'wingService',
+      'Wing service · ' + (damaged + lost),
+      'strike',
+      'dcNotice wbAlert',
+      'title="Air wing · ' + damaged + ' damaged · ' + lost + ' lost"',
+    )
   )
 }
 export const damageNotice = (s, id, cls = '') => {
@@ -206,8 +219,8 @@ function summary(s, id, fast) {
         debris[1] +
         ' alien cores and ' +
         Object.values(s.crates[id]).reduce((n, c) => n + c, 0) +
-        ' intact modules. Pilot recovery for bonus cargo.'
-    primary = ['salvage', 'Pilot recovery', 'go']
+        ' intact modules. Fly salvage for bonus cargo.'
+    primary = ['salvage', 'Fly salvage', 'go']
     other = ['recover', 'Send drones', 'drone']
   } else if (enemy || hostile(s, id)) {
     tag =

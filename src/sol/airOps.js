@@ -1,5 +1,7 @@
 // Only physically airborne craft enter Flight.drones. The manifest also
 // tracks parked, grounded and lost craft for the next campaign checkpoint.
+import { post, rateBonus } from './pilots.js'
+import { ejectPilot, rescueTick } from './lifeboat.js'
 import { decks, exitPose, ejectionSpeed } from './departure.js'
 import { manifest, grounded } from './airCondition.js'
 import { positionId } from './grid.js'
@@ -90,7 +92,7 @@ function fire(g, d, b) {
   }
   d.ammo--
   d.shots++
-  d.fire = interval
+  d.fire = interval / (1 + rateBonus(d.pilot) / 100)
   g.event('gun', { at: point(d), angle: shot.angle, human: true, small: true })
 }
 function attack(g, d, dt) {
@@ -162,6 +164,7 @@ function service(g, d, dt) {
   }
 }
 function destroy(g, d) {
+  ejectPilot(g, d)
   if (d.airborne) g.event('burst', { at: point(d), small: true })
   d.airborne = false
   d.hp = d.ammo = 0
@@ -205,19 +208,22 @@ function defend(g, units, dt) {
 }
 
 export class AirOps {
-  constructor(humans, damage) {
+  constructor(humans, damage, pilots) {
+    this.pods = []
     this.carriers = humans.filter((a) => a.fit?.wing?.length)
     this.units = []
     for (const a of this.carriers) {
       for (const d of manifest(a.fit.wing, damage?.[a.fleetId])) {
+        const pilot = pilots?.find((p) => p.post === post(a.fleetId, d.index))
         this.units.push({
           ...d,
+          pilot,
           craft: true,
           kind: 1,
           fighter: true,
           source: a,
           id: this.units.length,
-          phase: !d.hp ? 'lost' : grounded(d) ? 'grounded' : 'ready',
+          phase: !d.hp ? 'lost' : grounded(d) ? 'grounded' : pilots && !pilot ? 'vacant' : 'ready',
           clock: 0,
           age: 0,
           ammo: d.hp ? d.spec.ammo : 0,
@@ -227,7 +233,7 @@ export class AirOps {
           recoveries: 0,
           shots: 0,
           airborne: false,
-          cycle: a.escort && !grounded(d),
+          cycle: a.escort && !grounded(d) && (!pilots || !!pilot),
         })
       }
       this.allocate(a, this.for(a))
@@ -239,7 +245,7 @@ export class AirOps {
   allocate(a, units) {
     let spaces = alive(a) && !a.disabled[4] ? a.stats.fighters : 0
     for (const d of units) {
-      if (!d.hp || d.phase === 'grounded') continue
+      if (!d.hp || d.phase === 'grounded' || d.phase === 'vacant') continue
       d.reserve = spaces < d.spec.cost
       if (!d.reserve) spaces -= d.spec.cost
       if (d.reserve && d.phase === 'queued') state(d, 'ready')
@@ -250,7 +256,7 @@ export class AirOps {
     let accepted = false
     const cycle = units.some((d) => d.hp && d.phase !== 'grounded' && !d.cycle)
     for (const d of units) {
-      if (!d.hp || d.phase === 'grounded') continue
+      if (!d.hp || d.phase === 'grounded' || d.phase === 'vacant') continue
       if (kind === 'recall') {
         d.cycle = false
         if (!canRecall(d)) continue
@@ -331,6 +337,7 @@ export class AirOps {
         }
       }
     }
+    if (this.pods.length) rescueTick(g, dt)
     defend(g, this.units, dt)
   }
 }

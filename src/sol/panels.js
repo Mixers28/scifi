@@ -1,6 +1,6 @@
 import { condition, hullPercent, disabledHull, needed } from './integrity.js'
 import { vessel } from './damage.js'
-import { drillActive, workshopActive, drillName, wingDrill } from './workshop.js'
+import { drillActive, workshopActive, drillName, wingDrill, pilotDrill } from './workshop.js'
 import { fitFor, frameOf, parts, profile, shipIds, gunName, hullLabel } from './yard.js'
 import { portrait } from './blueprint.js'
 import { packSave } from './portable.js'
@@ -104,7 +104,7 @@ function hangar(s) {
   return (
     heading('Orbital yard  /  ' + s.owned.length + ' commissioned', 'Fleet') +
     balance(s) +
-    `<div class="fleetLine"><span>${icon('engine', 16)}${carrier.disabled[2] ? 'Drive offline' : drive(s)}</span><span>${icon('crosshair', 16)}${carrier.disabled[1] ? 'Guns offline' : gunName(s)}</span><span>${icon('drone', 16)}${carrier.disabled[4] ? 'Bay offline' : parts[fitFor(s).bay].name}</span>${active.lance && fitFor(s).gun !== 'prism' ? '<span>' + icon('beam', 16) + 'Particle lance</span>' : ''}${sub('yard:new', 'New ship', 'plus') + sub('foundry', 'Build hull', 'cube')}</div>
+    `<div class="fleetLine"><span>${icon('engine', 16)}${carrier.disabled[2] ? 'Drive offline' : drive(s)}</span><span>${icon('crosshair', 16)}${carrier.disabled[1] ? 'Guns offline' : gunName(s)}</span><span>${icon('drone', 16)}${carrier.disabled[4] ? 'Bay offline' : parts[fitFor(s).bay].name}</span>${active.lance && fitFor(s).gun !== 'prism' ? '<span>' + icon('beam', 16) + 'Particle lance</span>' : ''}${sub('yard:new', 'New ship', 'plus') + sub('foundry', 'Build hull', 'cube') + sub('pilots', 'Pilots', 'pilot')}</div>
     <div class="fleetGrid">${shipIds(s)
       .map((i) => {
         const frame = frameOf(s, i),
@@ -314,6 +314,11 @@ function help(page) {
           'Open Air wing with A. Choose a frame and equipment, name it, then Assign. In combat press 2 to launch or open Air wing with K to recall, follow and cycle your craft. Low hull or an empty magazine triggers an automatic return. Keep a port intact for combat patches and rearming. Damage and losses persist. Fighters at 35% hull or less stay grounded. Open Wing service in Air wing to repair or rebuild with alloy. Use a working carrier anywhere or an open shipyard for faster work. Optional salvaged hull kits save 2 alloy per rebuild.',
         ) +
         manual(
+          'pilot',
+          'Recover your pilots.',
+          'Press P on the map or choose Pilots in Fleet. Pilots earn XP in combat and gain 3% fire rate per rank. If a fighter breaks up, press B or tap Rescue to send drones from an intact deck. A pilot is safe once the drone clamps on. Missed beacons remain at that orbit. Send drones from Pilots for one day, rebuild in Wing service and assign the survivor to any craft. Try the Rescue drill from the menu.',
+        ) +
+        manual(
           'battle',
           'Play Skirmish.',
           'Choose any carrier for a stand-alone three-wave defense. Your campaign stays separate.',
@@ -332,11 +337,11 @@ function menu(s) {
      ${cmd('help', 'Flight manual', 'help')}
      ${cmd('journal', 'Command log', 'bookLog')}
      ${cmd('yard', 'Shipyard', 'yard') + cmd('foundry', 'Build hull', 'cube')}
-     ${cmd('air', 'Air wing', 'strike')}
+     ${cmd('air', 'Air wing', 'strike') + cmd('pilots', 'Pilots', 'pilot')}
      ${s.airDamage ? cmd('wingService', 'Wing service', 'repair') : ''}
      ${cmd('repairs', 'Damage control', 'repair')}
      ${drillActive ? cmd('exitDrill', 'Return to campaign', 'left') : cmd('switchProfile', workshopActive ? 'Return to campaign' : 'Practice workshop', 'yard')}
-     ${!drillActive && !workshopActive ? cmd('startDrill', 'Recovery drill', 'salvage') + cmd('startWingDrill', 'Wing drill', 'strike') : ''}
+     ${!drillActive && !workshopActive ? cmd('startDrill', 'Recovery drill', 'salvage') + cmd('startWingDrill', 'Wing drill', 'strike') + cmd('startPilotDrill', 'Rescue drill', 'beacon') : ''}
      ${cmd('free', 'Free flight', 'ship')}
      ${cmd('skirmish', 'Play skirmish', 'battle')}
      ${document.fullscreenEnabled ? cmd('screen', document.fullscreenElement ? 'Exit full screen' : 'Full screen', document.fullscreenElement ? 'shrink' : 'expand') : ''}
@@ -396,12 +401,14 @@ export function callout(s, page, arg, data, syncing = false) {
       return (
         heading(drillName(), 'Reset the drill?') +
         description(
-          wingDrill
-            ? 'Return to Saturn with two damaged craft, one loss and five salvaged kits. Your campaign and workshop stay separate.'
-            : 'Return to Mars with Calypso’s engine missing. Your main campaign and workshop are unaffected.',
+          pilotDrill
+            ? 'Return to Saturn with Echo awaiting rescue. Your campaign stays separate.'
+            : wingDrill
+              ? 'Return to Saturn with two damaged craft, one loss and five salvaged kits. Your campaign and workshop stay separate.'
+              : 'Return to Mars with Calypso’s engine missing. Your main campaign and workshop are unaffected.',
         ) +
         '<footer class="buttons">' +
-        sub(wingDrill ? 'wingService' : 'repairs', 'Cancel', 'left') +
+        sub(pilotDrill ? 'pilots' : wingDrill ? 'wingService' : 'repairs', 'Cancel', 'left') +
         launch('restartDrill', 'Reset drill', 'reset') +
         '</footer>'
       )
@@ -471,7 +478,7 @@ export function callout(s, page, arg, data, syncing = false) {
      ${n.ore && !hostile(s, n.id) ? cmd('extract', 'Mine in person', 'mine') + cmd('autoMine', 'Send mining drones', 'drone') : ''}
      ${n.ore && s.mined[n.id] && !s.bases.includes(n.id) ? cmd('buildInfo', 'Build mine', 'base') : ''}
      ${encounter(s) && !availableSalvage(s, n.id) ? cmd('fight', encounter(s).title, 'battle') : ''}
-     ${availableSalvage(s, n.id) ? cmd('salvage', 'Pilot recovery', 'salvage') + cmd('recover', 'Send recovery drones', 'drone') : ''}
+     ${availableSalvage(s, n.id) ? cmd('salvage', 'Fly salvage', 'salvage') + cmd('recover', 'Send salvage drones', 'drone') : ''}
      </div>`
       )
     case 'intel':

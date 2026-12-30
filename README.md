@@ -1,8 +1,14 @@
-# Orbital Vanguard · Wing Service
+# Orbital Vanguard · Pilot Rescue
+
+**[Rescue Echo under fire](https://mixers28.github.io/scifi/#rescue-flight)** · **[Start after the battle](https://mixers28.github.io/scifi/#rescue-drill)** · **[Open your roster](https://mixers28.github.io/scifi/#pilots)**
 
 **[Try the Saturn wing drill](https://mixers28.github.io/scifi/#wing-drill)** · **[Design a fighter](https://mixers28.github.io/scifi/#wing)** · **[Play the campaign](https://mixers28.github.io/scifi/)** · **[Build a ship](https://mixers28.github.io/scifi/#workshop/build)** · **[Try the recovery drill](https://mixers28.github.io/scifi/#recovery)**
 
 You command the only human drone carrier ready to launch. Break the attack on Earth, recover captured hardware and build a route through the Solar System. Build a carrier in orbit, fit it with parts from the last wreck, and lead a two-ship formation to Neptune. The campaign has 21 destinations and nine research projects. Start a hull with a single command core, or refit one of four classic carrier frames. Skirmish is a separate three-wave game.
+
+In [Rescue under fire](https://mixers28.github.io/scifi/#rescue-flight), follow Ensign Hana “Echo” Sato over Saturn’s rings. The bridge crew handles the carrier. When her interceptor comes apart, press **B** or tap **Rescue**. Follow the recovery drone back, salvage the wreck and put Echo back in the cockpit. This drill uses a separate save in the current tab.
+
+[![Echo’s rescue beacon and service record over Saturn](game-dev/slices/pilots/captures/beacon.webp)](https://mixers28.github.io/scifi/#rescue-drill)
 
 In the [Saturn drill](https://mixers28.github.io/scifi/#wing-drill), Phalanx comes home with one fighter still able to fly, one interceptor grounded and another lost. Inspect the damage in 3D, salvage a hull kit for a replacement and take the rebuilt wing on patrol. The drill keeps its own save in this tab.
 
@@ -10,7 +16,7 @@ In the [Saturn drill](https://mixers28.github.io/scifi/#wing-drill), Phalanx com
 
 **[Service your fleet](https://mixers28.github.io/scifi/#damage)** · **[Try a spine shot](https://mixers28.github.io/scifi/#workshop/breach)** · **[3D ship library](#local-3d-ship-library)** · **[Fly a heavy carrier](https://mixers28.github.io/scifi/#workshop/longbow)** · **[See the flight tests](game-dev/slices/recovery/review.html)** · **[Inspect the recovery rig](models/recovery/README.md)** · **[Edit the 3D models](models/breach/README.md)**
 
-[Repair a wing](#repair-a-wing) · [Wing Service test report](game-dev/slices/maintenance/report.md) · [Launch a wing](#design-and-fly-a-wing) · [Air Wing test report](game-dev/slices/wing/report.md) · [Fit a flight deck](#fit-a-flight-deck) · [Move a campaign to your phone](#switch-between-pc-and-phone) · [Flight Deck test report](game-dev/slices/flightdeck/report.md)
+[Rescue a pilot](#rescue-a-pilot) · [Pilot test report](game-dev/slices/pilots/report.md) · [Repair a wing](#repair-a-wing) · [Wing Service test report](game-dev/slices/maintenance/report.md) · [Launch a wing](#design-and-fly-a-wing) · [Air Wing test report](game-dev/slices/wing/report.md) · [Fit a flight deck](#fit-a-flight-deck) · [Move a campaign to your phone](#switch-between-pc-and-phone) · [Flight Deck test report](game-dev/slices/flightdeck/report.md)
 
 GitHub Pages and the standalone file keep your progress in this browser. The [private cloud game](https://orbital-vanguard-save.regal-frog-1906.chatgpt.site/) adds automatic sync for the owner. You can keep playing locally and use **Menu → Cloud saves → Back up both** for a portable copy.
 
@@ -34,7 +40,7 @@ npm ci
 npm run build
 ```
 
-Open `dist/index.html` in a browser and choose **Menu → Wing drill**. The game runs offline. To serve it locally with Python 3, run `python3 -m http.server 3000 --bind 127.0.0.1 --directory dist` and open [the campaign](http://127.0.0.1:3000/) or [the drill](http://127.0.0.1:3000/#wing-drill).
+Open `dist/index.html` in a browser and choose **Menu → Rescue drill → Rescue under fire**. The game runs offline. To serve it locally with Python 3, run `python3 -m http.server 3000 --bind 127.0.0.1 --directory dist` and open [the campaign](http://127.0.0.1:3000/) or [the drill](http://127.0.0.1:3000/#rescue-flight).
 
 The game shortcuts in this guide open GitHub Pages. To use one offline, append the part starting with `#` to your local game URL, for example `dist/index.html#workshop/build`.
 
@@ -65,6 +71,25 @@ A starting Leviathan-L has three berths. Try a fighter and a gunship together. E
 [![Fighter approaching its carrier through a live port](game-dev/slices/wing/captures/docking.webp)](https://mixers28.github.io/scifi/#workshop/wing)
 
 A damaged carrier can lose berths. Returning craft divert to an intact port or hold if every port is gone. Launch and recovery share the same lane. The power bus, repair capacity and reload rate affect service times. Jamming and destroying enemy guns protect your wing. Carrier damage can keep a wing in reserve.
+
+## Rescue a pilot
+
+1. **Meet the pilots.** Assign a fighter, interceptor or gunship in Air wing. Press **P** on the map or open **Fleet → Pilots**. Each cockpit gets an ensign. Existing saves populate automatically. Standard strike drones fly without a pilot.
+2. **Get them out.** On destruction, the pilot ejects with the craft’s velocity. Tap **Rescue** in Air wing or press **B** in battle to send a drone to each open beacon. The nearest carrier or escort with a working deck launches it. The crosshair beside Rescue tracks the pickup. You can issue orders during tactical pause, then resume to fly them.
+3. **Watch the clamp.** Once the drone locks onto the capsule, the pilot is safe. If the battle ends first, the beacon stays at that location. In **Pilots**, select the SOS. Return to that orbit and choose **Send rescue drones** to recover everyone there in one campaign day. Combat pickups cost no days.
+4. **Choose a cockpit.** A recovered pilot stays in reserve. Choose another craft immediately or select **Rebuild** to open Wing service at the lost tail number. Confirm the price, choose **Pilots**, then **Assign**. A relief pilot moves to reserve. Switching between two occupied posts swaps their pilots. Rank stays with each person.
+
+A launch that fires or takes damage earns 10 XP for the battle. Add 2 XP per shot up to 10, plus 5 for docking at least once. The limit is 25 XP per battle, regardless of relaunches. Training trials grant none. The after-action report shows every participating pilot’s XP and promotion. Select a row to open the record.
+
+| Rank | Total XP | Weapon fire rate |
+|---|---:|---:|
+| Ensign | 0 | Base |
+| Lieutenant | 25 | +3% |
+| Lt. Commander | 70 | +6% |
+| Commander | 145 | +9% |
+| Captain | 250 | +12% |
+
+**Practice both rescues.** [The flight drill](https://mixers28.github.io/scifi/#rescue-flight) pauses on ejection and resumes on dispatch. [The orbital drill](https://mixers28.github.io/scifi/#rescue-drill) starts with the same pilot still adrift after salvage. Use **Exit drill** to return to the campaign and **Menu → Reset drill** for a fresh post-battle save. Starting the flight drill again replaces only this tab’s rescue exercise. The [example checkpoints](examples/pilots/README.md) follow Echo through 11 battles.
 
 ## Repair a wing
 
@@ -252,7 +277,7 @@ For a carrier that grows with the campaign, try [Pioneer](examples/README.md). T
 
 1. On the chart, select **Engage hostiles**. Press **Space** to pause and queue orders. Send **Recon** with 5, **Salvo** with 1 and **Strike** with 2. Resume with Space. Aim by selecting a contact. Autocannons lead moving targets and point defense tracks missiles.
 2. Watch for the flak warning. Press **F** to burst shells across an inbound salvo. When a beam locks on, change altitude or launch the jammer with **4**. Repair with **3**. After a defeat, open **Damage control** and use the shipyard at Earth to rebuild.
-3. After victory, **Pilot recovery** and use **Approach**. Stop close enough to dock. Piloting earns ten extra alloy and one extra core. **Send drones** recovers the base reward. Both methods bring home intact equipment. Save some alloy for repairs or let reserve crews handle them.
+3. After victory, choose **Fly salvage** and use **Approach**. Stop close enough to dock. Piloting earns ten extra alloy and one extra core. **Salvage drones** recovers the base reward. Both methods bring home intact equipment. Save some alloy for repairs or let reserve crews handle them.
 4. Visit the L1 Array and fly to Luna or Bennu. Mine three deposits, then build an outpost if you want weekly income. Cargo adds mass on each pickup. Study the ion drive to open the route to Mars. Patrol cleared worlds for more alien cores.
 5. The next order on the chart points to an achievable objective. Decide which nearby raids to intercept, which to pay the local grid to defend and which to retake later. Blockaded outposts stop producing alloy. Commissioning a new carrier turns the old flagship into an escort.
 

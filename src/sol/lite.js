@@ -596,7 +596,7 @@ export function drawObject(ctx, rig, key, body, scale, heading, roll = 0, craft 
     b = cos(roll),
     d = sin(roll)
   const points = new Map()
-  const pitch = body.craft ? body.launchPitch : 0
+  const pitch = body.craft || body.rescue ? body.launchPitch : 0
   const slide = body.craft ? railShift(body) * 100 : 0
   const co = cos(pitch),
     si = sin(pitch)
@@ -621,7 +621,7 @@ export function drawObject(ctx, rig, key, body, scale, heading, roll = 0, craft 
     ? new Set(craft.sections.filter((q) => q.lost).map((q) => (q.cell ? positionId(q.cell) : q.i)))
     : null
   const faces =
-    body.craft && p.k * scale > 0.18 && rig.airMesh
+    (body.craft || body.rescue) && p.k * scale > 0.18 && rig.airMesh
       ? rig.airMesh(body)
       : body.section
         ? debrisMesh(key, body)
@@ -753,6 +753,11 @@ export class LiteCamera {
     const c = p.c
     c.drawImage(p.background, 0, 0, p.w, p.h)
     const all = [...g.rocks, ...g.craft, ...g.drones, ...g.swarm, ...g.missiles, ...(g.wreck ? g.jobs : [])]
+    for (const p of g.air?.pods || [])
+      if (p.phase !== 'aboard') {
+        all.push(p)
+        if (p.drone) all.push(p.drone)
+      }
     all.sort((a, b) => this.project(b).depth - this.project(a).depth)
     for (const b of all) {
       if (b.hp <= 0 || b.wait > 0) continue
@@ -768,6 +773,10 @@ export class LiteCamera {
           g.elapsed * 0.047 + b.id,
           g.elapsed * 0.019,
         )
+        continue
+      }
+      if (b.rescue) {
+        if (h.k * b.d > 18) drawObject(c, this, 'drone', b, b.d / 100, b.angle)
         continue
       }
       const drone = b.age != null

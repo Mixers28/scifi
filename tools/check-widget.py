@@ -728,7 +728,73 @@ with sync_playwright() as pw:
         size(1000,1000)
         print("Page reopened the Saturn wing, blocked a free replacement, canceled, repaired and rebuilt", flush=True)
 
+    def pilot_suite():
+        base = json.loads(Path("examples/wing/after.json").read_text())
+        send({"privateContent": {"campaign": base}})
+        begin = len(writes())
+        cmd("pilots")
+        assert "Hana Sato" in text() and "20 XP" in text()
+        size(390, 844)
+        snap("page-pilot")
+        cmd("rescuePilots")
+        rescued = writes()[-1]["privateContent"]["campaign"]
+        assert rescued["day"] == 533 and rescued["pilots"][2] == [-1, 20, 1, 1, 1, 18]
+        cmd("bench:1")
+        cmd("tail:2")
+        cmd("useKit")
+        cmd("bookWing")
+        cmd("payWing")
+        cmd("pilots")
+        assert f.locator("#ov-cockpit").input_value() == "18"
+        cmd("assignPilot")
+        final = writes()[-1]["privateContent"]["campaign"]
+        assert (
+            final["pilots"][2] == [18, 20, 1, 1, 1, -1] and final["pilots"][3][0] == -1
+        )
+        assert final["airDamage"]["1"] == [68, 16, 50] and len(writes()) == begin + 3
+        snap("page-reassigned")
+        cmd("log")
+        cmd("codes")
+        assert readcode(code()) == final
+        size(1000, 1000)
+        send(
+            {
+                "privateContent": {
+                    "campaign": json.loads(
+                        Path("examples/wing/before.json").read_text()
+                    )
+                }
+            }
+        )
+        cmd("fight")
+        # Dispatch when the first anti-air hit destroys an interceptor.
+        f.wait_for_function(
+            "() => document.querySelector('#ov-status') && document.querySelector('[data-do=cycleWing]')"
+        )
+        p.wait_for_timeout(1450)
+        cmd("cycleWing")
+        f.locator("[data-do=rescue]:visible").wait_for(timeout=40000)
+        cmd("rescue")
+        f.wait_for_function(
+            "()=>document.querySelector('#ov-flights')?.textContent.includes('safe')",
+            timeout=17000,
+        )
+        cmd("pause")
+        snap("page-pickup")
+        cmd("abort")
+        cmd("exit")
+        last = writes()[-1]["privateContent"]["campaign"]
+        assert any(p[4] for p in last["pilots"])
+        assert not errors, errors
+        print(
+            "Page rescued, replaced, reassigned, restored via code and recovered a live ejection",
+            flush=True,
+        )
+
     try:
+        if os.environ.get("PILOT_ONLY"):
+            pilot_suite()
+            raise SystemExit(0)
         if os.environ.get("MAINTENANCE_ONLY"):
             maintenance_suite()
             raise SystemExit(0)
@@ -915,6 +981,7 @@ with sync_playwright() as pw:
         magpie_suite()
         wing_suite()
         maintenance_suite()
+        pilot_suite()
         lengths = [len(json.dumps(item, ensure_ascii=False).encode()) for item in writes()]
         assert max(lengths) < 16384
         assert not errors, errors
@@ -954,6 +1021,7 @@ with sync_playwright() as pw:
                 "freeform 3D hulls, 6 faces, move, rotate, mirror",
                 "freeform trial, plans, commissioning and refit",
                 "freeform save codes and reload",
+                "Persistent pilot roster, manual rescue in orbit and battle, reassignment and saved careers",
                 "Persistent wing, shipyard and carrier work orders with salvaged kits",
             ],
             "captures": captures,

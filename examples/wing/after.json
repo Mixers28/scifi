@@ -105,6 +105,18 @@
     },
     {
       "day": 529,
+      "text": "Saturn · 1 distress beacon. Send rescue drones in Pilots."
+    },
+    {
+      "day": 529,
+      "text": "Atlas promoted to Lieutenant."
+    },
+    {
+      "day": 529,
+      "text": "Vega promoted to Lieutenant."
+    },
+    {
+      "day": 529,
       "text": "Arrived at Saturn from Europa after 54 days. Outposts delivered 112 alloy."
     },
     {
@@ -122,18 +134,6 @@
     {
       "day": 471,
       "text": "Phalanx drones patched Phalanx in 1 day."
-    },
-    {
-      "day": 470,
-      "text": "Stored intact modules · 2× Torch cluster, Strike deck, Tender bay."
-    },
-    {
-      "day": 470,
-      "text": "Recovered 49 alloy and 6 alien cores at Io."
-    },
-    {
-      "day": 468,
-      "text": "With the pickets gone, our ships can slip through Jupiter’s radiation belts unnoticed."
     }
   ],
   "yard": {
@@ -193,5 +193,32 @@
       16,
       0
     ]
-  }
+  },
+  "pilots": [
+    [
+      16,
+      25,
+      1,
+      2,
+      0,
+      -1
+    ],
+    [
+      17,
+      25,
+      1,
+      2,
+      0,
+      -1
+    ],
+    [
+      -1,
+      20,
+      1,
+      1,
+      0,
+      18,
+      "saturn"
+    ]
+  ]
 }

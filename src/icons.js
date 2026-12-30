@@ -1,5 +1,10 @@
 // Monoline symbols share a 24-unit grid.
 const symbols = {
+  pilot:
+    '<path d="M5 20v-1a7 5 0 0 1 14 0v1M6.5 9V8a5.5 5.5 0 0 1 11 0v1l-2.8 3H9.3zM6.6 7h3.2l1.2 2h2l1.2-2h3.2M12 15v5m-6-4-4-2m16 2 4-2"/>',
+  beacon:
+    '<path d="M5 20h14M7 17v-6a5 5 0 0 1 10 0v6H7zM3 9H1m22 0h-2M5.5 4.5l-2-2m15 2 2-2M12 2V1m0 9v4m-2-2h4"/>',
+  medal: '<path d="m3 3 9 5 9-5v5l-9 5-9-5zM3 13l9 5 9-5v3l-9 5-9-5z"/>',
   cloud:
     '<path d="M7 19H6a5 5 0 0 1-.6-9.96 7 7 0 0 1 13.41-.57A5.5 5.5 0 0 1 19 19h-2M12 21V11m-4 4 4-4 4 4"/>',
   down: '<path d="m5 9 7 7 7-7"/>',

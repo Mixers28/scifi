@@ -4,7 +4,8 @@ import assert from 'node:assert/strict'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
-import { pilot, sortie, tour } from './sol-tour.js'
+import { approachOrders } from '../src/sol/rescueTraining.js'
+import { sortie, tour } from './sol-tour.js'
 import { act, readSave } from '../src/sol/campaign.js'
 import { presets } from '../src/sol/airframe.js'
 import { assigned, airStatus, tail } from '../src/sol/airCondition.js'
@@ -27,15 +28,7 @@ export function wingDrill() {
   ]
   assert(act(s, 'assignWing', { id, wing }))
   const before = snapshot(s)
-  const { g, counts } = sortie(s, 'fight', (g, i) => {
-    // Wait 3.5 seconds, then cycle the wing. Disable batteries and drives
-    // in succession to capture ships and recover intact frames.
-    if (i < 210) return
-    if (i === 210) assert(g.air.order(g, 'cycle', g.air.units))
-    const k = g.target.disabled[1] ? 2 : 1
-    if (!g.target.disabled[k]) while (g.part !== k) g.subsystem()
-    pilot(g)
-  })
+  const { g, counts } = sortie(s, 'fight', approachOrders)
   assert.equal(g.phase, 'victory')
   assert.equal(counts.craftLost, 1)
   assert(act(s, 'battle', g))

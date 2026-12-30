@@ -1,7 +1,7 @@
 {
   "name": "orbital-vanguard",
   "private": true,
-  "version": "6.2.0",
+  "version": "6.3.0",
   "type": "module",
   "scripts": {
     "build": "node tools/build.js && node tools/build-widget.js",
@@ -37,13 +37,20 @@
     "test:breach": "python3 tools/breach-browser.py combat combat-phone-lite target target-lite clicks clicks-phone clicks-phone-lite wounds wounds-lite stress stress-phone-lite style style-phone-lite brace brace-lite starter starter-phone-lite impact impact-phone impact-phone-lite-bounds models screens-lite",
     "test:flightdeck-sweep": "node tools/recovery-sweep.js --flightdeck",
     "test:cloud": "node --test tests/cloud-*.test.js && python3 tools/cloud-browser.py",
+    "review:pilots": "python3 tools/pilot-review.py",
+    "record:pilots": "python3 tools/wing-record.py --pilots",
+    "release:pilots": "npm run build && python3 tools/wing-browser.py models && npm run models:pilots && npm run review:pilots && python3 tools/pilot-package.py",
+    "test:pilots-offline": "GAME_BROWSER=${GAME_BROWSER:-webkit} python3 tools/pilots-browser.py drill-phone-offline drill-reduced-offline",
+    "test:pilots": "node --test tests/pilots.test.js && node tools/pilot-drill.js && node tools/pilot-sweep.js",
+    "test:pilots-browser": "python3 tools/pilots-browser.py drill drill-phone-lite guided guided-phone-lite flight flight-phone-lite flight-abandon-lite pair-phone-lite layout-lite career-lite career-phone-lite",
+    "models:pilots": "node tools/pilot-models.js && blender -b --factory-startup -t 2 --python-exit-code 1 -P tools/check-pilot-models.py",
     "test:maintenance": "node --test tests/wing-service.test.js && node tools/wing-drill.js && node tools/maintenance-sweep.js",
     "test:maintenance-browser": "python3 tools/maintenance-browser.py drill drill-phone sortie-phone-lite campaign-lite layout-lite yard-lite yard-phone-lite stress-lite",
     "test:wing": "node --test tests/air-wing.test.js && node tools/wing-sweep.js",
     "test:wing-browser": "python3 tools/wing-browser.py design design-phone-lite builder builder-phone-lite flight flight-phone flight-phone-lite campaign-phone-lite layout-lite models squadron-Wayfarer-Pair-phone-lite squadron-Shearwater-Lance-lite squadron-Vigil-Wing-phone-lite",
     "test:wing-glb": "blender -b --factory-startup -t 2 --python-exit-code 1 -P tools/check-wing-glb.py",
     "test:ports": "node --test tests/flightdeck.test.js && python3 tools/ports-browser.py desktop phone phone-lite builder phone-builder-lite portable-lite",
-    "test:examples": "node tools/examples.js --verify && node tools/foundry-career.js --verify && node tools/breach-starter.js --verify && node tools/recovery-drill.js --verify && node tools/wing-drill.js",
+    "test:examples": "node tools/examples.js --verify && node tools/foundry-career.js --verify && node tools/breach-starter.js --verify && node tools/recovery-drill.js --verify && node tools/wing-drill.js && node tools/pilot-drill.js",
     "test:breach-glb": "ASSEMBLY=breach; export ASSEMBLY; blender -b --factory-startup -t 2 --python-exit-code 1 -P tools/check-foundry-glb.py && blender -b --factory-startup models/breach/Orbital-Vanguard-Breach.blend -t 2 --python-exit-code 1 -P tools/check-foundry-scenes.py && NO_RENDER=1 blender -b --factory-startup models/breach/Orbital-Vanguard-Breach.blend -t 2 --python-exit-code 1 -P tools/check-foundry-scenes.py",
     "test:magpie-glb": "ASSEMBLY=magpie; export ASSEMBLY; blender -b --factory-startup -t 2 --python-exit-code 1 -P tools/check-foundry-glb.py && blender -b --factory-startup examples/breach/Orbital-Vanguard-Magpie.blend -t 2 --python-exit-code 1 -P tools/check-foundry-scenes.py && NO_RENDER=1 blender -b --factory-startup examples/breach/Orbital-Vanguard-Magpie.blend -t 2 --python-exit-code 1 -P tools/check-foundry-scenes.py",
     "review": "python3 tools/recovery-review.py"
@@ -59,5 +66,5 @@
   "devDependencies": {
     "prettier": "3.6.2"
   },
-  "description": "Orbital Vanguard, a 3D carrier campaign with persistent fighter wings, carrier and shipyard repairs, cloud checkpoints, shipbuilding, damage and salvage"
+  "description": "Orbital Vanguard, a 3D carrier campaign with persistent pilots, rescue drones, fighter wings, repairs, cloud checkpoints, shipbuilding, damage and salvage"
 }

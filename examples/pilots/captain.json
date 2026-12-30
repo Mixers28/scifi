@@ -1,0 +1,205 @@
+{
+  "version": 1,
+  "day": 609,
+  "here": "saturn",
+  "alloy": 1306,
+  "cores": 69,
+  "hull": 1,
+  "escort": 0,
+  "owned": [
+    0,
+    1
+  ],
+  "tech": [
+    "ion",
+    "coil",
+    "fab",
+    "screen",
+    "fusion",
+    "twin"
+  ],
+  "cleared": [
+    "earth",
+    "l1",
+    "mars",
+    "venus",
+    "vesta",
+    "ceres",
+    "jupiter",
+    "io",
+    "europa",
+    "saturn"
+  ],
+  "visited": [
+    "earth",
+    "l1",
+    "luna",
+    "bennu",
+    "mars",
+    "venus",
+    "mercury",
+    "phobos",
+    "vesta",
+    "psyche",
+    "ceres",
+    "jupiter",
+    "io",
+    "europa",
+    "saturn"
+  ],
+  "wreck": {},
+  "mined": {
+    "luna": 1,
+    "bennu": 1,
+    "mercury": 1,
+    "phobos": 1,
+    "psyche": 1
+  },
+  "bases": [
+    "luna",
+    "mercury"
+  ],
+  "raiders": [
+    {
+      "id": "mercury",
+      "eta": 563,
+      "grade": 3
+    },
+    {
+      "id": "luna",
+      "eta": 655,
+      "grade": 4
+    }
+  ],
+  "battles": 17,
+  "patrols": 10,
+  "drops": 87,
+  "log": [
+    {
+      "day": 609,
+      "text": "Echo assigned to Shrike 02 · Phalanx."
+    },
+    {
+      "day": 609,
+      "text": "Shipyard · Phalanx wing · 2 repaired and 1 rebuilt · 4 alloy · 2 days"
+    },
+    {
+      "day": 607,
+      "text": "Shipyard restored Phalanx in 1 day."
+    },
+    {
+      "day": 606,
+      "text": "Shipyard restored Leviathan-L in 2 days."
+    },
+    {
+      "day": 604,
+      "text": "Stored intact modules · 2× Torch cluster, Tender bay."
+    },
+    {
+      "day": 604,
+      "text": "Recovered 34 alloy and 4 alien cores at Saturn."
+    },
+    {
+      "day": 602,
+      "text": "Sector patrol complete. Damage control reports 2 damaged ships."
+    },
+    {
+      "day": 601,
+      "text": "Air wing · 2 damaged · 1 lost. Open Wing service to restore them."
+    },
+    {
+      "day": 601,
+      "text": "Drones recovered 1 pilot."
+    },
+    {
+      "day": 601,
+      "text": "Echo promoted to Captain."
+    },
+    {
+      "day": 601,
+      "text": "Echo assigned to Shrike 02 · Phalanx."
+    },
+    {
+      "day": 601,
+      "text": "Shipyard · Phalanx wing · 2 repaired and 1 rebuilt · 4 alloy · 2 days"
+    },
+    {
+      "day": 599,
+      "text": "Shipyard restored Phalanx in 1 day."
+    },
+    {
+      "day": 598,
+      "text": "Shipyard restored Leviathan-L in 2 days."
+    },
+    {
+      "day": 596,
+      "text": "Stored intact modules · 2× Torch cluster, Tender bay."
+    }
+  ],
+  "yard": {
+    "ships": {
+      "1": {
+        "frame": 1,
+        "name": "Phalanx",
+        "paint": 0,
+        "wing": [
+          {
+            "name": "Peregrine",
+            "kit": "111020",
+            "n": 1
+          },
+          {
+            "name": "Shrike",
+            "kit": "000101",
+            "n": 2
+          }
+        ],
+        "gun": "battery",
+        "engine": "main",
+        "bay": "mixed",
+        "power": "solar",
+        "extra": "bare"
+      }
+    },
+    "made": {
+      "boost": 25,
+      "strike": 6,
+      "hospital": 15,
+      "hive": 1
+    }
+  },
+  "pilots": [
+    [
+      16,
+      275,
+      11,
+      28,
+      0,
+      -1
+    ],
+    [
+      17,
+      275,
+      11,
+      38,
+      0,
+      -1
+    ],
+    [
+      18,
+      270,
+      11,
+      25,
+      7,
+      -1
+    ],
+    [
+      -1,
+      0,
+      0,
+      0,
+      0,
+      -1
+    ]
+  ]
+}

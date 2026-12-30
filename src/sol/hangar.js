@@ -46,6 +46,7 @@ export function hangarHTML(s) {
  <div class="awBrand">${icon('strike', 28)}<h2 id="modalHeading">Air wing</h2><small>${byId[s.here].name} orbit · ${workshopActive ? 'Workshop' : drillActive ? drillName() : 'Campaign'}</small></div>
  <div class="awTools">
  ${wingDrill ? '<button data-cmd="exitDrill" id="wbLeave" title="Exit drill" aria-label="Exit drill">' + icon('left', 16) + '<span>Exit drill</span></button>' : ''}
+ ${button('pilots', 'pilot', 'Pilots', 'Pilots', 'id="awPilots"')}
  ${button('bench', 'repair', 'Wing service', 'Wing service', 'id="awService"')}
  <label id="awLibrary">${icon('bookLog', 17)}<span>Designs</span>${icon('down', 14)}<select aria-label="Load a small craft design" id="awPlans"></select></label>
  ${button('save', 'save', 'Save design', 'Save design', 'id="awSave"')}
@@ -134,7 +135,7 @@ function label(button, value) {
 export function hangar(
   panel,
   s,
-  { id = s.hull, draft, craft, dirty: unsaved = false, service = false },
+  { id = s.hull, draft, craft, dirty: unsaved = false, service = false, preferred, pilot },
   events,
 ) {
   const q = (k) => panel.querySelector('#' + k)
@@ -163,7 +164,8 @@ export function hangar(
     q('awNotice').textContent = message
     q('awNotice').classList.toggle('awWarn', bad)
   }
-  const bench = wingBench(s, { panel, q, view, apply: events.apply, notice, ask, craftIcon })
+  q('awPilots').hidden = !!draft
+  const bench = wingBench(s, { panel, q, view, apply: events.apply, notice, ask, craftIcon, pilot })
   let servicing = false
   function showService(on) {
     servicing = on
@@ -173,7 +175,7 @@ export function hangar(
       ? icon('pencil', 17) + '<span>Designer</span>'
       : icon('repair', 17) + '<span>Wing service</span>'
     label(q('awService'), on ? 'Designer' : 'Wing service')
-    if (on) bench.open(id)
+    if (on) bench.open(id, preferred)
     else {
       for (const k of ['wbOne', 'wbAll', 'wbDone']) q(k).hidden = true
       delete panel.querySelector('.awStage').dataset.state
@@ -417,6 +419,7 @@ export function hangar(
       return
     }
     if (op === 'exit') return close()
+    if (op === 'pilots' && !draft) return replace(events.pilots)
     if (op === 'view') return view.view(arg)
     if (op === 'out' || op === 'in') return view.scale(op === 'out' ? 0.85 : 1.18)
     if (op === 'bench') return showService(!servicing)

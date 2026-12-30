@@ -1,3 +1,6 @@
+import { callsign, grade, ranks } from './pilots.js'
+import { dispatch, beacons, hasRescuer, lengthOf } from './lifeboat.js'
+import { capsuleModel, tenderModel, grip } from './rescueModel.js'
 import { icon } from '../icons.js'
 import { sound } from '../sound.js'
 import { tail as call, craftPercent } from './airCondition.js'
@@ -19,9 +22,11 @@ const statuses = {
   service: 'Servicing',
   lost: 'Lost',
   grounded: 'Grounded',
+  vacant: 'Needs pilot',
   hold: 'No port',
 }
 function status(d) {
+  if (d.pod) return d.pod.secured ? 'Rescued' : d.pod.drone ? 'Rescue inbound' : 'Ejected'
   if (d.reserve && !d.airborne && d.hp) return 'Reserve'
   if (d.phase === 'service')
     return d.hp < d.ceiling
@@ -43,6 +48,11 @@ export function wingDisplay(g) {
   if (!g.air) return ''
   return `<div id="wingDisplay">
  <button id="awToggle" data-cmd="wing:toggle" title="Air wing [K]" aria-expanded="true" aria-controls="awDrawer">${icon('strike', 18)} Air wing <kbd>K</kbd><span id="awStatus"></span>${icon('down', 14)}</button>
+ <div id="awSAR" hidden>
+   <div><b id="awBeacon" role="status"></b><small id="awUplink"></small></div>
+   ${cmd('rescue', 'drone', 'Rescue', 'id="awRescue" title="Send rescue drones [B]"')}
+   ${cmd('track', 'locate', '', 'id="awTrack" title="Follow rescue" aria-label="Follow rescue" aria-pressed="false"')}
+ </div>
  <div id="awDrawer">
   ${g.air.carriers.length > 1 ? `<div class="awSwap">${g.air.carriers.map((a, i) => cmd('ship-' + i, 'ship', a.name)).join('')}</div>` : ''}
   <div id="awFlights"></div>
@@ -53,6 +63,27 @@ export function wingDisplay(g) {
   ${g.airRange ? '<div id="awLesson"></div>' : ''}
  </div>
  </div>`
+}
+function rescueChase(rig) {
+  const pod = rig.flier,
+    drone = pod.drone,
+    view = rig.overlay
+  const gap = drone ? dist(pod, drone) : 0
+  const blend = drone ? 0.5 * (1 - clamp((gap - 30) / 90, 0, 1)) : 0
+  const ship = { ...pod }
+  if (blend) for (const axis of ['x', 'y', 'z']) ship[axis] += (drone[axis] - pod[axis]) * blend
+  const room = view.bottom - view.top,
+    drawer = rig.wingPanel || 0
+  const span = clamp(Math.min(view.w * 0.54, (room - drawer) * 0.56), 65, 362)
+  const joining = drone ? 1 - clamp((gap - 30) / 90, 0, 1) : 0
+  const width = pod.d * (1.55 + 1.54 * joining) + Math.min(27, gap) * joining
+  return {
+    ship,
+    diameter: ((span * ship.d) / width) * clamp(rig.zoom, 0.55, 2),
+    heading: -0.49 + rig.twist,
+    tilt: clamp(0.41 + rig.tilt, -1.47, 1.47),
+    rise: clamp((drawer - 46) * 0.51, 0, room * 0.22),
+  }
 }
 function chase(rig) {
   const d = rig.flier,
@@ -102,11 +133,13 @@ function chase(rig) {
 function softwareFlight() {
   const cache = new Map()
   return (d) => {
-    if (cache.has(d.kit)) return cache.get(d.kit)
-    const root = airModel(d.kit, false),
+    const key = d.rescue ? d.rescue + Math.round((d.grip || 0) * 2) : d.kit
+    if (cache.has(key)) return cache.get(key)
+    const root = d.rescue === 'pod' ? capsuleModel() : d.rescue ? tenderModel() : airModel(d.kit, false),
       faces = [],
       v = new T.Vector3(),
       rgb = new T.Color()
+    if (d.rescue === 'tender') grip(root, d.grip)
     root.updateMatrixWorld(true)
     root.traverse((o) => {
       if (!o.isMesh) return
@@ -115,7 +148,7 @@ function softwareFlight() {
       const points = Array.from({ length: position.count }, (_, i) => {
         v.fromBufferAttribute(position, i)
           .applyMatrix4(o.matrixWorld)
-          .multiplyScalar(100 / 24)
+          .multiplyScalar(100 / (d.rescue ? lengthOf(d) : 24))
         return [-v.x, -v.z, v.y]
       })
       for (let i = 0; i < index.length; i += 3)
@@ -125,7 +158,7 @@ function softwareFlight() {
         })
     })
     disposeNode(root)
-    cache.set(d.kit, faces)
+    cache.set(key, faces)
     return faces
   }
 }
@@ -142,7 +175,57 @@ export function airConsole(g, root, events) {
     chosen = null
   const scope = () => (chosen ? [chosen] : group)
   const watching = () => events.volume()?.flier
-  const follow = (d) => events.camera(d, chase)
+  const follow = (d) => events.camera(d, d?.rescue ? rescueChase : chase)
+  const signals = () => air.pods.filter((p) => p.phase !== 'aboard')
+  function distress() {
+    let shown = watching()
+    if (shown?.rescue && shown.phase === 'aboard') {
+      follow(null)
+      shown = null
+    }
+    const pending = beacons(g),
+      active = signals()
+    const focus = shown?.rescue ? shown : null
+    // Keep an urgent SOS actionable while following a different pickup.
+    const first = pending[0] || focus || active[0]
+    const pane = q('awSAR')
+    pane.hidden = !first
+    if (!first) return
+    const action = q('awRescue'),
+      track = q('awTrack')
+    const can = hasRescuer(g)
+    const n = pending.length
+    const header = n > 1 ? n + ' beacons' : first.name + (n ? ' · SOS' : '')
+    set(q('awBeacon'), header)
+    const distance = first.drone && !first.secured ? Math.round(dist(first, first.drone)) : 0
+    const status = n
+      ? can
+        ? 'Ejected'
+        : 'Deck offline · Rescue in orbit'
+      : first.secured
+        ? 'Safe · Returning'
+        : events.paused() && !first.drone.age
+          ? 'Awaiting resume'
+          : 'Drone · ' + distance + ' m'
+    const watchingAnother = focus && (focus !== first || n > 1)
+    const cameraLabel = watchingAnother
+      ? focus.name + (focus.secured ? ' safe' : focus.drone ? ' · inbound' : ' · SOS')
+      : ''
+    set(q('awUplink'), cameraLabel && can ? cameraLabel : status)
+    action.hidden = !n
+    action.disabled = !can
+    action.setAttribute('aria-label', n > 1 ? 'Rescue all ' + n + ' pilots' : 'Rescue ' + first.name)
+    pane.dataset.phase = first.phase
+    pane.dataset.tracking = focus?.name || ''
+    pane.dataset.trackedPhase = focus?.phase || ''
+    const next = active[active.indexOf(focus) + 1]
+    track.hidden = !events.volume()
+    track.title = next
+      ? 'Follow ' + next.name + ' · ' + (active.indexOf(next) + 1) + ' / ' + active.length
+      : 'Return to carrier'
+    track.setAttribute('aria-label', track.title)
+    track.setAttribute('aria-pressed', !!focus)
+  }
   const counter = (n, total) => n + ' / ' + total
   const text = { launch: 'Launch queued', recall: 'Recall queued' }
   function build() {
@@ -150,9 +233,9 @@ export function airConsole(g, root, events) {
       .map(
         (
           d,
-        ) => `<button data-cmd="wing:unit-${d.id}" class="awFlight" id="awUnit${d.id}" style="--unit-color:${d.spec.color}" title="Select ${call(d)} for individual orders">
+        ) => `<button data-cmd="wing:unit-${d.id}" class="awFlight" id="awUnit${d.id}" style="--unit-color:${d.spec.color}" title="Select ${call(d)}${d.pilot ? ' · ' + ranks[grade(d.pilot.xp)] + ' ' + callsign(d.pilot.id) : ''} for individual orders">
     ${craftIcon(d.spec.frame)}
-    <span><span><b>${call(d)}</b><em></em></span>
+    <span><span><b>${call(d)}${d.pilot ? '<span class="awPilot"> · ' + callsign(d.pilot.id) + '</span>' : ''}</b><em></em></span>
     <span class="awValues"><i><u></u></i><small></small><i><u></u></i><small></small></span></span>
   </button>`,
       )
@@ -172,13 +255,21 @@ export function airConsole(g, root, events) {
     const ready = group.filter(canLaunch).length,
       out = group.filter((d) => d.airborne).length
     set(q('awStatus'), ready + ' ready · ' + out + ' out')
-    if (watching() && !watching().hp) follow(null)
+    if (watching() && !watching().rescue && !watching().hp) follow(watching().pod || null)
+    if (air.pods.length) distress()
     if (drawer.hidden) return
     const list = scope()
-    const active = list.filter((d) => d.hp && d.phase !== 'grounded')
+    const active = list.filter((d) => d.hp && d.phase !== 'grounded' && d.phase !== 'vacant')
     const cycling = active.length > 0 && active.every((d) => d.cycle)
     const tracking = watching() && list.includes(watching())
-    set(q('awScope'), chosen ? call(chosen) : 'All craft')
+    set(
+      q('awScope'),
+      chosen
+        ? chosen.pilot
+          ? ranks[grade(chosen.pilot.xp)] + ' ' + callsign(chosen.pilot.id)
+          : call(chosen)
+        : 'All craft',
+    )
     q('awAll').hidden = !chosen
     q('awFollow').setAttribute('aria-pressed', !!tracking)
     q('awFollow').disabled = !active.length
@@ -204,6 +295,7 @@ export function airConsole(g, root, events) {
       row.el.setAttribute(
         'aria-label',
         call(d) +
+          (d.pilot ? ' · ' + ranks[grade(d.pilot.xp)] + ' ' + callsign(d.pilot.id) : '') +
           ' · ' +
           progress +
           ' · Hull ' +
@@ -250,7 +342,13 @@ export function airConsole(g, root, events) {
   }
   function handle(key) {
     const [op, n] = key.split('-')
-    if (op === 'toggle') {
+    if (op === 'rescue') {
+      if (dispatch(g)) sound('launch')
+    } else if (op === 'track') {
+      const active = signals()
+      const current = active.indexOf(watching())
+      follow(active[current + 1] || null)
+    } else if (op === 'toggle') {
       drawer.hidden = !drawer.hidden
       q('awToggle').setAttribute('aria-expanded', !drawer.hidden)
     } else if (op === 'ship') {
@@ -262,13 +360,15 @@ export function airConsole(g, root, events) {
     } else if (op === 'unit' || op === 'all') {
       const target = air.units[+n]
       chosen = target && chosen !== target ? target : null
-      if (watching() && chosen?.hp && chosen.phase !== 'grounded') follow(chosen)
+      if (chosen?.pod && chosen.pod.phase !== 'aboard') follow(chosen.pod)
+      else if (watching() && chosen?.hp && chosen.phase !== 'grounded') follow(chosen)
     } else if (op === 'follow') {
       const list = scope()
       follow(
         list.includes(watching())
           ? null
-          : list.find((d) => d.airborne) || list.find((d) => d.hp && d.phase !== 'grounded'),
+          : list.find((d) => d.airborne) ||
+              list.find((d) => d.hp && d.phase !== 'grounded' && d.phase !== 'vacant'),
       )
     } else order(op)
     sound('click')
@@ -286,6 +386,7 @@ export function airConsole(g, root, events) {
   return {
     update,
     handle,
+    follow,
     commit,
     queued: () => air.for(g.ship).some((d) => plans.get(d) === 'launch'),
     flagship() {

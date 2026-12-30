@@ -309,6 +309,17 @@ def run(b):
         "ready",
     ]
     snap(stand, "mobile-replacement")
+    # The replacement is already flightworthy, but its original pilot is
+    # still at Saturn. Rescue her on the phone and verify the PC's reserve.
+    stand.locator("#awPilots").tap()
+    stand.wait_for_selector(".prFeed")
+    assert "Hana Sato" in stand.inner_text("#prRecord")
+    stand.locator('[data-pr="send"]').tap()
+    stand.wait_for_selector('[data-pr="assign"]')
+    stand.wait_for_selector("#awSync[data-upload=ok]")
+    assert stand.input_value("#prSeats") == "18"
+    assert "20 XP" in stand.inner_text("#prRecord")
+    snap(stand, "mobile-reserve")
     handheld.close()
     desktop.close()
     resume = go(pilot, "https://cloud.test/#wing-service")
@@ -322,6 +333,22 @@ def run(b):
     snap(resume, "desktop-replacement")
     stock = resume.locator("#wbStock b").all_text_contents()
     assert stock == ["939", "4"], stock
+    resume.locator("#awPilots").click()
+    resume.wait_for_selector('[data-pr="assign"]')
+    assert resume.input_value("#prSeats") == "18"
+    assert "Hana Sato" in resume.inner_text("#prRecord")
+    resume.locator('[data-pr="assign"]').click()
+    resume.wait_for_selector("#awSync[data-upload=ok]")
+    snap(resume, "pc-reassigned")
+    handset = device(b, "Air crew", phone=True)
+    records = go(handset, "https://cloud.test/#pilots")
+    records.locator('[data-pr="pick:2"]').tap()
+    assert records.input_value("#prSeats") == "18"
+    assert "20 XP" in records.inner_text("#prRecord")
+    assert "Shrike 02" in records.text_content(".prAssignHead")
+    assert "Reserve" in records.text_content('[data-pr="pick:3"]')
+    snap(records, "final-roster")
+    handset.close()
     pilot.close()
     # A second identity sees no saves until it explicitly accepts a backup.
     outsider = device(b, "Grace")

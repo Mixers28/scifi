@@ -1,0 +1,10 @@
+{
+  "scenarios": 1104,
+  "recovered": 1848,
+  "diverted": 264,
+  "largestGroup": 32,
+  "maxRange": 1999.231,
+  "maxGrab": 7.867,
+  "maxReturn": 26.517,
+  "maxDockGap": 5
+}

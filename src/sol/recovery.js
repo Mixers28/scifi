@@ -14,6 +14,7 @@ import {
   writeHealth,
 } from './integrity.js'
 import { vessel } from './damage.js'
+import { flightAwards, saveCrew } from './pilots.js'
 import { airLosses, saveWing, assigned, grounded } from './airCondition.js'
 
 export function validFleet(s) {
@@ -31,6 +32,8 @@ export function validFleet(s) {
 export function recordLosses(s, g) {
   const wings = airLosses(s, g)
   if (!wings) return null
+  const awards = g.air ? flightAwards(s, g) : null
+  if (g.air && !awards) return null
   const updates = []
   const returns = {}
   let frames = g.boarded,
@@ -64,6 +67,10 @@ export function recordLosses(s, g) {
     writeHealth(s, id, h)
   }
   for (const { id, units } of wings) saveWing(s, id, units)
+  if (awards) {
+    saveCrew(s, awards.list)
+    g.pilotReport = awards.report
+  }
   return { missing, frames, returns }
 }
 
