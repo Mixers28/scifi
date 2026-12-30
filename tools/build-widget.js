@@ -26,8 +26,7 @@ const assets = {}
 for (const name of ls('assets/snap').sort()) {
   // Render ships from their plans and reuse the map's Earth for orbital views.
   if (!name.endsWith('.webp') || /^(unit|hero)\d/.test(name) || name === 'earth.webp') continue
-  assets[name.slice(0, -5)] =
-    'data:image/webp;base64,' + inlineSprite(file('assets/snap/' + name)).toString('base64')
+  assets[name.slice(0, -5)] = inlineSprite(file('assets/snap/' + name)).toString('base64')
 }
 const js = (
   await build({
@@ -38,8 +37,9 @@ const js = (
     minify: true,
     // Only ephemeral simulation and view properties, in this single bundle.
     // Never shorten a save field, DOM API or property accessed via a string.
+    // In particular, Fire control looks up ship, wing and target by name.
     mangleProps:
-      /^(airborne|altHold|altitude|angle|assistBurn|attitudeJets|beamTimer|behind|boarded|boostDelay|boostRate|boosting|bump|captured|charge|clearance|closing|collected|combat|cooldownSeconds|craft|debris|derelict|dest|destroyMissile|direct|elapsed|enemies|event|flightPath|flip|formation|framing|goal|gunTimer|hazard|human|humans|impacts|inertial|intercepts|jammed|job|jobs|lateral|launchPitch|launchTimer|magazine|marked|maxShield|missiles|omega|orderBlock|particles|phase|pilotReport|pitch|pitchJet|pitchRate|point|prediction|priority|recalled|revision|rocks|rounds|sections|ship|since|slide|stats|steering|supportTimer|swarm|targetVelocity|throttle|torque|velocity|viewAngle|volleys|volume)$/,
+      /^(airborne|altHold|altitude|angle|assistBurn|attitudeJets|beamTimer|behind|boarded|boostDelay|boostRate|boosting|bump|captured|charge|clearance|closing|collected|combat|cooldownSeconds|craft|debris|derelict|dest|destroyMissile|direct|elapsed|enemies|event|flightPath|flip|formation|framing|goal|gunTimer|hazard|human|humans|impacts|inertial|intercepts|jammed|job|jobs|lateral|launchPitch|launchTimer|magazine|marked|maxShield|missiles|omega|orderBlock|particles|phase|pilotReport|pitch|pitchJet|pitchRate|point|prediction|priority|recalled|revision|rocks|rounds|sections|since|slide|stats|steering|supportTimer|swarm|targetVelocity|throttle|torque|velocity|viewAngle|volleys|volume)$/,
 
     legalComments: 'none',
     target: 'es2020',
@@ -54,7 +54,8 @@ const output = file('src/sol/widget.html', 'utf8')
     () =>
       '<script>(()=>{const assets=' +
       JSON.stringify(assets) +
-      ';' +
+      // Store the common data URL prefix just once in the offline fragment.
+      ';for(const k of Object.keys(assets))assets[k]="data:image/webp;base64,"+assets[k];' +
       js.replaceAll('</script', '<\\/script') +
       '})();</script>',
   )
