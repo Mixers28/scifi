@@ -1,0 +1,1346 @@
+{
+  "version": "6.5.0",
+  "baseline": {
+    "commit": "0402faaad0d8d86d57b9f81852d5fe3738b21297",
+    "tests": 202,
+    "build": "0953229fca02b3f7f3df9ef8246fec409c1b1c54457c91f31e80adb3e8bcb15e",
+    "behavior": "Strategic routes use departure separation and a decorative curve. The local helm coasts with constant velocity."
+  },
+  "game": {
+    "path": "dist/index.html",
+    "bytes": 16636332,
+    "sha256": "acd906ce6f608b1d9ed1e5c9be4b70775847744a00137b70c9490c6bb20157a4"
+  },
+  "compact": {
+    "path": "page/orbital-vanguard.html",
+    "bytes": 261838,
+    "sha256": "1d73fc9e9247def48c56691ba6aaf25108cca74eff64d7f4e825b10cefff209f"
+  },
+  "reproduced": true,
+  "tools": {
+    "node": "v24.22.3",
+    "python": "3.12.14",
+    "playwright": "1.62.0",
+    "ffmpeg": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+    "magick": "Version: ImageMagick 7.1.1-43 Q16 x86_64 22550 https://imagemagick.org"
+  },
+  "unitTests": 215,
+  "physics": {
+    "epoch": 0,
+    "sites": 21,
+    "direct": 420,
+    "largestErrorKm": 2.464702512277777e-05,
+    "largestSlip": 8.077086102556558e-11,
+    "worstRefinement": {
+      "from": "bennu",
+      "to": "pluto",
+      "percent": 0.00010664212007352874,
+      "km": 6455.353588,
+      "spanKm": 6053286997.518526,
+      "slip": 0.000212
+    },
+    "tests": [
+      {
+        "from": "earth",
+        "to": "l1",
+        "via": "luna",
+        "side": 1,
+        "altKm": 608.09,
+        "speedIn": 2.145328,
+        "speedOut": 2.678652,
+        "gain": 0.533325,
+        "referenceGain": 0.533325,
+        "gainWithoutBody": -0.075816,
+        "coastSeconds": 29654.745674,
+        "flip": 212105.570322,
+        "turnS": 135,
+        "yawDeg": 178.2206,
+        "coastingMissKm": 48485.38043,
+        "dv": 8.871021,
+        "directDv": 5.792818,
+        "days": 4,
+        "directDays": 4
+      },
+      {
+        "from": "earth",
+        "to": "l1",
+        "via": "luna",
+        "side": -1,
+        "altKm": 608.09,
+        "speedIn": 2.727575,
+        "speedOut": 2.068991,
+        "gain": -0.658584,
+        "referenceGain": -0.658584,
+        "gainWithoutBody": -0.049306,
+        "coastSeconds": 29654.745674,
+        "flip": 212105.570322,
+        "turnS": 135,
+        "yawDeg": 174.911601,
+        "coastingMissKm": 50170.936225,
+        "dv": 11.524496,
+        "directDv": 5.792818,
+        "days": 4,
+        "directDays": 4
+      },
+      {
+        "from": "jupiter",
+        "to": "europa",
+        "via": "io",
+        "side": 1,
+        "altKm": 637.56,
+        "speedIn": 17.005692,
+        "speedOut": 17.998377,
+        "gain": 0.992685,
+        "referenceGain": 0.992685,
+        "gainWithoutBody": -0.6043,
+        "coastSeconds": 6715.968181,
+        "flip": 40213.993724,
+        "turnS": 135,
+        "yawDeg": 165.870477,
+        "coastingMissKm": 69428.539844,
+        "dv": 82.949065,
+        "directDv": 83.119463,
+        "days": 6,
+        "directDays": 6
+      },
+      {
+        "from": "jupiter",
+        "to": "europa",
+        "via": "io",
+        "side": -1,
+        "altKm": 637.56,
+        "speedIn": 18.578072,
+        "speedOut": 16.371364,
+        "gain": -2.206709,
+        "referenceGain": -2.206709,
+        "gainWithoutBody": -0.61318,
+        "coastSeconds": 6715.968181,
+        "flip": 40213.993724,
+        "turnS": 135,
+        "yawDeg": 171.31567,
+        "coastingMissKm": 70046.72403,
+        "dv": 85.805775,
+        "directDv": 83.119463,
+        "days": 6,
+        "directDays": 6
+      },
+      {
+        "from": "earth",
+        "to": "saturn",
+        "via": "venus",
+        "side": 1,
+        "altKm": 2118.200057,
+        "speedIn": 33.042314,
+        "speedOut": 38.757489,
+        "gain": 5.715176,
+        "referenceGain": 5.715176,
+        "gainWithoutBody": -0.296499,
+        "coastSeconds": 110528.569487,
+        "flip": 15550271.96978,
+        "turnS": 135,
+        "yawDeg": 177.741856,
+        "coastingMissKm": 32865367.266227,
+        "dv": 326.078128,
+        "directDv": 342.236542,
+        "days": 255,
+        "directDays": 205
+      },
+      {
+        "from": "earth",
+        "to": "saturn",
+        "via": "venus",
+        "side": -1,
+        "altKm": 2118.200057,
+        "speedIn": 39.00828,
+        "speedOut": 32.745814,
+        "gain": -6.262466,
+        "referenceGain": -6.262466,
+        "gainWithoutBody": -0.250936,
+        "coastSeconds": 110528.569487,
+        "flip": 15550271.96978,
+        "turnS": 135,
+        "yawDeg": 177.531988,
+        "coastingMissKm": 32927424.789945,
+        "dv": 335.463256,
+        "directDv": 342.236542,
+        "days": 255,
+        "directDays": 205
+      }
+    ],
+    "hulls": [
+      {
+        "name": "Leviathan-L",
+        "flip": 212105.570322,
+        "turnS": 135,
+        "gain": 0.533325
+      },
+      {
+        "name": "Phalanx",
+        "flip": 212105.570322,
+        "turnS": 135,
+        "gain": 0.533325
+      },
+      {
+        "name": "Colossus",
+        "flip": 212105.570322,
+        "turnS": 135,
+        "gain": 0.533325
+      },
+      {
+        "name": "Nomad",
+        "flip": 212105.570322,
+        "turnS": 135,
+        "gain": 0.533325
+      },
+      {
+        "name": "Kite",
+        "flip": 220149.380935,
+        "turnS": 172.145082,
+        "gain": 0.533329
+      },
+      {
+        "name": "Harrier",
+        "flip": 167907.210767,
+        "turnS": 229.815129,
+        "gain": 0.533314
+      },
+      {
+        "name": "Prospect",
+        "flip": 151312.806005,
+        "turnS": 266.495973,
+        "gain": 0.533313
+      },
+      {
+        "name": "Auriga",
+        "flip": 143168.63188,
+        "turnS": 447.598792,
+        "gain": 0.533367
+      },
+      {
+        "name": "Longbow",
+        "flip": 158036.752162,
+        "turnS": 500,
+        "gain": 0.533313
+      },
+      {
+        "name": "Calypso",
+        "flip": 290561.111358,
+        "turnS": 372.019265,
+        "gain": 0.533374
+      },
+      {
+        "name": "Breakwater",
+        "flip": 264358.85876,
+        "turnS": 500,
+        "gain": 0.533316
+      },
+      {
+        "name": "Javelin",
+        "flip": 201271.6358,
+        "turnS": 395.069435,
+        "gain": 0.533321
+      },
+      {
+        "name": "Orrery",
+        "flip": 168184.782802,
+        "turnS": 500,
+        "gain": 0.533314
+      },
+      {
+        "name": "Vigil",
+        "flip": 290895.789604,
+        "turnS": 500,
+        "gain": 0.533374
+      },
+      {
+        "name": "Shearwater",
+        "flip": 160344.382254,
+        "turnS": 352.550452,
+        "gain": 0.533314
+      },
+      {
+        "name": "Wayfarer",
+        "flip": 206648.157563,
+        "turnS": 235.143762,
+        "gain": 0.533323
+      }
+    ],
+    "circle": {
+      "radiusKm": 14000,
+      "periodS": 16485.534592,
+      "maxRadiusFraction": 1.305606178725327e-09,
+      "maxSpeedFraction": 1.3021763667353525e-09,
+      "closureM": 0.09686519786866604
+    },
+    "windows": [
+      {
+        "from": "earth",
+        "to": "l1",
+        "via": "luna",
+        "attempts": 300,
+        "arrivals": 300,
+        "unavailable": 0,
+        "maxErrorKm": 3.199723617605708e-08,
+        "maxSlip": 6.552200507048021e-13
+      },
+      {
+        "from": "jupiter",
+        "to": "europa",
+        "via": "io",
+        "attempts": 300,
+        "arrivals": 300,
+        "unavailable": 0,
+        "maxErrorKm": 1.1559057253208145e-06,
+        "maxSlip": 9.917589473053359e-11
+      },
+      {
+        "from": "earth",
+        "to": "saturn",
+        "via": "venus",
+        "attempts": 300,
+        "arrivals": 300,
+        "unavailable": 0,
+        "maxErrorKm": 3.118234522990903e-05,
+        "maxSlip": 3.0500622406684185e-12
+      }
+    ],
+    "later": {
+      "sites": 21,
+      "direct": 420,
+      "assists": 406,
+      "immediate": 393,
+      "deferred": [
+        {
+          "from": "mercury",
+          "to": "saturn",
+          "day": 1241,
+          "via": "earth",
+          "side": -1,
+          "wait": 1
+        },
+        {
+          "from": "mercury",
+          "to": "triton",
+          "day": 6026,
+          "via": "venus",
+          "side": 1,
+          "wait": 2
+        },
+        {
+          "from": "luna",
+          "to": "phobos",
+          "day": 1262,
+          "via": "mercury",
+          "side": 1,
+          "wait": 2
+        },
+        {
+          "from": "luna",
+          "to": "io",
+          "day": 3104,
+          "via": "mercury",
+          "side": 1,
+          "wait": 2
+        },
+        {
+          "from": "psyche",
+          "to": "miranda",
+          "day": 2172,
+          "via": "mercury",
+          "side": 1,
+          "wait": 2
+        },
+        {
+          "from": "jupiter",
+          "to": "neptune",
+          "day": 5009,
+          "via": "mars",
+          "side": -1,
+          "wait": 5
+        },
+        {
+          "from": "europa",
+          "to": "pluto",
+          "day": 5263,
+          "via": "mercury",
+          "side": -1,
+          "wait": 1
+        },
+        {
+          "from": "io",
+          "to": "miranda",
+          "day": 732,
+          "via": "mercury",
+          "side": 1,
+          "wait": 1
+        },
+        {
+          "from": "miranda",
+          "to": "luna",
+          "day": 5051,
+          "via": "venus",
+          "side": -1,
+          "wait": 2
+        },
+        {
+          "from": "neptune",
+          "to": "bennu",
+          "day": 5305,
+          "via": "venus",
+          "side": -1,
+          "wait": 3
+        },
+        {
+          "from": "triton",
+          "to": "io",
+          "day": 901,
+          "via": "mars",
+          "side": -1,
+          "wait": 3
+        },
+        {
+          "from": "triton",
+          "to": "saturn",
+          "day": 4458,
+          "via": "jupiter",
+          "side": 1,
+          "wait": 60
+        },
+        {
+          "from": "pluto",
+          "to": "mars",
+          "day": 1642,
+          "via": "mercury",
+          "side": 1,
+          "wait": 3
+        }
+      ],
+      "largestErrorKm": 0.001541962757660694,
+      "largestSlip": 1.7009867043556905e-08
+    }
+  },
+  "browsers": [
+    {
+      "case": "phone",
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "viewport": [
+        390,
+        844
+      ],
+      "checks": [
+        "two-finger pinch doubles the scale and Course restores the chart",
+        "side and altitude change the calculated gain",
+        "unpowered near pass, then automatic hold before the final flip",
+        "finite flip, braking burn, safe match and retry",
+        "early arm at 12× automatically completes the Venus pass to Saturn",
+        "practice preserves storage and returns to the chart"
+      ],
+      "errors": []
+    },
+    {
+      "case": "desktop-layout",
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "viewport": [
+        1440,
+        900
+      ],
+      "checks": [
+        "14 viewport layouts with reachable primary control",
+        "side and altitude change the calculated gain",
+        "unpowered near pass, then automatic hold before the final flip",
+        "finite flip, braking burn, safe match and retry",
+        "early arm at 12× automatically completes the Venus pass to Saturn",
+        "practice preserves storage and returns to the chart"
+      ],
+      "errors": []
+    },
+    {
+      "case": "manual",
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "viewport": [
+        1440,
+        900
+      ],
+      "checks": [
+        "a late coast misses by the displayed ballistic forecast",
+        "manual coast and replot from the measured state return to a matched intercept",
+        "pause, resume, manual control and loss of focus",
+        "15 launch dates compared and the selected solar assist completed"
+      ],
+      "errors": []
+    },
+    {
+      "case": "campaign",
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "viewport": [
+        1440,
+        900
+      ],
+      "checks": [
+        "aborted leg leaves the original checkpoint intact",
+        "missed course preserves the active fleet and clock",
+        "G reopens the plan. Dock advances time once. The fitted ship and checkpoint survive reload",
+        "menu flight school leaves the career checkpoint in place"
+      ],
+      "errors": []
+    },
+    {
+      "case": "campaign-phone",
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "viewport": [
+        390,
+        844
+      ],
+      "checks": [
+        "aborted leg leaves the original checkpoint intact",
+        "missed course preserves the active fleet and clock",
+        "G reopens the plan. Dock advances time once. The fitted ship and checkpoint survive reload",
+        "menu flight school leaves the career checkpoint in place"
+      ],
+      "errors": []
+    },
+    {
+      "case": "manual-phone-lite",
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "viewport": [
+        390,
+        844
+      ],
+      "checks": [
+        "a late coast misses by the displayed ballistic forecast",
+        "manual coast and replot from the measured state return to a matched intercept",
+        "pause, resume, manual control and loss of focus",
+        "15 launch dates compared and the selected solar assist completed"
+      ],
+      "errors": []
+    },
+    {
+      "case": "phone-lite",
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "viewport": [
+        390,
+        844
+      ],
+      "checks": [
+        "two-finger pinch doubles the scale and Course restores the chart",
+        "side and altitude change the calculated gain",
+        "unpowered near pass, then automatic hold before the final flip",
+        "finite flip, braking burn, safe match and retry",
+        "early arm at 12× automatically completes the Venus pass to Saturn",
+        "practice preserves storage and returns to the chart"
+      ],
+      "errors": []
+    },
+    {
+      "case": "desktop-layout",
+      "engine": "firefox",
+      "version": "153.0",
+      "viewport": [
+        1440,
+        900
+      ],
+      "checks": [
+        "14 viewport layouts with reachable primary control",
+        "side and altitude change the calculated gain",
+        "unpowered near pass, then automatic hold before the final flip",
+        "finite flip, braking burn, safe match and retry",
+        "early arm at 12× automatically completes the Venus pass to Saturn",
+        "practice preserves storage and returns to the chart"
+      ],
+      "errors": []
+    },
+    {
+      "case": "manual",
+      "engine": "firefox",
+      "version": "153.0",
+      "viewport": [
+        1440,
+        900
+      ],
+      "checks": [
+        "a late coast misses by the displayed ballistic forecast",
+        "manual coast and replot from the measured state return to a matched intercept",
+        "pause, resume, manual control and loss of focus",
+        "15 launch dates compared and the selected solar assist completed"
+      ],
+      "errors": []
+    },
+    {
+      "case": "phone-offline",
+      "engine": "webkit",
+      "version": "26.5",
+      "viewport": [
+        390,
+        844
+      ],
+      "checks": [
+        "side and altitude change the calculated gain",
+        "unpowered near pass, then automatic hold before the final flip",
+        "finite flip, braking burn, safe match and retry",
+        "early arm at 12× automatically completes the Venus pass to Saturn",
+        "practice preserves storage and returns to the chart"
+      ],
+      "errors": []
+    },
+    {
+      "case": "campaign-phone",
+      "engine": "webkit",
+      "version": "26.5",
+      "viewport": [
+        390,
+        844
+      ],
+      "checks": [
+        "aborted leg leaves the original checkpoint intact",
+        "missed course preserves the active fleet and clock",
+        "G reopens the plan. Dock advances time once. The fitted ship and checkpoint survive reload",
+        "menu flight school leaves the career checkpoint in place"
+      ],
+      "errors": []
+    },
+    {
+      "case": "manual-phone",
+      "engine": "webkit",
+      "version": "26.5",
+      "viewport": [
+        390,
+        844
+      ],
+      "checks": [
+        "a late coast misses by the displayed ballistic forecast",
+        "manual coast and replot from the measured state return to a matched intercept",
+        "pause, resume, manual control and loss of focus",
+        "15 launch dates compared and the selected solar assist completed"
+      ],
+      "errors": []
+    },
+    {
+      "case": "obstructed",
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "viewport": [
+        1440,
+        900
+      ],
+      "checks": [
+        "a blocked Mercury assist warns the pilot and disables launch",
+        "comparison retains the blocked date alongside feasible options",
+        "choosing a feasible date restores the route and launch control",
+        "the revised encounter completes without a practice save"
+      ],
+      "errors": []
+    },
+    {
+      "case": "obstructed-phone-lite",
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "viewport": [
+        390,
+        844
+      ],
+      "checks": [
+        "a blocked Mercury assist warns the pilot and disables launch",
+        "comparison retains the blocked date alongside feasible options",
+        "choosing a feasible date restores the route and launch control",
+        "the revised encounter completes without a practice save"
+      ],
+      "errors": []
+    }
+  ],
+  "cloud": {
+    "auth": "simulated",
+    "database": "SQLite",
+    "writes": 16
+  },
+  "handoff": {
+    "sameCheckpoint": true,
+    "day": 109,
+    "here": "l1",
+    "writes": 1
+  },
+  "campaign": {
+    "actions": 69,
+    "flown": true,
+    "sequence": [
+      [
+        1,
+        "win",
+        "earth"
+      ],
+      [
+        4,
+        "dock",
+        "earth"
+      ],
+      [
+        8,
+        "fly",
+        "l1"
+      ],
+      [
+        10,
+        "recover",
+        "l1"
+      ],
+      [
+        13,
+        "fly",
+        "luna"
+      ],
+      [
+        18,
+        "extract",
+        "luna"
+      ],
+      [
+        24,
+        "build",
+        "luna"
+      ],
+      [
+        48,
+        "fly",
+        "bennu"
+      ],
+      [
+        53,
+        "extract",
+        "bennu"
+      ],
+      [
+        62,
+        "research",
+        "bennu"
+      ],
+      [
+        68,
+        "research",
+        "bennu"
+      ],
+      [
+        88,
+        "fly",
+        "mars"
+      ],
+      [
+        89,
+        "win",
+        "mars"
+      ],
+      [
+        92,
+        "dock",
+        "mars"
+      ],
+      [
+        92,
+        "defend",
+        "mars"
+      ],
+      [
+        102,
+        "commission",
+        "mars"
+      ],
+      [
+        146,
+        "fly",
+        "venus"
+      ],
+      [
+        147,
+        "win",
+        "venus"
+      ],
+      [
+        151,
+        "dock",
+        "venus"
+      ],
+      [
+        169,
+        "fly",
+        "mercury"
+      ],
+      [
+        174,
+        "extract",
+        "mercury"
+      ],
+      [
+        180,
+        "build",
+        "mercury"
+      ],
+      [
+        217,
+        "fly",
+        "phobos"
+      ],
+      [
+        222,
+        "extract",
+        "phobos"
+      ],
+      [
+        231,
+        "research",
+        "phobos"
+      ],
+      [
+        241,
+        "research",
+        "phobos"
+      ],
+      [
+        287,
+        "fly",
+        "vesta"
+      ],
+      [
+        289,
+        "dock",
+        "vesta"
+      ],
+      [
+        340,
+        "fly",
+        "psyche"
+      ],
+      [
+        345,
+        "extract",
+        "psyche"
+      ],
+      [
+        394,
+        "fly",
+        "ceres"
+      ],
+      [
+        395,
+        "win",
+        "ceres"
+      ],
+      [
+        397,
+        "dock",
+        "ceres"
+      ],
+      [
+        411,
+        "research",
+        "ceres"
+      ],
+      [
+        447,
+        "fly",
+        "jupiter"
+      ],
+      [
+        448,
+        "win",
+        "jupiter"
+      ],
+      [
+        452,
+        "dock",
+        "jupiter"
+      ],
+      [
+        465,
+        "research",
+        "jupiter"
+      ],
+      [
+        467,
+        "fly",
+        "io"
+      ],
+      [
+        468,
+        "win",
+        "io"
+      ],
+      [
+        471,
+        "dock",
+        "io"
+      ],
+      [
+        473,
+        "fly",
+        "europa"
+      ],
+      [
+        475,
+        "recover",
+        "europa"
+      ],
+      [
+        529,
+        "fly",
+        "saturn"
+      ],
+      [
+        530,
+        "win",
+        "saturn"
+      ],
+      [
+        534,
+        "dock",
+        "saturn"
+      ],
+      [
+        554,
+        "research",
+        "saturn"
+      ],
+      [
+        566,
+        "research",
+        "saturn"
+      ],
+      [
+        568,
+        "fly",
+        "titan"
+      ],
+      [
+        573,
+        "extract",
+        "titan"
+      ],
+      [
+        610,
+        "fly",
+        "uranus"
+      ],
+      [
+        611,
+        "win",
+        "uranus"
+      ],
+      [
+        615,
+        "dock",
+        "uranus"
+      ],
+      [
+        617,
+        "fly",
+        "miranda"
+      ],
+      [
+        619,
+        "recover",
+        "miranda"
+      ],
+      [
+        665,
+        "fly",
+        "neptune"
+      ],
+      [
+        666,
+        "win",
+        "neptune"
+      ],
+      [
+        800,
+        "dock",
+        "neptune"
+      ],
+      [
+        802,
+        "fly",
+        "triton"
+      ],
+      [
+        807,
+        "extract",
+        "triton"
+      ],
+      [
+        886,
+        "fly",
+        "pluto"
+      ],
+      [
+        901,
+        "research",
+        "pluto"
+      ],
+      [
+        911,
+        "commission",
+        "pluto"
+      ],
+      [
+        912,
+        "win",
+        "pluto"
+      ],
+      [
+        1058,
+        "dock",
+        "pluto"
+      ],
+      [
+        1068,
+        "commission",
+        "pluto"
+      ],
+      [
+        1068,
+        "flag",
+        "pluto"
+      ],
+      [
+        1068,
+        "escort",
+        "pluto"
+      ],
+      [
+        1068,
+        "escort",
+        "pluto"
+      ]
+    ],
+    "outcomes": [
+      "earth-won",
+      "neptune-won",
+      "pluto-won"
+    ],
+    "visited": 21,
+    "unlocked": 9
+  },
+  "page": {
+    "host": "official local script-only host",
+    "browser": "156.0.8078.79",
+    "checks": [
+      "Earth",
+      "salvage",
+      "Fire control module selection and subsystem focus",
+      "orbital, rampart, delta and halo patterns, early round parts and revisions",
+      "Calypso pressure sphere cut, 8 of 18 remaining, undo and redo with no host writes",
+      "Luna",
+      "mining",
+      "ion",
+      "export",
+      "import",
+      "orbital navigation, missed flip, lunar pass and solar intercept",
+      "host update",
+      "Neptune",
+      "victory",
+      "Pluto",
+      "shipyard",
+      "salvaged drive",
+      "trial",
+      "build",
+      "refit",
+      "recycle",
+      "save code",
+      "eight saved blueprints",
+      "full custom fleet",
+      "freeform 3D hulls, 6 faces, move, rotate, mirror",
+      "freeform trial, plans, commissioning and refit",
+      "freeform save codes and reload",
+      "Persistent pilot roster, manual rescue in orbit and battle, reassignment and saved careers",
+      "Persistent wing, shipyard and carrier work orders with salvaged kits"
+    ],
+    "maxWriteBytes": 4650
+  },
+  "film": {
+    "file": {
+      "path": "scratch/orbit/film/Orbital-Vanguard-Orbital-Flight.mp4",
+      "bytes": 4188002,
+      "sha256": "633feb060202be6fb13a7dde5fe18aa4f0cd4d18a90150f386b427d4cfe6334d"
+    },
+    "take": {
+      "game": "acd906ce6f608b1d9ed1e5c9be4b70775847744a00137b70c9490c6bb20157a4",
+      "fps": 24,
+      "proof": false,
+      "chapters": [
+        {
+          "frame": 0,
+          "label": "INTERCEPT",
+          "caption": "Meet the L1 Array at the green cross. Its current position is the diamond."
+        },
+        {
+          "frame": 70,
+          "label": "LEADING PASS",
+          "caption": "Pass ahead of Luna to shed 0.66 km/s in the Earth frame."
+        },
+        {
+          "frame": 132,
+          "label": "TRAILING PASS",
+          "caption": "Pass behind Luna to pick up speed. The orange diamond marks the flip."
+        },
+        {
+          "frame": 193,
+          "label": "DEPARTURE",
+          "caption": "Thrust changes velocity. The dashed purple line predicts free fall."
+        },
+        {
+          "frame": 283,
+          "label": "APPROACH",
+          "caption": "The bow turns while the carrier keeps moving toward the Moon."
+        },
+        {
+          "frame": 390,
+          "label": "ENGINES OFF",
+          "caption": "Watch the altitude. The chart follows Luna as the carrier draws close."
+        },
+        {
+          "frame": 507,
+          "label": "GRAVITY ASSIST",
+          "caption": "Lunar gravity bends the path. The ship leaves faster than it arrived."
+        },
+        {
+          "frame": 626,
+          "label": "OUTBOUND",
+          "caption": "The carrier now aims for the future position of the moving port."
+        },
+        {
+          "frame": 725,
+          "label": "FLIP CUE",
+          "caption": "The clock holds before ignition. Coasting would miss by about 48,500 km."
+        },
+        {
+          "frame": 800,
+          "label": "ROTATE",
+          "caption": "Press X to flip. The white marker tracks velocity as the bow turns."
+        },
+        {
+          "frame": 869,
+          "label": "BRAKE",
+          "caption": "The drive fires in the new direction to match the port velocity."
+        },
+        {
+          "frame": 958,
+          "label": "RENDEZVOUS",
+          "caption": "In a campaign, choose Dock to advance the clock and save the flight."
+        }
+      ],
+      "checks": [
+        {
+          "frame": 70,
+          "element": ".ov-gain",
+          "value": "Luna assist Earth frame\n         -0.66 km/s"
+        },
+        {
+          "frame": 132,
+          "element": ".ov-gain",
+          "value": "Luna assist Earth frame\n         +0.53 km/s"
+        },
+        {
+          "frame": 283,
+          "element": ".ov-clock p",
+          "value": "Reorienting"
+        },
+        {
+          "frame": 390,
+          "element": ".ov-clock p",
+          "value": "Luna flyby · 29,163 km altitude"
+        },
+        {
+          "frame": 507,
+          "element": ".ov-clock p",
+          "value": "Luna flyby · 608 km altitude"
+        },
+        {
+          "frame": 626,
+          "element": ".ov-transfer",
+          "value": "Luna assist · +0.53 km/s"
+        },
+        {
+          "frame": 725,
+          "element": ".ov-phase",
+          "value": "Flip nowLeviathan-L"
+        },
+        {
+          "frame": 869,
+          "element": ".ov-clock p",
+          "value": "Braking burn"
+        },
+        {
+          "frame": 958,
+          "element": ".ov-phase",
+          "value": "Velocity matchedLeviathan-L"
+        }
+      ],
+      "errors": [],
+      "browser": "156.0.8078.79",
+      "duration": 43.042,
+      "frameCount": 1033,
+      "capturedImages": 705
+    },
+    "streams": [
+      {
+        "codec_name": "h264",
+        "width": 1280,
+        "height": 800,
+        "avg_frame_rate": "24/1",
+        "duration": "43.041667",
+        "nb_frames": "1033",
+        "side_data_list": [
+          {}
+        ]
+      },
+      {
+        "codec_name": "aac",
+        "avg_frame_rate": "0/0",
+        "duration": "43.042000",
+        "nb_frames": "2019"
+      },
+      {
+        "codec_name": "bin_data",
+        "avg_frame_rate": "0/0",
+        "duration": "43.042000",
+        "nb_frames": "12"
+      }
+    ]
+  },
+  "captures": {
+    "course": {
+      "source": "desktop-layout-plan",
+      "sourceSha256": "52320593709756f3966b53afbfbf796c70133483ff341c8068f432ddbf59d13b",
+      "export": {
+        "path": "game-dev/slices/orbit/captures/course.webp",
+        "bytes": 73194,
+        "sha256": "6eb80335cf3d18664b3b3738f0c8877b483fc43dfcaf9ed82448f97fd3176d03"
+      }
+    },
+    "luna": {
+      "source": "desktop-layout-luna",
+      "sourceSha256": "cadb23c1a68f3efd98b715e6860eb2ab006876b45a160b1a20d6fe6b6663cb52",
+      "export": {
+        "path": "game-dev/slices/orbit/captures/luna.webp",
+        "bytes": 70012,
+        "sha256": "e5e897608728b4758072428483678880bd7e5a39af6d221d6bb88d6cce9a5ae4"
+      }
+    },
+    "cue": {
+      "source": "desktop-layout-flip",
+      "sourceSha256": "1d30a14b9a7e8440455213045232217f74ccb3bb4bb8cd4824f3787bb053973b",
+      "export": {
+        "path": "game-dev/slices/orbit/captures/cue.webp",
+        "bytes": 64730,
+        "sha256": "51098646028d80fe4e919b1a91559d223a2b4373578f7ce6902d5e63ebb415a3"
+      }
+    },
+    "turn": {
+      "source": "desktop-layout-rotation",
+      "sourceSha256": "83fe276a7cc501c9d02cfea16404df731f7bdd918a77c1562e16ae525e38e848",
+      "export": {
+        "path": "game-dev/slices/orbit/captures/turn.webp",
+        "bytes": 62846,
+        "sha256": "a06b8cebe847059a7948a0cb588f07f06f09aa1ec4711390d008d52efe3b31aa"
+      }
+    },
+    "match": {
+      "source": "desktop-layout-arrived",
+      "sourceSha256": "dd83aff6401f02f5ce361b8cad1875041c22ee1ce1d86710dfd3e2f8a90638b6",
+      "export": {
+        "path": "game-dev/slices/orbit/captures/match.webp",
+        "bytes": 65656,
+        "sha256": "a2a085db747ae97198ebdfbced362af0da90b230e2f2bd3f9163e79d8a880c61"
+      }
+    },
+    "io": {
+      "source": "desktop-layout-io",
+      "sourceSha256": "75a5890804b3535f3914ba1bda9611cd70621bf6f887fbfee8cb171850690163",
+      "export": {
+        "path": "game-dev/slices/orbit/captures/io.webp",
+        "bytes": 71740,
+        "sha256": "49dc67f350b9f173bda5f32cc8d069f83cad335dde793e2994edf29637c2cb2b"
+      }
+    },
+    "venus": {
+      "source": "desktop-layout-venus",
+      "sourceSha256": "3fcb35b57b132f494e7904f944bbd271e70d86b1c8c55e1615a8f049ea9b5f5b",
+      "export": {
+        "path": "game-dev/slices/orbit/captures/venus.webp",
+        "bytes": 70424,
+        "sha256": "13c9dc90d8f0b3e886745358860f5ab51270e8d1080d7fdef7a914234e425326"
+      }
+    },
+    "dates": {
+      "source": "manual-scan",
+      "sourceSha256": "78d4f78325f8e1fc0714d9e200ff27868af2e9a1418a87b4ac7ee0be22b2636c",
+      "export": {
+        "path": "game-dev/slices/orbit/captures/dates.webp",
+        "bytes": 30970,
+        "sha256": "344c8aa2aa050ccdc07c2096becd9ed9e9aee3c7114cdf07debefc7debff3b8a"
+      }
+    },
+    "miss": {
+      "source": "manual-miss",
+      "sourceSha256": "042a79e99c2991e4cfbf09885f7557fbd204f2a512ee1297e0c45475b346bab1",
+      "export": {
+        "path": "game-dev/slices/orbit/captures/miss.webp",
+        "bytes": 68990,
+        "sha256": "da63b605fd50e47884a219e2577d83d113bf935e7c4e6fae4a48dd32221b0d2c"
+      }
+    },
+    "replot": {
+      "source": "manual-replot",
+      "sourceSha256": "50274a145281b8b1297be75e03e249de865e9410cd4f18dbc53aa46dc98b6953",
+      "export": {
+        "path": "game-dev/slices/orbit/captures/replot.webp",
+        "bytes": 62588,
+        "sha256": "0e06b6bcabf34506dfe2927c70b84283595448534335e5e5025a2518f8a97cd0"
+      }
+    },
+    "campaign": {
+      "source": "campaign-match",
+      "sourceSha256": "f7f7726d5eb086f954339c87c2444a70290824779fb02f12fd0c1ab4d8590db5",
+      "export": {
+        "path": "game-dev/slices/orbit/captures/campaign.webp",
+        "bytes": 64664,
+        "sha256": "e7cb088327fee7d054bf79ffd0fdf838cae896c39dd93a3343ec05542bcf6b1d"
+      }
+    },
+    "phone": {
+      "source": "phone-plan",
+      "sourceSha256": "e589a4d120f8e0106487710fd27f2c5c42455474cb57d8a6e22ee2876ba67964",
+      "export": {
+        "path": "game-dev/slices/orbit/captures/phone.webp",
+        "bytes": 35596,
+        "sha256": "15d80b66b0805277e10bb6d89cc4db20ce0903d87c82aaac11d0569d02641caf"
+      }
+    },
+    "mobile-turn": {
+      "source": "phone-rotation",
+      "sourceSha256": "a61f40d5eb44e6539f80a16494bf8108bcc1b87c8e12e5ebda36d11aa5b90882",
+      "export": {
+        "path": "game-dev/slices/orbit/captures/mobile-turn.webp",
+        "bytes": 32482,
+        "sha256": "6ce1b0be283c99759c5ee9b6e6cf43406823fb866b1cebf51673165b5888c6d1"
+      }
+    },
+    "compact": {
+      "source": "page-orbit",
+      "sourceSha256": "f7c568caedafc74183ecef925322bd4839a4ee4a0654fa9d8b27ad6de3271e16",
+      "export": {
+        "path": "game-dev/slices/orbit/captures/compact.webp",
+        "bytes": 19810,
+        "sha256": "736d3cb79d609b023705d7c2c38394f0707f2c9c5f60de1f43b8871fd2cfde4a"
+      }
+    }
+  },
+  "pending": [
+    "Physical phones",
+    "Player feedback on cue timing and zoom"
+  ],
+  "extraPaidServicesUSD": 0
+}

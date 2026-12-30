@@ -1,4 +1,10 @@
-# Orbital Vanguard · Inertial flight
+# Orbital Vanguard · Orbital flight
+
+**[Fly the lunar slingshot](https://mixers28.github.io/scifi/#orbit)** · **[Navigation controls](#fly-an-orbital-intercept)** · **[Flight checks](game-dev/slices/orbit/report.md)**
+
+[![Leviathan-L leaving Earth, skimming past Luna and braking toward the future position of L1 Array](game-dev/slices/orbit/captures/course.webp)](https://mixers28.github.io/scifi/#orbit)
+
+Launch from Earth and let the Moon pull you into a turn. Watch the white velocity marker while the ship flips. When the clock holds, press **X** or tap **Flip & burn** to reach the moving port at its own speed. Try **Coast instead** on a second run to see where gravity takes you.
 
 **[Fly the Drift run](https://mixers28.github.io/scifi/#drift)** · **[Helm controls](#fly-the-drift-run)** · **[Flight checks and comparisons](game-dev/slices/inertia/report.md)**
 
@@ -46,7 +52,7 @@ npm ci
 npm run build
 ```
 
-Open `dist/index.html` in a browser and choose **Menu → Drift run**. The game runs offline. To serve it locally with Python 3, run `python3 -m http.server 3000 --bind 127.0.0.1 --directory dist` and open [the campaign](http://127.0.0.1:3000/) or [the Drift run](http://127.0.0.1:3000/#drift).
+Open `dist/index.html` in a browser and choose **Menu → Orbital flight school**. The game runs offline. To serve it locally with Python 3, run `python3 -m http.server 3000 --bind 127.0.0.1 --directory dist` and open [the campaign](http://127.0.0.1:3000/) or [the Drift run](http://127.0.0.1:3000/#drift).
 
 The game shortcuts in this guide open GitHub Pages. To use one offline, append the part starting with `#` to your local game URL, for example `dist/index.html#workshop/build`.
 
@@ -340,6 +346,20 @@ In the full game, **GLB** downloads a powered design with its named assemblies a
 | Colossus | 500 m | 15 | Heavy armor and extra strike drones |
 | Nomad | 200 m | 15 | Fast burns and cooling |
 
+## Fly an orbital intercept
+
+Open [Orbital flight school](https://mixers28.github.io/scifi/#orbit) from **Menu**. Your flagship starts undamaged at the opening date. Flight school unlocks every destination for practice and leaves your campaign alone.
+
+1. **Pick the approach.** Start with Earth → L1 Array via Luna. Switch between **Trailing** and **Leading** at 608 km and watch the speed change in the Earth frame. A faster exit can still require more braking. Compare **Engine Δv** for the whole trip with the direct route.
+2. **Preview the meeting.** Scrub the timeline. The green diamond follows the port and the cross marks where to meet it. Under **Launch delay**, select **Compare dates…** to try 15 departure dates over the next 60 days.
+3. **Launch flight.** Let the clock run or use **Next event** (period). **Space** pauses and **T** changes playback speed. **Course** (**C**) frames the whole trip. Use **Flyby** (**F**) to follow the moving body and **Ship** (**V**) to watch the turn. Drag to pan. Pinch, scroll or tap + and − to zoom.
+4. **Flip & burn.** Tap **Arm flip** or press **X** early to keep flying through the cue. Otherwise the clock holds at the amber diamond. Press **X** there to turn, then the drive fires automatically. You must reach the port within 1 km and 1 m/s of its velocity.
+5. **Try a correction.** Press **N** to cut guidance. Purple dashes show free fall. Turn with **A/D** and thrust with **W/S**, or hold the on-screen controls. **R** replots from your actual position and velocity if there's enough time and thrust left. Resume and follow the revised cue.
+
+For a solar assist, fly Earth → Saturn via Venus. At the starting date the standard Leviathan-L can trade an extra 50 days for about 16 km/s less engine Δv. To fly past a second moon on your way to Europa, try Jupiter → Europa via Io.
+
+**Campaign flights** start from the system chart. Select a reachable destination and press **G**, or choose **Plot course → Plot intercept**. Your drive, hull and route affect timing. Confirm **Dock** after matching velocity to advance production, raids and travel once, including any delay, staging and fast-burn charge. Exiting early discards the flight. **Set course** still handles quick travel.
+
 ## Fly the Drift run
 
 Open **Menu → Drift run** on the chart. The exercise starts in direct helm. The timer starts with your first movement. You have 65 seconds and can retry without affecting the campaign.
@@ -390,6 +410,7 @@ The campaign autosaves after completed actions. The private game syncs these che
 - **JSON** — Use **Menu → Export save**. To restore, use **Menu → Import save**, inspect the proposed checkpoint and choose **Load campaign**.
 - **Save code** — Use **Menu → Save codes** in the full game or **Log → Save codes** in the Page. Copy the complete `OV1.` code, paste it into the other copy, then review and confirm the import. The code includes campaign progress and up to 15 recent log entries. It also carries your ships, spares, hull styles, plans and uncollected wreck inventory. Transfers are manual. The two versions have separate storage. Use the current release on both sides when transferring a fleet with hull-mounted launch ports. The code preserves damage by ship, socket and numbered craft, empty berths, uncollected hardware, hull kits and salvaged replacements. Earlier campaigns and fixed-frame ships can still be opened here.
 - **Air wing on the Page** — In **Fleet**, choose **Air wing** beside a carrier. Save a design and assign a copy. **Strike** launches the flagship’s small craft. **Recall** and **Auto** act on all custom wings in the formation. **Wing service** opens the list of losses. Select a craft or **All affected**, choose a site and confirm the cost. The full game adds detailed individual models, the follow camera, per-craft orders and the dedicated practice range.
+- **Orbital flight on the Page** — Choose **Flight school** at your current location to practice four routes, or select a reachable site and choose **Plot intercept**. The compact chart shares the gravity solver, automatic cue and docking checks. Use the full game for the 3D ship view, timeline, date comparison and manual thrust.
 - **Drift run on the Page** — Select **Drift run** on the chart. Use the guided actions or hold the flight buttons to steer. The cross marks the predicted stop in both editions. The full game adds detailed engine plumes and a flight instrument panel.
 - **Page edition** — `page/orbital-vanguard.html` is a fragment for the Page host. It shares the shipyard, flight and campaign logic, with lower-detail software 3D, a smaller interface and a schematic map. It has twelve modular hull examples, the Asteria trial and eight player blueprint slots. On a fitted pressure section, choose **Port equipment** and an exit face to install a flight group. Tap a part on the ship or choose it in the fitted module list. Select a joint for its risk count. **Test hit** keeps the surviving parts in the draft. Choose **Undo** to reverse it. In combat, use **Fire control** to pause, choose a target or prioritize repairs. Choose a module and a **+** button to attach it. The illustrated bank of eight fixed examples, drag-and-drop editor, local design files, GLB export and separate practice save are in the full game. On the Page, field repairs, tow and fitting orders resolve immediately with the same campaign costs. The full game includes animated recovery, the detailed 3D system map, exploded assemblies, sound and the separate Skirmish. If the Page host cannot store progress, use save codes.
 
@@ -399,9 +420,13 @@ Select **Skirmish** from the chart or menu, or open `dist/index.html#skirmish`. 
 
 ## Simulation choices
 
+Plotted transfers integrate gravity in kilometres and seconds on one plane. The Sun, planets and moons follow prescribed circular orbits. The ship feels moving gravity wells, including solar tides during local flights. A flyby is a coast with the drive off. The solver predicts the future port and chooses timed burns to match its position and velocity. Surface checks use physical radii. The course view enlarges bodies and ships so you can see them.
+
+The campaign uses fictional dates, simplified engines and compressed travel times. Local legs can include staging. Solar flights end at high ports with a shuttle connection for moons. Engine Δv measures the thrust you used. Alloy is charged according to the campaign’s fast-burn quote. The orbital planner is a game simulation and is unsuitable for real navigation.
+
 Encounters run in a local frame at 60 steps per second. The orbital plane is X/Y and altitude is Z. Direct helm allows three axes of translation plus yaw and pitch. Attitude jets arrest a turn after the stick is released. Roll is automatic. The flagship coasts without drag or a hard speed cap. Crossing the edge of the mission area triggers a powered return. Escort and enemy pilots still have flight limits. Distances, time, thrust, damage and payloads use game scales. A wing command represents more craft than are visible at once.
 
-Contacts use overlapping spheres fitted to the hull and its surviving sections. On stock carriers the renderer and the collision model share solar panel positions and angles. A tilted tip can clip a rock above or below the keel. Losing the panel removes those contacts. The simulation exchanges momentum along the collision normal and applies torque for an off-center hit. A loose rock can move and a mined deposit shrinks. The three-second warning tests relative coasting paths at the current attitude. The stopping estimate simulates a flip and burn in free space, so a moving obstacle, an impact or changing the boost order can change the actual result. The flight model does not simulate orbital gravity, a six-axis rigid body or fuel consumption for every jet.
+Contacts use overlapping spheres fitted to the hull and its surviving sections. On stock carriers the renderer and the collision model share solar panel positions and angles. A tilted tip can clip a rock above or below the keel. Losing the panel removes those contacts. The simulation exchanges momentum along the collision normal and applies torque for an off-center hit. A loose rock can move and a mined deposit shrinks. The three-second warning tests relative coasting paths at the current attitude. The stopping estimate simulates a flip and burn in free space, so a moving obstacle, an impact or changing the boost order can change the actual result. Tactical encounters keep their local inertial model. They omit orbital gravity, full rigid-body rotation and individual jet fuel use.
 
 The flight update keeps the previous save format. Campaign examples were replayed because mobile cover and collisions changed some battle outcomes. Use `npm test` for the game suite, `npm run test:examples` for the earned saves and `npm run test:inertia` for the hull and handling checks. The [test report](game-dev/slices/inertia/report.md) includes browser and recording instructions.
 
@@ -459,6 +484,10 @@ python3 tools/rebuild.py
 For browser checks install `playwright==1.62.0` for Python and a Chromium executable. Set `CHROMIUM` if it differs from `/usr/bin/chromium`. The scripts start temporary loopback HTTP servers. Run performance sampling with other tests stopped.
 
 ```sh
+npm run test:orbit
+npm run test:orbit-browser
+npm run test:orbit-cloud
+npm run review:orbit
 npm run build:library
 npm run test:recovery
 npm run test:recovery-sweep

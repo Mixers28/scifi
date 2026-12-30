@@ -11,11 +11,22 @@ import sys
 base = Path(os.environ.get("GAME_DIR", "dist"))
 evidence = Path(os.environ.get("EVIDENCE", "game-dev/slices/recovery/evidence"))
 foundry = "--foundry" in sys.argv
+orbital = "--orbit" in sys.argv
 if foundry:
     evidence = evidence / "pioneer"
 evidence.mkdir(exist_ok=True, parents=True)
 route = ["node", "tools/foundry-career.js", "--json"] if foundry else ["node", "tools/sol-tour.js"]
 steps = json.loads(subprocess.check_output(route))["steps"]
+if orbital:
+    assert not foundry
+    # Use the earnings from Neptune to upgrade before the last encounter.
+    # The reference route buys these same two upgrades after the fight.
+    last = next(s for s in steps if s["type"] == "win" and s["site"] == "pluto")
+    for action, arg in (("research", "beam"), ("commission", 2)):
+        item = next(s for s in steps if s["type"] == action and s.get("arg") == arg)
+        assert item["site"] == last["site"]
+        steps.remove(item)
+        steps.insert(steps.index(last), item)
 ship_actions = []
 services = []
 log = []
@@ -78,7 +89,7 @@ def browser_run(pw):
         p.wait_for_selector("#solDialog[open]", timeout=78000)
         return p.inner_text("#modalHeading").lower()
 
-    def play(site):
+    def play(site, retry=False):
         # The commander reads cues from the HUD. The 2x button, pause and
         # weapons are the same controls a player can press on screen.
         cmd("fight")
@@ -114,11 +125,19 @@ def browser_run(pw):
             press("v")
             p.wait_for_timeout(130)
             snap("earth-tactical")
-            press("v")
+            if not orbital:
+                press("v")
         if site in ["mars", "jupiter", "saturn", "neptune", "pluto"]:
             p.wait_for_timeout(890)
             snap(site + "-battle")
         result = complete()
+        if orbital and not retry and "disabled" in result:
+            snap(site + "-disabled")
+            cmd("bridge")
+            assert state().get("damage")
+            service()
+            assert state()["here"] == site
+            return play(site, retry=True)
         assert "lost" not in result and "disabled" not in result, site + " " + result
         if site in ["earth", "neptune", "pluto"]:
             snap(site + "-won")
@@ -260,6 +279,28 @@ def browser_run(pw):
         elif k == "recover":
             cmd("recover")
             service()
+        elif k == "fly" and orbital and site == "l1":
+            close()
+            before = state()
+            cmd("select:l1")
+            press("g")
+            p.wait_for_selector("[data-course=via]")
+            assert p.input_value("[data-course=via]") == "luna"
+
+            def flight_order(order):
+                p.locator('[data-orbit="' + order + '"]:visible').first.click()
+
+            flight_order("launch")
+            flight_order("rate")
+            flight_order("rate")
+            p.wait_for_selector('#orbital[data-phase="cue"]', timeout=70000)
+            snap("lunar-flip")
+            flight_order("arm")
+            p.wait_for_selector('#orbital[data-phase="arrived"]', timeout=45000)
+            assert state() == before
+            flight_order("dock")
+            assert "via Luna" in state()["log"][0]["text"]
+            snap("lunar-arrival")
         elif k == "fly":
             close()
             if site in ("jupiter", "neptune"):
@@ -375,6 +416,7 @@ def browser_run(pw):
             "build": hashlib.sha256((base / "index.html").read_bytes()).hexdigest(),
             "browser": b.version,
             "actions": log,
+            "lunar_intercept": orbital,
             "hull_changes": ship_actions,
             "service_orders": services,
             "final": saved,

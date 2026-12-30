@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbital Vanguard · Lunar flight review</title><style>
+*{box-sizing:border-box}body{color:#ebf5ff;background:#060e1a;margin:0;font:16px/1.58 system-ui,sans-serif}
+main{width:min(1096px,92vw);margin:auto;padding:30px 0 68px}header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-bottom:23px;border-bottom:1px solid #2a4358}
+.eyebrow,small,td,kbd{font:600 13px/1.35 ui-monospace,monospace}.eyebrow{color:#83dff8;letter-spacing:.14em}small{color:#98adc3}
+a{color:#9be9ff;text-underline-offset:4px}header a{display:inline-block;text-decoration:none;color:#101825;background:#ff9857;border-radius:7px;padding:10px 18px;font-weight:750}
+h1,h2{letter-spacing:-.045em;line-height:1.06;margin:28px 0 14px;text-wrap:balance}h1{font-size:clamp(38px,6vw,73px)}h2{font-size:clamp(25px,4vw,40px);margin-top:52px}
+p{max-width:80ch;color:#c2d1e2;margin:0 0 22px}p.lead{font-size:clamp(17px,2vw,21px);max-width:66ch}
+img{display:block;width:100%;height:auto}figure,.table{border:1px solid #294154;background:#0b1929;border-radius:10px;overflow:hidden;margin:0}
+figcaption{padding:15px 18px;color:#b7cde0}strong{color:#f4f8ff}figcaption strong{display:block;font-size:18px;line-height:1.4;margin-bottom:4px}
+.pair,.trio,.readings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px;margin:17px 0}.trio{grid-template-columns:repeat(3,minmax(0,1fr))}
+.readings{grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#284254;border:1px solid #284254;border-radius:10px;overflow:hidden}
+.readings div{background:#0c1d30;padding:18px}.readings b{color:#9de8ff;display:block;font-size:clamp(17px,2.4vw,26px);letter-spacing:-.04em}
+.readings div:nth-child(3) b,.minus{color:#ffae71}.readings div:nth-child(2) b,.plus{color:#79edc0}
+.table{overflow:auto;margin:18px 0}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:13px 20px;text-align:right;white-space:nowrap;font-size:15px;border-bottom:1px solid #203b54}
+th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}thead{background:#11293e;color:#b3d9ee}
+kbd{background:#182e47;color:#fff;padding:3px 7px;border-radius:4px}.trio img{height:clamp(320px,53vw,600px);object-fit:contain;background:#08101a}
+footer{margin-top:34px;border-top:1px solid #263d55;padding-top:16px;color:#92a9bf;overflow-wrap:anywhere}
+@media(max-width:740px){.readings{grid-template-columns:1fr 1fr}.pair,.trio{grid-template-columns:1fr}.trio img{height:auto;max-height:620px}td,th{padding:9px 12px}figcaption{font-size:15px}}
+@media(max-width:560px){th,td{font-size:clamp(11px,3.25vw,14px);padding:10px 3px}thead th:last-child{max-width:4.9em;white-space:normal}}
+</style></head><body><main>
+<header><span class="eyebrow">ORBITAL VANGUARD &nbsp; / &nbsp; 6.5.0</span><a href="https://mixers28.github.io/scifi/#orbit">Fly the lunar route ↗</a></header>
+<h1>A turn around the Moon</h1>
+<p class="lead">Meet the L1 Array as it moves around Earth. Fly behind Luna, cut the drive and watch gravity bend the course. Then flip the carrier in time to brake.</p>
+<figure><img src="captures/course.webp" alt="Earth → Luna → L1 Array"><figcaption><strong>Earth → Luna → L1 Array</strong>The green diamond follows the port. The cross marks where to meet it. The purple dashes predict free fall, and the amber diamond marks the turn.</figcaption></figure>
+<div class="readings">
+<div><small>Flyby altitude</small><b>608 km</b></div>
+<div><small>Speed change</small><b>+0.53 km/s</b></div>
+<div><small>Flip at T+</small><b>2d 10:55:06</b></div>
+<div><small>Turn before ignition</small><b>178° · 135 s</b></div></div>
+<h2>Watch the bow and the velocity marker</h2>
+<p>Select <strong>Launch flight</strong>. Tap <strong>Next event</strong> to step through the pass. When time holds, press <kbd>X</kbd> or choose <strong>Flip &amp; burn</strong>. The hull turns while the carrier keeps moving.</p>
+<div class="pair">
+<figure><img src="captures/luna.webp" alt="01 &amp;nbsp; Closest approach"><figcaption><strong>01 &nbsp; Closest approach</strong>The tracking view follows Luna. The drive stays off through the pass.</figcaption></figure>
+<figure><img src="captures/cue.webp" alt="02 &amp;nbsp; Flip cue"><figcaption><strong>02 &nbsp; Flip cue</strong>The braking direction is amber. Start the turn 135 seconds before ignition.</figcaption></figure>
+<figure><img src="captures/turn.webp" alt="03 &amp;nbsp; Rotation"><figcaption><strong>03 &nbsp; Rotation</strong>The blue bow marker swings away from the white velocity vector.</figcaption></figure>
+<figure><img src="captures/match.webp" alt="04 &amp;nbsp; Rendezvous"><figcaption><strong>04 &nbsp; Rendezvous</strong>Reach the port within 1 km and 1 m/s. The practice flight leaves saves untouched.</figcaption></figure>
+</div>
+<h2>What if you miss the turn?</h2>
+<p>Choose <strong>Coast instead</strong> at the cue. The port keeps moving. On the opening route, skipping the burn misses by 48,485 km. Retry and press <kbd>R</kbd> soon after cutting guidance to solve a new intercept from your current position and speed.</p>
+<div class="pair">
+<figure><img src="captures/miss.webp" alt="Missed intercept"><figcaption><strong>Missed intercept</strong>The range at the end of the coast agrees with the free-fall forecast.</figcaption></figure>
+<figure><img src="captures/replot.webp" alt="Course correction"><figcaption><strong>Course correction</strong>Realign the hull, then follow the new flip cue. Late corrections may exceed available thrust.</figcaption></figure>
+</div>
+<h2>Gain speed or shed it</h2>
+<p>At the same altitude, a trailing pass picks up speed and a leading pass sheds it in these six flights. The reference frame is Earth for Luna, Jupiter for Io and the Sun for Venus. All speeds below are in km/s.</p>
+<div class="table" role="region" aria-label="Unpowered flyby measurements" tabindex="0"><table><thead><tr><th>Body</th><th>Pass</th><th>Entry</th><th>Exit</th><th>Change</th><th>Without body</th></tr></thead><tbody>
+<tr><th>Luna</th><td>Trailing</td><td>2.15</td><td>2.68</td><td class="plus">+0.53</td><td>−0.08</td></tr><tr><th>Luna</th><td>Leading</td><td>2.73</td><td>2.07</td><td class="minus">−0.66</td><td>−0.05</td></tr><tr><th>Io</th><td>Trailing</td><td>17.01</td><td>18.00</td><td class="plus">+0.99</td><td>−0.60</td></tr><tr><th>Io</th><td>Leading</td><td>18.58</td><td>16.37</td><td class="minus">−2.21</td><td>−0.61</td></tr><tr><th>Venus</th><td>Trailing</td><td>33.04</td><td>38.76</td><td class="plus">+5.72</td><td>−0.30</td></tr><tr><th>Venus</th><td>Leading</td><td>39.01</td><td>32.75</td><td class="minus">−6.26</td><td>−0.25</td></tr></tbody></table></div>
+<p>The last column repeats the same starting state for the same time with that body's pull removed. The rest of the gravity field remains active. A separate 8,000-step calculation checked the speed changes to within 1 m/s.</p>
+<div class="pair">
+<figure><img src="captures/io.webp" alt="Jupiter → Europa via Io"><figcaption><strong>Jupiter → Europa via Io</strong>The carrier gains 0.99 km/s during the unpowered trailing pass.</figcaption></figure>
+<figure><img src="captures/venus.webp" alt="Earth → Saturn via Venus"><figcaption><strong>Earth → Saturn via Venus</strong>This route takes 50 extra days and uses 16.16 km/s less engine Δv than its direct alternative.</figcaption></figure>
+</div>
+<h2>Choose a launch window</h2>
+<p>Open <strong>Launch delay → Compare dates…</strong>. Compare the arrival day and total engine Δv across 15 dates. A speed gain during a flyby can cost more thrust elsewhere in the trip. Check the full route before choosing.</p>
+<p>If the plot says <strong>Course obstructed</strong>, compare dates or switch the pass side. In a later campaign sample, 393 of 406 flybys worked at once. All 13 others worked on another listed date.</p>
+<div class="pair">
+<figure><img src="captures/dates.webp" alt="Departure comparison"><figcaption><strong>Departure comparison</strong>The highlighted option has the lowest engine Δv among the available dates checked.</figcaption></figure>
+<figure><img src="captures/campaign.webp" alt="Dock in the campaign"><figcaption><strong>Dock in the campaign</strong>Only Dock commits the journey. Flight time, staging, launch delay and any booster charge settle together.</figcaption></figure>
+</div>
+<h2>At the helm on a phone</h2>
+<div class="trio">
+<figure><img src="captures/phone.webp" alt="Course"><figcaption><strong>Course</strong>Pinch to zoom. Tap Course to reset.</figcaption></figure>
+<figure><img src="captures/mobile-turn.webp" alt="Braking alignment"><figcaption><strong>Braking alignment</strong>The drive lights after the turn.</figcaption></figure>
+<figure><img src="captures/compact.webp" alt="Compact Page"><figcaption><strong>Compact Page</strong>The same flight solver with simpler controls and art.</figcaption></figure>
+</div>
+<h2>What was checked</h2>
+<p>215 automated tests passed. The flight solver reached all 420 ordered pairs across 21 sites on the opening date, with progression locks set aside. A further 900 flyby combinations reached their targets. The lunar route also worked with 16 hulls. The campaign check visited 21 locations. In a simulated account, a missed approach made no save. After a retry, the desktop wrote one docking checkpoint and a clean phone profile downloaded the identical campaign.</p>
+<p>This is a planar game model. Circular orbits, high ports, simplified drives and compressed travel times keep flights playable. Local combat stays in its own frame. Automated browser checks used Chromium, Firefox and WebKit. Physical phones and player feedback remain untested.</p>
+<footer><small>Standalone build SHA-256 &nbsp; acd906ce6f608b1d9ed1e5c9be4b70775847744a00137b70c9490c6bb20157a4</small><br>Sky and surface maps from <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, shaded and adapted for Orbital Vanguard.</footer>
+</main></body></html>

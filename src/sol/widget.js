@@ -1,5 +1,6 @@
 // Contained Page edition. Shares the campaign, forces, piloting, ballistics,
 // collision detection, effects and world art with the full browser release.
+import './widgetWorlds.js'
 import { sites, byId, techs, campaign, research, hullPlans } from './atlas.js'
 import {
   act,
@@ -56,6 +57,7 @@ import { canLaunch } from './airOps.js'
 import { assigned, tail, airStatus, needsWork, remapWing, craftPercent } from './airCondition.js'
 import { wingOrder, wingBill, wingLog } from './wingService.js'
 import { DriftRun } from './drift.js'
+import { widgetOrbit } from './widgetOrbit.js'
 import { relativeSpeed, guidance } from './helm.js'
 import { Flight, STEP, statusNames, systems, speed } from './flight.js'
 import { Plane } from './tactical.js'
@@ -198,6 +200,7 @@ let page = 'map',
   clock = 0,
   stamp = 0,
   travel = null,
+  navigation = null,
   hitAreas = [],
   raf
 // Parsed saves can have the same fields in a different order from the
@@ -287,6 +290,7 @@ function fill() {
     oldWidth = w
     oldHeight = h
     ctx.setTransform(d, 0, 0, d, 0, 0)
+    if (navigation) return navigation.paint(w, h)
     if (page === 'inspect' || page === 'yard' || page === 'service') {
       ctx.fillStyle = '#040a17'
       ctx.fillRect(0, 0, w, h)
@@ -534,7 +538,11 @@ function mapPanel() {
     note(desc) +
     row(
       commands +
-        (local ? btn('drift', 'Drift run') : '') +
+        (local
+          ? btn('drift', 'Drift run') + btn('orbit', 'Flight school')
+          : !lock && !barred(s, 'fly')
+            ? btn('orbit', 'Plot intercept')
+            : '') +
         (game.pilots?.some((p) => p[6]) ? btn('pilots', 'Pilot SOS', true) : '') +
         serviceButton() +
         shopButton(game.owned.find((i) => game.airDamage?.[i])) +
@@ -1602,6 +1610,8 @@ function display(tab) {
   feedback(hostUnavailable ? 'Use Log → Save codes to keep progress.' : '')
 }
 function resetScene() {
+  navigation?.stop()
+  navigation = null
   cancelAnimationFrame(raf)
   travel = null
   scopeSide = null
@@ -2126,6 +2136,25 @@ function loop(t) {
 }
 function command(key) {
   const [action, arg] = key.split(':')
+  if (navigation) return navigation.command(arg)
+  if (action === 'orbit') {
+    page = 'orbit'
+    el('tabs').replaceChildren()
+    canvas.setAttribute('aria-label', 'Orbit plot. Amber marks the flip. Dashes predict unpowered flight.')
+    navigation = widgetOrbit(
+      game,
+      selected,
+      ctx,
+      drawImage,
+      el('details'),
+      btn,
+      row,
+      note,
+      commit,
+      returnMap,
+    )
+    return fill()
+  }
   if (g) {
     if (action === 'home') {
       returnMap()
@@ -2440,6 +2469,7 @@ root.addEventListener('input', (e) => {
   }
 })
 root.addEventListener('change', (e) => {
+  if (navigation) return navigation.command(e.target.dataset.nav, e.target.value)
   if (page === 'pilots' && e.target === el('person')) {
     pilotId = +e.target.value
     return display('pilots')
@@ -2511,10 +2541,12 @@ window.addEventListener('keydown', (e) => {
 })
 window.addEventListener('keyup', (e) => keys.delete(e.code))
 window.addEventListener('blur', () => {
+  navigation?.pause()
   keys.clear()
   if (g) paused = true
 })
 document.addEventListener('visibilitychange', () => {
+  if (document.hidden) navigation?.pause()
   if (document.hidden && g) paused = true
 })
 new ResizeObserver(fill).observe(canvas)

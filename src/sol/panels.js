@@ -284,6 +284,11 @@ function help(page) {
           'Select a planet on the chart or use Destinations. Set course advances the calendar. A fast burn saves time at an alloy cost.',
         ) +
         manual(
+          'target',
+          'Fly an intercept.',
+          'Select a reachable destination and press G or choose Plot course → Plot intercept. Launch, then press X to arm the flip or wait for the cue. Dock to save. Try a lunar flyby without changing your campaign in Menu → Orbital flight school.',
+        ) +
+        manual(
           'orbit',
           'See the orbits.',
           'Press O or tap 3D for the current orbital positions. Drag to rotate and pinch or scroll to zoom. Tap a selected body to center it up close. Home resets the view. Distances and planet sizes are compressed.',
@@ -347,6 +352,7 @@ function menu(s) {
      ${cmd('repairs', 'Damage control', 'repair')}
      ${drillActive ? cmd('exitDrill', 'Return to campaign', 'left') : cmd('switchProfile', workshopActive ? 'Return to campaign' : 'Practice workshop', 'yard')}
      ${!drillActive && !workshopActive ? cmd('startDrill', 'Recovery drill', 'salvage') + cmd('startWingDrill', 'Wing drill', 'strike') + cmd('startPilotDrill', 'Rescue drill', 'beacon') : ''}
+     ${cmd('orbit', 'Orbital flight school', 'orbit')}
      ${cmd('drift', 'Drift run', 'speed')}
      ${cmd('free', 'Free flight', 'ship')}
      ${cmd('skirmish', 'Play skirmish', 'battle')}
@@ -454,9 +460,9 @@ export function callout(s, page, arg, data, syncing = false) {
             n.name +
             ' to ' +
             byId[arg].name +
-            '. Use normal thrust or spend alloy on disposable boosters to arrive earlier.',
+            '. Plot an intercept and fly the leg yourself, or set the engine mode for quick travel.',
         ) +
-        `<div class="menuList">${cmd('normal', 'Standard · ' + path.days + ' days', 'orbit') + cmd('fast', 'Fast · ' + path.quick + ' days · ' + path.cost + ' alloy', 'speed', '', disabled(s.alloy < path.cost))}</div>`
+        `<div class="menuList">${cmd('intercept', 'Plot intercept · G', 'target') + cmd('normal', 'Standard · ' + path.days + ' days', 'orbit') + (path.days > path.quick ? cmd('fast', 'Fast · ' + path.quick + ' days · ' + path.cost + ' alloy', 'speed', '', disabled(s.alloy < path.cost)) : '')}</div>`
       )
     }
     case 'buildInfo':

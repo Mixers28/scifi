@@ -1,4 +1,4 @@
-"""Record an Air wing trial, --maintenance, --drift or --pilots drill with the built game, in-game controls and sound.
+"""Record an Air wing trial, --maintenance, --orbit, --drift or --pilots drill with the built game, in-game controls and sound.
 Advance Chromium's clock at 24 fps to let the renderer finish each frame.
 A short caption strip beneath the unmodified play area explains the orders.
 Use --proof for a small storyboard. A full pass needs FFmpeg with drawtext.
@@ -16,13 +16,16 @@ import wave
 from pathlib import Path
 from datetime import datetime, timezone
 
+orbit = "--orbit" in sys.argv
 drift = "--drift" in sys.argv
 service = "--maintenance" in sys.argv
 pilots = "--pilots" in sys.argv
 proof = "--proof" in sys.argv
 source = Path(os.getenv("GAME_DIR", "dist"))
 out = Path(
-    "scratch/vector"
+    "scratch/orbit"
+    if orbit
+    else "scratch/vector"
     if drift
     else "scratch/pilots"
     if pilots
@@ -71,10 +74,12 @@ with sync_playwright() as pw:
     }""")
     p.goto(
         serve(str(source))
-        + ("#drift" if drift else "#rescue-flight" if pilots else "#wing-drill" if service else "#wing")
+        + ("#orbit" if orbit else "#drift" if drift else "#rescue-flight" if pilots else "#wing-drill" if service else "#wing")
     )
     p.wait_for_selector(
-        "#courseTitle"
+        "#orbital [data-orbit=launch]"
+        if orbit
+        else "#courseTitle"
         if drift
         else '[data-cmd="pilotFlight"]'
         if pilots
@@ -158,9 +163,55 @@ with sync_playwright() as pw:
         raise AssertionError([stage, phase(), current_frame])
 
     try:
-        if not (pilots or drift):
+        if not (pilots or drift or orbit):
             assert p.get_attribute("#awViewport", "data-renderer") == "webgl"
-        if drift:
+        if orbit:
+
+            def at(selector, phrase, limit=260):
+                for _ in range(limit):
+                    label = p.locator(selector).first.text_content()
+                    if phrase in label:
+                        records.append(dict(frame=current_frame, element=selector, value=label))
+                        return
+                    take(1)
+                raise AssertionError((selector, phrase, current_frame))
+
+            before = p.evaluate("localStorage.getItem('ov-sol-v1')")
+            p.mouse.click(8, 8)
+            cue("INTERCEPT", "Meet the L1 Array at the green cross. Its current position is the diamond.")
+            rest(70)
+            select("[data-course=side]", "-1")
+            click("[data-orbit=flyby]")
+            at(".ov-gain", "-0.66")
+            cue("LEADING PASS", "Pass ahead of Luna to shed 0.66 km/s in the Earth frame.")
+            rest(62)
+            select("[data-course=side]", "1")
+            at(".ov-gain", "+0.53")
+            cue("TRAILING PASS", "Pass behind Luna to pick up speed. The orange diamond marks the flip.")
+            rest(61)
+            click("[data-orbit=launch]")
+            cue("DEPARTURE", "Thrust changes velocity. The dashed purple line predicts free fall.")
+            at(".ov-clock p", "Reorienting")
+            cue("APPROACH", "The bow turns while the carrier keeps moving toward the Moon.")
+            at(".ov-clock p", "Luna flyby")
+            assert p.locator("[data-reading=power]").text_content() == "Off"
+            cue("ENGINES OFF", "Watch the altitude. The chart follows Luna as the carrier draws close.")
+            at(".ov-clock p", "608 km", 175)
+            cue("GRAVITY ASSIST", "Lunar gravity bends the path. The ship leaves faster than it arrived.")
+            at(".ov-transfer", "+0.53")
+            cue("OUTBOUND", "The carrier now aims for the future position of the moving port.")
+            at(".ov-phase", "Flip now")
+            cue("FLIP CUE", "The clock holds before ignition. Coasting would miss by about 48,500 km.")
+            rest(75)
+            p.keyboard.press("x")
+            cue("ROTATE", "Press X to flip. The white marker tracks velocity as the bow turns.")
+            at(".ov-clock p", "Braking burn")
+            cue("BRAKE", "The drive fires in the new direction to match the port velocity.")
+            at(".ov-phase", "Velocity matched")
+            cue("RENDEZVOUS", "In a campaign, choose Dock to advance the clock and save the flight.")
+            rest(75)
+            assert before == p.evaluate("localStorage.getItem('ov-sol-v1')")
+        elif drift:
 
             def read(selector):
                 return p.locator(selector).first.text_content().strip()
@@ -543,16 +594,17 @@ if proof:
 # Keep all gameplay pixels and add a narrow explanatory strip below.
 mono = "node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2"
 body = "node_modules/@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2"
+divider = 289 if orbit else 235
 effects = [
     "pad=1280:800:0:0:color=0x071420",
     "drawbox=x=0:y=720:w=1280:h=2:color=0x223849:t=fill",
     "drawbox=x=28:y=741:w=3:h=38:color=0xFF9448:t=fill",
-    "drawbox=x=235:y=741:w=1:h=38:color=0x365166:t=fill",
+    f"drawbox=x={divider}:y=741:w=1:h=38:color=0x365166:t=fill",
 ]
 metadata = [
     ";FFMETADATA1",
     "title=Orbital Vanguard | "
-    + ("Drift run" if drift else "Pilot rescue" if pilots else "Wing service" if service else "Air Wing"),
+    + ("Orbital flight" if orbit else "Drift run" if drift else "Pilot rescue" if pilots else "Wing service" if service else "Air Wing"),
     "artist=Orbital Vanguard",
 ]
 for i, cue in enumerate(cues):
@@ -563,7 +615,7 @@ for i, cue in enumerate(cues):
     active = f"enable='between(n,{start},{end - 1})'"
     effects += [
         f"drawtext=expansion=none:fontfile={mono}:text='{title}':x=49:y=760-th/2:fontcolor=0xffa365:fontsize=19:{active}",
-        f"drawtext=expansion=none:fontfile={body}:text='{text}':x=267:y=760-th/2:fontcolor=0xeeffff:fontsize=23:{active}",
+        f"drawtext=expansion=none:fontfile={body}:text='{text}':x={divider + 24 if orbit else 267}:y=760-th/2:fontcolor=0xeeffff:fontsize={22 if orbit else 23}:{active}",
     ]
     metadata += [
         "[CHAPTER]",
@@ -623,7 +675,9 @@ command = [
     str(
         out
         / (
-            "Orbital-Vanguard-Drift-Run.mp4"
+            "Orbital-Vanguard-Orbital-Flight.mp4"
+            if orbit
+            else "Orbital-Vanguard-Drift-Run.mp4"
             if drift
             else "Orbital-Vanguard-Pilot-Rescue.mp4"
             if pilots

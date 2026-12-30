@@ -119,6 +119,83 @@ def snap(p, name):
     print(name, flush=True)
 
 
+def orbit_exchange(b):
+    # Dock a fitted ship in one client. A new client must see that exact
+    # checkpoint, without intermediate saves for a launch or a missed turn.
+    desktop = device(b, "Navigator")
+    page = go(desktop, "https://cloud.test/#cloud")
+    seed = json.loads(Path("examples/recovery/fixed.json").read_text())
+    backup = out / "orbit.ovfleet"
+    backup.write_text(json.dumps({"format": "ov-fleet-1", "profiles": {"campaign": seed}}))
+    page.set_input_files("#fleetFile", backup)
+    page.wait_for_selector(".syncImport")
+    hit(page, "sync:apply")
+    saved(page)
+
+    def checkpoint(p):
+        # The private edition keeps the current record in the save service.
+        # Compare exports from both clients through the actual player control.
+        with p.expect_download() as dl:
+            hit(p, "sync:backup")
+        return json.loads(dl.value.path().read_text())["profiles"]["campaign"]
+
+    before = checkpoint(page)
+    hit(page, "close")
+    initial = len(writes)
+    assert before["here"] == "earth" and before["yard"] == seed["yard"]
+    hit(page, "select:l1")
+    page.keyboard.press("g")
+    page.wait_for_selector('[data-course=via]')
+    assert page.input_value("[data-course=via]") == "luna"
+
+    def order(key):
+        page.locator('[data-orbit="' + key + '"]:visible').first.click()
+
+    order("launch")
+    for _ in range(4):
+        order("next")
+    page.wait_for_selector('#orbital[data-phase="cue"]')
+    order("cut")
+    # Once the crew declines the turn, normal flight resumes. A real
+    # animation frame can take the ship past ignition before the next tap.
+    page.wait_for_selector('#orbital[data-phase="missed"]', timeout=55000)
+    order("reset")
+    order("launch")
+    order("arm")
+    order("rate")
+    order("rate")
+    page.wait_for_selector('#orbital[data-phase="arrived"]', timeout=55000)
+    assert len(writes) == initial
+    order("dock")
+    sync(page)
+    saved(page)
+    after = checkpoint(page)
+    assert after["here"] == "l1" and "via Luna" in after["log"][0]["text"]
+    assert len(writes) == initial + 1 and writes[-1] == ["Navigator", 200, "campaign", 2]
+    snap(page, "orbit-desktop")
+    desktop.close()
+
+    phone = device(b, "Navigator", phone=True)
+    resume = go(phone, "https://cloud.test/#cloud")
+    resume.wait_for_selector(".syncSlot")
+    saved(resume)
+    assert checkpoint(resume) == after
+    assert len(writes) == initial + 1 and not errors, errors
+    snap(resume, "orbit-phone")
+    phone.close()
+    record = dict(
+        sha256=digest,
+        day=after["day"],
+        here=after["here"],
+        writes=writes[initial:],
+        sameCheckpoint=True,
+        auth="simulated",
+        browser=b.version,
+    )
+    (out / "orbit.json").write_text(json.dumps(record, indent=2) + "\n")
+    print("PASS", "Desktop missed, retried, docked and synced one checkpoint to a clean phone", flush=True)
+
+
 def run(b):
     global offline
     pc = device(b)
@@ -384,7 +461,10 @@ try:
     with sync_playwright() as pw:
         b = game_browser(pw, lite=True)
         try:
-            run(b)
+            if os.environ.get("ORBIT_ONLY"):
+                orbit_exchange(b)
+            else:
+                run(b)
         finally:
             b.close()
 finally:

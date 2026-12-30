@@ -755,29 +755,38 @@ with sync_playwright() as pw:
         cmd("codes")
         assert readcode(code()) == final
         size(1000, 1000)
-        send(
-            {
-                "privateContent": {
-                    "campaign": json.loads(
-                        Path("examples/wing/before.json").read_text()
-                    )
-                }
+        send({"privateContent": {"campaign": json.loads(Path("examples/wing/before.json").read_text())}})
+        # The sandbox has its own animation clock. Follow the real HUD on
+        # each frame. Cap long frames just as the game does, so a slow
+        # machine still launches in the same window and can order pickup.
+        f.evaluate("""() => {
+          const action = name => document.querySelector('[data-do="' + name + '"]')
+          action("fight").click()
+          let last = performance.now(), elapsed = 0, launched = false
+          function watch(t) {
+            const flights = document.querySelector('#ov-flights')
+            if (!flights) return
+            elapsed += Math.max(0, Math.min(t - last, 100))
+            last = t
+            if (!launched && elapsed >= 2510) {
+              action("cycleWing").click()
+              launched = true
             }
-        )
-        cmd("fight")
-        # Dispatch when the first anti-air hit destroys an interceptor.
+            const rescue = action("rescue")
+            if (rescue && !rescue.hidden && !rescue.disabled) rescue.click()
+            if (flights.textContent.includes("safe")) {
+              action("pause").click()
+              return
+            }
+            requestAnimationFrame(watch)
+          }
+          requestAnimationFrame(watch)
+        }""")
         f.wait_for_function(
-            "() => document.querySelector('#ov-status') && document.querySelector('[data-do=cycleWing]')"
+            "()=>!document.querySelector('#ov-flights') || document.querySelector('#ov-flights').textContent.includes('safe')",
+            timeout=60000,
         )
-        p.wait_for_timeout(1450)
-        cmd("cycleWing")
-        f.locator("[data-do=rescue]:visible").wait_for(timeout=40000)
-        cmd("rescue")
-        f.wait_for_function(
-            "()=>document.querySelector('#ov-flights')?.textContent.includes('safe')",
-            timeout=17000,
-        )
-        cmd("pause")
+        assert "Atlas safe" in f.locator("#ov-flights").inner_text(), text()
         snap("page-pickup")
         cmd("abort")
         cmd("exit")
@@ -788,6 +797,57 @@ with sync_playwright() as pw:
             "Page rescued, replaced, reassigned, restored via code and recovered a live ejection",
             flush=True,
         )
+
+    def orbit_suite(career=False):
+        begin = len(writes())
+        cmd("orbit")
+        assert "+0.53" in text()
+        size(350, 960)
+        snap("page-orbit")
+        f.locator('[data-nav="side"]').select_option("-1")
+        assert "-0.66" in text()
+        f.locator('[data-nav="side"]').select_option("1")
+        cmd("nav:go")
+        cmd("nav:step")
+        cmd("nav:step")
+        assert "178°" in text(), text()
+        snap("page-orbit-cue")
+        cmd("nav:cut")
+        cmd("nav:step")
+        cmd("nav:step")
+        assert "Missed" in text()
+        cmd("nav:reset")
+        f.locator('[data-nav="case"]').select_option("2")
+        size(900, 960)
+        cmd("nav:go")
+        cmd("nav:arm")
+        for _ in range(4):
+            cmd("nav:step")
+        assert "Velocity matched" in text()
+        snap("page-orbit-match")
+        cmd("nav:back")
+        assert len(writes()) == begin and not errors, errors
+        if career:
+            sample = json.loads(Path("examples/recovery/fixed.json").read_text())
+            send({"privateContent": {"campaign": sample}})
+            choose("l1")
+            cmd("orbit")
+            cmd("nav:go")
+            cmd("nav:step")
+            cmd("nav:step")
+            cmd("nav:arm")
+            cmd("nav:step")
+            cmd("nav:step")
+            assert len(writes()) == begin
+            cmd("nav:land")
+            p.wait_for_timeout(400)
+            assert len(writes()) == begin + 1, len(writes())
+            dest = writes()[-1]["privateContent"]["campaign"]
+            assert dest["here"] == "l1" and dest["day"] > sample["day"]
+            assert "via Luna" in dest["log"][0]["text"]
+        size(1000, 1000)
+        assert not errors, errors
+        print("Page orbit comparison, missed turn, transfer and checkpoint checks passed", flush=True)
 
     def drift_suite():
         begin = len(writes())
@@ -824,6 +884,9 @@ with sync_playwright() as pw:
         )
 
     try:
+        if os.environ.get("ORBIT_ONLY"):
+            orbit_suite(True)
+            raise SystemExit(0)
         if os.environ.get("DRIFT_ONLY"):
             drift_suite()
             raise SystemExit(0)
@@ -846,6 +909,7 @@ with sync_playwright() as pw:
             yard_suite()
             raise SystemExit(0)
         snap("page-open")
+        orbit_suite()
         drift_suite()
         assert not writes()
         cmd("yard")
@@ -1044,6 +1108,7 @@ with sync_playwright() as pw:
                 "ion",
                 "export",
                 "import",
+                "orbital navigation, missed flip, lunar pass and solar intercept",
                 "host update",
                 "Neptune",
                 "victory",

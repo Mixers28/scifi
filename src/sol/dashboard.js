@@ -132,6 +132,7 @@ export const mapView = `
   <div id="saveWarning" hidden>Storage unavailable · Use Export save in the menu</div>
  </section>
  <section id="sortie" hidden></section>
+ <section id="orbital" aria-label="Orbital navigation" hidden></section>
  <div role="status" id="solToast" hidden></div>
  <dialog id="solDialog" aria-labelledby="modalHeading"><section id="solPanel"></section></dialog>
  <input type="file" id="importSave" accept=".json,application/json" hidden>
@@ -204,8 +205,7 @@ function summary(s, id, fast) {
       const path = route(s, id)
       badge = `<span>${distance(path.au)} <b>·</b> ${fast ? path.quick : path.days} days</span>`
       primary = ['fly', 'Set course', 'go']
-      if (path.days > path.quick)
-        other = ['travelMode', fast ? 'Fast · ' + path.cost : 'Burn options', 'speed']
+      other = ['travelMode', fast ? 'Fast · ' + path.cost : 'Plot course', 'orbit']
     }
   } else if (debris) {
     tag = n.name + '  /  Recovery'

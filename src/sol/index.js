@@ -9,6 +9,7 @@ import { unpackSave } from './portable.js'
 import {
   SAVE_KEY,
   manifest,
+  gate,
   newCampaign,
   readSave,
   act,
@@ -38,6 +39,7 @@ import { barred, stranded } from './recovery.js'
 import { condition, hullPercent } from './integrity.js'
 import { callout } from './panels.js'
 import { sortie } from './sortie.js'
+import { orbitalDeck } from './orbitalDeck.js'
 import { inspection, attachModel } from './inspector.js'
 import { yardHTML, shipyard } from './shipyard.js'
 import { pilotHTML, pilotRoom } from './pilotRoom.js'
@@ -200,6 +202,7 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
     selected = s.here,
     fast = false,
     transit = null,
+    orbit = null,
     mission = null
   let design = null
   let panel = '',
@@ -214,7 +217,7 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
     content = q('solPanel')
   strategy.style.backgroundImage = 'url("' + assets.world_galaxy + '")'
   const pick = (id) => {
-    if (!mission && !transit) choose(id)
+    if (!orbit && !mission && !transit) choose(id)
   }
   const map = mapLayers(chart(pick), pick)
   const sync = cloudPanel({
@@ -237,7 +240,7 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
     },
     isOpen: () => panel === 'cloud' && modal.open,
     notify: (message) => toast(message, 4100),
-    canResume: () => !drillActive && !modal.open && !mission && !transit && !sol.hidden,
+    canResume: () => !drillActive && !modal.open && !orbit && !mission && !transit && !sol.hidden,
     reload() {
       s = load(cloud)
       selected = s.here
@@ -541,6 +544,35 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
     map.resize()
     document.activeElement?.blur()
   }
+  function openOrbit(practice) {
+    if (!practice && barred(s, 'fly')) return repairs(stranded(s))
+    if (!practice && (selected === s.here || gate(s, selected))) return
+    const origin = selected
+    const boost = fast
+    hide()
+    strategy.hidden = true
+    q('solToast').hidden = true
+    orbit = orbitalDeck(q('orbital'), s, {
+      practice,
+      selected,
+      fast,
+      commit: apply,
+      exit(arrival) {
+        orbit.destroy()
+        orbit = null
+        bridge()
+        if (arrival) {
+          choose(s.here, true, true)
+          if (!arrival.news?.length)
+            toast('Docked at ' + byId[s.here].name + ' · ' + arrival.days + ' days')
+        } else {
+          selected = origin
+          fast = boost
+          update()
+        }
+      },
+    })
+  }
   function start(mode, guide = false) {
     const n = byId[s.here]
     if (mode !== 'drift' && barred(s, mode)) return repairs(s.hull)
@@ -829,6 +861,7 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
       screen()
       return
     }
+    if (orbit) return
     if (mission && !modal.open) {
       if (type === 'leave' && mission.g.mode !== 'fight') bridge()
       else mission.handle(type, arg)
@@ -1113,6 +1146,12 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
           toast('Mine online at ' + byId[s.here].name)
         }
         break
+      case 'orbit':
+        openOrbit(true)
+        break
+      case 'intercept':
+        openOrbit(false)
+        break
       case 'travelMode':
         open(type, selected)
         break
@@ -1187,7 +1226,11 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
     if (e.target === modal) dismiss()
   }
   function key(e) {
-    if (modal.open) return
+    if (orbit) return orbit.key(e)
+    if (modal.open) {
+      if (panel === 'travelMode' && e.code === 'KeyG' && !e.repeat) openOrbit(false)
+      return
+    }
     if (transit) {
       if (['Escape', 'Enter', 'Space'].includes(e.code)) {
         e.preventDefault()
@@ -1212,6 +1255,7 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
       choose(s.here)
       map.reset()
     }
+    if (e.code === 'KeyG') openOrbit(selected === s.here || !!gate(s, selected))
     if (e.code === 'KeyO') action('orbits')
     if (e.code === 'KeyD') repairs()
     if (e.code === 'KeyP') openPilots()
@@ -1228,7 +1272,10 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
       choose(sites[(i + sites.length + (e.key === 'ArrowRight' ? 1 : -1)) % sites.length].id)
     }
   }
-  const pause = () => mission?.autoPause()
+  const pause = () => {
+    mission?.autoPause()
+    orbit?.autoPause()
+  }
   window.addEventListener('blur', pause)
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) pause()
@@ -1258,6 +1305,7 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
     else if (pilotDrill || location.hash === '#pilots') openPilots()
     else if (wingDrill || location.hash === '#wing-service') openWingService()
     else if (drillActive || location.hash === '#damage') repairs()
+    if (['#orbit', '#gravity'].includes(location.hash)) openOrbit(true)
     if (location.hash === '#drift') start('drift')
     if (location.hash === '#wing') openHangar()
     if (location.hash === '#cloud') sync.open()
