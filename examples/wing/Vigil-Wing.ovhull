@@ -1,0 +1,29 @@
+{
+  "name": "Vigil Wing",
+  "paint": 0,
+  "frame": 0,
+  "form": "rampart",
+  "wing": [
+    {
+      "name": "Shrike",
+      "kit": "000101",
+      "n": 6
+    },
+    {
+      "name": "Peregrine",
+      "kit": "111020",
+      "n": 4
+    },
+    {
+      "name": "Osprey",
+      "kit": "222212",
+      "n": 3
+    }
+  ],
+  "gun": "spinal",
+  "engine": "vector",
+  "bay": "strike",
+  "power": "core",
+  "extra": "armor",
+  "grid": "A_F0DRS0FtX0IDl0IJl0IJn0IKF0IQ40Kfn0Kln0Km10KmH0KsS0N6F1NB_0NC10NCH0NCX0NC_0NIX0PeC0PeY0PfC0Pk_1S4H0S4n0S5H0UWX0UXX0Wyy0WzH0Wzy0X3ZYZJRZZPF1ZPH0ZPXWZPn0ZQF1brX0brn0bs10eHs1eIBWeIM1gkLX.PBRAS5T4"
+}

@@ -1,0 +1,26 @@
+{
+  "name": "Pilots and rescue",
+  "platform": "Orbital Vanguard · Three.js r180 with WebGL and Canvas, 60 Hz simulation, desktop and touch",
+  "loop": "Fly a custom fighter in combat, earn XP, eject from a lost craft, dispatch rescue drones, return to a replacement cockpit and fly again.",
+  "hypothesis": "Recognizing the person in the cockpit will make a tactical recall or rescue a meaningful decision.",
+  "art": "Original adult flight crew in practical pressure suits, individual insignia and name tapes. Pulsing amber survival capsules and white rescue drones with cyan strobes. Keep the existing hangar and orbital lighting.",
+  "axes": "Simulation X/Y orbital plane and Z altitude. Ship-local bow −X, +Y dorsal, +Z port.",
+  "assumptions": [
+    "Careers belong to people. Trials never grant XP. Healthy craft get relief pilots so existing rosters remain flyable.",
+    "Manual rescue during combat costs no campaign days. Missed capsules keep broadcasting at the original orbit. A post-battle drone sweep costs one day.",
+    "No random death rolls. After rescue, choose a cockpit on any owned carrier. Its former pilot stays on the roster."
+  ],
+  "acceptance": [
+    "Commit earned experience once for genuine combat on either carrier. Preserve identity and rank through refit, reload, service, cloud transfer and reassignment.",
+    "Eject in 3D with inherited motion. Dispatch a real drone to intercept and return. Offer recovery after victory, retreat or defeat if a beacon is still outstanding.",
+    "Complete the full loop via desktop and touch controls. Show individual rank progression and give rank a bounded combat effect.",
+    "Keep previous saves playable, reject inconsistent pilot data, and keep drills and playtests isolated from the campaign."
+  ],
+  "baseline": {
+    "commit": "8cbd1490322ee450024af7b4e5a9adb033f4ce6a",
+    "game": "52b41c8186d8072e59bbdee0cc1bd3b637e7bb7ebed41b416099fdd29040aa8c",
+    "tests": 166,
+    "result": "Loss carried across battles. No named crew, experience, ejection or rescue."
+  },
+  "authorizedSpend": 0
+}

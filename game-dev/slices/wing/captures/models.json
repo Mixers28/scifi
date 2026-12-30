@@ -1,0 +1,200 @@
+{
+  "blender": "4.3.2",
+  "airframes": [
+    {
+      "name": "Shrike",
+      "kit": "000101",
+      "sha256": "aba5b46ad0f00df39ca150f082ccd18077bdbda9b736f6b52453735cb3823a17",
+      "size_m": [
+        7.2,
+        5.18179,
+        1.56139
+      ],
+      "triangles": 6432,
+      "bad_faces": 0,
+      "meshes": 17,
+      "materials": [
+        "Alloy",
+        "Glass",
+        "Lights"
+      ],
+      "pivots_m": {
+        "Flight cabin": [
+          -0.91442,
+          0.0,
+          0.21678
+        ],
+        "Interceptor · Fuselage": [
+          0.08844,
+          0.0,
+          0.0
+        ],
+        "Port · Autocannon": [
+          -0.14228,
+          -0.92903,
+          -0.14458
+        ],
+        "Port · Sprint drive": [
+          0.86366,
+          -0.76599,
+          -0.01538
+        ],
+        "Port · Swept": [
+          0.5222,
+          -0.30763,
+          -0.13843
+        ],
+        "Spine · Repair rig": [
+          1.11284,
+          0.0,
+          0.36878
+        ],
+        "Starboard · Autocannon": [
+          -0.14228,
+          0.92903,
+          -0.14458
+        ],
+        "Starboard · Sprint drive": [
+          0.86366,
+          0.76599,
+          -0.01538
+        ],
+        "Starboard · Swept": [
+          0.5222,
+          0.30763,
+          -0.13843
+        ]
+      }
+    },
+    {
+      "name": "Peregrine",
+      "kit": "111020",
+      "sha256": "0f1089c4787af294686ddffa47f67ccbe1acc2ee5941a2e8c7f7ae427768fc2c",
+      "size_m": [
+        8.8,
+        6.698,
+        1.45695
+      ],
+      "triangles": 7008,
+      "bad_faces": 0,
+      "meshes": 18,
+      "materials": [
+        "Alloy",
+        "Glass",
+        "Lights"
+      ],
+      "pivots_m": {
+        "Fighter · Fuselage": [
+          0.1081,
+          0.0,
+          0.0
+        ],
+        "Flight cabin": [
+          -1.11762,
+          0.0,
+          0.32711
+        ],
+        "Port · Delta": [
+          0.63824,
+          -0.37599,
+          -0.16919
+        ],
+        "Port · Railgun": [
+          -0.17389,
+          -1.37612,
+          -0.17671
+        ],
+        "Port · Vector drive": [
+          1.05559,
+          -1.17684,
+          -0.0188
+        ],
+        "Spine · Extra magazine": [
+          1.36014,
+          0.0,
+          0.55646
+        ],
+        "Starboard · Delta": [
+          0.63824,
+          0.37599,
+          -0.16919
+        ],
+        "Starboard · Railgun": [
+          -0.17389,
+          1.37612,
+          -0.17671
+        ],
+        "Starboard · Vector drive": [
+          1.05559,
+          1.17684,
+          -0.0188
+        ]
+      }
+    },
+    {
+      "name": "Osprey",
+      "kit": "222212",
+      "sha256": "4c6eb1eb546157fe82016d713a4ad72be83f925bfb2c239be4a5f8a12e472904",
+      "size_m": [
+        12.6,
+        11.13279,
+        2.9936
+      ],
+      "triangles": 7000,
+      "bad_faces": 0,
+      "meshes": 16,
+      "materials": [
+        "Alloy",
+        "Glass",
+        "Lights"
+      ],
+      "pivots_m": {
+        "Flight cabin": [
+          -1.60023,
+          0.0,
+          0.53862
+        ],
+        "Gunship · Fuselage": [
+          0.15477,
+          0.0,
+          0.0
+        ],
+        "Port · Armored drive": [
+          1.51141,
+          -2.12647,
+          -0.02692
+        ],
+        "Port · Split tail": [
+          0.91384,
+          -0.53835,
+          -0.24226
+        ],
+        "Port · Torpedoes": [
+          -0.24899,
+          -2.41179,
+          -0.25302
+        ],
+        "Spine · Ablative plates": [
+          1.94747,
+          0.0,
+          0.91627
+        ],
+        "Starboard · Armored drive": [
+          1.51141,
+          2.12647,
+          -0.02692
+        ],
+        "Starboard · Split tail": [
+          0.91384,
+          0.53835,
+          -0.24226
+        ],
+        "Starboard · Torpedoes": [
+          -0.24899,
+          2.41179,
+          -0.25302
+        ]
+      }
+    }
+  ]
+}

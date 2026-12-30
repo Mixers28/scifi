@@ -4,7 +4,9 @@ import assert from 'node:assert/strict'
 import { writeFileSync, mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { Flight, dist } from '../src/sol/flight.js'
+import { pilot } from '../src/sol/rescueTraining.js'
+export { pilot }
+import { Flight } from '../src/sol/flight.js'
 import { sites, techs, hullPlans } from '../src/sol/atlas.js'
 import { wounded, condition, healthOf } from '../src/sol/integrity.js'
 import { port, repairOrder } from '../src/sol/recovery.js'
@@ -21,16 +23,6 @@ import {
 } from '../src/sol/campaign.js'
 import { packSave, unpackSave, portable } from '../src/sol/portable.js'
 
-export function pilot(g) {
-  g.command(4)
-  g.command(0)
-  g.command(1)
-  if (g.humans.some((a) => a.hp > 0 && a.hp < a.max * 0.8)) g.command(2)
-  if (g.alive.some((b) => b.charge > 0 && b.charge < 1.46)) g.command(3)
-  if (g.missiles.some((m) => !m.human && m.wait <= 0 && dist(m, g.ship) < 427)) g.command(6)
-  g.command(7)
-  g.command(5)
-}
 export function sortie(s, mode = 'fight', run = pilot) {
   const g = new Flight(s, mode)
   const counts = {}

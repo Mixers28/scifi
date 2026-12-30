@@ -1,6 +1,7 @@
 // This camera observes the actual craft, projectiles and fragments in world
 // space. Keep the last impact in frame briefly after an automatic retarget.
 export function tracked(rig) {
+  if (rig.flier) return rig.chase(rig)
   if (!rig.watch) return null
   const p = rig.overlay,
     g = p.g

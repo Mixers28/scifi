@@ -33,6 +33,7 @@ import {
   cmd,
   amounts,
   damageNotice,
+  wingNotice,
   audioIcons,
 } from './dashboard.js'
 import { roomHTML, damageControl } from './damageControl.js'
@@ -42,7 +43,11 @@ import { callout } from './panels.js'
 import { sortie } from './sortie.js'
 import { inspection, attachModel } from './inspector.js'
 import { yardHTML, shipyard } from './shipyard.js'
-import { asteria, fromPlan, trialState, parts, chassisCost, fitFor, newGrid } from './yard.js'
+import { pilotHTML, pilotRoom } from './pilotRoom.js'
+import { callsign, ranks, survivors } from './pilots.js'
+import { airSummary } from './airCondition.js'
+import { hangar, hangarHTML } from './hangar.js'
+import { asteria, fromPlan, trialState, parts, chassisCost, fitFor, newGrid, sameFit } from './yard.js'
 import { foundry, foundryHTML } from './foundry.js'
 import { isGrid, positionId } from './grid.js'
 import { incidentLog, vessel } from './damage.js'
@@ -50,9 +55,15 @@ import { showcase } from './ships.js'
 
 import {
   drillActive,
+  wingDrill,
+  pilotDrill,
+  pilotDrillKey,
+  wingDrillKey,
+  drillName,
   changeDrill,
   drillKey,
   drillSeed,
+  approachSeed,
   workshopActive,
   changeProfile,
   workshopKey,
@@ -60,7 +71,16 @@ import {
   workshopEntry,
 } from './workshop.js'
 
-const currentKey = () => (drillActive ? drillKey : workshopActive ? workshopKey : SAVE_KEY)
+const currentKey = () =>
+  pilotDrill
+    ? pilotDrillKey
+    : wingDrill
+      ? wingDrillKey
+      : drillActive
+        ? drillKey
+        : workshopActive
+          ? workshopKey
+          : SAVE_KEY
 const seedGame = () => (drillActive ? drillSeed() : workshopActive ? workshopSeed() : newCampaign())
 function load(cloud) {
   if (!cloud || drillActive) return openProfile(currentKey(), seedGame, window, drillActive)
@@ -91,9 +111,63 @@ const tags = (details) =>
   `<div class="missionStats">${details.map(([title, val]) => `<div><small>${title}</small><strong>${val}</strong></div>`).join('')}</div>`
 const foot = (html) => `<footer class="buttons">${html}</footer>`
 
+function pilotReport(g) {
+  const rows = g.pilotReport
+  if (!rows?.length) return ''
+  const count = rows.filter((r) => r.status === 'adrift').length
+  const spread = rows
+    .map(({ id, earned, tail, rank, promoted, status }) => {
+      const change = promoted ? ' · Promoted to ' + ranks[rank] : ''
+      const note = status === 'adrift' ? ' · Ejected' : status === 'rescued' ? ' · Rescued' : ''
+      return `<button data-cmd="pilots:${id}" class="prLog ${status}"><span><strong>${callsign(id)}</strong> · ${tail}${note}${change}</span><b>+${earned} XP</b></button>`
+    })
+    .join('')
+  return `<div class="prDebrief">${spread}${button('pilots', count ? 'Rescue pilots · ' + count : 'Pilots', count ? 'beacon' : 'pilot')}</div>`
+}
+function wingReport(g) {
+  if (!g.air) return ''
+  const { units } = g.air
+  const sum = (key) => units.reduce((n, d) => n + d[key], 0)
+  const { damaged, lost } = airSummary(units)
+  const total = sum('sorties')
+  const figures = [
+    [total, 'launch'],
+    [sum('recoveries'), 'recovery'],
+    [sum('shots'), 'shot'],
+  ]
+    .map(
+      ([n, k]) =>
+        n + ' ' + (n === 1 ? k : k === 'recovery' ? 'recoveries' : k === 'launch' ? 'launches' : 'shots'),
+    )
+    .join(' · ')
+  return (
+    '<div class="wingResult"><b>Air wing · ' +
+    damaged +
+    ' damaged · ' +
+    lost +
+    ' lost</b><span>' +
+    figures +
+    '</span>' +
+    (g.test
+      ? ''
+      : damaged + lost
+        ? '<small>' +
+          (g.phase === 'victory'
+            ? lost
+              ? 'Recover the wreck for alloy. Lost craft need replacements.'
+              : 'Recover the wreck for alloy to repair your wing.'
+            : 'Service your wing between battles.') +
+          '</small>' +
+          button('wingService', 'Wing service', 'repair')
+        : '') +
+    '</div>' +
+    pilotReport(g)
+  )
+}
 function report(g) {
+  const air = wingReport(g)
   const rows = incidentLog(g)
-  if (!rows.length) return ''
+  if (!rows.length) return air
   const total = rows.filter((r) => r.cause).length
   const detail = rows
     .map(({ side, a, q, t, cause, state }) => {
@@ -109,9 +183,12 @@ function report(g) {
       return `<${tag}${open}><time>${t.toFixed(1)}s</time><span><b>${label}</b><small>${g.humans.length > 1 ? a.name + ' · ' : ''}${state}</small></span>${q.cell ? icon('right', 16) : ''}</${tag}>`
     })
     .join('')
-  return `<details class="lossReport" ${g.test ? 'open' : ''}><summary>Damage report · ${rows.length} affected${total ? ' · ' + total + ' lost in combat' : ''}</summary>
+  return (
+    air +
+    `<details class="lossReport" ${g.test ? 'open' : ''}><summary>Damage report · ${rows.length} affected${total ? ' · ' + total + ' lost in combat' : ''}</summary>
  ${rows.some((r) => r.q.cell) ? '<p>Choose a mount to inspect its connections in the yard.</p>' : ''}
  <section>${detail}</section></details>`
+  )
 }
 function cargo(bag, install = false) {
   const entries = Object.entries(bag)
@@ -247,6 +324,76 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
     content.focus({ preventScroll: true })
     audioIcons()
   }
+  function openPilots(seed) {
+    if (mission) bridge()
+    dialog('pilots', pilotHTML(s), 'pilotPanel')
+    sync.markSave()
+    inspector = pilotRoom(content, s, seed, {
+      apply(type, arg) {
+        const r = apply(type, arg)
+        if (r) update()
+        return r
+      },
+      plot(at) {
+        hide()
+        choose(at, true)
+      },
+      hangar(id) {
+        openHangar({ pilot: { id } })
+      },
+      service(id, d) {
+        openHangar({ id: d.ship, service: true, preferred: d.index, pilot: { id, post: d.post } })
+      },
+    })
+  }
+  function openWingService(id) {
+    if (mission) bridge()
+    const target =
+      id ??
+      (s.airDamage?.[s.hull] ? s.hull : s.owned.find((i) => s.airDamage?.[i])) ??
+      (fitFor(s).wing?.length ? s.hull : s.owned.find((i) => fitFor(s, i).wing?.length)) ??
+      s.hull
+    openHangar({
+      id: target,
+      service: !!fitFor(s, target).wing?.length,
+      returnTo: ['fleet', 'repairs'].includes(panel) ? panel : null,
+    })
+  }
+  function openHangar(seed = {}) {
+    dialog('air', hangarHTML(s), 'airPanel')
+    sync.markSave()
+    inspector = hangar(content, s, seed, {
+      pilots() {
+        openPilots(seed.pilot)
+      },
+      apply(type, arg) {
+        const receipt = apply(type, arg)
+        if (receipt && type === 'serviceWing') update()
+        return receipt
+      },
+      close(draft) {
+        if (seed.yard) {
+          const back = seed.yard
+          if (!draft) return openYard({ ...back, fit: fitFor(s, back.id) })
+          if (back.cursor && !sameFit(back.fit, draft.fit)) {
+            draft.undo = [...(back.undo || []).slice(-79), { fit: back.fit, ...back.cursor }]
+            draft.redo = []
+          }
+          return openYard(draft)
+        }
+        if (seed.pilot) return openPilots(seed.pilot)
+        if (seed.returnTo === 'repairs') return repairs(seed.id)
+        if (seed.returnTo) return open(seed.returnTo)
+        hide()
+        update()
+      },
+      trial(next) {
+        if (!trialState(s, next.id, next.fit)) return
+        design = { ...next, airSeed: { ...seed, ...next.airSeed } }
+        start('trial')
+      },
+    })
+  }
   function openYard(seed) {
     if (mission) bridge()
     design = null
@@ -260,6 +407,10 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
       { id, ...seed },
       {
         open: openYard,
+        hangar(yard) {
+          const active = yard.id !== null && sameFit(fitFor(s, yard.id), yard.fit)
+          openHangar({ id: yard.id, yard, draft: active ? undefined : { ...yard, fit: { ...yard.fit } } })
+        },
         markSave: sync.markSave,
         repair: repairs,
         plan(type, data) {
@@ -286,6 +437,7 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
     const draft = design
     design = null
     bridge()
+    if (draft?.airSeed) return openHangar(draft.airSeed)
     openYard(draft)
   }
   function repairs(id, mount, requested) {
@@ -312,6 +464,10 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
       return repairs(s.hull, match?.i, arg.slice(4))
     }
     if (name === 'repairs') return repairs(arg == null ? undefined : +arg)
+    if (name === 'pilots') return openPilots(arg == null ? undefined : { id: +arg })
+    if (name === 'wingService') return openWingService(arg == null ? undefined : +arg)
+    if (name === 'air')
+      return openHangar({ id: arg == null ? s.hull : +arg, returnTo: panel === 'fleet' ? 'fleet' : null })
     if (name === 'foundry') return openYard({ id: null, fit: newGrid(s) })
     if (name === 'yard')
       return openYard(
@@ -366,7 +522,7 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
     returnScreen = ''
   }
   function dismiss() {
-    if (panel === 'yard') return inspector?.cancel()
+    if (panel === 'yard' || panel === 'air') return inspector?.cancel()
     if (mission) {
       if (panel === 'help') return interrupt(false)
       if (panel === 'interrupt') {
@@ -412,7 +568,7 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
     map.resize()
     document.activeElement?.blur()
   }
-  function start(mode) {
+  function start(mode, guide = false) {
     const n = byId[s.here]
     if (barred(s, mode)) return repairs(s.hull)
     if (mode === 'fight' && (!encounter(s) || availableSalvage(s, s.here))) return
@@ -423,7 +579,13 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
     hide()
     strategy.hidden = true
     const state = mode === 'trial' ? trialState(s, design.id, design.fit) : s
-    mission = sortie(state, mode, { finish, menu: interrupt, settle: (g) => apply('battle', g) })
+    mission = sortie(state, mode, {
+      range: !!design?.airSeed,
+      guide,
+      finish,
+      menu: interrupt,
+      settle: (g) => apply('battle', g),
+    })
     document.activeElement?.blur()
   }
   function planAttack(mode = 'fight') {
@@ -437,7 +599,11 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
     if (g.test) {
       dialog(
         'trialResult',
-        top('Shipyard simulation', g.phase === 'defeat' ? 'Trial ended' : 'Trial complete', 'backYard') +
+        top(
+          design?.airSeed ? 'Air wing simulation' : 'Shipyard simulation',
+          g.phase === 'defeat' ? 'Trial ended' : 'Trial complete',
+          'backYard',
+        ) +
           text(
             g.ship.name +
               ' · Your draft is ready for further changes. The simulation used no campaign time or resources.',
@@ -450,7 +616,10 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
             ['Flight', Math.ceil(g.elapsed) + ' s'],
           ]) +
           report(g) +
-          foot(button('retry', 'Retry', 'reset') + launch('backYard', 'Shipyard', 'yard')),
+          foot(
+            button('retry', 'Retry', 'reset') +
+              launch('backYard', design?.airSeed ? 'Air wing' : 'Shipyard', 'yard'),
+          ),
       )
       return
     }
@@ -499,6 +668,7 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
         top(n.name, title, 'bridge') +
           text(extra + (r.frames ? ' Hull kits recovered · ' + r.frames + '.' : '')) +
           damageNotice(s) +
+          wingNotice(s) +
           tags([
             ['Alloy', '+' + (r.amount || r.gain[0])],
             ['Cores', '+' + (r.gain?.[1] || 0)],
@@ -545,15 +715,19 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
         cargo(g.prizes) +
         text(
           (manifest(g.prizes) ? '' : 'No intact equipment. ') +
-            'Pilot recovery adds a core and 10 alloy. ' +
+            'Flying salvage adds a core and 10 alloy. ' +
             (r.lost ? 'Lost ' + r.lost + ' module' + (r.lost === 1 ? '' : 's') + '. ' : '') +
             (r.frames ? 'Hull kits in wreck · ' + r.frames + '. ' : '') +
             (manifest(r.returns) ? 'Own parts adrift · ' + manifest(r.returns) + '. ' : '') +
-            (s.damage ? 'Damage carries into the next battle.' : 'Fleet intact.'),
+            (s.damage
+              ? 'Damage carries into the next battle.'
+              : s.airDamage
+                ? 'Carrier hulls intact.'
+                : 'Fleet intact.'),
         ) +
         report(g) +
         damageNotice(s) +
-        foot(button('recover', 'Send drones', 'drone') + launch('salvage', 'Pilot recovery', 'go')),
+        foot(button('recover', 'Salvage drones', 'drone') + launch('salvage', 'Fly salvage', 'go')),
     )
   }
   function next() {
@@ -661,13 +835,49 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
     }
     if (type !== 'select') sound('click')
     switch (type) {
+      case 'pilotBrief':
+        if (pilotDrill && !mission) {
+          dialog(
+            'pilotBrief',
+            top('Rescue drill   /   Saturn', 'Rescue under fire', 'pilots') +
+              text(
+                'The bridge crew will fly the Phalanx and launch your fighters. Watch Echo’s interceptor. If a pilot ejects, the battle will pause.',
+              ) +
+              '<div class="prTutorial">' +
+              icon('beacon', 24) +
+              '<div><b>Tap Rescue or press B</b><span>Follow the drone until the pilot is safe. You can also resume with Space to try a late pickup.</span></div></div>' +
+              text(
+                'Start from the approach to Saturn. This replaces only the rescue drill in this tab. Your campaign and workshop stay separate.',
+              ) +
+              foot(
+                button('pilots', 'Orbital rescue', 'left') + launch('pilotFlight', 'Begin drill', 'battle'),
+              ),
+          )
+        }
+        break
+      case 'pilotFlight':
+        if (pilotDrill && !mission && panel === 'pilotBrief') {
+          s = approachSeed()
+          saved()
+          try {
+            history.replaceState(null, '', '#rescue-drill')
+          } catch {}
+          bridge()
+          start('fight', true)
+        }
+        break
+      case 'startPilotDrill':
+      case 'startWingDrill':
       case 'startDrill':
       case 'exitDrill':
       case 'restartDrill': {
         if (mission || workshopActive) return
-        if (type === 'startDrill' && !drillActive) {
+        if (
+          (type === 'startDrill' || type === 'startWingDrill' || type === 'startPilotDrill') &&
+          !drillActive
+        ) {
           campaignBeforeDrill = profile
-          changeDrill()
+          changeDrill(type === 'startWingDrill', type === 'startPilotDrill')
           profile = load(cloud)
           s = profile.state
         } else if (type === 'exitDrill' && drillActive) {
@@ -683,10 +893,12 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
         payload = design = null
         clearTimeout(toastId)
         q('solToast').hidden = true
-        q('profileTitle').textContent = drillActive ? 'Recovery drill' : 'Vanguard'
+        q('profileTitle').textContent = drillActive ? drillName() : 'Vanguard'
         bridge()
         map.reset()
-        if (drillActive) repairs()
+        if (pilotDrill) openPilots()
+        else if (wingDrill) openWingService()
+        else if (drillActive) repairs()
         else toast('Returned to your campaign')
         break
       }
@@ -762,7 +974,9 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
       case 'withdraw':
         if (mission && apply('withdraw', mission.g)) {
           bridge()
-          if (s.damage) repairs()
+          if (survivors(s).length) openPilots()
+          else if (s.damage) repairs()
+          else if (s.airDamage) openWingService()
           else toast('Withdrew · Fleet intact')
         }
         break
@@ -1002,6 +1216,8 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
     }
     if (e.code === 'KeyO') action('orbits')
     if (e.code === 'KeyD') repairs()
+    if (e.code === 'KeyP') openPilots()
+    if (e.code === 'KeyA') open('air')
     if (e.code === 'KeyY') open('yard')
     if (e.code === 'KeyB') open('foundry')
     if (e.code === 'KeyL') open('lab')
@@ -1035,12 +1251,17 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
   ) {
     design = { id: null, fit: fromPlan(s, null, showcase[1]) }
     planAttack('trial')
-  } else if (workshopActive) openYard(workshopEntry(s))
+  } else if (location.hash === '#workshop/wing') openHangar()
+  else if (workshopActive) openYard(workshopEntry(s))
   else {
     if (location.hash === '#breach' && encounter(s) && !availableSalvage(s, s.here)) {
       planAttack()
     }
-    if (drillActive || location.hash === '#damage') repairs()
+    if (pilotDrill && location.hash === '#rescue-flight') action('pilotBrief')
+    else if (pilotDrill || location.hash === '#pilots') openPilots()
+    else if (wingDrill || location.hash === '#wing-service') openWingService()
+    else if (drillActive || location.hash === '#damage') repairs()
+    if (location.hash === '#wing') openHangar()
     if (location.hash === '#cloud') sync.open()
     if (location.hash === '#plans') openYard({ id: null, fit: newGrid(s), library: true })
     if (location.hash === '#shipyard') openYard()

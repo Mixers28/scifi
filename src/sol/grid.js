@@ -3,6 +3,7 @@
 // their loadouts across versions. Hull-mounted ports use an optional tail of
 // (section index, equipment × face) pairs. Ships without one keep the original
 // encoding exactly. No geometry or calculated bonuses are saved.
+import { copyWing } from './airframe.js'
 export const pitch = 20
 export const limit = 48
 export const reach = 12
@@ -301,6 +302,7 @@ export function gridFit(base, cells) {
     paint: base.paint,
     frame: 0,
     ...(base.form ? { form: base.form } : {}),
+    ...(base.wing?.length ? { wing: copyWing(base.wing) } : {}),
     ...primary(cells),
     grid: encode(cells),
   }

@@ -1,3 +1,7 @@
+import { validName, validWing, copyWing, occupied } from './airframe.js'
+import { refitCrew, relief } from './pilots.js'
+import { remapWing, saveWing } from './airCondition.js'
+export { validName }
 // One equipment ledger for the campaign, the 3D yard, live flight and the
 // portable edition. Hull ids 0–3 are the original carriers. A commissioned
 // custom ship owns an independent id, even on the same type of truss.
@@ -204,11 +208,6 @@ export function newFit(s, frame = 0) {
 }
 const nameTaken = (s, name, id) =>
   shipIds(s).some((k) => k !== id && shipName(s, k).toUpperCase() === name.toUpperCase())
-export const validName = (name) =>
-  typeof name === 'string' &&
-  name.length <= 18 &&
-  /^[\p{L}\p{N}][\p{L}\p{N} ._'\-]*$/u.test(name) &&
-  name.trim() === name
 const validFrame = (f) => Number.isInteger(f) && !!fleet[f]
 const validPaint = (p) => Number.isInteger(p) && !!paint[p]
 const cleanFit = (f) => ({
@@ -216,12 +215,14 @@ const cleanFit = (f) => ({
   name: f.name,
   paint: f.paint,
   ...(isGrid(f) ? { grid: f.grid } : {}),
+  ...(f.wing?.length ? { wing: copyWing(f.wing) } : {}),
   ...(f.form ? { form: f.form } : {}),
   ...Object.fromEntries(sockets.map(({ id }) => [id, f[id]])),
 })
 export const sameFit = (a, b) =>
   a.frame === b.frame &&
   a.grid === b.grid &&
+  JSON.stringify(a.wing || []) === JSON.stringify(b.wing || []) &&
   formOf(a) === formOf(b) &&
   a.name === b.name &&
   a.paint === b.paint &&
@@ -289,6 +290,7 @@ export function validPlan(f) {
     validFrame(f.frame) &&
     validPaint(f.paint) &&
     validName(f.name) &&
+    (f.wing === undefined || validWing(f.wing)) &&
     validForm(f) &&
     (!isGrid(f) || validGrid(f)) &&
     sockets.every(({ id }) => isSlot(f[id], id) || (id !== 'extra' && f[id] === null))
@@ -485,6 +487,8 @@ function gridBill(s, id, f, old, invalid) {
   const trial = !error
   if (!error) {
     if (!build && condition(s, id)) error = 'Repair this ship in Damage control'
+    else if (!build && s.airDamage?.[id] && !remapWing(s, id, f.wing))
+      error = 'Service affected craft in Air wing first'
     else if (old && sameFit(old, f)) error = 'No changes to apply'
     else if (build && emptyId(s) == null) error = 'All 8 custom berths occupied'
     else if (locks.length) error = locks[0]
@@ -522,6 +526,7 @@ export function order(s, id, f) {
   const invalid = { error: 'Invalid design', alloy: 0, cores: 0, days: 0, trial: false, missing: [] }
   if (
     !f ||
+    (f.wing !== undefined && !validWing(f.wing)) ||
     !validForm(f) ||
     !validFrame(f.frame) ||
     !validPaint(f.paint) ||
@@ -569,6 +574,8 @@ export function order(s, id, f) {
   const trial = !error
   if (!error) {
     if (!build && condition(s, id)) error = 'Repair this ship in Damage control'
+    else if (!build && s.airDamage?.[id] && !remapWing(s, id, f.wing))
+      error = 'Service affected craft in Air wing first'
     else if (make.some((k) => (s.yard?.made[k] || 0) >= limit)) error = 'Fleet module limit reached'
     else if (old && sameFit(old, f)) error = 'Select a module to refit'
     else if (build && emptyId(s) == null) error = 'All 8 custom berths occupied'
@@ -599,13 +606,34 @@ export function fitShip(s, arg, simulate = false) {
     s.alloy += (bill.refund || 0) - bill.alloy
     s.cores -= bill.cores
   }
+  if (!simulate) refitCrew(s, key, f.wing)
+  if (s.airDamage?.[key]) saveWing(s, key, simulate ? [] : remapWing(s, key, f.wing))
   s.yard.ships[key] = cleanFit(f)
   if (id === null) {
     s.owned.push(key)
     s.escort = s.hull
     s.hull = key
   }
+  if (!simulate) relief(s)
   return { ...bill, id: key, name: f.name }
+}
+// Assignment draws from the carrier's existing strike capacity. It never
+// fabricates hardware, consumes time or clears damaged carrier sections.
+export function assignWing(s, { id, wing }, capacity) {
+  if (!s.owned.includes(id) || !validWing(wing)) return null
+  const fit = fitFor(s, id)
+  const mapped = remapWing(s, id, wing)
+  if (!mapped) return null
+  if (occupied(wing) > capacity && occupied(wing) >= occupied(fit.wing || [])) return null
+  s.yard ??= { ships: {}, made: {} }
+  refitCrew(s, id, wing)
+  saveWing(s, id, mapped)
+  const next = cleanFit({ ...fit, wing })
+  if (id < 4 && sameFit(next, { name: fleet[id].name, frame: id, paint: 0, ...stock }))
+    delete s.yard.ships[id]
+  else s.yard.ships[id] = next
+  relief(s)
+  return { id }
 }
 export function trialState(s, id, fit) {
   const copy = JSON.parse(JSON.stringify(s))
@@ -664,6 +692,7 @@ export function readYard(s) {
       !validFrame(f.frame) ||
       !validPaint(f.paint) ||
       !validForm(f) ||
+      (f.wing !== undefined && !validWing(f.wing)) ||
       !validName(f.name)
     )
       return null

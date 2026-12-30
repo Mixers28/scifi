@@ -97,6 +97,17 @@ test('Blocked or full storage leaves an exportable campaign and warns the player
   }
 })
 
+test('A carrier shows available fighters and cannot queue a second launch while they are out', () => {
+  const g = new Flight(fixture('wing/before'))
+  assert.equal(orderReadout(g, 1).label, '3 ready')
+  assert.ok(g.command(1))
+  assert.equal(orderReadout(g, 1).label, 'Queued')
+  assert.equal(g.command(1), false)
+  for (let i = 0; i < 60 && !g.air.units.some((d) => d.airborne); i++) g.tick()
+  assert.equal(orderReadout(g, 1).label, 'Away')
+  assert.equal(g.command(1), false)
+})
+
 test('Breaking radar cancels pending launches and leaves airborne missiles on their last heading', () => {
   const g = new Flight(newCampaign())
   for (let i = 0; i < 600 && !g.missiles.length; i++) g.tick()

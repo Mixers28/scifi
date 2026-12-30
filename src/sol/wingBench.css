@@ -1,0 +1,629 @@
+/* The maintenance stand shares the designer's orbit camera. */
+.airPanel:not(.inService) :is(#wbList, #wbOrder, #wbSerial, #wbSweep),
+.inService
+  :is(
+    #awLibrary,
+    #awSave,
+    #awDelete,
+    #awGlb,
+    .awKit,
+    .awName label,
+    #awRepairLink,
+    #awBerths,
+    #awRoster,
+    #awTest,
+    #awAssign
+  ) {
+  display: none;
+}
+.inService .awBay {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+#awService {
+  color: var(--aqua);
+  border-color: #81dafa65;
+}
+#awService.awAlert,
+#awRepairLink {
+  color: #ffb778;
+  border-color: #fc95426b;
+  background: #2b201d;
+}
+#awRepairLink {
+  justify-content: flex-start;
+  gap: 0.8em;
+}
+#awRepairLink svg:last-child {
+  margin-left: auto;
+}
+#awService.awAlert:hover,
+#awRepairLink:hover {
+  border-color: var(--accent);
+  background: #452819;
+}
+.inService #awService.awAlert {
+  color: var(--aqua);
+  border-color: #81dafa65;
+  background: #091a2c;
+}
+.inService .awContent {
+  grid-template-columns: minmax(0, 1fr) clamp(385px, 35vw, 714px);
+}
+.inService .awStage[data-state='empty'] :is(#awViewport, .awZoom, .awOrbit, .awAngles) {
+  visibility: hidden;
+}
+.inService .awStage[data-state='lost']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    #76ccec0d 0px,
+    #76ccec0d 1px,
+    transparent 1px,
+    transparent 4px
+  );
+}
+#wbSerial {
+  display: block;
+  color: var(--ink);
+  font: 750 2.25em/1.2 var(--display);
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+  text-shadow: 0 2px 5px #031323;
+}
+#wbSweep {
+  position: absolute;
+  pointer-events: none;
+  inset: 0 auto 0 0;
+  width: 10%;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, #65dcff11 56%, #9fffea6b 99%, #d2ffff);
+}
+.inService #awStats {
+  grid-template-columns: 1.1fr 1fr 1.18fr auto;
+  align-items: center;
+  gap: 1em;
+}
+.inService #awStats b {
+  font-size: 1.24em;
+  letter-spacing: 0.005em;
+  line-height: 1.2;
+}
+.inService #awStats > div + div {
+  padding-left: 1em;
+}
+.inService .wbMeter {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  height: 5px;
+  background: #38506666;
+}
+.wbMeter i {
+  display: block;
+  height: 100%;
+  background: var(--condition);
+}
+.inService .wbMeter:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0,
+    transparent calc(10% - 2px),
+    #0a192f 0,
+    #0a192f 10%
+  );
+}
+.inService .wbHull .wbMeter {
+  margin-top: 0.4em;
+}
+.inService [data-state='ready'] {
+  --condition: #64e6b8;
+}
+.inService [data-state='damaged'] {
+  --condition: #ffca74;
+}
+.inService [data-state='grounded'] {
+  --condition: #ff905b;
+}
+.inService [data-state='lost'] {
+  --condition: #ff7f88;
+}
+.inService .wbReadiness b,
+.wbState {
+  color: var(--condition);
+}
+#wbList {
+  display: grid;
+  gap: 0.49em;
+  max-height: 37dvh;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #345067 #0b1828;
+  padding: 2px;
+}
+#wbList .wbCraft {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 2.5em minmax(0, 1fr) minmax(6em, auto);
+  text-align: left;
+  min-height: 4.85em;
+  padding: 0.72em 1em;
+  gap: 1em;
+  background: #0b1a2cb5;
+  border: 1px solid #90b3d133;
+  position: relative;
+}
+#wbList .wbCraft:hover {
+  border-color: #77c9edb3;
+}
+#wbList .wbCraft[aria-pressed='true'] {
+  background: linear-gradient(108deg, #163a55, #0f2943);
+  border-color: var(--aqua);
+  box-shadow: inset 3px 0 0 var(--aqua);
+}
+.wbCraft svg {
+  width: 100%;
+  color: var(--paint);
+}
+.wbCraft[data-state='lost'] svg {
+  opacity: 0.58;
+}
+.wbCall {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 0.57em;
+}
+.wbCall b {
+  color: var(--ink);
+  font-size: 1.19em;
+  line-height: 1.14;
+  display: flex;
+  gap: 0.3em;
+  white-space: nowrap;
+}
+.wbCall b > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wbState {
+  display: grid;
+  gap: 0.51em;
+  text-align: right;
+  line-height: 1.12;
+  letter-spacing: 0.05em;
+}
+.wbState small {
+  font: 500 0.9em/1.1 var(--mono);
+  color: #c1d6ed;
+  letter-spacing: 0;
+}
+#wbOrder {
+  border-top: var(--line);
+  padding-top: calc(var(--space) * 1.32);
+  gap: var(--space);
+}
+#wbWhere {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.53em;
+}
+#wbWhere button {
+  min-height: 3.37em;
+}
+#wbWhere button[aria-pressed='true'] {
+  color: #ffc18d;
+  background: linear-gradient(110deg, #452717, #231d21);
+  border-color: var(--accent);
+  box-shadow: inset 0 -2px var(--accent);
+}
+#wbLocation {
+  margin: -0.19em 0 0;
+  font-size: 0.92em;
+  line-height: 1.35;
+  color: #c1d3e4;
+}
+#wbStock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75em;
+  color: var(--dim);
+  border-block: var(--line);
+  padding: 0.85em 0;
+  font: 600 0.91em var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+#wbStock span {
+  display: flex;
+  align-items: center;
+  gap: 0.48em;
+}
+#wbStock b {
+  color: var(--ink);
+  font: 650 1.3em var(--display);
+}
+#wbStock svg {
+  color: var(--aqua);
+}
+#wbKit {
+  gap: 0.8em;
+  padding: 0.76em 0.92em;
+  justify-content: start;
+  text-transform: none;
+  text-align: left;
+  font:
+    610 0.94em/1.2 Space,
+    sans-serif;
+  letter-spacing: 0;
+  white-space: normal;
+}
+#wbKit > span:first-child {
+  display: grid;
+  place-items: center;
+  width: 1.42em;
+  height: 1.42em;
+  border: 1px solid #9ab9d3;
+}
+#wbKit[aria-pressed='false'] svg {
+  visibility: hidden;
+}
+#wbKit[aria-pressed='true'] {
+  color: var(--aqua);
+  border-color: var(--aqua);
+}
+#wbKit[aria-pressed='true'] > span:first-child {
+  background: var(--aqua);
+  color: #0b1628;
+  border-color: var(--aqua);
+}
+#wbKit small {
+  display: block;
+  font-size: 0.91em;
+  font-weight: 400;
+  color: var(--dim);
+  margin-top: 0.13em;
+}
+#wbKit b {
+  margin-left: auto;
+  font: 550 1em var(--mono);
+}
+.inService .awFooter :is(#wbOne, #wbAll) {
+  flex-direction: column;
+  gap: 0.42em;
+  min-width: 12em;
+  padding: 0.65em 1.3em;
+  height: auto;
+  min-height: 3.7em;
+}
+#wbAll {
+  color: var(--aqua);
+  border-color: #80e3ff88;
+}
+.inService .awFooter button small {
+  font:
+    550 0.81em/1 Space,
+    sans-serif;
+  text-transform: none;
+  white-space: normal;
+  letter-spacing: 0.03em;
+}
+.inService .awFooter button:disabled {
+  opacity: 0.65;
+}
+#wbOne:enabled,
+#wbDone {
+  clip-path: var(--trim);
+}
+#wbDone {
+  color: var(--aqua);
+}
+#wbOne small {
+  font-weight: 680;
+}
+.awFlight[data-phase='grounded'] em {
+  color: #ff905b;
+}
+.awFlight[data-phase='grounded'],
+.awFlight[data-phase='lost'] {
+  border-left: 2px solid #ed7155;
+}
+@media (max-width: 1410px) {
+  .airPanel .awBrand small {
+    display: none;
+  }
+  .inService .awBrand small {
+    display: inline-block;
+  }
+}
+@media (max-width: 1030px) {
+  .airPanel #awService {
+    padding-inline: 0.8em;
+  }
+  .inService .awContent {
+    grid-template-columns: minmax(0, 1fr) 352px;
+  }
+  .inService #awStats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.76em;
+  }
+  .inService #awStats > div:nth-child(3) {
+    border: 0;
+    padding: 0;
+  }
+  #wbList .wbCraft {
+    gap: 0.72em;
+    min-height: 4.35em;
+  }
+  .inService #awStats b {
+    font-size: 1.09em;
+  }
+}
+@media (max-height: 760px) {
+  #wbList {
+    gap: 0.35em;
+  }
+  #wbList .wbCraft {
+    min-height: 4.2em;
+    padding-block: 0.5em;
+  }
+  #wbStock {
+    padding-block: 0.59em;
+  }
+  #wbOrder {
+    padding-top: var(--space);
+  }
+  #wbWhere button {
+    min-height: 3em;
+  }
+}
+@media (max-width: 740px), (orientation: portrait) and (max-width: 960px) {
+  .inService .awBrand small {
+    display: none;
+  }
+  .inService .awTools #awService span {
+    display: inline;
+  }
+  #awService.awAlert {
+    position: relative;
+  }
+  #awService.awAlert::after {
+    content: '';
+    position: absolute;
+    background: #ffad6d;
+    top: 3px;
+    right: 3px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+  }
+  .inService #awService.awAlert::after {
+    display: none;
+  }
+  .airPanel #awService {
+    padding-inline: 7px;
+  }
+  .inService .awStage {
+    height: clamp(187px, 27dvh, 313px);
+  }
+  .inService .awName {
+    width: calc(100% - 2 * var(--inset));
+    top: 0.82em;
+  }
+  #wbSerial {
+    font-size: 1.43em;
+    line-height: 1.04;
+  }
+  .inService #awStats {
+    grid-template-columns: 1.1fr 0.97fr 0.91fr;
+    gap: 0;
+    padding: 0.7em var(--inset);
+  }
+  .inService #awStats > div:nth-child(3) {
+    display: none;
+  }
+  .inService #awStats > div + div {
+    padding-left: 0.58em;
+  }
+  .inService #awStats .wbHull {
+    padding-right: 0.9em;
+  }
+  .inService #awStats span {
+    font-size: clamp(8px, 2.5vw, 12px);
+  }
+  .inService #awStats b {
+    font-size: clamp(13px, 3.62vw, 18px);
+  }
+  .inService #awStats .wbReadiness {
+    margin-left: 0.3em;
+  }
+  #wbList {
+    max-height: max(190px, 30dvh);
+    gap: 0.36em;
+  }
+  #wbList .wbCraft {
+    min-height: 4.28em;
+    padding-block: 0.56em;
+  }
+  .inService .awFooter :is(#wbOne, #wbAll) {
+    min-width: 0;
+    padding: 0.75em 0.4em;
+    min-height: 3.95em;
+  }
+  .inService .awFooter button small {
+    letter-spacing: 0;
+    font-size: 0.81em;
+  }
+  #wbStock {
+    padding-block: 0.59em;
+  }
+}
+@media (max-width: 375px) {
+  #awLibrary,
+  #awExit,
+  .awTools button,
+  #awService {
+    padding-inline: 5px;
+    min-width: 30px;
+  }
+  .awTools {
+    gap: 3px;
+  }
+  .airPanel #awService {
+    padding-inline: 5px;
+  }
+  .inService .awFooter :is(#wbOne, #wbAll) {
+    font-size: 0.91em;
+  }
+  .inService .awTools #awService {
+    font-size: 10px;
+  }
+  #wbList .wbCraft {
+    gap: 0.57em;
+    grid-template-columns: 2em minmax(0, 1fr) minmax(5.6em, auto);
+    padding-inline: 0.67em;
+  }
+  .wbCall b {
+    font-size: 1.04em;
+  }
+  .wbState {
+    font-size: 0.93em;
+  }
+}
+@media (max-height: 570px) and (min-width: 600px) and (orientation: landscape) {
+  .inService .awContent {
+    grid-template-columns: minmax(0, 1fr) min(44vw, 360px);
+  }
+  .inService .awStage {
+    height: auto;
+  }
+  .inService .awBrand small {
+    display: none;
+  }
+  .inService #awStats {
+    display: none;
+  }
+  .inService #wbSerial {
+    font-size: 1.22em;
+  }
+  .inService .awFooter :is(#wbOne, #wbAll) {
+    flex: none;
+    min-width: 10.9em;
+    padding: 0.65em 0.55em;
+    font-size: 0.91em;
+    min-height: 3.54em;
+  }
+  #wbList {
+    max-height: unset;
+  }
+}
+
+.airPanel:not(.inService) #wbClear,
+#wbStockMini {
+  display: none;
+}
+#solPanel.inService .awFooter button small {
+  color: inherit;
+}
+#solPanel.inService .awFooter button.primary {
+  color: #150d04;
+}
+#solPanel.inService #wbAll.primary {
+  border: 0;
+  clip-path: var(--trim);
+}
+#solPanel.inService #wbDone {
+  border-color: var(--aqua);
+}
+#wbClear {
+  padding: 1.7em 1.14em;
+  text-align: center;
+  justify-items: center;
+  color: #76efd2;
+  border: 1px solid #58dfb540;
+  background: linear-gradient(0deg, #0c252962, #12343b6b);
+}
+#wbClear div {
+  width: 3em;
+  height: 3em;
+  border: 1px solid #64e6b875;
+  border-radius: 50%;
+  display: grid;
+  place-content: center;
+}
+#wbClear b {
+  text-transform: uppercase;
+  font: 700 1.34em var(--display);
+  letter-spacing: 0.065em;
+}
+#wbClear p {
+  margin: 0;
+  max-width: 29em;
+  color: #c7dbef;
+  font-size: 0.97em;
+  line-height: 1.39;
+}
+@media (max-width: 740px), (orientation: portrait) and (max-width: 960px) {
+  .inService .awRight {
+    --space: 8px;
+  }
+  .inService .awStage {
+    height: clamp(184px, 24.5dvh, 320px);
+  }
+  .inService #wbOrder {
+    padding-top: var(--space);
+  }
+  .inService #wbDate,
+  .inService #wbStock,
+  #wbLocation:not(.awWarn) {
+    display: none;
+  }
+  #wbStockMini {
+    display: block;
+    font-size: clamp(9px, 2.72vw, 12px);
+    letter-spacing: 0.03em;
+  }
+  #wbWhere button {
+    min-height: 44px;
+  }
+  #wbKit {
+    padding: 0.47em 0.74em;
+    min-height: 44px;
+  }
+  #wbList {
+    /* Leave room for the kit toggle when the pilot scrolls a large roster. */
+    max-height: clamp(166px, 75dvh - 457px, 296px);
+  }
+  #wbList .wbCraft {
+    min-height: 4em;
+  }
+  #wbKit small {
+    font-size: 0.88em;
+  }
+  #wbStockMini {
+    color: #cae2f6;
+  }
+  .inService #wbClear {
+    padding: 0.9em;
+  }
+  .airPanel:not(.inService) #wbLeave {
+    display: none;
+  }
+}
+@media (max-height: 570px) and (min-width: 600px) and (orientation: landscape) {
+  .inService .awStage {
+    height: auto;
+  }
+}

@@ -2,7 +2,7 @@ import { build } from 'esbuild'
 import { readdirSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs'
 const read = (p) => readFileSync(p, 'utf8')
 const data = (path, type) => 'data:' + type + ';base64,' + readFileSync(path).toString('base64')
-const library = {}
+const library = { crew: data('assets/pilots/crew.webp', 'image/webp') }
 for (const file of [
   'earth.png',
   'foe4.webp',
@@ -73,6 +73,9 @@ const html = read('src/index.html')
       read('src/sol/foundry.css') +
       read('src/sol/deck.css') +
       read('src/sol/cloud.css') +
+      read('src/sol/air.css') +
+      read('src/sol/wingBench.css') +
+      read('src/sol/pilotRoom.css') +
       read('src/sol/recovery.css') +
       '</style>',
   )

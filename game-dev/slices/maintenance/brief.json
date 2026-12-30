@@ -1,0 +1,27 @@
+{
+  "name": "Wing service",
+  "loop": "Bring a battered wing home, collect wreck alloy, choose a shipyard or an onboard crew, restore the right tail numbers and launch again.",
+  "hypothesis": "Seeing the same scarred fighter in the next sortie will make pulling a wing back in time and spending scarce alloy feel consequential.",
+  "platform": "Orbital Vanguard • Three.js r180 and software 3D • desktop, touch and compact Page • fixed 60 Hz simulation",
+  "art": "Keep the existing flight deck, original hangar models and serial colors. Use amber for wounded craft and a ghost blueprint for a replacement.",
+  "axes": "Orbital XY with Z elevation. Ship model bow −X, dorsal +Y, port +Z.",
+  "assumptions": [
+    "Store remaining hull with the individual craft on its carrier. Magazines replenish after a sortie. Templates, range tests and old saves start pristine.",
+    "Returning to the deck in combat patches some new damage. Full structural repairs and lost craft require recovered or mined alloy.",
+    "Yards can work with the deck offline. Operational carriers can work anywhere between engagements.",
+    "Legacy strike waves and the separate skirmish mode stay unchanged."
+  ],
+  "acceptance": [
+    "Resolve victories, withdrawals and defeats exactly once. Show the correct losses and keep the same condition in the next battle, after reload and on another device.",
+    "Keep wings on two ships independent. Do not allow damage to disappear via a roster edit or transfer to a blueprint.",
+    "Quote and verify individual and batch jobs in both locations. Reject unavailable, invalid or unaffordable orders without charging.",
+    "Complete a battle, collect salvage, restore damaged and lost craft, and field the rebuilt wing in desktop and touch interfaces."
+  ],
+  "baseline": {
+    "commit": "a1fa75bb639f42cb90f89a1fc408d03bba8165a0",
+    "sha256": "3d287131286a0298cd5a861e7e3c803602d3f38ad4aefab468e75d237eb0843c",
+    "tests": 147,
+    "condition": "All assigned craft reset after an engagement."
+  },
+  "authorizedSpend": 0
+}

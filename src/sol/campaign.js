@@ -1,5 +1,9 @@
 import { byId, sites, gates, hullPlans, techs, research, campaign } from './atlas.js'
+import { saveCraft, forgetCraft, validLibrary, design } from './airframe.js'
 import { fleet } from '../fleet.js'
+import { serviceWing, wingLog } from './wingService.js'
+import { validCrew, relief, rescuePilots, assignPilot, callsign, ranks, refitCrew } from './pilots.js'
+import { validAirDamage, airSummary } from './airCondition.js'
 import { condition, disabledHull, wounded } from './integrity.js'
 import {
   activeStats,
@@ -12,6 +16,7 @@ import {
   jobLog,
 } from './recovery.js'
 import {
+  assignWing,
   recordPlan,
   forgetPlan,
   fitShip,
@@ -266,6 +271,27 @@ function unload(s, id) {
 export function act(s, type, arg) {
   const id = s.here,
     n = byId[id]
+  if (type === 'rescuePilots') {
+    const pilots = rescuePilots(s)
+    if (!pilots) return null
+    const income = tick(s, 1)
+    event(s, 'Rescue drones · ' + n.name + ' · ' + pilots.length + ' recovered. Assign in Pilots.')
+    return { pilots, days: 1, ...income }
+  }
+  if (type === 'assignPilot') {
+    const result = assignPilot(s, arg)
+    if (result)
+      event(s, callsign(result.id) + ' assigned to ' + result.tail + ' · ' + shipName(s, result.ship) + '.')
+    return result
+  }
+  if (type === 'serviceWing') {
+    const job = serviceWing(s, arg)
+    if (!job) return null
+    relief(s)
+    const income = tick(s, job.days)
+    event(s, wingLog(job))
+    return { ...job, ...income }
+  }
   if (type === 'service') {
     const order = performRepair(s, arg)
     if (!order) return null
@@ -338,6 +364,31 @@ export function act(s, type, arg) {
     const loss = recordLosses(s, g)
     if (!loss) return null
     g.resolved = true
+    if (g.pilotReport) {
+      const rescue = g.pilotReport.filter((r) => r.status === 'rescued').length
+      const waiting = g.pilotReport.filter((r) => r.status === 'adrift').length
+      for (const r of g.pilotReport)
+        if (r.promoted) event(s, callsign(r.id) + ' promoted to ' + ranks[r.rank] + '.')
+      if (rescue) event(s, 'Drones recovered ' + rescue + ' pilot' + (rescue === 1 ? '' : 's') + '.')
+      if (waiting)
+        event(
+          s,
+          n.name +
+            ' · ' +
+            waiting +
+            ' distress beacon' +
+            (waiting === 1 ? '' : 's') +
+            '. Send rescue drones in Pilots.',
+        )
+    }
+    if (g.air) {
+      const { damaged, lost } = airSummary(g.air.units)
+      if (damaged || lost)
+        event(
+          s,
+          'Air wing · ' + damaged + ' damaged · ' + lost + ' lost. Open Wing service to restore them.',
+        )
+    }
     if (g.phase === 'victory') {
       if (loss.frames || Object.keys(loss.returns).length) {
         s.drift ??= {}
@@ -394,7 +445,9 @@ export function act(s, type, arg) {
                 ' damaged ship' +
                 (wounded(s).length === 1 ? '' : 's') +
                 '.'
-              : ' Fleet intact.')
+              : s.airDamage
+                ? ' Carrier hulls intact.'
+                : ' Fleet intact.')
         : battle.title + ' complete. Repairs took ' + days + (days === 1 ? ' day.' : ' days.'),
     )
     if (battle.type === 'siege') event(s, n.after)
@@ -417,7 +470,10 @@ export function act(s, type, arg) {
     event(s, 'Recovered ' + received(gain) + ' at ' + n.name + '.')
     if (Object.keys(intact).length) event(s, 'Stored intact modules · ' + manifest(intact) + '.')
     if (frames)
-      event(s, 'Salvaged ' + frames + ' hull kit' + (frames === 1 ? '' : 's') + ' for drydock repairs.')
+      event(
+        s,
+        'Salvaged ' + frames + ' hull kit' + (frames === 1 ? '' : 's') + ' for ships or replacement craft.',
+      )
     if (scrap) event(s, 'Storage full. Recycled ' + scrap + ' spare parts for alloy.')
     return {
       gain,
@@ -472,6 +528,10 @@ export function act(s, type, arg) {
     event(s, 'Research complete. ' + t.name + ' installed on the fleet.')
     return income
   }
+  if (type === 'craft') return saveCraft(s, arg)
+  if (type === 'scrapCraft') return forgetCraft(s, arg)
+  if (type === 'assignWing')
+    return s.owned.includes(arg?.id) ? assignWing(s, arg, activeStats(s, arg.id).fighters) : null
   if (type === 'plan') return recordPlan(s, arg)
   if (type === 'forget') return forgetPlan(s, arg)
   if (type === 'outfit') {
@@ -495,6 +555,7 @@ export function act(s, type, arg) {
   if (type === 'recycle') {
     if (
       condition(s, arg) ||
+      s.airDamage?.[arg] ||
       !Number.isInteger(arg) ||
       arg < 4 ||
       arg === s.hull ||
@@ -505,6 +566,7 @@ export function act(s, type, arg) {
     const f = fitFor(s, arg)
     const amount = Math.floor(chassisCost(f) / 2)
     s.alloy += amount
+    refitCrew(s, arg, [])
     delete s.yard.ships[arg]
     s.owned = s.owned.filter((k) => k !== arg)
     event(s, f.name + ' recycled. Recovered ' + amount + ' alloy. All modules returned to storage.')
@@ -658,6 +720,10 @@ export function readSave(raw) {
         return null
       clean.drift = s.drift
     }
+    if ('hangar' in s) {
+      if (!validLibrary(s.hangar)) return null
+      clean.hangar = s.hangar.map(design)
+    }
     if ('yard' in s) {
       clean.yard = readYard(s)
       if (!clean.yard) return null
@@ -665,6 +731,14 @@ export function readSave(raw) {
     if ('damage' in s) {
       clean.damage = s.damage
       if (!validFleet(clean)) return null
+    }
+    if ('airDamage' in s) {
+      clean.airDamage = s.airDamage
+      if (!validAirDamage(clean)) return null
+    }
+    if ('pilots' in s) {
+      clean.pilots = s.pilots
+      if (!validCrew(clean)) return null
     }
     return clean
   } catch {

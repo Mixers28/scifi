@@ -1,0 +1,1130 @@
+{
+  "desktop": [
+    [
+      "00:00",
+      [
+        [
+          "ready",
+          "Peregrine 01 Ready 100% 8/8"
+        ],
+        [
+          "ready",
+          "Osprey 01 Ready 100% 3/3"
+        ]
+      ]
+    ],
+    [
+      "00:02",
+      [
+        [
+          "queued",
+          "Peregrine 01 Queued 100% 8/8"
+        ],
+        [
+          "queued",
+          "Osprey 01 Queued 100% 3/3"
+        ]
+      ]
+    ],
+    [
+      "00:02",
+      [
+        [
+          "launch",
+          "Peregrine 01 Launching 100% 8/8"
+        ],
+        [
+          "launch",
+          "Osprey 01 Launching 100% 3/3"
+        ]
+      ]
+    ],
+    [
+      "00:02",
+      [
+        [
+          "attack",
+          "Peregrine 01 Attacking 100% 8/8"
+        ],
+        [
+          "attack",
+          "Osprey 01 Attacking 100% 3/3"
+        ]
+      ]
+    ],
+    [
+      "00:07",
+      [
+        [
+          "return",
+          "Peregrine 01 Returning 31% 4/8"
+        ],
+        [
+          "attack",
+          "Osprey 01 Attacking 94% 1/3"
+        ]
+      ]
+    ],
+    [
+      "00:07",
+      [
+        [
+          "return",
+          "Peregrine 01 Returning 31% 4/8"
+        ],
+        [
+          "return",
+          "Osprey 01 Returning 94% 0/3"
+        ]
+      ]
+    ],
+    [
+      "00:10",
+      [
+        [
+          "dock",
+          "Peregrine 01 Docking 31% 4/8"
+        ],
+        [
+          "return",
+          "Osprey 01 Returning 86% 0/3"
+        ]
+      ]
+    ],
+    [
+      "00:10",
+      [
+        [
+          "service",
+          "Peregrine 01 Repair + rearm 31% 4/8"
+        ],
+        [
+          "return",
+          "Osprey 01 Returning 86% 0/3"
+        ]
+      ]
+    ],
+    [
+      "00:11",
+      [
+        [
+          "service",
+          "Peregrine 01 Repair + rearm 36% 4/8"
+        ],
+        [
+          "dock",
+          "Osprey 01 Docking 86% 0/3"
+        ]
+      ]
+    ],
+    [
+      "00:11",
+      [
+        [
+          "service",
+          "Peregrine 01 Repair + rearm 55% 5/8"
+        ],
+        [
+          "service",
+          "Osprey 01 Repair + rearm 88% 0/3"
+        ]
+      ]
+    ],
+    [
+      "00:13",
+      [
+        [
+          "ready",
+          "Peregrine 01 Ready 100% 8/8"
+        ],
+        [
+          "service",
+          "Osprey 01 Rearming 100% 1/3"
+        ]
+      ]
+    ],
+    [
+      "00:14",
+      [
+        [
+          "launch",
+          "Peregrine 01 Launching 100% 8/8"
+        ],
+        [
+          "service",
+          "Osprey 01 Rearming 100% 1/3"
+        ]
+      ]
+    ],
+    [
+      "00:14",
+      [
+        [
+          "attack",
+          "Peregrine 01 Attacking 100% 8/8"
+        ],
+        [
+          "service",
+          "Osprey 01 Rearming 100% 1/3"
+        ]
+      ]
+    ],
+    [
+      "00:15",
+      [
+        [
+          "return",
+          "Peregrine 01 Returning 92% 7/8"
+        ],
+        [
+          "service",
+          "Osprey 01 Rearming 100% 2/3"
+        ]
+      ]
+    ],
+    [
+      "00:16",
+      [
+        [
+          "return",
+          "Peregrine 01 Returning 84% 7/8"
+        ],
+        [
+          "ready",
+          "Osprey 01 Ready 100% 3/3"
+        ]
+      ]
+    ],
+    [
+      "00:17",
+      [
+        [
+          "dock",
+          "Peregrine 01 Docking 79% 7/8"
+        ],
+        [
+          "ready",
+          "Osprey 01 Ready 100% 3/3"
+        ]
+      ]
+    ],
+    [
+      "00:18",
+      [
+        [
+          "service",
+          "Peregrine 01 Repair + rearm 80% 7/8"
+        ],
+        [
+          "ready",
+          "Osprey 01 Ready 100% 3/3"
+        ]
+      ]
+    ],
+    [
+      "00:19",
+      [
+        [
+          "ready",
+          "Peregrine 01 Ready 100% 8/8"
+        ],
+        [
+          "ready",
+          "Osprey 01 Ready 100% 3/3"
+        ]
+      ]
+    ]
+  ],
+  "phone": [
+    [
+      "00:00",
+      [
+        [
+          "ready",
+          "Peregrine 01 Ready 100% 8/8"
+        ],
+        [
+          "ready",
+          "Osprey 01 Ready 100% 3/3"
+        ]
+      ]
+    ],
+    [
+      "00:00",
+      [
+        [
+          "queued",
+          "Peregrine 01 Queued 100% 8/8"
+        ],
+        [
+          "queued",
+          "Osprey 01 Queued 100% 3/3"
+        ]
+      ]
+    ],
+    [
+      "00:00",
+      [
+        [
+          "launch",
+          "Peregrine 01 Launching 100% 8/8"
+        ],
+        [
+          "launch",
+          "Osprey 01 Launching 100% 3/3"
+        ]
+      ]
+    ],
+    [
+      "00:01",
+      [
+        [
+          "attack",
+          "Peregrine 01 Attacking 100% 8/8"
+        ],
+        [
+          "attack",
+          "Osprey 01 Attacking 100% 3/3"
+        ]
+      ]
+    ],
+    [
+      "00:06",
+      [
+        [
+          "attack",
+          "Peregrine 01 Attacking 53% 4/8"
+        ],
+        [
+          "return",
+          "Osprey 01 Returning 88% 0/3"
+        ]
+      ]
+    ],
+    [
+      "00:08",
+      [
+        [
+          "return",
+          "Peregrine 01 Returning 35% 3/8"
+        ],
+        [
+          "return",
+          "Osprey 01 Returning 85% 0/3"
+        ]
+      ]
+    ],
+    [
+      "00:10",
+      [
+        [
+          "dock",
+          "Peregrine 01 Docking 35% 3/8"
+        ],
+        [
+          "dock",
+          "Osprey 01 Docking 83% 0/3"
+        ]
+      ]
+    ],
+    [
+      "00:10",
+      [
+        [
+          "service",
+          "Peregrine 01 Repair + rearm 36% 3/8"
+        ],
+        [
+          "service",
+          "Osprey 01 Repair + rearm 84% 0/3"
+        ]
+      ]
+    ],
+    [
+      "00:13",
+      [
+        [
+          "ready",
+          "Peregrine 01 Ready 100% 8/8"
+        ],
+        [
+          "service",
+          "Osprey 01 Rearming 100% 1/3"
+        ]
+      ]
+    ],
+    [
+      "00:14",
+      [
+        [
+          "launch",
+          "Peregrine 01 Launching 100% 8/8"
+        ],
+        [
+          "service",
+          "Osprey 01 Rearming 100% 2/3"
+        ]
+      ]
+    ],
+    [
+      "00:14",
+      [
+        [
+          "attack",
+          "Peregrine 01 Attacking 100% 8/8"
+        ],
+        [
+          "service",
+          "Osprey 01 Rearming 100% 2/3"
+        ]
+      ]
+    ],
+    [
+      "00:15",
+      [
+        [
+          "return",
+          "Peregrine 01 Returning 92% 8/8"
+        ],
+        [
+          "service",
+          "Osprey 01 Rearming 100% 2/3"
+        ]
+      ]
+    ],
+    [
+      "00:15",
+      [
+        [
+          "return",
+          "Peregrine 01 Returning 92% 8/8"
+        ],
+        [
+          "ready",
+          "Osprey 01 Ready 100% 3/3"
+        ]
+      ]
+    ],
+    [
+      "00:17",
+      [
+        [
+          "dock",
+          "Peregrine 01 Docking 92% 8/8"
+        ],
+        [
+          "ready",
+          "Osprey 01 Ready 100% 3/3"
+        ]
+      ]
+    ],
+    [
+      "00:18",
+      [
+        [
+          "service",
+          "Peregrine 01 Repairing 94% 8/8"
+        ],
+        [
+          "ready",
+          "Osprey 01 Ready 100% 3/3"
+        ]
+      ]
+    ],
+    [
+      "00:18",
+      [
+        [
+          "ready",
+          "Peregrine 01 Ready 100% 8/8"
+        ],
+        [
+          "ready",
+          "Osprey 01 Ready 100% 3/3"
+        ]
+      ]
+    ]
+  ],
+  "canvas": [
+    [
+      "00:00",
+      [
+        [
+          "ready",
+          "Peregrine 01 Ready 100% 8/8"
+        ],
+        [
+          "ready",
+          "Osprey 01 Ready 100% 3/3"
+        ]
+      ]
+    ],
+    [
+      "00:00",
+      [
+        [
+          "launch",
+          "Peregrine 01 Launching 100% 8/8"
+        ],
+        [
+          "launch",
+          "Osprey 01 Launching 100% 3/3"
+        ]
+      ]
+    ],
+    [
+      "00:00",
+      [
+        [
+          "attack",
+          "Peregrine 01 Attacking 100% 8/8"
+        ],
+        [
+          "attack",
+          "Osprey 01 Attacking 100% 3/3"
+        ]
+      ]
+    ],
+    [
+      "00:06",
+      [
+        [
+          "attack",
+          "Peregrine 01 Attacking 53% 4/8"
+        ],
+        [
+          "return",
+          "Osprey 01 Returning 88% 0/3"
+        ]
+      ]
+    ],
+    [
+      "00:08",
+      [
+        [
+          "return",
+          "Peregrine 01 Returning 35% 3/8"
+        ],
+        [
+          "return",
+          "Osprey 01 Returning 85% 0/3"
+        ]
+      ]
+    ],
+    [
+      "00:09",
+      [
+        [
+          "dock",
+          "Peregrine 01 Docking 35% 3/8"
+        ],
+        [
+          "return",
+          "Osprey 01 Returning 83% 0/3"
+        ]
+      ]
+    ],
+    [
+      "00:09",
+      [
+        [
+          "dock",
+          "Peregrine 01 Docking 35% 3/8"
+        ],
+        [
+          "dock",
+          "Osprey 01 Docking 83% 0/3"
+        ]
+      ]
+    ],
+    [
+      "00:10",
+      [
+        [
+          "service",
+          "Peregrine 01 Repair + rearm 35% 3/8"
+        ],
+        [
+          "dock",
+          "Osprey 01 Docking 83% 0/3"
+        ]
+      ]
+    ],
+    [
+      "00:10",
+      [
+        [
+          "service",
+          "Peregrine 01 Repair + rearm 37% 3/8"
+        ],
+        [
+          "service",
+          "Osprey 01 Repair + rearm 83% 0/3"
+        ]
+      ]
+    ],
+    [
+      "00:13",
+      [
+        [
+          "ready",
+          "Peregrine 01 Ready 100% 8/8"
+        ],
+        [
+          "service",
+          "Osprey 01 Rearming 100% 1/3"
+        ]
+      ]
+    ],
+    [
+      "00:13",
+      [
+        [
+          "launch",
+          "Peregrine 01 Launching 100% 8/8"
+        ],
+        [
+          "service",
+          "Osprey 01 Rearming 100% 2/3"
+        ]
+      ]
+    ],
+    [
+      "00:14",
+      [
+        [
+          "attack",
+          "Peregrine 01 Attacking 100% 8/8"
+        ],
+        [
+          "service",
+          "Osprey 01 Rearming 100% 2/3"
+        ]
+      ]
+    ],
+    [
+      "00:14",
+      [
+        [
+          "return",
+          "Peregrine 01 Returning 100% 8/8"
+        ],
+        [
+          "service",
+          "Osprey 01 Rearming 100% 2/3"
+        ]
+      ]
+    ],
+    [
+      "00:15",
+      [
+        [
+          "dock",
+          "Peregrine 01 Docking 100% 8/8"
+        ],
+        [
+          "service",
+          "Osprey 01 Rearming 100% 2/3"
+        ]
+      ]
+    ],
+    [
+      "00:15",
+      [
+        [
+          "dock",
+          "Peregrine 01 Docking 100% 8/8"
+        ],
+        [
+          "ready",
+          "Osprey 01 Ready 100% 3/3"
+        ]
+      ]
+    ],
+    [
+      "00:16",
+      [
+        [
+          "service",
+          "Peregrine 01 Docked 100% 8/8"
+        ],
+        [
+          "ready",
+          "Osprey 01 Ready 100% 3/3"
+        ]
+      ]
+    ],
+    [
+      "00:17",
+      [
+        [
+          "ready",
+          "Peregrine 01 Ready 100% 8/8"
+        ],
+        [
+          "ready",
+          "Osprey 01 Ready 100% 3/3"
+        ]
+      ]
+    ]
+  ],
+  "webkit": [
+    [
+      "00:00",
+      [
+        [
+          "ready",
+          "Peregrine 01 Ready 100% 8/8"
+        ],
+        [
+          "ready",
+          "Osprey 01 Ready 100% 3/3"
+        ]
+      ]
+    ],
+    [
+      "00:00",
+      [
+        [
+          "queued",
+          "Peregrine 01 Queued 100% 8/8"
+        ],
+        [
+          "queued",
+          "Osprey 01 Queued 100% 3/3"
+        ]
+      ]
+    ],
+    [
+      "00:00",
+      [
+        [
+          "launch",
+          "Peregrine 01 Launching 100% 8/8"
+        ],
+        [
+          "launch",
+          "Osprey 01 Launching 100% 3/3"
+        ]
+      ]
+    ],
+    [
+      "00:00",
+      [
+        [
+          "attack",
+          "Peregrine 01 Attacking 100% 8/8"
+        ],
+        [
+          "attack",
+          "Osprey 01 Attacking 100% 3/3"
+        ]
+      ]
+    ],
+    [
+      "00:06",
+      [
+        [
+          "attack",
+          "Peregrine 01 Attacking 40% 4/8"
+        ],
+        [
+          "return",
+          "Osprey 01 Returning 94% 0/3"
+        ]
+      ]
+    ],
+    [
+      "00:07",
+      [
+        [
+          "return",
+          "Peregrine 01 Returning 31% 3/8"
+        ],
+        [
+          "return",
+          "Osprey 01 Returning 91% 0/3"
+        ]
+      ]
+    ],
+    [
+      "00:09",
+      [
+        [
+          "dock",
+          "Peregrine 01 Docking 31% 3/8"
+        ],
+        [
+          "return",
+          "Osprey 01 Returning 88% 0/3"
+        ]
+      ]
+    ],
+    [
+      "00:09",
+      [
+        [
+          "dock",
+          "Peregrine 01 Docking 31% 3/8"
+        ],
+        [
+          "dock",
+          "Osprey 01 Docking 88% 0/3"
+        ]
+      ]
+    ],
+    [
+      "00:10",
+      [
+        [
+          "service",
+          "Peregrine 01 Repair + rearm 33% 3/8"
+        ],
+        [
+          "dock",
+          "Osprey 01 Docking 88% 0/3"
+        ]
+      ]
+    ],
+    [
+      "00:10",
+      [
+        [
+          "service",
+          "Peregrine 01 Repair + rearm 44% 3/8"
+        ],
+        [
+          "service",
+          "Osprey 01 Repair + rearm 89% 0/3"
+        ]
+      ]
+    ],
+    [
+      "00:13",
+      [
+        [
+          "ready",
+          "Peregrine 01 Ready 100% 8/8"
+        ],
+        [
+          "service",
+          "Osprey 01 Rearming 100% 1/3"
+        ]
+      ]
+    ],
+    [
+      "00:13",
+      [
+        [
+          "launch",
+          "Peregrine 01 Launching 100% 8/8"
+        ],
+        [
+          "service",
+          "Osprey 01 Rearming 100% 1/3"
+        ]
+      ]
+    ],
+    [
+      "00:14",
+      [
+        [
+          "attack",
+          "Peregrine 01 Attacking 100% 8/8"
+        ],
+        [
+          "service",
+          "Osprey 01 Rearming 100% 2/3"
+        ]
+      ]
+    ],
+    [
+      "00:14",
+      [
+        [
+          "return",
+          "Peregrine 01 Returning 100% 8/8"
+        ],
+        [
+          "service",
+          "Osprey 01 Rearming 100% 2/3"
+        ]
+      ]
+    ],
+    [
+      "00:15",
+      [
+        [
+          "return",
+          "Peregrine 01 Returning 95% 8/8"
+        ],
+        [
+          "ready",
+          "Osprey 01 Ready 100% 3/3"
+        ]
+      ]
+    ],
+    [
+      "00:15",
+      [
+        [
+          "dock",
+          "Peregrine 01 Docking 95% 8/8"
+        ],
+        [
+          "ready",
+          "Osprey 01 Ready 100% 3/3"
+        ]
+      ]
+    ],
+    [
+      "00:16",
+      [
+        [
+          "service",
+          "Peregrine 01 Repairing 95% 8/8"
+        ],
+        [
+          "ready",
+          "Osprey 01 Ready 100% 3/3"
+        ]
+      ]
+    ],
+    [
+      "00:17",
+      [
+        [
+          "ready",
+          "Peregrine 01 Ready 100% 8/8"
+        ],
+        [
+          "ready",
+          "Osprey 01 Ready 100% 3/3"
+        ]
+      ]
+    ]
+  ],
+  "firefox": [
+    [
+      "00:00",
+      [
+        [
+          "ready",
+          "Peregrine 01 Ready 100% 8/8"
+        ],
+        [
+          "ready",
+          "Osprey 01 Ready 100% 3/3"
+        ]
+      ]
+    ],
+    [
+      "00:00",
+      [
+        [
+          "launch",
+          "Peregrine 01 Launching 100% 8/8"
+        ],
+        [
+          "launch",
+          "Osprey 01 Launching 100% 3/3"
+        ]
+      ]
+    ],
+    [
+      "00:00",
+      [
+        [
+          "attack",
+          "Peregrine 01 Attacking 100% 8/8"
+        ],
+        [
+          "attack",
+          "Osprey 01 Attacking 100% 3/3"
+        ]
+      ]
+    ],
+    [
+      "00:06",
+      [
+        [
+          "attack",
+          "Peregrine 01 Attacking 40% 4/8"
+        ],
+        [
+          "return",
+          "Osprey 01 Returning 94% 0/3"
+        ]
+      ]
+    ],
+    [
+      "00:07",
+      [
+        [
+          "return",
+          "Peregrine 01 Returning 31% 3/8"
+        ],
+        [
+          "return",
+          "Osprey 01 Returning 91% 0/3"
+        ]
+      ]
+    ],
+    [
+      "00:09",
+      [
+        [
+          "dock",
+          "Peregrine 01 Docking 31% 3/8"
+        ],
+        [
+          "return",
+          "Osprey 01 Returning 88% 0/3"
+        ]
+      ]
+    ],
+    [
+      "00:09",
+      [
+        [
+          "dock",
+          "Peregrine 01 Docking 31% 3/8"
+        ],
+        [
+          "dock",
+          "Osprey 01 Docking 88% 0/3"
+        ]
+      ]
+    ],
+    [
+      "00:10",
+      [
+        [
+          "service",
+          "Peregrine 01 Repair + rearm 31% 3/8"
+        ],
+        [
+          "dock",
+          "Osprey 01 Docking 88% 0/3"
+        ]
+      ]
+    ],
+    [
+      "00:10",
+      [
+        [
+          "service",
+          "Peregrine 01 Repair + rearm 44% 3/8"
+        ],
+        [
+          "service",
+          "Osprey 01 Repair + rearm 89% 0/3"
+        ]
+      ]
+    ],
+    [
+      "00:13",
+      [
+        [
+          "ready",
+          "Peregrine 01 Ready 100% 8/8"
+        ],
+        [
+          "service",
+          "Osprey 01 Rearming 100% 1/3"
+        ]
+      ]
+    ],
+    [
+      "00:13",
+      [
+        [
+          "launch",
+          "Peregrine 01 Launching 100% 8/8"
+        ],
+        [
+          "service",
+          "Osprey 01 Rearming 100% 1/3"
+        ]
+      ]
+    ],
+    [
+      "00:13",
+      [
+        [
+          "attack",
+          "Peregrine 01 Attacking 100% 8/8"
+        ],
+        [
+          "service",
+          "Osprey 01 Rearming 100% 1/3"
+        ]
+      ]
+    ],
+    [
+      "00:14",
+      [
+        [
+          "return",
+          "Peregrine 01 Returning 100% 8/8"
+        ],
+        [
+          "service",
+          "Osprey 01 Rearming 100% 2/3"
+        ]
+      ]
+    ],
+    [
+      "00:15",
+      [
+        [
+          "dock",
+          "Peregrine 01 Docking 95% 8/8"
+        ],
+        [
+          "service",
+          "Osprey 01 Rearming 100% 2/3"
+        ]
+      ]
+    ],
+    [
+      "00:15",
+      [
+        [
+          "dock",
+          "Peregrine 01 Docking 95% 8/8"
+        ],
+        [
+          "ready",
+          "Osprey 01 Ready 100% 3/3"
+        ]
+      ]
+    ],
+    [
+      "00:16",
+      [
+        [
+          "service",
+          "Peregrine 01 Repairing 95% 8/8"
+        ],
+        [
+          "ready",
+          "Osprey 01 Ready 100% 3/3"
+        ]
+      ]
+    ],
+    [
+      "00:16",
+      [
+        [
+          "ready",
+          "Peregrine 01 Ready 100% 8/8"
+        ],
+        [
+          "ready",
+          "Osprey 01 Ready 100% 3/3"
+        ]
+      ]
+    ]
+  ]
+}

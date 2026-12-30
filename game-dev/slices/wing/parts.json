@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "provenance": "Original procedural work for Orbital Vanguard. The supplied modular carrier study guided scale, proportions and operation. No franchise meshes or generated textures. Existing environmental credits in assets/NOTICE.txt.",
+  "coordinates": "Model bow −X, dorsal +Y, port +Z. Pivots are in pre-normalization construction units. Flight uses XY and vertical Z. Blender remaps glTF +Y to +Z. See captures/models.json for measured pivots in meters.",
+  "parts": [
+    {
+      "id": "airframe",
+      "parent": null,
+      "pivot": "Local origin",
+      "motion": "Stable six-digit equipment key and frame dimensions. The order is frame, wings, weapons, engines, equipment, paint.",
+      "source": "src/sol/airframe.js",
+      "sha256": "02c087b796fe1baa9686fdc922db8662f9694eb9fafce8ec66f13e0494c6fdd4"
+    },
+    {
+      "id": "fuselage",
+      "parent": "airframe",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "motion": "Tapered pressure body and fixed central engine collar",
+      "source": "src/sol/airModel.js",
+      "sha256": "c665b425cb5344c7594b93a650aa4e71f1ddf1f95e1b431d3a48a8b7973b1345"
+    },
+    {
+      "id": "canopy",
+      "parent": "fuselage",
+      "pivot": [
+        -3.26,
+        "0.87 × body height",
+        0
+      ],
+      "motion": "Cabin glass with fixed pressure rails",
+      "source": "src/sol/airModel.js",
+      "sha256": "c665b425cb5344c7594b93a650aa4e71f1ddf1f95e1b431d3a48a8b7973b1345"
+    },
+    {
+      "id": "foil-port",
+      "parent": "fuselage",
+      "pivot": [
+        "Root chord midpoint",
+        -0.45,
+        1
+      ],
+      "motion": "Slides inward for stowage. Each wing retracts independently in its local Z axis.",
+      "source": "src/sol/airModel.js",
+      "sha256": "c665b425cb5344c7594b93a650aa4e71f1ddf1f95e1b431d3a48a8b7973b1345"
+    },
+    {
+      "id": "drive-port",
+      "parent": "fuselage",
+      "pivot": [
+        2.52,
+        -0.05,
+        "Signed nacelle spacing"
+      ],
+      "motion": "One replaceable nacelle with one or two nozzle sockets",
+      "source": "src/sol/airModel.js",
+      "sha256": "c665b425cb5344c7594b93a650aa4e71f1ddf1f95e1b431d3a48a8b7973b1345"
+    },
+    {
+      "id": "gun-port",
+      "parent": "fuselage",
+      "pivot": [
+        -0.75,
+        -0.47,
+        "Signed nacelle spacing plus 0.53 outward"
+      ],
+      "motion": "Interchangeable railgun, autocannon or torpedoes",
+      "source": "src/sol/airModel.js",
+      "sha256": "c665b425cb5344c7594b93a650aa4e71f1ddf1f95e1b431d3a48a8b7973b1345"
+    },
+    {
+      "id": "foil-starboard",
+      "parent": "fuselage",
+      "pivot": [
+        "Root chord midpoint",
+        -0.45,
+        -1
+      ],
+      "motion": "Slides inward for stowage. Each wing retracts independently in its local Z axis.",
+      "source": "src/sol/airModel.js",
+      "sha256": "c665b425cb5344c7594b93a650aa4e71f1ddf1f95e1b431d3a48a8b7973b1345"
+    },
+    {
+      "id": "drive-starboard",
+      "parent": "fuselage",
+      "pivot": [
+        2.52,
+        -0.05,
+        "Signed nacelle spacing"
+      ],
+      "motion": "One replaceable nacelle with one or two nozzle sockets",
+      "source": "src/sol/airModel.js",
+      "sha256": "c665b425cb5344c7594b93a650aa4e71f1ddf1f95e1b431d3a48a8b7973b1345"
+    },
+    {
+      "id": "gun-starboard",
+      "parent": "fuselage",
+      "pivot": [
+        -0.75,
+        -0.47,
+        "Signed nacelle spacing plus 0.53 outward"
+      ],
+      "motion": "Interchangeable railgun, autocannon or torpedoes",
+      "source": "src/sol/airModel.js",
+      "sha256": "c665b425cb5344c7594b93a650aa4e71f1ddf1f95e1b431d3a48a8b7973b1345"
+    },
+    {
+      "id": "equipment",
+      "parent": "fuselage",
+      "pivot": [
+        3.33,
+        "1.48 × body height",
+        0
+      ],
+      "motion": "Repair rig, armor or reserve rounds on the dorsal spine",
+      "source": "src/sol/airModel.js",
+      "sha256": "c665b425cb5344c7594b93a650aa4e71f1ddf1f95e1b431d3a48a8b7973b1345"
+    },
+    {
+      "id": "port-rail",
+      "parent": "airframe",
+      "pivot": "Current carrier exit plane",
+      "motion": "Inherits carrier velocity, applies rail displacement through the hatch",
+      "source": "src/sol/departure.js",
+      "sha256": "b99668b299658eb082b371e3e36f05278c3aaba54ca89f6121198a1505c9d4a7"
+    },
+    {
+      "id": "flight",
+      "parent": "airframe",
+      "pivot": "Flight center",
+      "motion": "Single physical identity across all sorties in one engagement",
+      "source": "src/sol/airOps.js",
+      "sha256": "abeaacdf3d16583ece803f1d134674f177e9631d14df1a1fd457b7796e040d0a"
+    },
+    {
+      "id": "detailed",
+      "parent": "flight",
+      "pivot": "Rendered craft",
+      "motion": "Orbit and launch attitude, per-nozzle exhaust, wing travel",
+      "source": "src/sol/volume.js",
+      "sha256": "297ae372c15981eb04d0a2bcb21239535fc0173595de8a2d88bc4d1e6caf9147"
+    },
+    {
+      "id": "fallback",
+      "parent": "flight",
+      "pivot": "Projected flight position",
+      "motion": "Software 3D with actual equipment mesh when near",
+      "source": "src/sol/lite.js",
+      "sha256": "0892c290d8caccedb37d980e000c2f3a0c6ae901db8180fe1fe4d3eec274f12e"
+    },
+    {
+      "id": "flight-console",
+      "parent": "flight",
+      "pivot": "Follow target or hatch",
+      "motion": "Per-airframe flight plans, live status and chase camera",
+      "source": "src/sol/airConsole.js",
+      "sha256": "f0f1c5dddff11190363c089f60a21269204333c775823e2f2580b011a42eabce"
+    },
+    {
+      "id": "preview",
+      "parent": "airframe",
+      "pivot": "Model center",
+      "motion": "Orbit, preset inspection angles and zoom",
+      "source": "src/sol/airView.js",
+      "sha256": "e3d66996f44ee931157dc1a7d4858f60a18d6ac67b488532a67724aab55dfc1a"
+    },
+    {
+      "id": "editor",
+      "parent": "airframe",
+      "pivot": "Active carrier or hull draft",
+      "motion": "Plan persistence, roster editing and isolated trial",
+      "source": "src/sol/hangar.js",
+      "sha256": "2e7319acd177b80d286468c9cafd83ae49ba4d53d516ab3edc227494b03f19cb"
+    },
+    {
+      "id": "export",
+      "parent": "airframe",
+      "pivot": "Individual hardware attachments",
+      "motion": "Nine editable groups, three materials, metric length",
+      "source": "src/sol/glb.js",
+      "sha256": "0f8ff55a6c5ff5bbe4e13978564fcb53f12d026372622fd4c8ce7010211d058f"
+    }
+  ]
+}

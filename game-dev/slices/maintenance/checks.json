@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "build": "52b41c8186d8072e59bbdee0cc1bd3b637e7bb7ebed41b416099fdd29040aa8c",
+  "page": "91c6a7f3e6f470abfc7efa471cb2b2d0de02898138c8e93f6760d200c1f978ef",
+  "checks": [
+    {
+      "criterion": "Carry damage into the next flight",
+      "kind": "Paired simulation",
+      "result": "The same Saturn orders won in 23.4 seconds on both builds. The old build restored all three craft. The new one kept 68, 16 and 0 HP. Only Peregrine 01 could launch.",
+      "evidence": [
+        "captures/sweep.json",
+        "captures/before.webp"
+      ]
+    },
+    {
+      "criterion": "Restore the correct craft",
+      "kind": "Campaign replay",
+      "result": "Five captures yielded 58 alloy and five kits. One carrier repair and two yard jobs spent two alloy and one kit. All three flew on the next patrol, making eight launches.",
+      "evidence": [
+        "captures/saturn.json",
+        "captures/damage.webp",
+        "captures/blueprint.webp",
+        "captures/rebuilt.webp",
+        "captures/patrol.webp"
+      ]
+    },
+    {
+      "criterion": "Prevent free refits and repeat charges",
+      "kind": "Rules and validation",
+      "result": "The suite covers victory, retreat, defeat, suspended operations, repair limits, empty berths, short supplies, duplicate orders, edited rosters and malformed saves. All 166 tests passed.",
+      "evidence": [
+        "captures/runs.json",
+        "captures/earth.webp"
+      ]
+    },
+    {
+      "criterion": "Cover every loadout",
+      "kind": "Simulation sweep",
+      "result": "All 1,458 variants took live damage at Earth and retained it after withdrawal and reload. The separate forced-loss checks rebuilt each variant at both sites.",
+      "evidence": [
+        "captures/sweep.json"
+      ]
+    },
+    {
+      "criterion": "Operate on a phone",
+      "kind": "Browser automation",
+      "result": "Desktop and touch orders passed in Chromium. Offline WebKit tested a touch viewport and Firefox tested desktop. Fourteen viewport sizes covered the designer, the drill and a 16-craft roster.",
+      "evidence": [
+        "captures/runs.json",
+        "captures/phone.webp",
+        "captures/before.webp",
+        "captures/after.webp"
+      ]
+    },
+    {
+      "criterion": "Move a checkpoint",
+      "kind": "Browser automation with simulated users",
+      "result": "The desktop sent a damaged wing to the phone. Replacing Shrike 02 on the phone left the other two damaged on the desktop. A stale write received HTTP 409.",
+      "evidence": [
+        "captures/runs.json",
+        "captures/mobile.webp"
+      ]
+    },
+    {
+      "criterion": "Keep the compact game compatible",
+      "kind": "Local Page host",
+      "result": "The Page opened Saturn, blocked a free replacement, canceled an order and applied a repair and a rebuild.",
+      "evidence": [
+        "captures/runs.json",
+        "captures/page.webp"
+      ]
+    }
+  ],
+  "evidenceSha256": {
+    "after.webp": "d2f37031190aa4472604a7f212c1d4a4209d8d926cee7e4bcd1fc3a86407698c",
+    "before.webp": "5b0dfdf0addeb56b7a9c9eb727592e689509d0aeeebbe3bfdb2743dc756ab31d",
+    "blueprint.webp": "6d9190c490f5bd8d8d47b7a5478cd1523b28e9085f22c96cd0b338c9572be8f6",
+    "damage.webp": "df9e6f026819f932e51587dda6803d20a2c037ac75f2c274892c6f823a6b7481",
+    "earth.webp": "0b6ac2b3db591bd763349f3fd787928c246e18557ce7361426455c3463233421",
+    "mobile.webp": "0750a357df54f4d32ceecf8a8994e0e5a411d2e710230b2caa49efe2004813fb",
+    "page.webp": "fff6848f7617c035e24fd428cf09ad209e7260376d341f850c4603f2feb3563d",
+    "patrol.webp": "b0102fae5892f624d16a70ced785e734f391557c4a646135beb8ac935d93ef6a",
+    "phone.webp": "6e0c7060b1e7602d6a0c6f3e1d9c1efae1107c8697d6bca56a3845c41f48a3b1",
+    "rebuilt.webp": "f3d4089e585db1c5f5ce1a51451c7f2d28bf5ca2709177b05622aa32a20697dc",
+    "runs.json": "cb39c26fdd53b3b9bffb2a2aa4aa0c44393405afc73631c7aee7df9a25f04e0e",
+    "saturn.json": "dac9d089a24eb85824b98c15ff5757af9b3e9e5a5efd6ff9fe94256d46fae718",
+    "sweep.json": "890ed50f81249bb5d2347e9977a74fac112556c72e924c3c8d0df93fae349168"
+  }
+}

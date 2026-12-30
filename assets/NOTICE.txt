@@ -5,3 +5,8 @@ The game uses the maps on shaded spheres with simulated atmosphere and
 rings, and samples the Milky Way in a procedurally generated star field.
 Asteroids and lighting are original procedural renders. Relative sizes,
 visibility, paths and travel times are adjusted for gameplay.
+
+The pilot portraits in pilots/crew.webp depict fictional adults. The original
+four-by-four sheet was generated for this project with OpenAI image generation
+and encoded as WebP. The prompt is in game-dev/slices/pilots/portrait-prompt.txt.
+The Kite survival capsule and Ibis drone use original procedural meshes.

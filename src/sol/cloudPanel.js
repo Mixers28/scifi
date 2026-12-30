@@ -3,6 +3,8 @@ import { byId } from './atlas.js'
 import { icon } from '../icons.js'
 import { cmd, launch, textSafe } from './dashboard.js'
 import { readSave } from './campaign.js'
+import { drillActive } from './workshop.js'
+import { airSummary, assigned } from './airCondition.js'
 
 const names = { campaign: 'Campaign', workshop: 'Practice workshop' }
 const small = (action, label, ic) => cmd('sync:' + action, label, ic, 'smallButton')
@@ -31,6 +33,8 @@ function view(slot, raw, caption = '', source = '') {
   const s = raw && readSave(raw)
   const plans = s?.yard?.plans?.map((p) => textSafe(p.name)).join(' · ')
   const damaged = Object.keys(s?.damage || {}).length
+  const waiting = s?.pilots?.filter((r) => r[6]).length
+  const air = s?.airDamage && airSummary(s.owned.flatMap((id) => assigned(s, id)))
   return (
     '<section class="syncSlot"><header>' +
     icon(slot === 'campaign' ? 'system' : 'yard', 21) +
@@ -42,6 +46,10 @@ function view(slot, raw, caption = '', source = '') {
     summary(raw) +
     '</p>' +
     (plans ? '<p class="syncPlans">' + plans + '</p>' : '') +
+    (air ? '<p class="syncPlans">Air wing · ' + air.damaged + ' damaged · ' + air.lost + ' lost</p>' : '') +
+    (s?.pilots
+      ? '<p class="syncPlans">' + s.pilots.length + ' pilots · ' + waiting + ' awaiting rescue</p>'
+      : '') +
     (s && source
       ? '<p class="syncPlans">' +
         s.alloy +
@@ -260,6 +268,13 @@ export function cloudPanel({ cloud, read, show, isOpen, reload, notify, canResum
     source.postMessage('ov-transfer-ready-v1', gameOrigin)
   }
   function markSave() {
+    const wing = document.getElementById('awSync')
+    if (wing && cloud && !drillActive) {
+      wing.hidden = false
+      wing.textContent = cloud.status
+      wing.dataset.upload =
+        cloud.status === 'Cloud saved' ? 'ok' : cloud.status === 'Saving…' ? 'busy' : 'warn'
+    }
     const save = document.getElementById('snapSave')
     if (!save || !cloud) return
     const status = cloud.status

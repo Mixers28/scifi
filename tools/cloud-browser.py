@@ -240,6 +240,116 @@ def run(b):
     assert copy.input_value("#fdRole") == "hospital"
     assert copy.locator('[data-face="2"]').get_attribute("aria-pressed") == "true"
     snap(copy, "phone-ports")
+    # A clean PC designs and assigns two craft. Another browser downloads
+    # their independent flight roster and library, then sends a change back.
+    maker = device(b, "Pilot")
+    hangar = go(maker, "https://cloud.test/#wing")
+    hangar.wait_for_selector("#awAssign")
+    hangar.fill("#awName", "Sea Knight")
+    hangar.select_option('[data-part="2"]', "0")
+    hangar.click('[data-air="paint:3"]')
+    hangar.click("#awSave")
+    hangar.click("#awAssign")
+    hangar.select_option("#awPlans", "p2")
+    hangar.click("#awAssign")
+    hangar.wait_for_selector("#awSync[data-upload=ok]")
+    assert hangar.text_content("#awCount").startswith("3 / 3")
+    receiver = device(b, "Pilot", phone=True)
+    wing = go(receiver, "https://cloud.test/#wing")
+    wing.wait_for_selector("#awRoster .awRow")
+    assert wing.input_value("#awName") == "Sea Knight"
+    assert wing.input_value('[data-part="2"]') == "0"
+    assert wing.get_attribute('[data-air="paint:3"]', "aria-pressed") == "true"
+    assert "Sea Knight" in wing.text_content("#awPlans")
+    assert wing.locator("#awRoster .awRow").count() == 2
+    assert "Osprey" in wing.text_content("#awRoster")
+    wing.locator('[data-air="minus:1"]').tap()
+    wing.locator('[data-air="plus:0"]').tap()
+    wing.wait_for_selector("#awSync[data-upload=ok]")
+    snap(wing, "phone-wing")
+    hangar.reload()
+    hangar.wait_for_selector("#awRoster .awRow")
+    assert "×2" in hangar.text_content("#awRoster")
+    assert hangar.locator("#awRoster .awRow").count() == 1
+    assert "Osprey" not in hangar.text_content("#awRoster")
+    maker.close()
+    receiver.close()
+
+    # Transfer an earned post-battle checkpoint. Rebuild a lost craft on
+    # the phone and verify the exact remaining HP and stores on the PC.
+    pilot = device(b, "Air crew")
+    desktop = go(pilot, "https://cloud.test/#cloud")
+    wing_profile = json.loads(Path("examples/wing/after.json").read_text())
+    wing_backup = out / "wing.ovfleet"
+    wing_backup.write_text(
+        json.dumps({"format": "ov-fleet-1", "profiles": {"campaign": wing_profile}})
+    )
+    desktop.set_input_files("#fleetFile", wing_backup)
+    desktop.wait_for_selector(".syncImport")
+    hit(desktop, "sync:apply")
+    saved(desktop)
+    handheld = device(b, "Air crew", phone=True)
+    stand = go(handheld, "https://cloud.test/#wing-service")
+    stand.wait_for_selector(".wbCraft")
+    states = "els=>els.map(e=>e.dataset.state)"
+    assert stand.locator(".wbCraft").evaluate_all(states) == [
+        "damaged",
+        "grounded",
+        "lost",
+    ]
+    stand.locator('[data-air="inspect:2"]').tap()
+    stand.locator('[data-air="site:carrier"]').tap()
+    stand.locator("#wbKit").tap()
+    stand.locator("#wbOne").tap()
+    stand.locator("#awConfirm").tap()
+    stand.wait_for_selector("#awSync[data-upload=ok]")
+    assert stand.locator(".wbCraft").evaluate_all(states) == [
+        "damaged",
+        "grounded",
+        "ready",
+    ]
+    snap(stand, "mobile-replacement")
+    # The replacement is already flightworthy, but its original pilot is
+    # still at Saturn. Rescue her on the phone and verify the PC's reserve.
+    stand.locator("#awPilots").tap()
+    stand.wait_for_selector(".prFeed")
+    assert "Hana Sato" in stand.inner_text("#prRecord")
+    stand.locator('[data-pr="send"]').tap()
+    stand.wait_for_selector('[data-pr="assign"]')
+    stand.wait_for_selector("#awSync[data-upload=ok]")
+    assert stand.input_value("#prSeats") == "18"
+    assert "20 XP" in stand.inner_text("#prRecord")
+    snap(stand, "mobile-reserve")
+    handheld.close()
+    desktop.close()
+    resume = go(pilot, "https://cloud.test/#wing-service")
+    resume.wait_for_selector(".wbCraft")
+    assert resume.locator(".wbCraft").evaluate_all(states) == [
+        "damaged",
+        "grounded",
+        "ready",
+    ]
+    assert "68 / 92" in resume.inner_text("#wbList")
+    snap(resume, "desktop-replacement")
+    stock = resume.locator("#wbStock b").all_text_contents()
+    assert stock == ["939", "4"], stock
+    resume.locator("#awPilots").click()
+    resume.wait_for_selector('[data-pr="assign"]')
+    assert resume.input_value("#prSeats") == "18"
+    assert "Hana Sato" in resume.inner_text("#prRecord")
+    resume.locator('[data-pr="assign"]').click()
+    resume.wait_for_selector("#awSync[data-upload=ok]")
+    snap(resume, "pc-reassigned")
+    handset = device(b, "Air crew", phone=True)
+    records = go(handset, "https://cloud.test/#pilots")
+    records.locator('[data-pr="pick:2"]').tap()
+    assert records.input_value("#prSeats") == "18"
+    assert "20 XP" in records.inner_text("#prRecord")
+    assert "Shrike 02" in records.text_content(".prAssignHead")
+    assert "Reserve" in records.text_content('[data-pr="pick:3"]')
+    snap(records, "final-roster")
+    handset.close()
+    pilot.close()
     # A second identity sees no saves until it explicitly accepts a backup.
     outsider = device(b, "Grace")
     v = go(outsider)

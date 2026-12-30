@@ -2,6 +2,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { CloudSaves, packProfiles, readProfiles } from '../src/sol/cloud.js'
+import { act, readSave } from '../src/sol/campaign.js'
+import { assigned, airStatus } from '../src/sol/airCondition.js'
 import { testDB } from './cloud-db.js'
 import worker from '../cloud/worker.js'
 const profile = (name) =>
@@ -160,4 +162,24 @@ test('a lost acknowledgment can be reconciled by reading without a second upload
   assert.equal(writes, 1)
   assert.equal(first.slots.campaign.revision, 1)
   assert.equal(local.items.size, 0)
+})
+
+test('A desktop checkpoint, mobile replacement and second desktop session share fighter damage and salvage costs', async (t) => {
+  const server = api(t)
+  const first = await new CloudSaves(server, storage()).start()
+  const state = readSave(readFileSync(new URL('../examples/wing/after.json', import.meta.url), 'utf8'))
+  first.save('campaign', state)
+  await first.slots.campaign.sending
+  const phone = await new CloudSaves(server, storage()).start()
+  const loaded = readSave(phone.read('campaign'))
+  assert.deepEqual(assigned(loaded, 1).map(airStatus), ['Damaged', 'Grounded', 'Lost'])
+  assert(act(loaded, 'serviceWing', { id: 1, where: 'carrier', index: 2, kits: true }))
+  phone.save('campaign', loaded)
+  await phone.slots.campaign.sending
+  const pc = await new CloudSaves(server, storage()).start()
+  const returned = readSave(pc.read('campaign'))
+  assert.deepEqual(returned, loaded)
+  assert.deepEqual(assigned(returned, 1).map(airStatus), ['Damaged', 'Grounded', 'Ready'])
+  assert.equal(returned.alloy, state.alloy - 1)
+  assert.equal(returned.yard.frames, state.yard.frames - 1)
 })

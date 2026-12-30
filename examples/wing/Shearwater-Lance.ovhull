@@ -1,0 +1,29 @@
+{
+  "name": "Shearwater Lance",
+  "paint": 1,
+  "frame": 0,
+  "form": "delta",
+  "wing": [
+    {
+      "name": "Shrike",
+      "kit": "000101",
+      "n": 2
+    },
+    {
+      "name": "Peregrine",
+      "kit": "111020",
+      "n": 1
+    },
+    {
+      "name": "Osprey",
+      "kit": "222212",
+      "n": 1
+    }
+  ],
+  "gun": "spinal",
+  "engine": "rift",
+  "bay": "strike",
+  "power": "core",
+  "extra": "armor",
+  "grid": "Fta0IJn0Km10NCH0PYV0PeX0R-i0S4l0S4n0S5F0UQ_1UWn0UXH0Wy_bWzBWWzH0WzhWWz_aZPM1ZPhWZPs1brt1.6A"
+}

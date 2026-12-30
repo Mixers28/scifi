@@ -71,17 +71,51 @@ export async function exportDesign(fit) {
   root.scale.setScalar(factor)
   try {
     const buffer = await new GLTFExporter().parseAsync(root, { binary: true, trs: true, onlyVisible: true })
-    const a = document.createElement('a')
-    const url = URL.createObjectURL(new Blob([buffer], { type: 'model/gltf-binary' }))
-    a.href = url
-    a.download = 'Orbital-Vanguard-' + fit.name.replaceAll(' ', '-') + '.glb'
-    document.body.appendChild(a)
-    a.click()
-    a.remove()
-    setTimeout(() => URL.revokeObjectURL(url), 5000)
+    downloadGlb(fit.name, buffer)
   } finally {
     root.traverse((c) => c.geometry?.dispose())
     for (const m of materials) m.dispose()
     for (const t of textures) t.dispose()
+  }
+}
+function downloadGlb(name, buffer) {
+  const a = document.createElement('a')
+  const url = URL.createObjectURL(new Blob([buffer], { type: 'model/gltf-binary' }))
+  a.href = url
+  a.download = 'Orbital-Vanguard-' + name.replaceAll(' ', '-') + '.glb'
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 5000)
+}
+export async function exportCraft(root, name) {
+  const materials = new Set()
+  root.name = name
+  root.scale.setScalar(root.userData.lengthMeters / 24)
+  const alloy = new T.MeshStandardMaterial({ vertexColors: true, metalness: 0.29, roughness: 0.48 })
+  const glass = new T.MeshStandardMaterial({ vertexColors: true, metalness: 0.57, roughness: 0.18 })
+  const lights = new T.MeshBasicMaterial({ vertexColors: true })
+  alloy.name = 'Alloy'
+  glass.name = 'Glass'
+  lights.name = 'Lights'
+  for (const part of root.children) {
+    // Place each pivot at its equipment socket, preserving the exact
+    // assembled transform of the model seen in the designer.
+    const pivot = new T.Vector3(...part.userData.pivot)
+    part.position.addScaledVector(pivot, part.scale.x)
+    delete part.userData.pivot
+    for (const o of part.children) {
+      o.position.sub(pivot)
+      materials.add(o.material)
+      o.material = o.material.isMeshBasicMaterial ? lights : o.material.name === 'Glass' ? glass : alloy
+      materials.add(o.material)
+      o.name = part.name + ' · ' + o.material.name
+    }
+  }
+  try {
+    downloadGlb(name, await new GLTFExporter().parseAsync(root, { binary: true, trs: true }))
+  } finally {
+    root.traverse((o) => o.geometry?.dispose())
+    for (const m of materials) m.dispose()
   }
 }

@@ -1,0 +1,572 @@
+"""Record an Air wing trial, --maintenance or --pilots drill with the built game, in-game controls and sound.
+Advance Chromium's clock at 24 fps to let the renderer finish each frame.
+A short caption strip beneath the unmodified play area explains the orders.
+Use --proof for a small storyboard. A full pass needs FFmpeg with drawtext.
+"""
+
+from browser import chrome, serve, sync_playwright
+import base64
+import hashlib
+import json
+import math
+import os
+import sys
+import subprocess
+import wave
+from pathlib import Path
+from datetime import datetime, timezone
+
+service = "--maintenance" in sys.argv
+pilots = "--pilots" in sys.argv
+proof = "--proof" in sys.argv
+source = Path(os.getenv("GAME_DIR", "dist"))
+out = Path(
+    "scratch/pilots" if pilots else "scratch/maintenance" if service else "scratch/wing"
+) / ("storyboard" if proof else "film")
+out.mkdir(parents=True, exist_ok=True)
+fps = 24
+errors = []
+records = []
+cues = []
+current_frame = 0
+elapsed = 0
+frames = []
+report = dict(
+    game=hashlib.sha256((source / "index.html").read_bytes()).hexdigest(),
+    fps=fps,
+    proof=proof,
+    chapters=cues,
+    frames=frames,
+    checks=records,
+    errors=errors,
+)
+with sync_playwright() as pw:
+    browser = chrome(pw)
+    p = browser.new_page(
+        viewport={"width": 1280, "height": 720},
+        device_scale_factor=1,
+        reduced_motion="no-preference",
+    )
+    report["browser"] = browser.version
+    p.set_default_timeout(33000)
+    p.on("pageerror", lambda e: errors.append(str(e)))
+    p.on(
+        "console", lambda m: errors.append(m.text[:200]) if m.type == "error" else None
+    )
+    p.clock.install()
+    p.add_init_script("""
+    const bus=new OfflineAudioContext(1,48000*55,48000)
+    window.renderBus=bus
+    window.AudioContext=function(){
+      return new Proxy(bus,{get(o,k){
+        if(k=='currentTime')return window.captureStart?(performance.now()-window.captureStart)/1000:0
+        if(k=='state')return 'running'
+        return typeof o[k]=='function'?o[k].bind(o):o[k]
+      }})
+    }""")
+    p.goto(
+        serve(str(source))
+        + ("#rescue-flight" if pilots else "#wing-drill" if service else "#wing")
+    )
+    p.wait_for_selector(
+        '[data-cmd="pilotFlight"]' if pilots else "#wbOne" if service else "#awAssign"
+    )
+    p.evaluate("document.fonts.ready")
+    p.mouse.move(8, 8)
+    pause = datetime.fromtimestamp(
+        p.evaluate("Date.now()") / 1000 + 0.6, tz=timezone.utc
+    )
+    p.clock.pause_at(pause)
+    p.clock.run_for(450)
+    p.evaluate("window.captureStart=performance.now()")
+
+    def capture(i):
+        fn = f"f{i:05d}.jpg"
+        p.screenshot(path=out / fn, type="jpeg", quality=96, timeout=60000)
+        return fn
+
+    def cue(label, caption):
+        print(current_frame, label, caption, flush=True)
+        cues.append(dict(frame=current_frame, label=label, caption=caption))
+
+    def advance(n=1):
+        global elapsed, current_frame
+        stop = round((current_frame + n) * 1000 / fps)
+        d = stop - elapsed
+        p.clock.fast_forward(d)
+        elapsed = stop
+        current_frame += n
+
+    def take(n, move=None, still=False):
+        global frames
+        if still:
+            advance(n)
+            frames.extend([capture(current_frame)] * n)
+            return
+        for i in range(n):
+            if move:
+                move(i)
+            advance()
+            if (
+                not proof
+                or not frames
+                or current_frame % 12 == 0
+                or n > 1
+                and i in (0, n // 2, n - 1)
+            ):
+                frames.append(capture(current_frame))
+            else:
+                frames.append(frames[-1])
+        assert not errors, errors
+
+    def center(css):
+        box = p.locator(css).first.bounding_box()
+        assert box, css
+        return box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+
+    def click(selector):
+        target = p.locator(selector).first
+        assert target.is_visible() and target.is_enabled(), selector
+        target.evaluate("b=>b.click()")
+
+    def select(selector, value):
+        p.locator(selector).evaluate(
+            "(b,k)=>{b.value=k;b.dispatchEvent(new Event('change',{bubbles:true}))}",
+            value,
+        )
+
+    def rest(n):
+        take(2)
+        take(n - 2, still=True)
+
+    def phase():
+        return p.get_attribute("#awUnit0", "data-phase")
+
+    def record():
+        values = p.locator("#awUnit0").inner_text().replace("\n", " ")
+        records.append(dict(frame=current_frame, phase=phase(), text=values))
+
+    def until(stage, limit=18):
+        for _ in range(limit * fps):
+            if phase() == stage:
+                record()
+                return
+            take(1)
+        raise AssertionError([stage, phase(), current_frame])
+
+    try:
+        if not pilots:
+            assert p.get_attribute("#awViewport", "data-renderer") == "webgl"
+        if pilots:
+
+            def pilot_record(event):
+                state = p.evaluate(
+                    "JSON.parse(sessionStorage.getItem('ov-sol-pilot-drill-v1'))"
+                )
+                crew = state.get("pilots", [])
+                records.append(
+                    dict(
+                        frame=current_frame, event=event, day=state["day"], pilots=crew
+                    )
+                )
+                return crew
+
+            def wait_for(expression, limit=400):
+                for _ in range(limit):
+                    if p.evaluate(expression):
+                        return
+                    take(1)
+                raise AssertionError([expression, current_frame])
+
+            cue(
+                "SATURN",
+                "Echo flies Shrike 02. The bridge crew will handle the carrier.",
+            )
+            p.mouse.click(*center(".prTutorial"))
+            p.mouse.move(8, 8)
+            rest(62)
+            click('[data-cmd="pilotFlight"]')
+            cue(
+                "SCRAMBLE",
+                "The Phalanx opens its hull ports and launches three fighters.",
+            )
+            take(131)
+            assert "ORBIT" in p.locator("#cameraSwitch").inner_text()
+            cue("INTERCEPT", "Follow Echo through the first pass under enemy fire.")
+            wait_for("!!document.querySelector('#awSAR[data-phase=signal]')")
+            assert p.is_visible("#ordersPaused") and p.is_visible("#awRescue")
+            assert "Echo" in p.locator("#awBeacon").text_content()
+            cue("EJECTION", "Shrike 02 is gone. Echo’s capsule is still broadcasting.")
+            rest(62)
+            click("#awRescue")
+            cue("RESCUE", "Send the Ibis drone to match the capsule’s drift.")
+            wait_for("!!document.querySelector('#awSAR[data-phase=return]')")
+            cue("CAPTURE", "The arms lock. Echo is safe, even if the fleet withdraws.")
+            wait_for("!document.querySelector('#awSAR:not([hidden])')")
+            cue(
+                "ESCORT",
+                "With Echo back aboard, the other fighters finish the engagement.",
+            )
+            click("#rate")
+            wait_for("!!document.querySelector('.prLog.rescued')")
+            assert pilot_record("victory")[2] == [-1, 20, 1, 1, 1, 18]
+            p.locator(".prLog.rescued").evaluate(
+                'b=>b.scrollIntoView({block:"center"})'
+            )
+            cue("DEBRIEF", "Two promotions. Echo keeps all 20 XP from the battle.")
+            rest(76)
+            cue("WRECKAGE", "Send salvage drones for alloy and intact hull kits.")
+            click('[data-cmd="recover"]')
+            take(40)
+            p.keyboard.press("p")
+            cue("RESERVE", "Hana “Echo” Sato needs a new interceptor.")
+            rest(66)
+            click('[data-pr="build"]')
+            cue(
+                "SALVAGE",
+                "A salvaged hull kit reduces the alloy needed for a replacement.",
+            )
+            take(34)
+            click("#wbKit")
+            rest(37)
+            click("#wbOne")
+            rest(41)
+            cue(
+                "REBUILD",
+                "Shrike 02 is rebuilt to spec. A relief pilot takes the cockpit.",
+            )
+            click("#awConfirm")
+            take(56)
+            assert pilot_record("replacement")[3][0] == 18
+            click("#wbDone")
+            cue(
+                "ASSIGN",
+                "Give Echo the new fighter. The relief pilot moves to reserve.",
+            )
+            rest(68)
+            click('[data-pr="assign"]')
+            cue(
+                "ON DUTY",
+                "Same pilot, new craft. Five more XP will earn Echo a promotion.",
+            )
+            rest(84)
+            assert pilot_record("assigned")[2] == [18, 20, 1, 1, 1, -1]
+        elif service:
+
+            def bench(step):
+                click(f'[data-air="{step}"]')
+
+            def work_order():
+                click("#wbOne")
+                rest(29)
+                click("#awConfirm")
+                take(29)
+                rest(10)
+
+            def readiness():
+                rows = p.locator(".wbCraft").evaluate_all(
+                    "items=>items.map(d=>d.dataset.state)"
+                )
+                records.append(dict(frame=current_frame, states=rows))
+                return rows
+
+            assert readiness() == ["damaged", "grounded", "lost"]
+            cue("SATURN", "Two fighters came back damaged. Shrike 02 was lost.")
+            x, y = center("#awViewport")
+            p.mouse.move(x, y)
+            p.mouse.down()
+            take(
+                54,
+                lambda i: p.mouse.move(
+                    x - 92 * (1 - math.cos((i + 1) * math.pi / 54)),
+                    y + 38 * math.sin((i + 1) * math.pi / 54),
+                ),
+            )
+            p.mouse.up()
+            p.mouse.move(5, 5)
+            cue("CARRIER", "Spend one alloy to repair Peregrine 01 on board Phalanx.")
+            bench("site:carrier")
+            rest(26)
+            work_order()
+            assert readiness() == ["ready", "grounded", "lost"]
+            bench("view:home")
+            bench("inspect:1")
+            cue(
+                "GROUNDED",
+                "Shrike 01 is below the 35% launch threshold. Send it to the yard.",
+            )
+            rest(26)
+            bench("site:yard")
+            rest(15)
+            work_order()
+            assert readiness() == ["ready", "ready", "lost"]
+            bench("inspect:2")
+            cue("BLUEPRINT", "An empty berth keeps the lost craft’s original design.")
+            rest(22)
+            p.mouse.move(x, y)
+            p.mouse.down()
+            take(
+                44,
+                lambda i: p.mouse.move(
+                    x + 64 * (1 - math.cos((i + 1) * math.pi / 44)),
+                    y + 28 * math.sin((i + 1) * math.pi / 44),
+                ),
+            )
+            p.mouse.up()
+            p.mouse.move(5, 5)
+            bench("view:home")
+            cue(
+                "SALVAGE",
+                "A captured hull kit takes two alloy off the replacement cost.",
+            )
+            rest(18)
+            click("#wbKit")
+            rest(39)
+            click("#wbOne")
+            rest(30)
+            cue(
+                "REBUILD",
+                "The yard fits the new interceptor with its original weapons and drive.",
+            )
+            click("#awConfirm")
+            take(31)
+            rest(34)
+            assert readiness() == ["ready"] * 3
+            state = p.evaluate(
+                "JSON.parse(sessionStorage.getItem('ov-sol-wing-drill-v1'))"
+            )
+            assert state["yard"]["frames"] == 4 and "airDamage" not in state
+            cue("PATROL", "Four days later the whole wing is back on the flight line.")
+            click("#wbDone")
+            take(24)
+            click('[data-cmd="fight"]')
+            take(26)
+            assert phase() == "ready"
+            record()
+            click("#awUnit2")
+            click("#awFollow")
+            click("#awAll")
+            take(18)
+            click('[data-cmd="rate"]')
+            click('[data-cmd="rate"]')
+            cue("RELAUNCH", "Follow the replacement Shrike through the carrier port.")
+            click("#awLaunch")
+            until("launch")
+            until("attack")
+            take(49)
+            assert p.get_attribute("#awUnit2", "data-phase") == "attack"
+            cue(
+                "CONTACT",
+                "All three craft are back in combat. Recall early to protect them.",
+            )
+            click('[data-cmd="rate"]')
+            take(65)
+            record()
+        else:
+            cue("DESIGN", "Choose a fighter, its wings, weapons, engine and equipment.")
+            x, y = center("#awViewport")
+            p.mouse.move(x, y)
+            p.mouse.down()
+            take(
+                52,
+                lambda i: p.mouse.move(
+                    x - 106 * (1 - math.cos((i + 1) * math.pi / 52)),
+                    y + 32 * math.sin((i + 1) * math.pi / 52),
+                ),
+            )
+            p.mouse.up()
+            p.mouse.move(4, 5)
+            click('[data-air="view:home"]')
+            p.locator("#awName").evaluate(
+                "e=>{e.value='Aster';e.dispatchEvent(new Event('input',{bubbles:true}))}"
+            )
+            click('[data-air="paint:3"]')
+            cue("ASSIGN", "Save Aster and assign one copy to Leviathan-L.")
+            rest(15)
+            click("#awSave")
+            rest(15)
+            click("#awAssign")
+            rest(28)
+            select("#awPlans", "p2")
+            cue("GUNSHIP", "Add a torpedo gunship to the two remaining berths.")
+            rest(17)
+            click("#awAssign")
+            rest(38)
+            click("#awTest")
+            cue("TRIAL", "Follow Aster in a free trial above Earth.")
+            take(33)
+            assert phase() == "ready"
+            record()
+            # Half speed at the launch rail.
+            speed = '[data-cmd="rate"]'
+            click(speed)
+            click(speed)
+            click("#awLaunch")
+            cue("LAUNCH", "Both craft leave through ports in the hull.")
+            until("launch")
+            until("attack")
+            take(29)
+            click(speed)
+            cue(
+                "ATTACK",
+                "Watch the hull and magazine bars as Aster fires its railguns.",
+            )
+            until("return")
+            cue(
+                "RECOVERY",
+                "Low hull or empty magazines bring a craft home automatically.",
+            )
+            until("dock")
+            click(speed)
+            click(speed)
+            cue("DOCK", "Match velocity, retract the wings and glide into the port.")
+            until("service")
+            click(speed)
+            cue("SERVICE", "The deck crew repairs the hull and refills the magazine.")
+            until("ready")
+            assert "100%" in records[-1]["text"] and "8/8" in records[-1]["text"]
+            take(21)
+            click("#awCycle")
+            cue("RELAUNCH", "Auto sends the same fighter back out at full strength.")
+            until("launch")
+            until("attack")
+            take(58)
+            click("#awRecall")
+            cue("RECALL", "Recall cancels automatic launches and brings the wing home.")
+            until("return")
+            until("dock")
+            until("service")
+            take(33)
+        report["duration"] = elapsed / 1000
+        assert elapsed < 55000 and not errors
+        print(current_frame, report["duration"], "seconds", flush=True)
+        pcm = p.evaluate(
+            """async seconds=>{
+            const buffer=await renderBus.startRendering()
+            const mono=buffer.getChannelData(0)
+            const data=new Int16Array(Math.ceil(seconds*48000))
+            for(let j=0;j<data.length;j++)data[j]=Math.round(Math.min(1,Math.max(-1,mono[j]))*32767)
+            let res='',bytes=new Uint8Array(data.buffer)
+            for(let k=0;k<bytes.length;k+=32768)res+=String.fromCharCode(...bytes.subarray(k,k+32768))
+            return btoa(res)
+        }""",
+            elapsed / 1000,
+        )
+        audio = base64.b64decode(pcm)
+        assert any(audio)
+        with wave.open(str(out / "game.wav"), "wb") as dest:
+            dest.setnchannels(1)
+            dest.setsampwidth(2)
+            dest.setframerate(48000)
+            dest.writeframes(audio)
+        (out / "take.json").write_text(json.dumps(report, indent=2) + "\n")
+
+    except Exception:
+        print("Stopped", current_frame, errors[:2], flush=True)
+        capture(99999)
+        raise
+    finally:
+        browser.close()
+
+
+if proof:
+    sys.exit(0)
+
+# Keep all gameplay pixels and add a narrow explanatory strip below.
+mono = (
+    "node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2"
+)
+body = "node_modules/@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2"
+effects = [
+    "pad=1280:800:0:0:color=0x071420",
+    "drawbox=x=0:y=720:w=1280:h=2:color=0x223849:t=fill",
+    "drawbox=x=28:y=741:w=3:h=38:color=0xFF9448:t=fill",
+    "drawbox=x=235:y=741:w=1:h=38:color=0x365166:t=fill",
+]
+metadata = [
+    ";FFMETADATA1",
+    "title=Orbital Vanguard | "
+    + ("Pilot rescue" if pilots else "Wing service" if service else "Air Wing"),
+    "artist=Orbital Vanguard",
+]
+for i, cue in enumerate(cues):
+    start = cue["frame"]
+    end = cues[i + 1]["frame"] if i + 1 < len(cues) else len(frames)
+    text = cue["caption"]
+    title = f"{i + 1:02d} / " + cue["label"]
+    active = f"enable='between(n,{start},{end - 1})'"
+    effects += [
+        f"drawtext=expansion=none:fontfile={mono}:text='{title}':x=49:y=760-th/2:fontcolor=0xffa365:fontsize=19:{active}",
+        f"drawtext=expansion=none:fontfile={body}:text='{text}':x=267:y=760-th/2:fontcolor=0xeeffff:fontsize=23:{active}",
+    ]
+    metadata += [
+        "[CHAPTER]",
+        f"TIMEBASE=1/{fps}",
+        f"START={start}",
+        f"END={end}",
+        f"title={cue['label'].title()}",
+    ]
+(out / "chapters.txt").write_text("\n".join(metadata) + "\n")
+command = [
+    "ffmpeg",
+    "-y",
+    "-v",
+    "error",
+    "-f",
+    "image2pipe",
+    "-framerate",
+    str(fps),
+    "-c:v",
+    "mjpeg",
+    "-i",
+    "-",
+    "-i",
+    str(out / "game.wav"),
+    "-f",
+    "ffmetadata",
+    "-i",
+    str(out / "chapters.txt"),
+    "-map",
+    "0:v",
+    "-map",
+    "1:a",
+    "-map_metadata",
+    "2",
+    "-map_chapters",
+    "2",
+    "-af",
+    f"afade=t=out:st={report['duration'] - 0.75}:d=0.75",
+    "-vf",
+    ",".join(effects),
+    "-c:v",
+    "libx264",
+    "-crf",
+    "17",
+    "-preset",
+    "fast",
+    "-pix_fmt",
+    "yuv420p",
+    "-threads",
+    "3",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "144k",
+    "-movflags",
+    "+faststart",
+    str(
+        out
+        / (
+            "Orbital-Vanguard-Pilot-Rescue.mp4"
+            if pilots
+            else "Orbital-Vanguard-Wing-Service.mp4"
+            if service
+            else "Orbital-Vanguard-Air-Wing.mp4"
+        )
+    ),
+]
+with subprocess.Popen(command, stdin=subprocess.PIPE) as ff:
+    for image in frames:
+        ff.stdin.write((out / image).read_bytes())
+    ff.stdin.close()
+    assert ff.wait() == 0

@@ -1,0 +1,1233 @@
+/* Flight personnel */
+#solDialog:has(.pilotPanel) {
+  max-width: 100vw;
+}
+#solPanel.pilotPanel {
+  --line: 1px solid #99bde037;
+  --aqua: #77e1ff;
+  --dim: #abc1d7;
+  --gap: clamp(14px, 1.52vw, 28px);
+  --inset: clamp(20px, 2.1vw, 38px);
+  width: min(94vw, 73em);
+  height: min(93dvh, 48.5em);
+  max-height: 100dvh;
+  display: grid;
+  padding: 0;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  background: #081421;
+  border: 1px solid #44596e;
+  box-shadow: 0 40px 130px #000b;
+  font-size: clamp(14px, min(1.19vw, 2.05dvh), 21px);
+}
+#solPanel.pilotPanel button,
+.pilotPanel select {
+  font: 660 0.848em/1.2 var(--display);
+  padding: 0.72em 1.05em;
+  border: var(--line);
+  background: #101f31;
+  color: #f1f8ff;
+  cursor: pointer;
+  min-height: 3em;
+  border-radius: 3px;
+  display: inline-flex;
+  gap: 0.62em;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: 0.025em;
+}
+#solPanel.pilotPanel button {
+  text-transform: uppercase;
+}
+#solPanel.pilotPanel button.primary {
+  width: auto;
+  height: auto;
+  white-space: normal;
+  background: var(--accent);
+  border-color: #ff944e;
+  color: #1c120d;
+  font-weight: 790;
+}
+#solPanel.pilotPanel button:hover,
+.pilotPanel select:hover {
+  border-color: var(--aqua);
+  filter: brightness(1.14);
+}
+.pilotPanel button:focus-visible,
+.pilotPanel select:focus-visible,
+.pilotPanel summary:focus-visible {
+  outline: 2px solid #f6fdff;
+  outline-offset: -3px;
+}
+.prHeader,
+.prHeader > div,
+.prFooter,
+.prFooter > div,
+.prIndex,
+.prRank,
+.prStep,
+.prAssignHead,
+.prAssignHead span,
+#prJob,
+.prFeed span,
+.prFeed output,
+.prInfo > span {
+  display: flex;
+  align-items: center;
+  gap: 0.65em;
+}
+.prHeader,
+.prFooter,
+.prStep,
+.prIndex,
+.prAssignHead,
+#prJob {
+  justify-content: space-between;
+}
+.prHeader,
+.prFooter {
+  background: linear-gradient(112deg, #15283b, #0c1928 58%);
+  padding: 1em var(--inset);
+  border-bottom: var(--line);
+}
+.prHeader > div:first-child > svg,
+.prEmpty > svg {
+  width: 3.55em;
+  margin-right: 0.45em;
+}
+#solPanel .prHeader small,
+.prIndex,
+.prFooter,
+.prPhoto > span:last-child,
+.prRank,
+.prSelect span,
+.prFeed span,
+.prFeed output,
+.prStep,
+.prInfo > span,
+.prStats small,
+.prAssignHead span,
+.prGuide div {
+  font: 500 0.78em/1.32 var(--mono);
+  letter-spacing: 0.07em;
+  color: var(--dim);
+  text-transform: uppercase;
+}
+#solPanel .prHeader small {
+  color: var(--aqua);
+}
+#solPanel .prHeader h2 {
+  margin: 0.06em 0 0;
+  font-size: 1.75em;
+  line-height: 1;
+}
+#solPanel .prHeader button:last-child {
+  padding: 0.6em;
+  min-width: 3em;
+}
+#solPanel .prHeader button:not(:last-child) {
+  white-space: nowrap;
+}
+.prShell {
+  display: grid;
+  grid-template-columns: 29.7% minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.prShell aside {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  border-right: var(--line);
+  background: linear-gradient(180deg, #0d1b2b, #060f1b);
+}
+.prIndex {
+  padding: 1.34em var(--inset);
+  border-bottom: var(--line);
+  font-size: 0.84em;
+}
+#prCount {
+  color: var(--aqua);
+  letter-spacing: 0.1em;
+}
+#prChoose {
+  display: none;
+}
+#prRoster,
+#prRecord {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #506985 #0b1825;
+  overscroll-behavior: contain;
+}
+#solPanel.pilotPanel .prRow {
+  width: 100%;
+  border: 0;
+  border-bottom: var(--line);
+  border-left: 3px solid transparent;
+  background: transparent;
+  justify-content: flex-start;
+  padding: 1.12em var(--gap);
+  gap: 1em;
+  text-align: left;
+  font-size: 1em;
+  border-radius: 0;
+}
+#solPanel.pilotPanel .prRow[aria-pressed='true'] {
+  border-left-color: var(--aqua);
+  background: linear-gradient(105deg, #16344c, #0f2436);
+}
+#solPanel.pilotPanel .prRow[data-state='adrift'][aria-pressed='true'] {
+  border-left-color: var(--accent);
+  background: linear-gradient(105deg, #412b25, #211e25);
+}
+.prFace {
+  display: block;
+  flex: none;
+  width: 4.22em;
+  aspect-ratio: 1;
+  border: 1px solid #859bb080;
+  background-image: var(--crew);
+  background-size: 400% 400%;
+  background-position: var(--column) var(--row);
+  background-color: #1b3347;
+  background-origin: border-box;
+}
+.prRow .prFace {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+}
+.prInfo {
+  min-width: 0;
+  display: grid;
+  gap: 0.21em;
+}
+.prInfo b,
+.prInfo > span,
+.prInfo small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.prInfo b {
+  font: 740 1.14em/1.18 var(--display);
+  letter-spacing: 0.04em;
+}
+#solPanel .prInfo small {
+  font: 540 0.846em Space;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #ccdaea;
+}
+.prInfo > span {
+  display: block;
+  color: var(--aqua);
+  font-size: 0.735em;
+  letter-spacing: 0.035em;
+}
+.prInfo > span svg {
+  margin-right: 0.42em;
+  vertical-align: -2px;
+}
+.prRow[data-state='adrift'] .prInfo > span,
+.prRow[data-state='adrift'] .prStripes {
+  color: #ffa067;
+}
+.prRow[data-state='reserve'] .prInfo > span {
+  color: #8ce4c5;
+}
+.prStripes {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 1.5em;
+  flex: none;
+  color: var(--aqua);
+}
+.prStripes i {
+  background: currentColor;
+  height: 0.49em;
+  clip-path: polygon(0 0, 50% 49%, 100% 0, 100% 49%, 50% 100%, 0 49%);
+}
+.prRow .prStripes {
+  margin-left: auto;
+  width: 1.1em;
+  opacity: 0.73;
+  font-size: 0.81em;
+}
+#prRecord {
+  padding: var(--inset);
+  background:
+    radial-gradient(ellipse at 86% 0%, #1a3248aa, transparent 58%),
+    linear-gradient(135deg, #102033, #091424 58%);
+}
+.prDossier {
+  display: grid;
+  grid-template-columns: min(31%, 12em) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--inset);
+}
+.prPhoto {
+  position: relative;
+  clip-path: var(--trim);
+  background: #50687e;
+  padding: 1px;
+}
+.prPhoto .prFace {
+  width: 100%;
+  border: 0;
+  box-shadow: inset 0 -2.35em 2em -1em #020819cc;
+  clip-path: var(--trim);
+}
+.prPhoto > span:last-child {
+  position: absolute;
+  bottom: 0.6em;
+  left: 0.88em;
+  color: white;
+  text-shadow: 0 1px 5px #000;
+  font-size: 0.72em;
+  letter-spacing: 0.14em;
+}
+.prRank {
+  color: var(--aqua);
+  font-size: 0.86em;
+  letter-spacing: 0.11em;
+}
+#solPanel .prIdentity h3,
+#solPanel .prEmpty h3 {
+  font: 700 3.08em/1 var(--display);
+  margin: 0.163em 0 0.025em;
+  letter-spacing: 0.008em;
+  text-transform: uppercase;
+}
+.prFullname {
+  color: #ccdae9;
+  font: 520 1.2em Space;
+}
+.prStep {
+  margin-top: 1.66em;
+  letter-spacing: 0.03em;
+  font-size: 0.8em;
+}
+.prStep b {
+  color: #eaf8ff;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.prStep span {
+  text-align: right;
+}
+.prXP {
+  height: 0.46em;
+  margin-top: 0.51em;
+  background: #384d61;
+  position: relative;
+}
+.prXP > i {
+  background: linear-gradient(90deg, #3faedc, #85f0ff);
+  display: block;
+  height: 100%;
+}
+.prXP:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), #102033 calc(10% - 2px) 10%);
+}
+.prStats {
+  margin: var(--gap) 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 0.9em 0;
+  border-block: var(--line);
+}
+.prStats > div {
+  display: grid;
+  text-align: center;
+  gap: 0.18em;
+}
+.prStats > div + div {
+  border-left: var(--line);
+}
+.prStats b {
+  font: 680 1.54em/1.08 var(--display);
+}
+.prStats div:last-child b {
+  color: var(--aqua);
+}
+#solPanel .prStats small {
+  color: #b4cadf;
+}
+.prSignal,
+.prAssignment {
+  border: var(--line);
+  background: #0b1c2b;
+}
+.prSignal {
+  display: grid;
+  grid-template-columns: 48% minmax(0, 1fr);
+  border-color: #e48c524f;
+  background: linear-gradient(135deg, #20252f, #1e1e25);
+}
+.prFeed {
+  position: relative;
+  overflow: hidden;
+  background: var(--sky) center/cover;
+  min-height: 11.2em;
+  isolation: isolate;
+  border-right: 1px solid #f4ba7e33;
+}
+.prFeed:before {
+  content: '';
+  position: absolute;
+  inset: -39% -50% -23% 15%;
+  background: var(--limb) left center/cover no-repeat;
+  opacity: 0.62;
+  filter: saturate(0.88);
+  z-index: -1;
+}
+.prFeed:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(0deg, #020812ab, transparent 24%, transparent 76%, #010713b5);
+}
+.prFeedModel,
+.prCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.prFeed span,
+.prFeed output {
+  position: absolute;
+  left: 1.12em;
+  color: #e5f1ff;
+  z-index: 1;
+  letter-spacing: 0.044em;
+  text-shadow: 0 1px 3px #000;
+  font-size: 0.718em;
+}
+.prFeed span {
+  top: 0.9em;
+}
+.prFeed output {
+  bottom: 0.9em;
+  color: #ffbd80;
+}
+.prFeed output:before {
+  content: '';
+  width: 0.53em;
+  height: 0.53em;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0.65em currentColor;
+  animation: prBlink 1.9s infinite;
+}
+.prLive output {
+  color: #9ffbdd;
+}
+@keyframes prBlink {
+  0%,
+  30%,
+  100% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0.42;
+  }
+}
+.prOrder {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 1.18em 1.35em;
+  gap: 0.54em;
+}
+.prOrder strong {
+  font: 700 1.29em/1.2 var(--display);
+  color: #ffb378;
+}
+#solPanel .prSignal p,
+#solPanel .prAssignment p {
+  font-size: 0.945em;
+  line-height: 1.38;
+  color: #d4deeb;
+  margin: 0;
+}
+#solPanel.pilotPanel .prOrder button {
+  margin-top: 0.39em;
+  padding-inline: 0.79em;
+}
+.prAssignment {
+  padding: 1.19em 1.36em;
+  display: grid;
+  gap: 0.9em;
+}
+.prAssignHead span {
+  color: var(--aqua);
+  flex: none;
+}
+.prAssignHead b {
+  font: 610 1.08em var(--display);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.prSelect {
+  position: relative;
+  display: grid;
+  align-items: center;
+}
+.prSelect span,
+.prSelect svg {
+  position: absolute;
+  pointer-events: none;
+}
+.prSelect span {
+  left: 1.1em;
+}
+.prSelect svg {
+  right: 1em;
+  color: var(--aqua);
+}
+#prSeats {
+  display: block;
+  width: 100%;
+  font-size: 1em;
+  padding: 0.6em 2em 0.6em 5.2em;
+  min-height: 2.9em;
+  appearance: none;
+  background: #071321;
+  letter-spacing: 0;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+#prJob b {
+  font: 610 0.91em var(--display);
+  color: #abf0dc;
+}
+#solPanel .prAssignment #prJob p {
+  font-size: 0.86em;
+  margin-top: 0.18em;
+  color: #b6cadd;
+}
+#solPanel.pilotPanel #prJob button {
+  flex: none;
+  max-width: 54%;
+  overflow-wrap: anywhere;
+}
+.prGuide {
+  margin-top: 1em;
+  font-size: 0.9em;
+}
+.prGuide summary {
+  cursor: pointer;
+  color: var(--aqua);
+  font-weight: 550;
+  line-height: 1.69;
+}
+#solPanel .prGuide p {
+  margin: 0.75em 0;
+}
+.prGuide div {
+  display: flex;
+  gap: 0.8em 1em;
+  flex-wrap: wrap;
+}
+.prFooter {
+  border-top: var(--line);
+  border-bottom: none;
+  padding: 1.24em var(--inset);
+  text-transform: none;
+  letter-spacing: 0;
+  font: 500 0.84em Space;
+  color: #ccdeef;
+}
+.prFooter > div {
+  flex: none;
+}
+#prTime {
+  font: 0.9em var(--mono);
+  letter-spacing: 0.035em;
+  color: #91aac1;
+}
+.prWaiting {
+  color: #ffb476;
+}
+.prShell.prNone {
+  display: block;
+}
+.prNone aside {
+  display: none;
+}
+.prNone #prRecord {
+  height: 100%;
+}
+.prEmpty {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  justify-content: center;
+  gap: 1em;
+  align-items: center;
+  text-align: center;
+}
+.prEmpty > svg {
+  width: 5.7em;
+}
+#solPanel .prEmpty h3 {
+  font-size: 1.91em;
+}
+#solPanel .prEmpty p {
+  margin: 0 auto 1em;
+  max-width: 30em;
+}
+@media (min-width: 861px) and (max-height: 745px) {
+  #solPanel.pilotPanel {
+    height: 97dvh;
+    --gap: 13px;
+    --inset: 18px;
+  }
+  .prDossier {
+    grid-template-columns: 10em minmax(0, 1fr);
+  }
+  .prHeader,
+  .prFooter {
+    padding-block: 0.72em;
+  }
+  .prStats {
+    padding: 0.66em 0;
+  }
+  .prFeed {
+    min-height: 10.15em;
+  }
+  .prOrder {
+    padding: 0.87em 1.1em;
+  }
+  .prGuide {
+    margin-top: 0.64em;
+  }
+}
+@media (max-width: 860px) {
+  #solPanel.pilotPanel {
+    width: 100vw;
+    height: 100dvh;
+    --inset: clamp(13px, 3.8vw, 22px);
+    border: 0;
+  }
+  .prHeader {
+    padding-block: 0.72em;
+  }
+  .prHeader > div:first-child > svg {
+    width: 2.65em;
+    margin: 0;
+  }
+  .prHeader > div {
+    gap: 0.47em;
+  }
+  #solPanel .prHeader h2 {
+    font-size: 1.44em;
+  }
+  #solPanel .prHeader small {
+    font-size: 0.7em;
+  }
+  .prShell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .prShell aside {
+    grid-template-columns: 5.18em minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    border: 0;
+    border-bottom: var(--line);
+  }
+  .prIndex {
+    padding: 0 0 0 var(--inset);
+    border: 0;
+    font-size: 0.76em;
+  }
+  #prCount {
+    display: none;
+  }
+  #prChoose {
+    display: block;
+    width: 100%;
+    background: #0000;
+    min-width: 0;
+    min-height: 2.95em;
+    font-size: 0.887em;
+    padding: 0.43em 0.65em;
+    letter-spacing: 0;
+    border: 0;
+    color: var(--aqua);
+    text-overflow: ellipsis;
+  }
+  #prChoose option {
+    background: #0b1928;
+  }
+  #prRoster {
+    grid-column: 1/-1;
+    display: flex;
+    overflow: auto;
+    overscroll-behavior-x: contain;
+  }
+  #solPanel.pilotPanel .prRow {
+    flex: none;
+    width: clamp(119px, 32vw, 182px);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.46em;
+    padding: 0.62em 0.52em;
+    border: 0;
+    border-top: 2px solid #5b7a9544;
+    border-right: var(--line);
+  }
+  #solPanel.pilotPanel .prRow[aria-pressed='true'] {
+    border-top-color: var(--aqua);
+  }
+  #solPanel.pilotPanel .prRow[data-state='adrift'][aria-pressed='true'] {
+    border-top-color: var(--accent);
+  }
+  .prRow .prFace {
+    width: 2.74em;
+  }
+  .prInfo b {
+    font-size: 1em;
+  }
+  .prInfo > span {
+    font-size: 0.71em;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .prInfo > span svg,
+  .prRow .prStripes,
+  .prInfo small {
+    display: none;
+  }
+  .prDossier {
+    grid-template-columns: min(32%, 11em) minmax(0, 1fr);
+  }
+  .prRank {
+    font-size: 0.8em;
+  }
+  #solPanel .prIdentity h3 {
+    font-size: clamp(25px, 6.6vw, 36px);
+  }
+  .prFullname {
+    font-size: 1.05em;
+  }
+  .prStep {
+    margin-top: 0.97em;
+    font-size: 0.74em;
+  }
+  .prFooter {
+    padding-block: 0.87em;
+    min-height: 4.3em;
+  }
+  #prTime {
+    display: none;
+  }
+  .prFooter > div:not(:has(#awSync:not([hidden]))) {
+    display: none;
+  }
+  .prStats {
+    padding-block: 0.8em;
+  }
+  #solPanel .prStats small {
+    font-size: clamp(9px, 2.5vw, 11px);
+    letter-spacing: 0.024em;
+  }
+  .prStats b {
+    font-size: 1.36em;
+  }
+  .prAssignment {
+    padding: 1em;
+  }
+}
+@media (max-width: 560px) {
+  #solPanel.pilotPanel .prHeader button {
+    font-size: 0.81em;
+    min-width: 3.15em;
+    min-height: 3.44em;
+    padding: 0.66em 0.58em;
+  }
+  .prSignal {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .prFeed {
+    min-height: clamp(112px, 17.4dvh, 180px);
+    border: 0;
+  }
+  .prFeed:before {
+    inset: -44% -35% -37% 25%;
+  }
+  .prOrder {
+    padding: 1em;
+    gap: 0.36em;
+    align-items: stretch;
+  }
+  .prOrder strong {
+    font-size: 1.18em;
+  }
+  #solPanel.pilotPanel .prOrder button,
+  #solPanel.pilotPanel #prJob button {
+    font-size: 0.919em;
+    max-width: 100%;
+    min-height: 44px;
+  }
+  #prJob {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  #prSeats {
+    font-size: 16px;
+    padding-left: 4.55em;
+  }
+  .prAssignHead {
+    flex-wrap: wrap;
+    gap: 0.39em;
+  }
+  .prAssignHead b {
+    text-align: left;
+    font-size: 1.01em;
+  }
+  .prStep {
+    font-size: 0.713em;
+    letter-spacing: 0;
+  }
+  .prStep span {
+    max-width: 68%;
+  }
+  .prGuide summary {
+    line-height: 2.33;
+  }
+  #solPanel .prPhoto > span:last-child {
+    font-size: 0.66em;
+    left: 0.6em;
+  }
+  .prHeader > div:first-child > svg {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  #solPanel.pilotPanel .prTools button {
+    min-width: 38px;
+    min-height: 40px;
+  }
+  .prTools button[data-pr='hangar'] span {
+    display: none;
+  }
+  .prStep {
+    font-size: 0.69em;
+  }
+  .prDossier {
+    grid-template-columns: 29% minmax(0, 1fr);
+  }
+  .prRank {
+    font-size: 0.755em;
+  }
+}
+@media (max-height: 500px) {
+  .prShell aside {
+    display: flex;
+    align-items: center;
+  }
+  #prRoster {
+    display: none;
+  }
+  .prHeader > div:first-child > svg,
+  #solPanel .prHeader small {
+    display: none;
+  }
+  .prHeader {
+    padding-block: 0.385em;
+  }
+  .prFooter {
+    padding-block: 0.52em;
+    min-height: 0;
+  }
+}
+@media (min-width: 861px) and (max-height: 500px) {
+  .prShell aside {
+    display: block;
+  }
+  .prIndex {
+    display: none;
+  }
+  #prChoose {
+    display: block;
+    width: 100%;
+    white-space: nowrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .prFeed output:before {
+    animation: none;
+  }
+}
+.prDebrief {
+  display: grid;
+  gap: 0.45em;
+  margin: 0.9em 0;
+}
+#solPanel .prLog {
+  border: 0;
+  border-left: 2px solid #68cded;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  justify-content: space-between;
+  font: 500 0.9em/1.26 Space;
+  color: #cadbf0;
+  background: #75c5fb10;
+  gap: 8px;
+  padding: 0.74em 0.82em;
+  cursor: pointer;
+}
+#solPanel .prLog:hover {
+  background: #75c5fb23;
+}
+#solPanel .prLog b {
+  font: 500 0.9em var(--mono);
+  color: #78ebc5;
+  white-space: nowrap;
+}
+#solPanel .prLog.adrift {
+  color: #ffb589;
+  background: #ff803c17;
+  border-color: var(--accent);
+}
+#solPanel .prDebrief .smallButton {
+  justify-self: end;
+}
+#campaignAlerts .prAlert,
+#campaignAlerts .prAlert svg {
+  color: #ffb381;
+}
+#awPilots {
+  color: #8ce4ff;
+}
+@media (min-width: 741px) and (max-width: 1220px) {
+  .airPanel .awBrand small {
+    display: none;
+  }
+  .awTools #awPilots span {
+    display: none;
+  }
+}
+@media (min-width: 741px) and (max-width: 1030px) {
+  .airPanel:not(.inService) .awTools :is(#wbLeave, #awGlb, #awSave) span {
+    display: none;
+  }
+  .airPanel:not(.inService) .awTools {
+    gap: 0.4em;
+  }
+  .airPanel:not(.inService) .awTools #awExit {
+    margin-left: 0;
+  }
+  .airPanel:not(.inService) .awTools button {
+    padding-inline: 0.65em;
+  }
+}
+@media (max-width: 740px) {
+  .inService .awTools #awPilots span {
+    display: inline;
+  }
+}
+@media (max-width: 500px) {
+  .airPanel .awBrand > svg,
+  .awTools #awLibrary span,
+  .inService .awTools #awPilots span {
+    display: none;
+  }
+}
+@media (max-width: 376px) {
+  .inService .awTools:has(#wbLeave) #awService span {
+    display: none;
+  }
+}
+
+@media (max-width: 359px) {
+  .airPanel:not(.inService) .awHeader {
+    padding-inline: 7px;
+    gap: 3px;
+  }
+  #solPanel.airPanel:not(.inService) .awBrand h2 {
+    font-size: 1.04em;
+  }
+  .airPanel:not(.inService) .awTools :is(#awExit, #awDelete) {
+    padding-inline: 4px;
+  }
+}
+
+/* The distress order remains visible even when the air wing is collapsed. */
+.prInfo > span svg {
+  display: inline;
+}
+.awPilot {
+  font-size: 0.89em;
+  font-weight: 550;
+  color: #a6c2dd;
+}
+#awSAR {
+  display: flex;
+  align-items: center;
+  gap: 0.44em;
+  padding: 0.57em 0.65em;
+  flex: none;
+  border-top: 1px solid #ffc67b66;
+  background: linear-gradient(112deg, #4a2717, #211b1e);
+  color: #ffc991;
+}
+#awSAR > div {
+  display: grid;
+  min-width: 0;
+  gap: 0.1em;
+  flex: 1;
+}
+#awSAR b {
+  font: 700 1.04em var(--display);
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+#awSAR small {
+  font: 0.83em var(--mono);
+  color: #f3dcc3;
+}
+#awSAR[data-phase='outbound'] {
+  color: #a7efff;
+  background: #15304b;
+}
+#awSAR[data-phase='return'] {
+  color: #9df6d7;
+  background: #0b3736;
+}
+#awSAR:not([data-phase='signal']) small {
+  color: #dbefff;
+}
+#wingDisplay #awRescue,
+#wingDisplay #awTrack {
+  min-height: 2.86em;
+  font-weight: 740;
+  border-radius: 2px;
+}
+#wingDisplay #awTrack {
+  border: 1px solid #dfeeff70;
+  min-width: 2.94em;
+  justify-content: center;
+}
+#wingDisplay #awTrack span {
+  display: none;
+}
+#wingDisplay #awRescue {
+  color: #201209;
+  background: #ff9850;
+  justify-content: center;
+}
+#wingDisplay #awRescue:enabled:hover {
+  background: #ffbc80;
+}
+#wingDisplay #awTrack[aria-pressed='true'] {
+  color: #071325;
+  background: #8be4ff;
+}
+@media (min-width: 1050px) {
+  #awRescue:after {
+    content: 'B';
+    font: 500 0.84em var(--mono);
+    border: 1px solid #28190dbf;
+    padding: 0.05em 0.26em;
+    border-radius: 2px;
+  }
+}
+@media (max-height: 570px) and (orientation: landscape) {
+  #awSAR {
+    padding: 0.32em 0.45em;
+  }
+  #wingDisplay #awRescue svg {
+    display: none;
+  }
+  #awSAR b {
+    font-size: 0.93em;
+  }
+}
+@media (max-width: 560px) {
+  #solPanel.pilotPanel .prOrder button {
+    align-self: stretch;
+    width: 100%;
+  }
+  .prRow .prFace {
+    width: 2.45em;
+  }
+  #solPanel.pilotPanel .prRow {
+    width: 33.333%;
+    gap: 0.39em;
+  }
+}
+
+.prShell aside:has(.prAcademy) {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.prAcademy {
+  padding: 1em var(--gap);
+  border-top: var(--line);
+}
+#solPanel .prAcademy button {
+  color: var(--aqua);
+  width: 100%;
+  background: #102539;
+  border: 1px solid #61beec6b;
+}
+.prTutorial {
+  border: 1px solid #ffc88259;
+  display: flex;
+  align-items: flex-start;
+  gap: 1em;
+  padding: 1.2em;
+  background: #ffc8820d;
+}
+.prTutorial b,
+.prTutorial svg {
+  color: #ffb16d;
+  font: 700 1.08em var(--display);
+  flex: none;
+}
+.prTutorial span {
+  display: block;
+  color: #cadbea;
+  font-size: 0.95em;
+  line-height: 1.48;
+  margin-top: 0.32em;
+}
+@media (max-width: 860px) {
+  .prShell aside:has(.prAcademy) {
+    grid-template-rows: auto auto auto;
+  }
+  .prAcademy {
+    grid-column: 1/-1;
+    padding: 0;
+  }
+  #solPanel .prAcademy button {
+    border: 0;
+    display: flex;
+    justify-content: center;
+    min-height: 3em;
+    border-radius: 0;
+    padding-block: 0.44em;
+  }
+}
+@media (max-height: 500px) {
+  .prShell aside:has(.prAcademy) {
+    grid-template-rows: auto auto;
+  }
+  .prAcademy {
+    flex: none;
+  }
+  #solPanel .prAcademy button {
+    font-size: 0.76em;
+    white-space: nowrap;
+    min-height: 3.26em;
+  }
+}
+
+/* Leave the command in view when the player turns a phone sideways. */
+@media (max-height: 500px) and (min-width: 610px) and (max-width: 860px) {
+  .prShell:not(.prNone) #prRecord {
+    display: grid;
+    grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
+    gap: 0 1em;
+    padding: 0.7em 1em;
+    align-content: start;
+  }
+  .prDossier {
+    gap: 0.75em;
+    grid-template-columns: 29% minmax(0, 1fr);
+  }
+  .prStep {
+    margin-top: 0.56em;
+    letter-spacing: 0;
+  }
+  .prStats {
+    margin: 0.6em 0;
+    padding-block: 0.67em;
+  }
+  .prAssignment,
+  .prSignal {
+    grid-area: 1/2/3/3;
+    padding: 0.75em;
+    gap: 0.6em;
+  }
+  .prSignal {
+    grid-template-columns: 37% minmax(0, 1fr);
+    padding: 0;
+  }
+  .prFeed {
+    min-height: 9em;
+  }
+  .prFeed:before {
+    inset: -22% -73% 10% -18%;
+  }
+  .prFeed span,
+  .prFeed output {
+    left: 0.46em;
+    font-size: 0.685em;
+  }
+  .prOrder {
+    padding: 0.72em 0.62em 0.72em 0;
+    gap: 0.3em;
+  }
+  .prOrder strong {
+    font-size: 1.04em;
+  }
+  #solPanel .prOrder p,
+  #solPanel .prAssignment p {
+    font-size: 0.865em;
+  }
+  #solPanel.pilotPanel .prOrder button {
+    font-size: 0.79em;
+    padding-inline: 0.62em;
+    min-height: 40px;
+  }
+  #prJob {
+    gap: 0.56em;
+  }
+  #solPanel.pilotPanel #prJob button {
+    max-width: 48%;
+  }
+  .prGuide {
+    grid-column: 1/-1;
+    margin-top: 0.45em;
+  }
+}
+@media (max-width: 560px) and (max-height: 700px) {
+  #prRoster {
+    display: none;
+  }
+  .prHeader {
+    padding-block: 0.43em;
+  }
+  .prDossier {
+    grid-template-columns: 25% minmax(0, 1fr);
+  }
+  .prStep {
+    margin-top: 0.64em;
+  }
+  .prStats {
+    margin: 0.59em 0;
+    padding-block: 0.52em;
+  }
+  .prFeed {
+    min-height: clamp(80px, 15dvh, 118px);
+  }
+  .prOrder {
+    padding: 0.67em 0.88em;
+  }
+  .prFooter {
+    padding-block: 0.55em;
+    min-height: 0;
+  }
+}

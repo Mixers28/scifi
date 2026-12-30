@@ -1,0 +1,65 @@
+{
+  "kits": 1458,
+  "liveDamaged": 1458,
+  "launches": 1458,
+  "withdrawals": 1458,
+  "reloads": 1458,
+  "service": 1458,
+  "rebuilt": 2916,
+  "kitDiscounts": 2916,
+  "rangeTests": 2916,
+  "byFrame": [
+    {
+      "kits": 486,
+      "stock": 0,
+      "minimum": 2,
+      "maximum": 3,
+      "damaged": 486
+    },
+    {
+      "kits": 486,
+      "stock": 1,
+      "minimum": 3,
+      "maximum": 4,
+      "damaged": 486
+    },
+    {
+      "kits": 486,
+      "stock": 2,
+      "minimum": 5,
+      "maximum": 6,
+      "damaged": 486
+    }
+  ],
+  "digest": "2245c95d82ea0a0d0a77e630b7a47a5772716c31b37acd5b6b1a78807bb6fa16",
+  "before": {
+    "outcome": "victory",
+    "seconds": 23.4,
+    "returned": [
+      84,
+      20,
+      0
+    ],
+    "next": [
+      92,
+      50,
+      50
+    ],
+    "ready": 3
+  },
+  "after": {
+    "outcome": "victory",
+    "seconds": 23.4,
+    "returned": [
+      68,
+      16,
+      0
+    ],
+    "next": [
+      68,
+      16,
+      0
+    ],
+    "ready": 1
+  }
+}

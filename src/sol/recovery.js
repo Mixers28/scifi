@@ -14,6 +14,8 @@ import {
   writeHealth,
 } from './integrity.js'
 import { vessel } from './damage.js'
+import { flightAwards, saveCrew } from './pilots.js'
+import { airLosses, saveWing, assigned, grounded } from './airCondition.js'
 
 export function validFleet(s) {
   if (!('damage' in s)) return true
@@ -28,6 +30,10 @@ export function validFleet(s) {
 // No raw flight object goes in a save. A cut can leave a perfectly good
 // unit adrift, but the carrier no longer owns it until the wreck is cleared.
 export function recordLosses(s, g) {
+  const wings = airLosses(s, g)
+  if (!wings) return null
+  const awards = g.air ? flightAwards(s, g) : null
+  if (g.air && !awards) return null
   const updates = []
   const returns = {}
   let frames = g.boarded,
@@ -60,6 +66,11 @@ export function recordLosses(s, g) {
     for (const k of gone) writeOff(s, k)
     writeHealth(s, id, h)
   }
+  for (const { id, units } of wings) saveWing(s, id, units)
+  if (awards) {
+    saveCrew(s, awards.list)
+    g.pilotReport = awards.report
+  }
   return { missing, frames, returns }
 }
 
@@ -81,7 +92,10 @@ export function barred(s, mode) {
     if (s.escort == null || disabledHull(s, s.escort)) return true
     const wing = vessel(s, s.escort)
     const strike =
-      !wing.disabled[4] && wing.sections.some((p) => !p.lost && ['strike', 'hive'].includes(p.k))
+      !wing.disabled[4] &&
+      (wing.fit?.wing?.length
+        ? assigned(s, s.escort).some((d) => !grounded(d))
+        : wing.sections.some((p) => !p.lost && ['strike', 'hive'].includes(p.k)))
     return wing.disabled[1] && !strike
   }
   return false

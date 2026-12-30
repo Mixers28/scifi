@@ -28,6 +28,33 @@ import {
   BASE_COST,
   DEFENSE_COST,
 } from './campaign.js'
+import {
+  airframes,
+  wingShapes,
+  weapons,
+  drives,
+  fittings,
+  colors,
+  designIndex,
+  copyWing,
+  occupied,
+  presets,
+} from './airframe.js'
+import {
+  crew,
+  seatList,
+  callsign,
+  pilotName,
+  grade,
+  thresholds,
+  ranks,
+  rateBonus,
+  survivors,
+} from './pilots.js'
+import { dispatch, beacons, hasRescuer } from './lifeboat.js'
+import { canLaunch } from './airOps.js'
+import { assigned, tail, airStatus, needsWork, remapWing, craftPercent } from './airCondition.js'
+import { wingOrder, wingBill, wingLog } from './wingService.js'
 import { Flight, STEP, statusNames, systems, speed, orderReadout } from './flight.js'
 import { Plane } from './tactical.js'
 import disabledDrill from '../../examples/recovery/adrift.json'
@@ -199,7 +226,9 @@ function unavailable() {
 function persist() {
   if (drillHome) return
   if (!window.openai?.setWidgetState) return unavailable()
-  const data = JSON.parse(JSON.stringify(portable(game)))
+  const snapshot = JSON.stringify(portable(game))
+  if (new TextEncoder().encode(snapshot).length > 15 * 1024) return unavailable()
+  const data = JSON.parse(snapshot)
   try {
     Promise.resolve(
       window.openai.setWidgetState({
@@ -463,7 +492,7 @@ function mapPanel() {
   } else if (loot) {
     title = 'Recover ' + prices(...loot)
     desc = 'Dock for a bonus core and 10 alloy, or send drones for the listed cargo.'
-    commands = btn('salvage', 'Pilot recovery', true) + btn('recover', 'Send drones')
+    commands = btn('salvage', 'Fly salvage', true) + btn('recover', 'Salvage drones')
   } else if (hostile(s, selected) || alert) {
     title = fight.title
     if (alert) desc = 'Defend this site to keep the mines running.'
@@ -500,7 +529,13 @@ function mapPanel() {
   return (
     `<div class="ov-head"><h3>${title}</h3>${game.here === n.id ? btn('forge', 'Build hull') : ''}${small(n.kind)}</div>` +
     note(desc) +
-    row(commands + serviceButton() + goalUI) +
+    row(
+      commands +
+        (game.pilots?.some((p) => p[6]) ? btn('pilots', 'Pilot SOS', true) : '') +
+        serviceButton() +
+        shopButton(game.owned.find((i) => game.airDamage?.[i])) +
+        goalUI,
+    ) +
     select +
     (s.raiders.length
       ? row(
@@ -753,10 +788,181 @@ function serviceCommand(action, arg) {
   if (r) openService(id, condition(game, id) ? undefined : serviceFocus.i, game.log[0].text)
 }
 
+let pilotId
+const crewLink = () => btn('pilots', 'Pilots')
+function pilotPanel() {
+  const list = crew(game),
+    seats = seatList(game)
+  const p =
+    list[pilotId] ||
+    list.find((p) => p.at === game.here) ||
+    list.find((p) => p.at || p.last >= 0) ||
+    list[0]
+  const nav = row(btn('air:' + game.hull, 'Air wing') + btn('fleet', 'Fleet'))
+  const header = '<h3>Pilots</h3>'
+  if (!p) return header + note('Assign a design in Air wing to recruit your first ensign.') + nav
+  pilotId = p.id
+  const rank = grade(p.xp),
+    next = thresholds[rank + 1],
+    spot = (seat) => seats.find((d) => d.post === seat)
+  const role = (o) => (o.at ? 'SOS · ' + byId[o.at].name : o.post < 0 ? 'Reserve' : tail(spot(o.post)))
+  const prior = spot(p.last)
+  const headline =
+    header +
+    selectField(
+      'Roster',
+      'person',
+      p.id,
+      list.map((o) => [o.id, callsign(o.id) + ' · ' + role(o)]),
+    ) +
+    note(
+      ranks[rank] +
+        ' ' +
+        pilotName(p.id) +
+        ' · ' +
+        p.xp +
+        ' XP' +
+        (next ? ' · ' + ranks[rank + 1] + ' at ' + next : ''),
+    ) +
+    small(
+      p.missions +
+        (p.missions === 1 ? ' battle · ' : ' battles · ') +
+        p.sorties +
+        (p.sorties === 1 ? ' launch · ' : ' launches · ') +
+        p.rescues +
+        (p.rescues === 1 ? ' rescue · +' : ' rescues · +') +
+        rateBonus(p) +
+        '% fire rate',
+    )
+  const active = p.post >= 0
+  const occupant = (seat) => {
+    const member = list.find((o) => o.post === seat)
+    return member ? callsign(member.id) : 'Empty'
+  }
+  let orders = ''
+  if (p.at)
+    orders = row(
+      p.at === game.here
+        ? btn('rescuePilots', 'Send rescue drones · 1 day', true)
+        : btn('select:' + p.at, 'Locate ' + byId[p.at].name, true),
+    )
+  else {
+    if (prior && !prior.hp)
+      orders = row(small('Rebuild ' + tail(prior) + ' to restore this cockpit.') + shopButton(prior.ship))
+    const choices = seats.filter((d) => d.hp && d.post !== p.post)
+    if (choices.length)
+      orders +=
+        selectField(
+          'Assign to',
+          'cockpit',
+          p.last,
+          choices.map((d) => [
+            d.post,
+            tail(d) + ' · ' + shipName(game, d.ship) + ' · ' + airStatus(d) + ' · ' + occupant(d.post),
+          ]),
+        ) + row(btn('assignPilot', active ? 'Swap pilots' : 'Assign ' + callsign(p.id), true))
+    else if (!active) orders += small('Rebuild a lost fighter or add a new craft in Air wing.')
+  }
+  return (
+    headline +
+    note(role(p) + (active ? ' · ' + shipName(game, spot(p.post).ship) : '')) +
+    orders +
+    small(
+      'Earn 10 XP for fighting, up to 10 for firing and 5 for docking. Each promotion adds 3% fire rate. Press B to rescue in combat or send drones later from the same orbit.',
+    ) +
+    nav
+  )
+}
+let ticket, reviewing
+const shopButton = (id) => (game.airDamage?.[id] ? btn('bench:' + id, 'Wing service', true) : '')
+function benchPanel() {
+  const units = assigned(game, subject),
+    r = wingOrder(game, ticket)
+  const { index, where, kits } = ticket
+  const noun = index === 'all' ? 'Restore wing' : units[index].hp ? 'Repair' : 'Rebuild'
+  const nav = btn('air:' + subject, 'Air wing') + crewLink() + btn('fleet', 'Fleet')
+  const frames = game.yard.frames
+  return (
+    '<h3>' +
+    shipName(game, subject) +
+    ' · Wing service</h3>' +
+    note('Damage carries over. At 35% hull or less, surviving craft stay grounded.') +
+    row(
+      units
+        .map((d) =>
+          btn(
+            'tail:' + d.index,
+            tail(d) + ' · ' + airStatus(d) + ' · ' + d.hp + '/' + d.max,
+            index === d.index,
+            !needsWork(d),
+          ),
+        )
+        .join(''),
+    ) +
+    (game.airDamage?.[subject]
+      ? row(btn('tail:all', 'All affected', index === 'all')) +
+        row(
+          btn('site:carrier', 'Carrier', where === 'carrier') +
+            btn('site:yard', 'Shipyard', where === 'yard', !port(game)),
+        ) +
+        (frames && r.lost
+          ? row(
+              btn('useKit', (kits ? '✓ ' : '') + 'Use hull kits · ' + frames + ' in stock', kits) +
+                small('Save 2 alloy per replacement'),
+            )
+          : '') +
+        note(r.name + ' · ' + wingBill(r) + (r.error ? ' · ' + r.error : '')) +
+        row(
+          (reviewing
+            ? btn('payWing', 'Confirm ' + noun.toLowerCase(), true) + btn('backWing', 'Cancel')
+            : btn('bookWing', noun, true, !!r.error)) + nav,
+        )
+      : note('All craft at full hull.') + row(nav))
+  )
+}
+
+let smallCraft = presets[1]
+function flightPanel() {
+  const f = fitFor(game, subject),
+    list = f.wing || []
+  const sets = [airframes, wingShapes, weapons, drives, fittings, colors.map((c) => c[0])]
+  return (
+    '<h3>' +
+    f.name +
+    ' · Air wing</h3>' +
+    note(
+      occupied(list) + ' / ' + vessel(game, subject, false).stats.fighters + ' berths · Gunships use two.',
+    ) +
+    shopButton(subject) +
+    row(list.map((c, i) => btn('land:' + i, '− ' + c.name + ' ×' + c.n)).join('')) +
+    '<div class="viz-controls"><label class="form-label">Craft name<input id="ov-pilot" maxlength="18" class="form-control" value="' +
+    smallCraft.name +
+    '"></label>' +
+    sets
+      .map((a, i) =>
+        selectField(
+          ['Frame', 'Wings', 'Weapon', 'Drive', 'Kit', 'Paint'][i],
+          'air' + i,
+          +smallCraft.kit[i],
+          a.map((k, n) => [n, k.name || k]),
+        ),
+      )
+      .join('') +
+    '</div>' +
+    row(
+      btn('embark', 'Assign', true) + btn('fileCraft', 'Save design') + crewLink() + btn('fleet', 'Fleet'),
+    ) +
+    row(
+      (game.hangar || [])
+        .map((c, i) => btn('pickCraft:' + i, c.name) + btn('scrapCraft:' + i, '−'))
+        .join(''),
+    )
+  )
+}
 function fleetPanel() {
   return (
     `<div class="ov-head"><h3>Fleet</h3>${small(drive(game))}</div>` +
-    `${row(btn('yard', 'Shipyard', true) + btn('forge', 'Build hull') + btn('yard:new', 'New ship') + btn('service', 'Damage control') + (!drillHome ? btn('drill', 'Recovery drill') : ''))}<div class="viz-grid">${shipIds(
+    `${row(crewLink() + btn('yard', 'Shipyard', true) + btn('forge', 'Build hull') + btn('yard:new', 'New ship') + btn('service', 'Damage control') + (!drillHome ? btn('drill', 'Recovery drill') : ''))}<div class="viz-grid">${shipIds(
       game,
     )
       .map((i) => {
@@ -787,9 +993,12 @@ function fleetPanel() {
             : plan.trait
         if (owned)
           action =
+            btn('air:' + i, 'Air wing') +
+            shopButton(i) +
             (condition(game, i) ? btn('service:' + i, 'Damage control', true) : btn('yard:' + i, 'Refit')) +
             action
-        if (i >= 4 && !flag && !escort && !condition(game, i)) action += btn('scrap:' + i, 'Recycle')
+        if (i >= 4 && !flag && !escort && !condition(game, i) && !game.airDamage?.[i])
+          action += btn('scrap:' + i, 'Recycle')
         return `<div class="ov-tile ov-rule"><div class="ov-head"><img width="128" height="68" data-sprite="${labelArt(game, i)}" alt=""><strong>${shipName(game, i)}</strong></div>${small((flag ? 'Flagship' : escort ? 'Escort' : owned ? 'Reserve' : f.type) + ' · ' + (condition(game, i) ? Math.ceil(vessel(game, i, false).hp) + ' / ' : '') + profile(game, fit).hull + ' hull')}${note(gear)}${row(btn('inspect:' + i, 'View 3D') + action)}</div>`
       })
       .join('')}</div>`
@@ -1344,6 +1553,9 @@ function display(tab) {
           (game.hull === subject ? btn('free', 'Free flight', true) : ''),
       )
   }
+  if (tab === 'pilots') content = pilotPanel()
+  if (tab === 'bench') content = benchPanel()
+  if (tab === 'air') content = flightPanel()
   if (tab === 'fleet') content = fleetPanel()
   if (tab === 'yard') {
     canvas.setAttribute(
@@ -1465,7 +1677,7 @@ function result() {
       ) +
       small(g.kills + ' destroyed · ' + g.boarded + ' captured · ' + g.intercepts + ' missile intercepts') +
       small('Intact · ' + (manifest(g.prizes) || 'None') + ' · ' + r.lost + ' sections lost') +
-      row(btn('salvage', 'Pilot recovery', true) + btn('recover', 'Send drones') + btn('home', 'Map'))
+      row(btn('salvage', 'Fly salvage', true) + btn('recover', 'Salvage drones') + btn('home', 'Map'))
   } else {
     const r = g.mine ? commit('extract', g.collected) : commit('dock')
     report =
@@ -1474,6 +1686,27 @@ function result() {
       lootUI(r) +
       row(btn('next', objective(game).task, true) + btn('home', 'System'))
   }
+  if (game.airDamage)
+    report += row(
+      shopButton(game.owned.find((i) => game.airDamage[i])) + small('Wing damage and losses carry over.'),
+    )
+  if (g.pilotReport?.length)
+    report += row(
+      crewLink() +
+        small(
+          g.pilotReport
+            .map(
+              (r) =>
+                callsign(r.id) +
+                ' +' +
+                r.earned +
+                ' XP' +
+                (r.promoted ? ' · ' + ranks[r.rank] : '') +
+                (r.status === 'active' ? '' : ' · ' + r.status),
+            )
+            .join(' / '),
+        ),
+    )
   if (g.phase !== 'defeat' && game.damage)
     report += row(serviceButton() + small('Damage carries into the next sortie.'))
   if (hits.length)
@@ -1524,7 +1757,13 @@ function begin(mode) {
     panel =
       `<div id="ov-scope" hidden></div><div class="ov-order-grid">${weapons.map((i) => `<div>${btn('fire:' + i, labelCode[i] + ' ' + statusNames[i])}<span class="text-small tabular-nums" id="ov-info-${i}">Ready</span></div>`).join('')}</div>` +
       row(
-        btn('target', 'Target') +
+        (g.air
+          ? btn('recall', 'Recall') +
+            btn('cycleWing', 'Auto') +
+            btn('rescue', 'Rescue', true) +
+            '<span id="ov-flights"></span>'
+          : '') +
+          btn('target', 'Target') +
           btn('part', 'Hull') +
           (g.wing ? btn('formation', 'Guard') : '') +
           `<span class="text-small" id="ov-extra"></span>`,
@@ -1676,6 +1915,51 @@ function updateFlight() {
       if (button && button.disabled !== lost) button.disabled = lost
       update('info-' + i, label)
     }
+    if (g.air) {
+      const rescue = byAction('rescue')
+      const pending = beacons(g)
+      rescue.hidden = !pending.length
+      if (pending.length) {
+        rescue.disabled = !hasRescuer(g)
+        rename(
+          'rescue',
+          rescue.disabled
+            ? 'Deck offline'
+            : 'B · Rescue ' + (pending.length > 1 ? pending.length : pending[0].name),
+        )
+      }
+      update(
+        'flights',
+        g.air.units
+          .map(
+            (d) =>
+              tail(d) +
+              (d.pilot ? ' · ' + callsign(d.pilot.id) : '') +
+              ' ' +
+              (canLaunch(d)
+                ? 'ready'
+                : d.reserve && !d.airborne && d.hp
+                  ? 'reserve'
+                  : d.phase === 'service'
+                    ? 'repair + rearm'
+                    : d.pod
+                      ? d.pod.secured
+                        ? 'safe'
+                        : d.pod.drone
+                          ? 'rescue inbound'
+                          : 'SOS'
+                      : d.phase) +
+              ' ' +
+              craftPercent(d) +
+              '% · ' +
+              d.ammo +
+              '/' +
+              d.spec.ammo +
+              (d.cycle ? ' ↻' : ''),
+          )
+          .join(' · '),
+      )
+    }
     if (!hint && g.alive.some((b) => b.charge > 0)) hint = 'Beam lock · Burn sideways or jam'
     if (
       !hint &&
@@ -1763,6 +2047,10 @@ function command(key) {
       if (g.combat) {
         if (!commit('withdraw', g)) return
         resetScene()
+        if (survivors(game).length) {
+          pilotId = undefined
+          return display('pilots')
+        }
         if (game.damage) return openService()
       }
       returnMap()
@@ -1837,6 +2125,11 @@ function command(key) {
     if (scopeSide && (action === 'part' || action === 'target')) showScope(g.target, g.part)
     if (action === 'formation') g.form = (g.form + 1) % 3
     if (action === 'approach') g.approach()
+    if (action === 'rescue') return dispatch(g)
+    if (action === 'recall' || action === 'cycleWing') {
+      if (action === 'recall') pending.delete(1)
+      g.air.order(g, action === 'recall' ? 'recall' : 'cycle', g.air.units)
+    }
     if (action === 'fire') {
       if (!paused) g.command(+arg)
       else if (pending.has(+arg)) pending.delete(+arg)
@@ -1847,6 +2140,82 @@ function command(key) {
   if (travel) {
     if (action === 'skip') returnMap()
     return
+  }
+  if (action === 'pilots') {
+    if (page !== 'bench') pilotId = undefined
+    return display('pilots')
+  }
+  if (page === 'pilots' && (action === 'rescuePilots' || action === 'assignPilot')) {
+    const result = commit(
+      action,
+      action === 'assignPilot' ? { id: pilotId, post: +el('cockpit').value } : undefined,
+    )
+    display('pilots')
+    if (result)
+      feedback(
+        result.pilots
+          ? 'Recovered · ' + result.pilots.length
+          : callsign(pilotId) + ' assigned to ' + result.tail,
+      )
+    return
+  }
+  if (action === 'bench') {
+    subject = +arg
+    ticket = { id: subject, index: 'all', where: port(game) ? 'yard' : 'carrier', kits: false }
+    reviewing = false
+    return display('bench')
+  }
+  if (page === 'bench' && ['site', 'tail', 'bookWing', 'backWing', 'payWing', 'useKit'].includes(action)) {
+    let r
+    if (action === 'site') ticket.where = arg
+    if (action === 'tail') ticket.index = arg === 'all' ? arg : +arg
+    if (action === 'useKit') ticket.kits = !ticket.kits
+    if (action === 'payWing' && reviewing) {
+      r = commit('serviceWing', ticket)
+      ticket.index = 'all'
+      ticket.kits = false
+    }
+    reviewing = action === 'bookWing'
+    display('bench')
+    if (r) feedback(wingLog(r))
+    return
+  }
+  if (action === 'air') {
+    subject = +arg
+    smallCraft = fitFor(game, subject).wing?.[0] || game.hangar?.[0] || presets[1]
+    return display('air')
+  }
+  if (page === 'air' && ['pickCraft', 'scrapCraft', 'embark', 'land', 'fileCraft'].includes(action)) {
+    if (action === 'pickCraft') smallCraft = game.hangar[+arg]
+    else if (action === 'scrapCraft') commit(action, +arg)
+    else if (['embark', 'land', 'fileCraft'].includes(action)) {
+      const list = copyWing(fitFor(game, subject).wing || [])
+      if (action === 'land') {
+        if (!--list[+arg].n) list.splice(+arg, 1)
+      } else {
+        const c = {
+          name: el('pilot').value.trim(),
+          kit: Array.from({ length: 6 }, (_, i) => el('air' + i).value).join(''),
+        }
+        if (action === 'fileCraft') {
+          if (!commit('craft', c)) return feedback('Check name or design limit')
+          smallCraft = c
+          return display('air')
+        }
+        const other = list[designIndex(list, c)]
+        if (!other) list.push({ ...c, n: 1 })
+        else if (other.kit === c.kit) other.n++
+        else other.kit = c.kit
+        if (!remapWing(game, subject, list)) return feedback('Use Wing service before refitting.')
+        if (!commit('assignWing', { id: subject, wing: list }))
+          return feedback('Check berths and craft name')
+        smallCraft = c
+        return display('air')
+      }
+      if (!commit('assignWing', { id: subject, wing: list }))
+        return feedback('Use Wing service before removing this craft.')
+    }
+    return display('air')
   }
   if (page === 'yard' && draftActions(key, action, arg) !== false) return
   if (action === 'drill') {
@@ -1968,6 +2337,10 @@ root.addEventListener('input', (e) => {
   }
 })
 root.addEventListener('change', (e) => {
+  if (page === 'pilots' && e.target === el('person')) {
+    pilotId = +e.target.value
+    return display('pilots')
+  }
   if (page === 'service' && e.target === el('mount')) return openService(subject, +e.target.value)
   if (page === 'service' && e.target === el('servicing')) return openService(+e.target.value)
   if (scopeSide && e.target === el('focus')) return command('aim:' + e.target.value)
@@ -2005,6 +2378,7 @@ window.addEventListener('keydown', (e) => {
   if (!g || e.ctrlKey || e.altKey || e.metaKey || e.repeat) return
   if (e.code.startsWith('Arrow')) e.preventDefault()
   const combo = {
+    KeyB: 'rescue',
     KeyX: 'brake',
     KeyI: 'scope',
     KeyJ: 'watch',

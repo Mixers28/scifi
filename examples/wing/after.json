@@ -1,0 +1,224 @@
+{
+  "version": 1,
+  "day": 532,
+  "here": "saturn",
+  "alloy": 940,
+  "cores": 33,
+  "hull": 1,
+  "escort": 0,
+  "owned": [
+    0,
+    1
+  ],
+  "tech": [
+    "ion",
+    "coil",
+    "fab",
+    "screen",
+    "fusion",
+    "twin"
+  ],
+  "cleared": [
+    "earth",
+    "l1",
+    "mars",
+    "venus",
+    "vesta",
+    "ceres",
+    "jupiter",
+    "io",
+    "europa",
+    "saturn"
+  ],
+  "visited": [
+    "earth",
+    "l1",
+    "luna",
+    "bennu",
+    "mars",
+    "venus",
+    "mercury",
+    "phobos",
+    "vesta",
+    "psyche",
+    "ceres",
+    "jupiter",
+    "io",
+    "europa",
+    "saturn"
+  ],
+  "wreck": {},
+  "mined": {
+    "luna": 1,
+    "bennu": 1,
+    "mercury": 1,
+    "phobos": 1,
+    "psyche": 1
+  },
+  "bases": [
+    "luna",
+    "mercury"
+  ],
+  "raiders": [
+    {
+      "id": "mercury",
+      "eta": 563,
+      "grade": 3
+    },
+    {
+      "id": "luna",
+      "eta": 655,
+      "grade": 4
+    }
+  ],
+  "battles": 7,
+  "patrols": 0,
+  "drops": 51,
+  "log": [
+    {
+      "day": 532,
+      "text": "Salvaged 5 hull kits for ships or replacement craft."
+    },
+    {
+      "day": 532,
+      "text": "Stored intact modules · Swarm forge, 2× Tender bay, Strike deck."
+    },
+    {
+      "day": 532,
+      "text": "Recovered 58 alloy and 10 alien cores at Saturn."
+    },
+    {
+      "day": 530,
+      "text": "The command wreck contains field coils. Fit them to a fusion drive and the ice giants are within reach."
+    },
+    {
+      "day": 530,
+      "text": "Ring ambush complete. Damage control reports 2 damaged ships."
+    },
+    {
+      "day": 530,
+      "text": "Attack detected at Luna. Intercept by 27 Jan 2034 or fund the defense grid."
+    },
+    {
+      "day": 529,
+      "text": "Air wing · 2 damaged · 1 lost. Open Wing service to restore them."
+    },
+    {
+      "day": 529,
+      "text": "Saturn · 1 distress beacon. Send rescue drones in Pilots."
+    },
+    {
+      "day": 529,
+      "text": "Atlas promoted to Lieutenant."
+    },
+    {
+      "day": 529,
+      "text": "Vega promoted to Lieutenant."
+    },
+    {
+      "day": 529,
+      "text": "Arrived at Saturn from Europa after 54 days. Outposts delivered 112 alloy."
+    },
+    {
+      "day": 475,
+      "text": "Recovered 15 alloy and 3 alien cores at Europa."
+    },
+    {
+      "day": 475,
+      "text": "The crew extracted three alien cores. The impact also exposed metal-rich debris under the ice."
+    },
+    {
+      "day": 473,
+      "text": "Arrived at Europa from Io after 2 days."
+    },
+    {
+      "day": 471,
+      "text": "Phalanx drones patched Phalanx in 1 day."
+    }
+  ],
+  "yard": {
+    "ships": {
+      "1": {
+        "frame": 1,
+        "name": "Phalanx",
+        "paint": 0,
+        "wing": [
+          {
+            "name": "Peregrine",
+            "kit": "111020",
+            "n": 1
+          },
+          {
+            "name": "Shrike",
+            "kit": "000101",
+            "n": 2
+          }
+        ],
+        "gun": "battery",
+        "engine": "main",
+        "bay": "mixed",
+        "power": "solar",
+        "extra": "bare"
+      }
+    },
+    "made": {
+      "boost": 9,
+      "strike": 5,
+      "hospital": 5,
+      "hive": 1
+    },
+    "frames": 5
+  },
+  "damage": {
+    "0": [
+      817401,
+      993280,
+      754672,
+      1000000,
+      1000000,
+      983221
+    ],
+    "1": [
+      900720,
+      993333,
+      885101,
+      979798,
+      976190,
+      1000000
+    ]
+  },
+  "airDamage": {
+    "1": [
+      68,
+      16,
+      0
+    ]
+  },
+  "pilots": [
+    [
+      16,
+      25,
+      1,
+      2,
+      0,
+      -1
+    ],
+    [
+      17,
+      25,
+      1,
+      2,
+      0,
+      -1
+    ],
+    [
+      -1,
+      20,
+      1,
+      1,
+      0,
+      18,
+      "saturn"
+    ]
+  ]
+}

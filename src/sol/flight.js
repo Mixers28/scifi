@@ -1,6 +1,8 @@
 // Deterministic local space simulation. All quantities are game units.
 // World x/y lie on the orbital plane. Positive z points up from the plane.
 // Both the overhead display and the 3D camera steer this same simulation.
+import { crew } from './pilots.js'
+import { AirOps, canLaunch } from './airOps.js'
 import { fleet } from '../fleet.js'
 import { mountFor, mountOrigin } from './balance.js'
 import { manifest, stageCraft, departing, formUp } from './departure.js'
@@ -40,7 +42,15 @@ export function orderReadout(g, i, queued = false) {
   let label = 'Ready'
   if (lost) label = 'Lost'
   else if (queued) label = 'Queued'
-  else if ((i === 4 && g.marked > 0) || (i === 3 && g.jammed > 0)) label = 'Active'
+  else if (i === 1 && g.air?.carriers.includes(g.ship)) {
+    const list = g.air.for(g.ship)
+    if (!reason) label = list.filter(canLaunch).length + ' ready'
+    else if (list.some((d) => d.airborne)) label = 'Away'
+    else if (list.some((d) => d.phase === 'queued')) label = 'Queued'
+    else if (list.some((d) => d.phase === 'service' && !d.reserve)) label = 'Service'
+    else if (list.some((d) => d.phase === 'grounded')) label = 'Grounded'
+    else label = list.some((d) => d.hp) ? 'Reserve' : 'Lost'
+  } else if ((i === 4 && g.marked > 0) || (i === 3 && g.jammed > 0)) label = 'Active'
   else if (reason === 'cooldown') label = g.cooldownSeconds(i) + 's'
   else if (reason === 'full') label = 'Full'
   else if (reason === 'hot') label = 'Hot'
@@ -309,6 +319,12 @@ export class Flight {
     this.missiles = []
     this.rounds = []
     this.drones = []
+    if (this.combat && this.humans.some((a) => a.fit?.wing?.length))
+      this.air = new AirOps(
+        this.humans,
+        this.test ? undefined : s.airDamage,
+        this.test ? undefined : crew(s),
+      )
     this.events = []
     this.rocks = []
     this.jobs = []
@@ -475,6 +491,8 @@ export class Flight {
   orderBlock(i) {
     if (this.offline(i)) return 'lost'
     if (this.cds[i] > 0) return 'cooldown'
+    if (i === 1 && this.air?.carriers.includes(this.ship) && !this.air.for(this.ship).some(canLaunch))
+      return 'wing'
     if (i === 2 && !this.humans.some((a) => live(a) && (a.hp < a.max || patches(a).length))) return 'full'
     if (i === 7 && (this.hot || this.heat > 74)) return 'hot'
     if (i === 5 && (this.hot || this.heat > 100 - this.ship.stats.lanceHeat)) return 'hot'
@@ -489,6 +507,7 @@ export class Flight {
     }
     const a = this.ship,
       b = this.target
+    if (i === 1 && this.air?.carriers.includes(a)) return this.air.order(this, 'launch', this.air.for(a))
     if (i === 6) this.flakCurtain()
     if (i === 7) {
       this.rail = { target: b, time: 0.89, part: this.part, shots: this.tech.twin ? 2 : 1 }
@@ -789,7 +808,8 @@ export class Flight {
           const grid = a.stats.grid
           const hasBay = (k) =>
             !a.disabled[4] && (grid ? grid.bays.some((c) => c.k === k) : a.fit.bay === k)
-          if (hasBay('strike') || hasBay('hive')) this.launchWing(a, 1, 2)
+          if (!this.air?.carriers.includes(a) && (hasBay('strike') || hasBay('hive')))
+            this.launchWing(a, 1, 2)
           if (hasBay('hospital') && this.humans.some((h) => live(h) && h.hp < h.max))
             this.launchWing(a, 2, 1)
           if (a.stats.flak) this.salvo(a, this.target, 2)
@@ -1102,7 +1122,9 @@ export class Flight {
         .filter(live)
         .sort((a, b) => a.hp / a.max - b.hp / b.max)
         .find((q) => q.hp < q.max || patches(q).length)
+    this.air?.tick(this, dt)
     for (const d of this.drones) {
+      if (d.craft) continue
       if (departing(d, dt, this.elapsed)) continue
       d.age += dt
       d.fire -= dt
@@ -1133,7 +1155,7 @@ export class Flight {
       }
       if (d.kind === 2 && wounded) mend(wounded, dt * 17.9 * d.repair, this.priority)
     }
-    this.drones = this.drones.filter((d) => d.age < d.life)
+    this.drones = this.drones.filter((d) => (d.craft ? d.airborne : d.age < d.life))
   }
   moveShots(dt) {
     for (const m of this.missiles) {
