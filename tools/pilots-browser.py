@@ -400,6 +400,11 @@ def run(pw, case):
               const timer=new MutationObserver(()=>{
                 if(get('timer').textContent!=='00:01')return
                 timer.disconnect()
+                // Descend before launching so Atlas is still being towed
+                // when Echo ejects on the inertial flight path.
+                const descend=document.querySelector('#sortie [data-cmd="lower"]')
+                descend.click()
+                descend.click()
                 get('awCycle').click()
               })
               timer.observe(get('timer'),{childList:true})

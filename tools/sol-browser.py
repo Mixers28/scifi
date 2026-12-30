@@ -94,6 +94,13 @@ def browser_run(pw):
             p.wait_for_function("document.querySelectorAll('.weapon.queued').length===3")
             snap("earth-queue")
             press("Space")
+        if site == "pluto":
+            # Split the two lines of fire and descend below the dreadnoughts.
+            press("Space")
+            for key in ["g", "g", "q", "q", "q"]:
+                press(key)
+            assert p.inner_text("#formation").lower() == "flank"
+            press("Space")
         cmd("rate")
         p.evaluate(r"""() => {
            const find = id => document.getElementById(id)
