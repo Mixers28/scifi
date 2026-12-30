@@ -33,7 +33,7 @@ export function wingDrill() {
   assert.equal(counts.craftLost, 1)
   assert(act(s, 'battle', g))
   const salvage = act(s, 'recover')
-  assert.equal(salvage.frames, 5)
+  assert.equal(salvage.frames, 3)
   const after = snapshot(s)
   const ships = assigned(s, id)
   assert.deepEqual(ships.map(airStatus), ['Damaged', 'Grounded', 'Lost'])
@@ -58,7 +58,7 @@ export function wingDrill() {
     snapshot(s)
   }
   assert(!s.airDamage)
-  assert.equal(s.yard.frames, 4)
+  assert.equal(s.yard.frames, salvage.frames - 1)
   assert.deepEqual(s.damage, after.damage)
   const restored = snapshot(s)
   const next = sortie(s).g

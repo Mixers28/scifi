@@ -1,3 +1,5 @@
+import { attitude } from './balance.js'
+import { jets } from './inertialView.js'
 import { picture, random, art } from './media.js'
 import { craft } from '../craft.js'
 import { bounds, clamp, speed, dist, lead, rayHit, ahead, systems } from './flight.js'
@@ -185,7 +187,8 @@ function backdrop(canvas, w, h, g) {
     }
 }
 export class Plane {
-  constructor(canvas, g) {
+  constructor(canvas, g, markers) {
+    this.markers = markers
     this.canvas = canvas
     this.c = canvas.getContext('2d')
     this.background = makeBuffer()
@@ -214,7 +217,7 @@ export class Plane {
     this.cx = w * 0.5
     this.cy = (top + bottom) / 2
     this.rotate = w / (bottom - top) < 0.89
-    this.factor = min(
+    this.factor = this.baseScale = min(
       w / ((this.rotate ? bounds.h : bounds.w) + 14),
       (bottom - top) / ((this.rotate ? bounds.w : bounds.h) + 2),
     )
@@ -425,6 +428,78 @@ export class Plane {
       }
     }
   }
+  flightPath(a, p, k) {
+    const c = this.c,
+      { stop, threat } = this.prediction
+    if (p.behind || this.volume?.flier || this.volume?.watch) return
+    // A chevron locked to the bow can move independently of the dashed
+    // coasting track. Both are projected in 3D, even while the view rotates.
+    if (this.g.direct || speed(a) > 16) {
+      const pitch = a.pitch || 0,
+        len = a.d * 0.62
+      const n = this.point({
+        x: a.x + cos(a.angle) * len * cos(pitch),
+        y: a.y + sin(a.angle) * len * cos(pitch),
+        z: a.z + sin(pitch) * len,
+      })
+      if (!n.behind) {
+        c.save()
+        c.translate(n.x, n.y)
+        c.rotate(atan2(n.y - p.y, n.x - p.x))
+        path(c, -5, -6, 1, 0, '#ecf8ffda', 2)
+        path(c, -5, 6, 1, 0, '#ecf8ffda', 2)
+        c.restore()
+      }
+    }
+    if (speed(a) < 2 && !threat) return
+    const d = this.point(ahead(a, { x: a.vx, y: a.vy, z: a.vz }, 2.8))
+    if (!d.behind && speed(a) > 3) {
+      path(c, p.x, p.y, d.x, d.y, '#96dfff91', 1.35, [6, 7])
+      for (let t = 0.5; t <= 2.5; t += 0.5) {
+        const v = this.point({ x: a.x + a.vx * t, y: a.y + a.vy * t, z: a.z + a.vz * t })
+        if (!v.behind && hypot(v.x - p.x, v.y - p.y) > 0.5 * a.d * k)
+          disc(c, v.x, v.y, Number.isInteger(t) ? 2.55 : 1.8, '#b1edffdf')
+      }
+    }
+    const mark = this.point(stop)
+    if (
+      stop.complete &&
+      !mark.behind &&
+      stop.distance > 30 &&
+      hypot(mark.x - p.x, mark.y - p.y) > max(38, 0.57 * a.d * k)
+    ) {
+      const { x, y } = mark
+      ring(c, x, y, 9, cyan, 1.5)
+      path(c, x - 13, y, x + 13, y, cyan, 1.4)
+      path(c, x, y - 13, x, y + 13, cyan, 1.4)
+      if (!threat && this.w >= 450)
+        label(c, 'STOP  ' + stop.seconds.toFixed(1) + ' s', x, y + 23, cyan, this.font * 0.83)
+    }
+    if (threat?.closing > 18) {
+      const h = this.point(threat)
+      if (!h.behind) {
+        const col = threat.seconds < 1.25 ? danger : orange
+        path(c, p.x, p.y, h.x, h.y, col, 1.8, [6, 6])
+        ring(c, h.x, h.y, 14, col, 2)
+        corners(c, h.x, h.y, 20, col)
+        label(c, 'IMPACT  ' + threat.seconds.toFixed(1) + ' s', h.x, h.y - 31, col, this.font)
+      }
+    }
+  }
+  attitudeJets() {
+    const c = this.c,
+      a = this.g.ship
+    for (const jet of jets(a, this.g.elapsed)) {
+      const p = this.point(jet.at)
+      const q = this.point(ahead(jet.at, jet.dir, a.d * (0.06 + 0.07 * jet.strength)))
+      if (p.behind || q.behind) continue
+      const l = hypot(p.x - q.x, p.y - q.y)
+      if (l < 1) continue
+      light(c, p.x, p.y, l * 0.92, '#b4e6ff', 0.75)
+      streak(c, p.x, p.y, atan2(p.y - q.y, p.x - q.x), l, max(2, l * 0.28), '#7dbdff')
+    }
+  }
+
   guidance() {
     const g = this.g,
       c = this.c,
@@ -433,7 +508,8 @@ export class Plane {
     const p = this.point(a)
     const to = (p2) => path(c, p.x, p.y, p2.x, p2.y, '#6ad4ff97', 1.45, [6, 4])
     const v = this.point({ x: a.x + 1.66 * a.vx, y: a.y + 1.66 * a.vy, z: a.z + 1.66 * a.vz })
-    if (speed(a) > 20) {
+    if (this.prediction) this.flightPath(a, p, k)
+    else if (speed(a) > 20) {
       path(c, p.x, p.y, v.x, v.y, '#8bdcffbe', 1, [2, 4])
       ring(c, v.x, v.y, 4, cyan)
     }
@@ -496,13 +572,13 @@ export class Plane {
       const { x, y, behind } = this.point(b),
         k = this.scale(b),
         r = b.r * k
-      if (behind) continue
+      if (behind || (this.volume && this.markers && !this.markers.contains(x, y))) continue
       const active = g.job === b
       if (b.derelict && !this.volume) {
         const img = picture('foe4')
         c.save()
         c.translate(x, y)
-        c.rotate(-0.67)
+        c.rotate(this.viewAngle(PI - attitude(b, g.elapsed)[1], b))
         if (img.naturalWidth) c.drawImage(img, -r * 1.5, -r * 1.5, r * 3, r * 3)
         c.restore()
         light(c, x, y, 53 * k, orange, 0.54)
@@ -513,7 +589,7 @@ export class Plane {
       }
       const color = b.derelict ? purple : oreTints[b.quality]
       if (active) {
-        ring(c, x, y, r + (g.range + g.ship.r) * k, '#82cfff5c', 1, 0, TAU, [5, 6])
+        ring(c, x, y, (g.range + dist(g.ship, b) - g.clearance) * k, '#82cfff5c', 1, 0, TAU, [5, 6])
         corners(c, x, y, r + 3, color)
       }
       light(c, x - r * 0.24, y - r * 0.21, r * 0.74, color, 0.52)
@@ -576,9 +652,9 @@ export class Plane {
       const liveImage = !a.human || a.revision
       const image = this.volume ? null : liveImage ? contactStamp(a) : a.sprite || picture('unit' + a.index)
       if (a.captured) c.globalAlpha = 0.46
-      const accel = hypot(a.ax, a.ay)
+      const accel = a === g.ship ? a.main : hypot(a.ax, a.ay)
       if (accel > 1 && !a.captured && !this.volume) {
-        const face = this.viewAngle(atan2(a.ay, a.ax), a)
+        const face = a === g.ship ? rot : this.viewAngle(atan2(a.ay, a.ax), a)
         const size = clamp(accel / (a.human ? 148 : 55), 0.16, 1.9)
         const u = x - cos(face) * d * 0.32,
           v = y - sin(face) * d * 0.32
@@ -886,6 +962,7 @@ export class Plane {
   draw(dt) {
     if (!this.w) return
     this.now += dt
+    this.factor = this.baseScale / (this.volume ? 1 : this.g.framing)
     const c = this.c
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0)
     if (this.volume) {
@@ -898,6 +975,7 @@ export class Plane {
       c.translate(this.shake * sin(this.now * 217), this.shake * cos(this.now * 264))
     this.trailsAndDebris(dt)
     this.fragments()
+    if (!this.volume || this.volume.light) this.attitudeJets()
     if (!this.clean || !this.volume) {
       this.guidance()
       this.drawJobs()
@@ -906,7 +984,7 @@ export class Plane {
     this.drawWeapons()
     this.drawEffects(dt)
     if (this.g.air?.pods.length) this.lifesigns()
-    if (!this.clean) this.volume?.markers(this)
+    if (!this.clean && this.volume) this.markers?.draw(this)
     c.restore()
     this.flash = max(0, this.flash - dt * 2.6)
     if (this.flash && !this.reduced) {

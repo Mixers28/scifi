@@ -74,6 +74,14 @@ export function sound(id, n = 0) {
       note(930, 1040, 0.17, 0.08, 'sine', 0.055)
       note(2400, 90, 0.33, 0.17, 'noise')
       break
+    case 'impact':
+      note(105, 23, 0.62, 0.24, 'triangle')
+      note(1700, 68, 0.38, 0.19, 'noise', 0, 0.002)
+      break
+    case 'mainDrive':
+      note(57, 33, 0.8, 0.14, 'sine', 0, 0.13)
+      note(142, 79, 0.68, 0.09, 'noise', 0, 0.08)
+      break
     case 'rail':
       note(8700, 130, 0.62, 0.48, 'noise', 0, 0.003)
       note(258, 33, 0.93, 0.58, 'triangle', 0, 0.002)

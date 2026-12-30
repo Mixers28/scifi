@@ -717,7 +717,7 @@ with sync_playwright() as pw:
         cmd("bookWing")
         cmd("payWing")
         second = writes()[-1]["privateContent"]["campaign"]
-        assert second["airDamage"]["1"] == [92, 16, 50] and second["yard"]["frames"] == 4
+        assert second["airDamage"]["1"] == [92, 16, 50] and second["yard"]["frames"] == 2
         assert second["alloy"] == base["alloy"] - 1
         cmd("bookWing")
         cmd("payWing")
@@ -743,7 +743,7 @@ with sync_playwright() as pw:
         snap("page-pilot")
         cmd("rescuePilots")
         rescued = writes()[-1]["privateContent"]["campaign"]
-        assert rescued["day"] == 533 and rescued["pilots"][2] == [-1, 20, 1, 1, 1, 18]
+        assert rescued["day"] == 534 and rescued["pilots"][2] == [-1, 20, 1, 1, 1, 18]
         cmd("bench:1")
         cmd("tail:2")
         cmd("useKit")
@@ -753,10 +753,8 @@ with sync_playwright() as pw:
         assert f.locator("#ov-cockpit").input_value() == "18"
         cmd("assignPilot")
         final = writes()[-1]["privateContent"]["campaign"]
-        assert (
-            final["pilots"][2] == [18, 20, 1, 1, 1, -1] and final["pilots"][3][0] == -1
-        )
-        assert final["airDamage"]["1"] == [68, 16, 50] and len(writes()) == begin + 3
+        assert final["pilots"][2] == [18, 20, 1, 1, 1, -1] and final["pilots"][3][0] == -1
+        assert final["airDamage"]["1"] == [77, 16, 50] and len(writes()) == begin + 3
         snap("page-reassigned")
         cmd("log")
         cmd("codes")
@@ -796,7 +794,44 @@ with sync_playwright() as pw:
             flush=True,
         )
 
+    def drift_suite():
+        begin = len(writes())
+        cmd("drift")
+        assert f.locator("#ov-stick button").count() == 8
+        size(390, 920)
+        snap("page-drift")
+        cmd("approach")
+        for step in ["Flip & burn", "Approach"]:
+            f.locator('[data-do="approach"]').filter(has_text=step).wait_for(timeout=23000)
+            snap("page-drift-" + step.split()[0].lower())
+            cmd("approach")
+        finish()
+        assert "Velocity matched" in text(), text()
+        snap("page-drift-end")
+        cmd("drift")
+        cmd("helm")
+        f.locator("#ov-stick").wait_for(state="hidden")
+        cmd("helm")
+        f.locator("#ov-stick").wait_for(state="visible")
+        p.keyboard.down("w")
+        p.wait_for_timeout(420)
+        p.keyboard.up("w")
+        cmd("cut")
+        cmd("pause")
+        assert " · 0 u/s · " not in f.locator("#ov-status").inner_text()
+        cmd("abort")
+        cmd("exit")
+        assert len(writes()) == begin and not errors, errors
+        size(1000, 1000)
+        print(
+            "Drift run, return to map, keys, controls and save isolation passed",
+            flush=True,
+        )
+
     try:
+        if os.environ.get("DRIFT_ONLY"):
+            drift_suite()
+            raise SystemExit(0)
         if os.environ.get("PILOT_ONLY"):
             pilot_suite()
             raise SystemExit(0)
@@ -816,6 +851,7 @@ with sync_playwright() as pw:
             yard_suite()
             raise SystemExit(0)
         snap("page-open")
+        drift_suite()
         assert not writes()
         cmd("yard")
         cmd("library")
@@ -884,7 +920,10 @@ with sync_playwright() as pw:
         assert "Wreck recovered" in text()
         print("Page docked")
         assert "damage" in states[0]["privateContent"]["campaign"]
-        assert writes()[-1]["privateContent"]["campaign"]["damage"] == states[0]["privateContent"]["campaign"]["damage"]
+        assert (
+            writes()[-1]["privateContent"]["campaign"]["damage"]
+            == states[0]["privateContent"]["campaign"]["damage"]
+        )
         cmd("install:vector")
         assert "Damage control" in text()
         cmd("serviceJob:dock")

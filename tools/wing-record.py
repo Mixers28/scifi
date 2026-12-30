@@ -1,4 +1,4 @@
-"""Record an Air wing trial, --maintenance or --pilots drill with the built game, in-game controls and sound.
+"""Record an Air wing trial, --maintenance, --drift or --pilots drill with the built game, in-game controls and sound.
 Advance Chromium's clock at 24 fps to let the renderer finish each frame.
 A short caption strip beneath the unmodified play area explains the orders.
 Use --proof for a small storyboard. A full pass needs FFmpeg with drawtext.
@@ -16,12 +16,19 @@ import wave
 from pathlib import Path
 from datetime import datetime, timezone
 
+drift = "--drift" in sys.argv
 service = "--maintenance" in sys.argv
 pilots = "--pilots" in sys.argv
 proof = "--proof" in sys.argv
 source = Path(os.getenv("GAME_DIR", "dist"))
 out = Path(
-    "scratch/pilots" if pilots else "scratch/maintenance" if service else "scratch/wing"
+    "scratch/vector"
+    if drift
+    else "scratch/pilots"
+    if pilots
+    else "scratch/maintenance"
+    if service
+    else "scratch/wing"
 ) / ("storyboard" if proof else "film")
 out.mkdir(parents=True, exist_ok=True)
 fps = 24
@@ -50,9 +57,7 @@ with sync_playwright() as pw:
     report["browser"] = browser.version
     p.set_default_timeout(33000)
     p.on("pageerror", lambda e: errors.append(str(e)))
-    p.on(
-        "console", lambda m: errors.append(m.text[:200]) if m.type == "error" else None
-    )
+    p.on("console", lambda m: errors.append(m.text[:200]) if m.type == "error" else None)
     p.clock.install()
     p.add_init_script("""
     const bus=new OfflineAudioContext(1,48000*55,48000)
@@ -66,16 +71,20 @@ with sync_playwright() as pw:
     }""")
     p.goto(
         serve(str(source))
-        + ("#rescue-flight" if pilots else "#wing-drill" if service else "#wing")
+        + ("#drift" if drift else "#rescue-flight" if pilots else "#wing-drill" if service else "#wing")
     )
     p.wait_for_selector(
-        '[data-cmd="pilotFlight"]' if pilots else "#wbOne" if service else "#awAssign"
+        "#courseTitle"
+        if drift
+        else '[data-cmd="pilotFlight"]'
+        if pilots
+        else "#wbOne"
+        if service
+        else "#awAssign"
     )
     p.evaluate("document.fonts.ready")
     p.mouse.move(8, 8)
-    pause = datetime.fromtimestamp(
-        p.evaluate("Date.now()") / 1000 + 0.6, tz=timezone.utc
-    )
+    pause = datetime.fromtimestamp(p.evaluate("Date.now()") / 1000 + 0.6, tz=timezone.utc)
     p.clock.pause_at(pause)
     p.clock.run_for(450)
     p.evaluate("window.captureStart=performance.now()")
@@ -107,13 +116,7 @@ with sync_playwright() as pw:
             if move:
                 move(i)
             advance()
-            if (
-                not proof
-                or not frames
-                or current_frame % 12 == 0
-                or n > 1
-                and i in (0, n // 2, n - 1)
-            ):
+            if not proof or not frames or current_frame % 12 == 0 or n > 1 and i in (0, n // 2, n - 1):
                 frames.append(capture(current_frame))
             else:
                 frames.append(frames[-1])
@@ -155,20 +158,91 @@ with sync_playwright() as pw:
         raise AssertionError([stage, phase(), current_frame])
 
     try:
-        if not pilots:
+        if not (pilots or drift):
             assert p.get_attribute("#awViewport", "data-renderer") == "webgl"
-        if pilots:
+        if drift:
+
+            def read(selector):
+                return p.locator(selector).first.text_content().strip()
+
+            def await_text(selector, phrase, limit):
+                for _ in range(limit):
+                    if p.locator(selector).count() and phrase in read(selector):
+                        records.append(
+                            dict(
+                                frame=current_frame,
+                                element=selector,
+                                value=read(selector),
+                            )
+                        )
+                        return
+                    take(1)
+                raise AssertionError((selector, phrase, current_frame))
+
+            assert "orbit" in read("#cameraSwitch").lower()
+            before = p.evaluate("localStorage.getItem('ov-sol-v1')")
+            cue("MAIN DRIVE", "Hold W to make a short burn between the rocks.")
+            take(33)
+            p.keyboard.down("w")
+            take(23)
+            p.keyboard.up("w")
+            p.keyboard.press("n")
+            cue(
+                "COAST",
+                "Turn the hull with the jets. The blue track keeps going straight.",
+            )
+            take(6)
+            initial_speed = read("#vecSpeed")
+            p.keyboard.down("d")
+            p.keyboard.down("ArrowUp")
+            take(5)
+            p.keyboard.up("ArrowUp")
+            take(11)
+            p.keyboard.up("d")
+            take(23)
+            assert read("#vecSpeed") == initial_speed
+            records.append(dict(frame=current_frame, speed=initial_speed, stop=read("#vecStop")))
+            cue("FLIP", "Press X to point against the drift, then burn off the speed.")
+            p.keyboard.press("x")
+            await_text("#courseTitle", "Match", 168)
+            take(25)
+            cue("APPROACH", "The wreck is moving. Approach aims to match its velocity.")
+            click("#approach")
+            take(82)
+            cue(
+                "BRAKING",
+                "The blue cross predicts where a flip and burn will stop the ship.",
+            )
+            take(87)
+            cue("RENDEZVOUS", "Match the wreck within 4 u/s and hold for 1.6 seconds.")
+            await_text("#modalHeading", "Velocity matched", 410)
+            take(51)
+            cue(
+                "SECOND RUN",
+                "Turn toward a rock and accelerate. Amber marks a predicted impact.",
+            )
+            click('[data-cmd="retry"]')
+            take(16)
+            p.keyboard.down("d")
+            take(7)
+            p.keyboard.up("d")
+            take(13)
+            p.keyboard.down("w")
+            await_text("#vecSubject", "Contact", 50)
+            await_text("#signal", "Impact at", 83)
+            p.keyboard.up("w")
+            cue(
+                "CONTACT",
+                "The bow clips the rock. Both objects change speed and direction.",
+            )
+            take(75)
+            assert p.evaluate("localStorage.getItem('ov-sol-v1')") == before
+        elif pilots:
 
             def pilot_record(event):
-                state = p.evaluate(
-                    "JSON.parse(sessionStorage.getItem('ov-sol-pilot-drill-v1'))"
-                )
+                state = p.evaluate("JSON.parse(sessionStorage.getItem('ov-sol-pilot-drill-v1'))")
                 crew = state.get("pilots", [])
-                records.append(
-                    dict(
-                        frame=current_frame, event=event, day=state["day"], pilots=crew
-                    )
-                )
+                records.append(dict(frame=current_frame, event=event, day=state["day"], pilots=crew))
                 return crew
 
             def wait_for(expression, limit=400):
@@ -210,9 +284,7 @@ with sync_playwright() as pw:
             click("#rate")
             wait_for("!!document.querySelector('.prLog.rescued')")
             assert pilot_record("victory")[2] == [-1, 20, 1, 1, 1, 18]
-            p.locator(".prLog.rescued").evaluate(
-                'b=>b.scrollIntoView({block:"center"})'
-            )
+            p.locator(".prLog.rescued").evaluate('b=>b.scrollIntoView({block:"center"})')
             cue("DEBRIEF", "Two promotions. Echo keeps all 20 XP from the battle.")
             rest(76)
             cue("WRECKAGE", "Send salvage drones for alloy and intact hull kits.")
@@ -264,9 +336,7 @@ with sync_playwright() as pw:
                 rest(10)
 
             def readiness():
-                rows = p.locator(".wbCraft").evaluate_all(
-                    "items=>items.map(d=>d.dataset.state)"
-                )
+                rows = p.locator(".wbCraft").evaluate_all("items=>items.map(d=>d.dataset.state)")
                 records.append(dict(frame=current_frame, states=rows))
                 return rows
 
@@ -332,10 +402,8 @@ with sync_playwright() as pw:
             take(31)
             rest(34)
             assert readiness() == ["ready"] * 3
-            state = p.evaluate(
-                "JSON.parse(sessionStorage.getItem('ov-sol-wing-drill-v1'))"
-            )
-            assert state["yard"]["frames"] == 4 and "airDamage" not in state
+            state = p.evaluate("JSON.parse(sessionStorage.getItem('ov-sol-wing-drill-v1'))")
+            assert state["yard"]["frames"] == 2 and "airDamage" not in state
             cue("PATROL", "Four days later the whole wing is back on the flight line.")
             click("#wbDone")
             take(24)
@@ -473,9 +541,7 @@ if proof:
     sys.exit(0)
 
 # Keep all gameplay pixels and add a narrow explanatory strip below.
-mono = (
-    "node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2"
-)
+mono = "node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2"
 body = "node_modules/@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2"
 effects = [
     "pad=1280:800:0:0:color=0x071420",
@@ -486,7 +552,7 @@ effects = [
 metadata = [
     ";FFMETADATA1",
     "title=Orbital Vanguard | "
-    + ("Pilot rescue" if pilots else "Wing service" if service else "Air Wing"),
+    + ("Drift run" if drift else "Pilot rescue" if pilots else "Wing service" if service else "Air Wing"),
     "artist=Orbital Vanguard",
 ]
 for i, cue in enumerate(cues):
@@ -557,7 +623,9 @@ command = [
     str(
         out
         / (
-            "Orbital-Vanguard-Pilot-Rescue.mp4"
+            "Orbital-Vanguard-Drift-Run.mp4"
+            if drift
+            else "Orbital-Vanguard-Pilot-Rescue.mp4"
             if pilots
             else "Orbital-Vanguard-Wing-Service.mp4"
             if service

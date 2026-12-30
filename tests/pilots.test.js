@@ -59,7 +59,9 @@ function flyUntil(g, done, limit = 4000) {
 function signal() {
   const s = fixture('wing/before'),
     g = new Flight(s)
-  for (let i = 0; i < 60; i++) g.tick()
+  // Launch at two seconds. With moving cover this timing leaves room for
+  // Atlas' ejection, the outward intercept and the return before victory.
+  for (let i = 0; i < 120; i++) g.tick()
   assert(g.air.order(g, 'cycle', g.air.units))
   const log = flyUntil(g, () => beacons(g).length > 0)
   const pod = beacons(g)[0],
@@ -73,10 +75,10 @@ test('Eleven real battles advance a recovered pilot from Ensign to Captain acros
   assert.equal(assigned.pilots[2][1], 20)
   assert.deepEqual(
     trace.history.map((r) => r.xp),
-    [20, 45, 70, 95, 120, 145, 170, 195, 220, 245, 270],
+    [20, 45, 70, 95, 120, 143, 166, 189, 212, 235, 258],
   )
   assert.deepEqual([...new Set(trace.history.map((r) => r.rank))], ranks)
-  assert.deepEqual(captain.pilots[2], [18, 270, 11, 25, 7, -1])
+  assert.deepEqual(captain.pilots[2], [18, 258, 11, 25, 7, -1])
   assert.equal(trace.dronePickups, 6)
   assert.equal(trace.returnedInCombat, 6)
 })
@@ -305,7 +307,7 @@ test('The same callsigns and ranks follow tails when reordered. Relief pilots ne
     [18, 16, -1, 0],
   )
   assert.equal(crew(s)[2].last, 17)
-  assert.deepEqual(s.airDamage[1], [16, 0, 68])
+  assert.deepEqual(s.airDamage[1], [16, 0, 77])
   assert(act(s, 'serviceWing', { id: 1, index: 'all', where: 'yard' }))
   assert.equal(crew(s)[4].post, 17)
   assert(act(s, 'rescuePilots'))

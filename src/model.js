@@ -3,6 +3,7 @@
 import * as T from 'three'
 import { plateSkin } from './surface.js'
 import { installHatch } from './sol/hatch.js'
+import { stockArrays } from './sol/stockArrays.js'
 import { fixtures } from './sol/fittings.js'
 import { paint } from './sol/yard.js'
 
@@ -472,6 +473,10 @@ export function carrier(index, flight = false, modular = false, kit = null) {
       })
   }
   function nozzle(x, y, z, r) {
+    if (flight && modular) {
+      const at = new T.Vector3(x + 0.94 * r, y, z).applyMatrix4(xf)
+      ;(group.userData.bells ??= []).push([...at.toArray(), r])
+    }
     cyl(x, y, z, r * 0.75, r * 1.5, black, axisX, 18, r)
     for (let j = 0; j < 5; j++)
       cyl(x + r * (j * 0.27 - 0.5), y, z, r * (0.84 + j * 0.045), r * 0.12, steel, axisX, 18)
@@ -713,7 +718,7 @@ export function carrier(index, flight = false, modular = false, kit = null) {
     collar(-30, 11, 11.7, 2, 1.47)
     collar(-18.3, 10.85, 11, 1.8, 1.1)
     hub(-10.5, 12.4)
-    array(-10.5, 9.5, 24, 29, 3, 0, 5)
+    array(...stockArrays[index][0])
     pod(6, 17, 11, 11.6)
     pod(24.4, 17, 11, 11.6)
     collar(15.3, 11.76, 12.33, 2, 1)
@@ -756,8 +761,8 @@ export function carrier(index, flight = false, modular = false, kit = null) {
     hub(-3, 11.9)
     hub(26.4, 10)
     ring(-3, 21, 4.2)
-    array(26.4, 9.7, 13, 18, 2, 0.58, 3)
-    array(-25, 7.7, 8, 12, 2, 0.58, 3)
+    array(...stockArrays[index][0])
+    array(...stockArrays[index][1])
     engines(49, 12.7, 12)
     for (const s of [-1, 1]) {
       local(-3, 0, s * 21, [0, -s * 0.05, 0], () => {
@@ -774,12 +779,12 @@ export function carrier(index, flight = false, modular = false, kit = null) {
     bow(-59, 8.5, 10)
     pod(-49.2, 15.8, 9, 10.1, 'bridge')
     hub(-36, 10)
-    array(-36, 9, 18, 30, 3, 0.48, 5)
+    array(...stockArrays[index][0])
     pod(-21, 20, 9.72, 10.7)
     pod(1.2, 22, 10.36, 11.4, 'systems')
     pod(23, 20, 9.72, 10.7)
     hub(38, 10.54)
-    array(38, 9, 18, 30, 3, 0.48, 5)
+    array(...stockArrays[index][1])
     pod(49, 11.72, 9.6, 10.6, 'systems')
     bridge(17, 5.1)
     engines(58, 13, 13)
@@ -800,7 +805,7 @@ export function carrier(index, flight = false, modular = false, kit = null) {
     bow(-48.32, 7.28, 9.7)
     pod(0, 33, 8.66, 10.4, 'systems')
     pod(33, 31, 7.56, 10)
-    array(9.5, 18.6, 26, 22, 3, 0.09, 4)
+    array(...stockArrays[index][0])
     for (const s of [-1, 1]) {
       local(0, 0, 10.1 * s, origin, () => {
         pod(-26.3, 26, 6.23, 8.1)

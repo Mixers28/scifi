@@ -215,7 +215,12 @@ function help(page) {
       ? manual(
           'ship',
           'Plot a burn.',
-          'Tap empty space to fly there and brake. Use WASD or arrows for manual thrust, then coast. Hold Shift to boost. X fires retro thrusters.',
+          'Tap empty space for a course or use WASD to thrust toward the screen direction. Hold Shift to boost a main burn. X flips the hull and burns to a stop. N cuts thrust, including altitude hold.',
+        ) +
+        manual(
+          'orbit',
+          'Take the helm.',
+          'Tap Helm or press Y for ship-relative controls. W burns forward, S fires reverse jets, A and D turn. Up and down arrows pitch the nose. Left and right arrows slide the ship sideways. E and Q level the nose and trim altitude. Release to coast. The blue dot shows travel relative to your bow. The blue cross marks where braking now would stop you. Amber warns of a collision. Choose Drift run in the menu to practice.',
         ) +
         manual(
           'orbit',
@@ -342,6 +347,7 @@ function menu(s) {
      ${cmd('repairs', 'Damage control', 'repair')}
      ${drillActive ? cmd('exitDrill', 'Return to campaign', 'left') : cmd('switchProfile', workshopActive ? 'Return to campaign' : 'Practice workshop', 'yard')}
      ${!drillActive && !workshopActive ? cmd('startDrill', 'Recovery drill', 'salvage') + cmd('startWingDrill', 'Wing drill', 'strike') + cmd('startPilotDrill', 'Rescue drill', 'beacon') : ''}
+     ${cmd('drift', 'Drift run', 'speed')}
      ${cmd('free', 'Free flight', 'ship')}
      ${cmd('skirmish', 'Play skirmish', 'battle')}
      ${document.fullscreenEnabled ? cmd('screen', document.fullscreenElement ? 'Exit full screen' : 'Full screen', document.fullscreenElement ? 'shrink' : 'expand') : ''}

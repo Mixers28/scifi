@@ -12,7 +12,8 @@ import { port } from '../src/sol/recovery.js'
 import { fitFor, trialState, order } from '../src/sol/yard.js'
 import { deckPlans } from '../src/sol/ships.js'
 import { packSave, portable, unpackSave } from '../src/sol/portable.js'
-import { pilot, sortie } from '../tools/sol-tour.js'
+import { approachOrders } from '../src/sol/rescueTraining.js'
+import { sortie } from '../tools/sol-tour.js'
 
 const checkpoint = (name = 'after') =>
   readSave(readFileSync(new URL('../examples/wing/' + name + '.json', import.meta.url), 'utf8'))
@@ -48,22 +49,16 @@ function raid() {
 
 test('A Saturn victory, salvage, repair on the carrier, shipyard replacement and relaunch use the same tail numbers', () => {
   const s = checkpoint('before')
-  const { g, counts } = sortie(s, 'fight', (g, i) => {
-    if (i < 210) return
-    if (i === 210) g.air.order(g, 'cycle', g.air.units)
-    const priority = g.target.disabled[1] ? 2 : 1
-    if (!g.target.disabled[priority]) while (g.part !== priority) g.subsystem()
-    pilot(g)
-  })
+  const { g, counts } = sortie(s, 'fight', approachOrders)
   assert.equal(g.phase, 'victory')
   assert.equal(counts.craftLost, 1)
   assert(!s.airDamage)
   assert(act(s, 'battle', g))
   assert.equal(act(s, 'battle', g), null)
-  assert.deepEqual(s.airDamage, { 1: [68, 16, 0] })
+  assert.deepEqual(s.airDamage, { 1: [77, 16, 0] })
   const recovered = act(s, 'recover')
   assert.equal(recovered.gain[0], 58)
-  assert.equal(recovered.frames, 5)
+  assert.equal(recovered.frames, 3)
   assert.deepEqual(portable(s), checkpoint())
   const loaded = save(s)
   const upcoming = new Flight(loaded)
@@ -71,7 +66,7 @@ test('A Saturn victory, salvage, repair on the carrier, shipyard replacement and
   assert.deepEqual(upcoming.air.units.map(airStatus), ['Damaged', 'Grounded', 'Lost'])
   assert.deepEqual(
     upcoming.air.units.map((d) => d.hp),
-    [68, 16, 0],
+    [77, 16, 0],
   )
   assert.deepEqual(
     upcoming.air.units.map((d) => d.phase),
@@ -154,7 +149,7 @@ test('A ship towed home retains its parked wing. A hull replacement does not pay
   assert.equal(g.phase, 'defeat')
   assert(act(s, 'battle', g))
   const hp = structuredClone(s.airDamage)
-  assert.deepEqual(hp, { 1: [68, 16, 0] })
+  assert.deepEqual(hp, { 1: [77, 16, 0] })
   assert(!fix(s, 'all', 'carrier'))
   assert(!fix(s, 'all', 'yard'))
   assert(act(s, 'tow', { id: 1, dest: 'saturn' }))
@@ -277,7 +272,7 @@ test('Fitted grid ships protect lost positions during hull design and recycling,
   assert(act(s, 'recycle', id))
   assert.equal(act(s, 'outfit', { id: null, fit }).id, id)
   assert(assigned(s, id).every((d) => d.hp === d.max))
-  assert.deepEqual(s.airDamage, { 1: [68, 16, 0] })
+  assert.deepEqual(s.airDamage, { 1: [77, 16, 0] })
   save(s)
 })
 
@@ -369,7 +364,7 @@ test('Both work sites require a valid job and sufficient stock. A retry cannot o
   const r = act(s, 'serviceWing', { ...yard, kits: true, frames: 5, alloy: 0, days: 0 })
   assert.equal(r.alloy, 2)
   assert.equal(r.frames, 1)
-  assert.equal(s.yard.frames, 4)
+  assert.equal(s.yard.frames, before.yard.frames - 1)
   assert.equal(s.day, before.day + 2)
   assert.equal(s.alloy, r.extra)
   const after = save(s)
@@ -379,13 +374,13 @@ test('Both work sites require a valid job and sufficient stock. A retry cannot o
 
 test('An open shipyard or working carrier is required. Blockades, mine deliveries and repair time matter.', () => {
   const s = checkpoint()
-  s.day += 5 // two days before the next weekly convoy
+  s.day += (5 - (s.day % 7) + 7) % 7 // two days before the next weekly convoy
   const day = s.day
   s.raiders = [{ id: 'saturn', grade: 2, eta: day + 2 }]
   assert(port(s))
   const result = fix(s, 2, 'carrier')
   assert.equal(s.day, day + 3)
-  assert.equal(s.yard.frames, 5)
+  assert.equal(s.yard.frames, 3)
   assert(result.extra > 0)
   assert.equal(result.news.length, 1)
   assert(!port(s))

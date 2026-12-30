@@ -62,8 +62,15 @@ export function scenario() {
   const before = structuredClone(s)
   const mars = new Flight(s)
   mars.steering.x = -1
-  for (let tick = 0; tick < 393; tick++) {
-    if (tick === 390) mars.steering.x = 0
+  // Break away, switch to direct helm and slide to port. The ship keeps
+  // drifting with its drive exposed to the pursuers after the jets cut.
+  for (let tick = 0; tick < 399; tick++) {
+    if (tick === 182) {
+      mars.direct = true
+      mars.cut()
+      mars.steering = { slide: -1 }
+    }
+    if (tick === 342) mars.steering = {}
     if (tick >= 240 && tick % 30 === 0) pilot(mars)
     mars.tick()
   }

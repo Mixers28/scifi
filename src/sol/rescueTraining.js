@@ -19,7 +19,8 @@ export function pilot(g) {
 export function approachOrders(g, tick) {
   if (tick < 210 || tick % 30 || !g.target) return
   if (tick === 210) g.air.order(g, 'cycle', g.air.units)
-  const k = g.target.disabled[1] ? 2 : 1
-  if (!g.target.disabled[k]) while (g.part !== k) g.subsystem()
+  // Launch on the initial hull lock, then pin the pursuit by targeting
+  // engines. This leaves the deck clear to recover the first damaged wing.
+  if (tick >= 240 && !g.target.disabled[2]) while (g.part !== 2) g.subsystem()
   pilot(g)
 }

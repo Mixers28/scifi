@@ -1,0 +1,193 @@
+{
+  "parts": [
+    {
+      "id": "carrier",
+      "parent": null,
+      "pivot": "Model center",
+      "motion": "Translate in X, Y and Z. Yaw and pitch in the encounter frame.",
+      "sources": [
+        {
+          "path": "src/model.js",
+          "sha256": "0f60c9bccb8540d910d6bb90ff1202be5477a757337f3dcd2871a907f7b45d9b",
+          "bytes": 32190
+        },
+        {
+          "path": "src/sol/stockArrays.js",
+          "sha256": "15d62b6460a4764834f228125b4a6d1be2ed780243000342d8e8df0e6c121b81",
+          "bytes": 765
+        },
+        {
+          "path": "src/sol/fittings.js",
+          "sha256": "b6a2f700b2d5d677bd866f2ad352f81f95ea33716b573688ea389fe0460fc45e",
+          "bytes": 7255
+        },
+        {
+          "path": "src/sol/bodies.js",
+          "sha256": "90f0e091cbbfb155bacb41f0d568ffdb6b916c39badc0e1b28d59979092bb218",
+          "bytes": 24168
+        },
+        {
+          "path": "src/sol/modules3d.js",
+          "sha256": "5f59c878fe2eab6167114539673274441633f0448d4b00b4ab2777d5f7c327c1",
+          "bytes": 24901
+        },
+        {
+          "path": "src/sol/balance.js",
+          "sha256": "dd09c49ef9014c2ef5f82cda429ec66fa51ce8fc7e54f5c672b9776e7b1b8b7f",
+          "bytes": 7621
+        }
+      ]
+    },
+    {
+      "id": "drive",
+      "parent": "carrier",
+      "pivot": "Surviving engine bells and fore and aft verniers",
+      "motion": "Axial drive, trim and opposed jets. Halt angular motion with counter-thrust.",
+      "sources": [
+        {
+          "path": "src/sol/helm.js",
+          "sha256": "c6fd66627cf8fdb05abb3610256e2ffcfafb7730a46c41fd5221d261293de72a",
+          "bytes": 5460
+        },
+        {
+          "path": "src/sol/inertialView.js",
+          "sha256": "fa32c57d905bd8c64c8789e259738933e1e9b83ce234cd02ba467441e5d9b552",
+          "bytes": 2887
+        },
+        {
+          "path": "src/sol/flight.js",
+          "sha256": "6aaf68f9f154cf0704c1dfc15ce97fd820b75e8ce0cc6972416be57132dc63b7",
+          "bytes": 43082
+        }
+      ]
+    },
+    {
+      "id": "contact",
+      "parent": "carrier",
+      "pivot": "Section pivots and panel spans",
+      "motion": "Rebuild the envelope when modules detach. Exchange a normal impulse with the other body.",
+      "sources": [
+        {
+          "path": "src/sol/contact.js",
+          "sha256": "a5c82006532cdf4c0523c36b87c9c42e5b332f4b45c72e18a52442665f11dee7",
+          "bytes": 11925
+        },
+        {
+          "path": "src/sol/damage.js",
+          "sha256": "0feef36f900d7b4cf761f639c2e0644f924d914b64abaa508eaff4cbe65c19f8",
+          "bytes": 10457
+        },
+        {
+          "path": "src/sol/lifeboat.js",
+          "sha256": "58916c19f9b4a63c0b0315854cd713d960e438bd8adf6a4005cb61518c6eded2",
+          "bytes": 6945
+        }
+      ]
+    },
+    {
+      "id": "scene",
+      "parent": null,
+      "pivot": "Local encounter origin",
+      "motion": "Rotate the wreck and translate the deposits. Follow the hull position through a flip.",
+      "sources": [
+        {
+          "path": "src/sol/volume.js",
+          "sha256": "f9b99314fb9536274afec247ec47aca5d9b25dcea3539552b740be51d6624f53",
+          "bytes": 29487
+        },
+        {
+          "path": "src/sol/orbitSky.js",
+          "sha256": "d2fb1c1a9258f309c4fa73e9fbc1b54d04f3c64843f7ea4986270281e214ee42",
+          "bytes": 14207
+        },
+        {
+          "path": "src/sol/tactical.js",
+          "sha256": "d2c2d61b7969c073ec7352560596f9160856b8d32e0376a107c09d0e4e12a37e",
+          "bytes": 35230
+        },
+        {
+          "path": "src/sol/lite.js",
+          "sha256": "b0795a138a7afeb1b64ce05f426050c9fc34a0ca01ce0591f7b9c4804b5721a7",
+          "bytes": 31600
+        }
+      ]
+    },
+    {
+      "id": "instruments",
+      "parent": "scene",
+      "pivot": "Camera projection and flight deck",
+      "motion": "Mark the nose, coasting path, predicted stop and incoming contact.",
+      "sources": [
+        {
+          "path": "src/sol/navConsole.js",
+          "sha256": "e5b145993b29569aea1d4ca22f5ae74891ea5880d6ce055e4d89a91d9bae966d",
+          "bytes": 7624
+        },
+        {
+          "path": "src/sol/navConsole.css",
+          "sha256": "c372050f8021bdb2db20eeaa4cc7cb64a542512ac9dc9eca669e2e5bed4d0504",
+          "bytes": 5998
+        },
+        {
+          "path": "src/sol/edgeMarkers.js",
+          "sha256": "36c1302e3c1fd755b83f4c0a91b4997f384e0805012bd471455373cf1bf208c7",
+          "bytes": 2810
+        },
+        {
+          "path": "src/sol/sortie.js",
+          "sha256": "a645b1f216f37fa59713c281553e08291a5a9ff25ed6f692fb1dbe08ef60edfd",
+          "bytes": 35133
+        },
+        {
+          "path": "src/sol/sortieStyle.css",
+          "sha256": "f99d8ec7121ccbd8b7a96a62d5564379dce5aed5e4ffe112852365696053fdfb",
+          "bytes": 18662
+        },
+        {
+          "path": "src/sound.js",
+          "sha256": "b13eeb3a75feceba4012a01cf0fdf1935b625469e0620c7d01cc98a550bc486d",
+          "bytes": 6175
+        }
+      ]
+    },
+    {
+      "id": "drill",
+      "parent": "scene",
+      "pivot": "Encounter restart point",
+      "motion": "Burn, coast, turn, rendezvous and reset using a clean copy of the flagship.",
+      "sources": [
+        {
+          "path": "src/sol/drift.js",
+          "sha256": "e5fa56ad59064a5ace6009874f5ddd0ada59a49551b94c8256f40cf8ca1bc518",
+          "bytes": 3882
+        },
+        {
+          "path": "src/sol/index.js",
+          "sha256": "c7263fd26f0c44613855b8cdbafc3699e9ca2e299dec43faa0885b7431e50591",
+          "bytes": 41256
+        },
+        {
+          "path": "src/sol/panels.js",
+          "sha256": "c6915e3a47e0710697992f5c48a7534e20657d2bbd6709243c9052613ad46cce",
+          "bytes": 26946
+        },
+        {
+          "path": "src/sol/widget.js",
+          "sha256": "bf997362de52b8bc697bee9fd850a59a9c1faa80ad91d72271ae529a62c7e9dc",
+          "bytes": 86071
+        },
+        {
+          "path": "src/sol/widget.css",
+          "sha256": "6dde618ced2a699c4a191ab12cfbd5397b9fdfdaeea716540f92aa0bc96beb32",
+          "bytes": 2798
+        }
+      ]
+    }
+  ],
+  "coordinates": "x/y orbital plane, +z altitude. Models face local −X with +Y dorsal. Simulation distances are game units. Position and velocity are local to the encounter, not the Solar System map.",
+  "references": [
+    "C-Beams developer description, https://store.steampowered.com/app/3102780/CBeams/ (retro burns, engine cutoff, mass, docking, cover)",
+    "The Expanse as a reference for inertial movement and visible thruster use."
+  ],
+  "provenance": "Existing Orbital Vanguard meshes, materials, effects and audio plus procedural steering, collision and navigation graphics. No new external game assets."
+}

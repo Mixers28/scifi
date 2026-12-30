@@ -5,11 +5,29 @@ import {
   writeFileSync as write,
   mkdirSync as mkdir,
 } from 'node:fs'
+// Chromium embeds a duplicate sRGB profile on every canvas export. WebP
+// defaults to sRGB without a profile. Preserve other profiles and leave
+// the compressed image and alpha payloads untouched.
+function inlineSprite(bytes) {
+  if (bytes.toString('ascii', 12, 16) !== 'VP8X' || bytes.toString('ascii', 30, 34) !== 'ICCP') return bytes
+  const size = bytes.readUInt32LE(34)
+  const end = 38 + size + (size % 2)
+  if (
+    end >= bytes.length ||
+    !bytes.subarray(38, 38 + size).includes(Buffer.from([0, 115, 0, 82, 0, 71, 0, 66]))
+  )
+    return bytes
+  const packed = Buffer.concat([bytes.subarray(0, 30), bytes.subarray(end)])
+  packed[20] &= ~0x20
+  packed.writeUInt32LE(packed.length - 8, 4)
+  return packed
+}
 const assets = {}
 for (const name of ls('assets/snap').sort()) {
   // Render ships from their plans and reuse the map's Earth for orbital views.
   if (!name.endsWith('.webp') || /^(unit|hero)\d/.test(name) || name === 'earth.webp') continue
-  assets[name.slice(0, -5)] = 'data:image/webp;base64,' + file('assets/snap/' + name).toString('base64')
+  assets[name.slice(0, -5)] =
+    'data:image/webp;base64,' + inlineSprite(file('assets/snap/' + name)).toString('base64')
 }
 const js = (
   await build({
@@ -21,7 +39,7 @@ const js = (
     // Only ephemeral simulation and view properties, in this single bundle.
     // Never shorten a save field, DOM API or property accessed via a string.
     mangleProps:
-      /^(airborne|altitude|angle|beamTimer|boarded|boostRate|captured|charge|collected|debris|derelict|destroyMissile|elapsed|enemies|gunTimer|human|humans|intercepts|jammed|launchPitch|marked|maxShield|missiles|particles|phase|priority|sections|since|stats|supportTimer|velocity|viewAngle)$/,
+      /^(airborne|altHold|altitude|angle|assistBurn|attitudeJets|beamTimer|behind|boarded|boostDelay|boostRate|boosting|bump|captured|charge|clearance|closing|collected|combat|cooldownSeconds|craft|debris|derelict|dest|destroyMissile|direct|elapsed|enemies|event|flightPath|flip|formation|framing|goal|gunTimer|hazard|human|humans|impacts|inertial|intercepts|jammed|job|jobs|lateral|launchPitch|launchTimer|magazine|marked|maxShield|missiles|omega|orderBlock|particles|phase|pilotReport|pitch|pitchJet|pitchRate|point|prediction|priority|recalled|revision|rocks|rounds|sections|ship|since|slide|stats|steering|supportTimer|swarm|targetVelocity|throttle|torque|velocity|viewAngle|volleys|volume)$/,
 
     legalComments: 'none',
     target: 'es2020',

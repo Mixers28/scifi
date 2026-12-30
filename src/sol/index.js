@@ -570,7 +570,7 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
   }
   function start(mode, guide = false) {
     const n = byId[s.here]
-    if (barred(s, mode)) return repairs(s.hull)
+    if (mode !== 'drift' && barred(s, mode)) return repairs(s.hull)
     if (mode === 'fight' && (!encounter(s) || availableSalvage(s, s.here))) return
     if (mode === 'extract' && (!n.ore || hostile(s, n.id))) return
     if (mode === 'salvage' && !availableSalvage(s, n.id)) return
@@ -596,6 +596,33 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
     mission.handle('inspectSystems')
   }
   function finish(g) {
+    if (g.mode === 'drift') {
+      const success = g.phase === 'victory'
+      dialog(
+        'result',
+        top('Flight school · Drift run', success ? 'Velocity matched' : 'Wreck out of reach', 'bridge') +
+          text(
+            success
+              ? 'Your carrier held its position alongside the drifting wreck for 1.6 seconds.'
+              : 'The 65-second exercise window closed. Use the blue stopping marker to plan your braking burn.',
+          ) +
+          tags([
+            ['Peak speed', Math.round(g.peak) + ' u/s'],
+            ['Contacts', g.impacts],
+            ['Final slip', success ? g.slip.toFixed(2) + ' u/s' : '—'],
+            ['Time', (g.elapsed - g.started).toFixed(1) + ' s'],
+          ]) +
+          text(
+            'Your campaign is unchanged. Try holding A or D as you coast to turn without changing your path.',
+          ) +
+          foot(
+            button('bridge', 'System map', 'system') +
+              button('free', 'Free flight', 'ship') +
+              launch('retry', 'Fly again', 'reset'),
+          ),
+      )
+      return
+    }
     if (g.test) {
       dialog(
         'trialResult',
@@ -1070,6 +1097,7 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
       case 'planAttack':
         planAttack()
         break
+      case 'drift':
       case 'free':
       case 'fight':
       case 'salvage':
@@ -1261,6 +1289,7 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
     else if (pilotDrill || location.hash === '#pilots') openPilots()
     else if (wingDrill || location.hash === '#wing-service') openWingService()
     else if (drillActive || location.hash === '#damage') repairs()
+    if (location.hash === '#drift') start('drift')
     if (location.hash === '#wing') openHangar()
     if (location.hash === '#cloud') sync.open()
     if (location.hash === '#plans') openYard({ id: null, fit: newGrid(s), library: true })

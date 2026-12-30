@@ -1,0 +1,26 @@
+{
+  "name": "Inertial flight · Drift run",
+  "platform": "Orbital Vanguard / Three.js r180, 60 Hz fixed steps, WebGL, software 3D and tactical overhead. Keyboard, mouse and touch.",
+  "loop": "Burn past a belt, cut the drive, rotate in a coast, brake and acquire a drifting wreck at low relative speed. Repeat with a different hull. Reuse the same controls in combat and mining.",
+  "hypothesis": "Seeing a separate nose, track and braking distance will make a close pass feel deliberate and let a player judge a flip without guessing.",
+  "art": "Existing original ships, orbital horizons and charcoal flight deck. Ice blue motion cues, amber for a predicted impact. Opposed verniers during a turn, no thrust plume at idle.",
+  "axes": "x/y orbital plane, +z altitude. Models face local −X with +Y dorsal. Simulation distances are game units. Position and velocity are local to the encounter, not the Solar System map.",
+  "acceptance": [
+    "Measure thrust, unpowered drift, time to turn, boost use, braking and closing velocity in fixed-step runs against the previous build.",
+    "Check the bow, modular tips, missing sections, glancing contacts, off-axis spin, momentum exchange, vertical clearance, moving rocks and projectile cover.",
+    "Show a reachable practice loop with reset, feedback, keyboard and touch through the real flight view. Carry handling into combat without invalidating saves.",
+    "Verify legacy campaigns, repair, pilots, weapons, mining, mounting, compact release and offline play."
+  ],
+  "scope": "A local flight and contact simulation with finite play-space, simplified collision volumes and attitude jets. No N-body solar simulation, relativistic scales or fuel economy overhaul.",
+  "references": [
+    "C-Beams developer description, https://store.steampowered.com/app/3102780/CBeams/ (retro burns, engine cutoff, mass, docking, cover)",
+    "The Expanse as a reference for inertial movement and visible thruster use."
+  ],
+  "baseline": {
+    "commit": "943488c64a254e9102ec3e17749c046a8ab40ca4",
+    "tests": 181,
+    "game": "9ba96d0f92f3f1e1d9be0e997d4e527109dda7db4492314c14a9f5674733bec3"
+  },
+  "contactBaseline": "dd333eadb087f3cfe23e5ef89835eaa05b724e53",
+  "authorizedSpend": 0
+}
