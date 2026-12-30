@@ -1,3 +1,4 @@
+import { deployPanels } from './stockArrays.js'
 // All fixtures use the carrier's existing batcher. This keeps the same
 // mating surfaces in the exploded viewer, the GLB and both flight LODs.
 // Coordinates are in hull space. The positive X end is the stern.
@@ -99,13 +100,7 @@ export function fixtures(fit, ink, d) {
   }
   function wings(x, z, w, len, n = 3, tilt = 0, rows = 4) {
     if (!fit.power) return
-    if (fit.power === 'solar') return array(x, z, w, len, n, tilt, rows)
-    if (fit.power === 'slim') return array(x, z, w * 0.72, len * 0.65, 2, tilt + 0.21, 3)
-    if (fit.power === 'double') {
-      // Both booms meet the same slip ring, separated around the truss.
-      for (const s of sides) array(x, z, w * 0.88, len * 0.95, n, tilt * 0.3 + s * 0.48, rows)
-      return
-    }
+    if (fit.power !== 'core') return deployPanels(fit.power, array, [x, z, w, len, n, tilt, rows])
     const r = Math.min(1, w / 14)
     for (const s of sides)
       rot(x, tilt + s * 0.14, () => {

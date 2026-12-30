@@ -1,13 +1,13 @@
 {
   "build": {
     "path": "dist/index.html",
-    "sha256": "0e76cae3e09a206a73b6857636f3ced0a26f874cab3075da428051a081adf1cb",
-    "bytes": 16406542
+    "sha256": "0953229fca02b3f7f3df9ef8246fec409c1b1c54457c91f31e80adb3e8bcb15e",
+    "bytes": 16407154
   },
   "compact": {
     "path": "page/orbital-vanguard.html",
-    "sha256": "e87b2303a6653bfec0964323727b46f6b66a7f5527667ed706b6290391057201",
-    "bytes": 261219
+    "sha256": "4218b2b034778a4a65dd0fcfd6fd02e0e1a7329b41be88958aa3f509abeccdb7",
+    "bytes": 262011
   },
   "sandbox": "official local script-only host",
   "prior": {
@@ -15,9 +15,230 @@
     "tests": 181,
     "game": "9ba96d0f92f3f1e1d9be0e997d4e527109dda7db4492314c14a9f5674733bec3"
   },
+  "priorBounds": {
+    "poses": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        45
+      ],
+      [
+        30,
+        -30
+      ],
+      [
+        45,
+        15
+      ],
+      [
+        60,
+        -45
+      ],
+      [
+        90,
+        0
+      ],
+      [
+        135,
+        60
+      ],
+      [
+        180,
+        90
+      ],
+      [
+        -45,
+        -75
+      ],
+      [
+        -90,
+        -90
+      ]
+    ],
+    "hulls": [
+      {
+        "name": "Leviathan-L",
+        "poseErrors": [
+          1.14,
+          4.219,
+          2.879,
+          5.265,
+          3.823,
+          1.14,
+          3.468,
+          1.14,
+          4.048,
+          1.14
+        ],
+        "peakError": 5.265
+      },
+      {
+        "name": "Phalanx",
+        "poseErrors": [
+          0.725,
+          3.779,
+          8.86,
+          2.894,
+          3.544,
+          0.725,
+          12.045,
+          0.725,
+          11.819,
+          0.725
+        ],
+        "peakError": 12.045
+      },
+      {
+        "name": "Colossus",
+        "poseErrors": [
+          0.514,
+          3.926,
+          8.691,
+          8.272,
+          10.17,
+          0.514,
+          12.584,
+          0.514,
+          13.036,
+          0.514
+        ],
+        "peakError": 13.036,
+        "points": [
+          [
+            54.663,
+            0,
+            0,
+            11.837
+          ],
+          [
+            36.442,
+            0,
+            0,
+            11.837
+          ],
+          [
+            18.221,
+            0,
+            0,
+            11.837
+          ],
+          [
+            0,
+            0,
+            0,
+            11.837
+          ],
+          [
+            -15.428,
+            0,
+            0,
+            11.837
+          ],
+          [
+            -30.856,
+            0,
+            0,
+            11.837
+          ],
+          [
+            -46.284,
+            0,
+            0,
+            11.837
+          ],
+          [
+            -22.167,
+            -4.819,
+            0,
+            12.369
+          ],
+          [
+            31.787,
+            25.403,
+            0,
+            7.847
+          ],
+          [
+            31.787,
+            12.103,
+            0,
+            7.847
+          ],
+          [
+            -34.181,
+            25.403,
+            0,
+            7.847
+          ],
+          [
+            -34.181,
+            12.103,
+            0,
+            7.847
+          ],
+          [
+            33.25,
+            0,
+            0,
+            17.29
+          ],
+          [
+            31.787,
+            -25.403,
+            0,
+            7.847
+          ],
+          [
+            31.787,
+            -12.103,
+            0,
+            7.847
+          ],
+          [
+            -34.181,
+            -25.403,
+            0,
+            7.847
+          ],
+          [
+            -34.181,
+            -12.103,
+            0,
+            7.847
+          ],
+          [
+            -33.25,
+            0,
+            0,
+            17.29
+          ]
+        ]
+      },
+      {
+        "name": "Nomad",
+        "poseErrors": [
+          0.91,
+          6.383,
+          4.763,
+          8.381,
+          4.077,
+          0.91,
+          3.864,
+          0.91,
+          7.446,
+          0.91
+        ],
+        "peakError": 8.381
+      }
+    ],
+    "commit": "dd333eadb087f3cfe23e5ef89835eaa05b724e53"
+  },
   "tests": {
-    "tests": 200,
-    "pass": 200,
+    "tests": 202,
+    "pass": 202,
     "fail": 0,
     "cancelled": 0,
     "skipped": 0,
@@ -37,10 +258,10 @@
       "evidence": "before, after"
     },
     {
-      "kind": "mesh bounds, rendezvous, recovery and stopping",
+      "kind": "mesh bounds, overlaid contact spheres, rendezvous, recovery and stopping",
       "status": "passed",
-      "runner": "tools/inertia-sweep.js",
-      "evidence": "sweep"
+      "runner": "tools/inertia-sweep.js and tools/inertia-overlay.js",
+      "evidence": "sweep, priorBounds, overlay"
     },
     {
       "kind": "compiled controls, layout and save isolation",
@@ -111,9 +332,9 @@
       "rock": 7.5886
     },
     "beam": {
-      "gap": 40.1402,
-      "ship": 16.3596,
-      "rock": 5.7723
+      "gap": 40.1244,
+      "ship": 8.4599,
+      "rock": 6.3915
     }
   },
   "sweep": {
@@ -144,56 +365,69 @@
           "shape": [
             122.892,
             24.738,
-            84.588
+            84.429
           ],
           "surfaceError": 1.14,
           "triangles": 41488,
-          "proxies": 16,
-          "bells": 4
+          "proxies": 33,
+          "bells": 4,
+          "poseErrors": [
+            1.14,
+            2.622,
+            3.194,
+            3.216,
+            3.211,
+            1.14,
+            2.738,
+            1.14,
+            1.093,
+            1.14
+          ],
+          "peakError": 3.216
         },
         "runs": [
           {
             "delay": 0,
-            "seconds": 12.967,
-            "peak": 135.575,
-            "slip": 0.993,
+            "seconds": 12.95,
+            "peak": 135.602,
+            "slip": 0.992,
             "contacts": 0,
             "warning": 0,
-            "minGap": 28.613
+            "minGap": 28.595
           },
           {
             "delay": 50,
-            "seconds": 13.8,
+            "seconds": 13.783,
             "peak": 111.613,
-            "slip": 1.038,
+            "slip": 1.049,
             "contacts": 0,
             "warning": 0,
-            "minGap": 28.629
+            "minGap": 28.626
           },
           {
             "delay": 120,
-            "seconds": 14.8,
+            "seconds": 14.767,
             "peak": 96.8,
             "slip": 0,
             "contacts": 0,
             "warning": 5,
-            "minGap": 27.306
+            "minGap": 27.567
           }
         ],
         "jobs": [
           {
             "mode": "extract",
-            "seconds": 12.4,
+            "seconds": 12.5,
             "contacts": 0
           },
           {
             "mode": "salvage",
-            "seconds": 9.617,
+            "seconds": 9.6,
             "contacts": 0
           },
           {
             "mode": "moving",
-            "seconds": 9.567,
+            "seconds": 9.55,
             "contacts": 0
           }
         ]
@@ -217,52 +451,65 @@
           ],
           "shape": [
             123.69,
-            53.2,
-            58.786
+            53.488,
+            55.026
           ],
-          "surfaceError": 0.725,
+          "surfaceError": 1.154,
           "triangles": 44588,
-          "proxies": 18,
-          "bells": 6
+          "proxies": 33,
+          "bells": 6,
+          "poseErrors": [
+            1.154,
+            2.182,
+            2.227,
+            1.719,
+            2.457,
+            1.154,
+            1.916,
+            1.154,
+            0.982,
+            1.154
+          ],
+          "peakError": 2.457
         },
         "runs": [
           {
             "delay": 0,
-            "seconds": 12.917,
-            "peak": 135.579,
-            "slip": 0.993,
+            "seconds": 12.9,
+            "peak": 135.605,
+            "slip": 0.992,
             "contacts": 0,
             "warning": 0,
-            "minGap": 28.567
+            "minGap": 28.552
           },
           {
             "delay": 50,
-            "seconds": 13.717,
+            "seconds": 13.667,
             "peak": 111.613,
-            "slip": 1.035,
+            "slip": 1.045,
             "contacts": 0,
             "warning": 0,
-            "minGap": 28.64
+            "minGap": 28.608
           },
           {
             "delay": 120,
-            "seconds": 14.583,
+            "seconds": 14.483,
             "peak": 96.8,
-            "slip": 0,
+            "slip": 0.099,
             "contacts": 0,
-            "warning": 5,
-            "minGap": 27.565
+            "warning": 6,
+            "minGap": 27.768
           }
         ],
         "jobs": [
           {
             "mode": "extract",
-            "seconds": 12.85,
+            "seconds": 12.9,
             "contacts": 0
           },
           {
             "mode": "salvage",
-            "seconds": 9.517,
+            "seconds": 9.533,
             "contacts": 0
           },
           {
@@ -291,57 +538,70 @@
           ],
           "shape": [
             124.621,
-            34.58,
-            66.5
+            38.895,
+            67.257
           ],
-          "surfaceError": 0.514,
+          "surfaceError": 2.199,
           "triangles": 60268,
-          "proxies": 18,
-          "bells": 6
+          "proxies": 41,
+          "bells": 6,
+          "poseErrors": [
+            2.199,
+            2.329,
+            1.666,
+            1.419,
+            1.092,
+            2.199,
+            1.692,
+            2.199,
+            2.176,
+            2.199
+          ],
+          "peakError": 2.329
         },
         "runs": [
           {
             "delay": 0,
             "seconds": 13.65,
-            "peak": 130.218,
-            "slip": 1.024,
+            "peak": 130.233,
+            "slip": 1.025,
             "contacts": 0,
             "warning": 0,
             "minGap": 28.632
           },
           {
             "delay": 50,
-            "seconds": 14.633,
-            "peak": 113.612,
-            "slip": 1.07,
+            "seconds": 14.617,
+            "peak": 113.641,
+            "slip": 1.076,
             "contacts": 0,
             "warning": 0,
-            "minGap": 28.695
+            "minGap": 28.686
           },
           {
             "delay": 120,
-            "seconds": 15.65,
+            "seconds": 15.633,
             "peak": 85.571,
             "slip": 0,
             "contacts": 0,
             "warning": 0,
-            "minGap": 27.283
+            "minGap": 27.253
           }
         ],
         "jobs": [
           {
             "mode": "extract",
-            "seconds": 13.05,
+            "seconds": 13.2,
             "contacts": 0
           },
           {
             "mode": "salvage",
-            "seconds": 9.933,
+            "seconds": 9.95,
             "contacts": 0
           },
           {
             "mode": "moving",
-            "seconds": 9.833,
+            "seconds": 9.85,
             "contacts": 0
           }
         ]
@@ -366,56 +626,69 @@
           "shape": [
             126.882,
             24.738,
-            91.238
+            91.667
           ],
           "surfaceError": 0.91,
           "triangles": 63908,
-          "proxies": 20,
-          "bells": 12
+          "proxies": 45,
+          "bells": 12,
+          "poseErrors": [
+            0.91,
+            4.786,
+            3.347,
+            4.339,
+            2.526,
+            0.91,
+            3.134,
+            0.91,
+            1.311,
+            0.91
+          ],
+          "peakError": 4.786
         },
         "runs": [
           {
             "delay": 0,
-            "seconds": 12.533,
+            "seconds": 12.5,
             "peak": 146.837,
-            "slip": 0.964,
+            "slip": 0.978,
             "contacts": 0,
             "warning": 0,
-            "minGap": 28.551
+            "minGap": 28.536
           },
           {
             "delay": 50,
-            "seconds": 13.333,
-            "peak": 121.127,
-            "slip": 1.017,
+            "seconds": 13.3,
+            "peak": 121.16,
+            "slip": 1.037,
             "contacts": 0,
             "warning": 1,
-            "minGap": 28.636
+            "minGap": 28.627
           },
           {
             "delay": 120,
-            "seconds": 14.367,
+            "seconds": 14.333,
             "peak": 98.208,
-            "slip": 0.128,
+            "slip": 0.308,
             "contacts": 0,
             "warning": 6,
-            "minGap": 27.771
+            "minGap": 27.902
           }
         ],
         "jobs": [
           {
             "mode": "extract",
-            "seconds": 12.2,
+            "seconds": 12.25,
             "contacts": 0
           },
           {
             "mode": "salvage",
-            "seconds": 9.317,
+            "seconds": 9.333,
             "contacts": 0
           },
           {
             "mode": "moving",
-            "seconds": 9.283,
+            "seconds": 9.3,
             "contacts": 0
           }
         ]
@@ -445,7 +718,20 @@
           "surfaceError": 0.998,
           "triangles": 22774,
           "proxies": 7,
-          "bells": 1
+          "bells": 1,
+          "poseErrors": [
+            0.998,
+            3.102,
+            5.909,
+            5.829,
+            3.102,
+            0.998,
+            2.751,
+            0.998,
+            2.167,
+            0.998
+          ],
+          "peakError": 5.909
         },
         "runs": [
           {
@@ -519,7 +805,20 @@
           "surfaceError": 4.519,
           "triangles": 57584,
           "proxies": 15,
-          "bells": 2
+          "bells": 2,
+          "poseErrors": [
+            4.519,
+            2.01,
+            4.035,
+            6.059,
+            2.234,
+            4.519,
+            1.658,
+            4.519,
+            2.253,
+            4.519
+          ],
+          "peakError": 6.059
         },
         "runs": [
           {
@@ -593,7 +892,20 @@
           "surfaceError": 2.101,
           "triangles": 68494,
           "proxies": 17,
-          "bells": 2
+          "bells": 2,
+          "poseErrors": [
+            2.101,
+            2.83,
+            4.359,
+            3.465,
+            4.255,
+            2.101,
+            3.605,
+            2.101,
+            2.183,
+            2.101
+          ],
+          "peakError": 4.359
         },
         "runs": [
           {
@@ -667,7 +979,20 @@
           "surfaceError": 1.361,
           "triangles": 80664,
           "proxies": 25,
-          "bells": 3
+          "bells": 3,
+          "poseErrors": [
+            1.361,
+            1.952,
+            4.068,
+            4.436,
+            2.605,
+            1.361,
+            3.593,
+            1.361,
+            3.774,
+            1.361
+          ],
+          "peakError": 4.436
         },
         "runs": [
           {
@@ -741,7 +1066,20 @@
           "surfaceError": 0.529,
           "triangles": 161064,
           "proxies": 48,
-          "bells": 3
+          "bells": 3,
+          "poseErrors": [
+            0.529,
+            1.259,
+            2.625,
+            2.862,
+            1.681,
+            0.529,
+            1.692,
+            0.529,
+            2.111,
+            0.529
+          ],
+          "peakError": 2.862
         },
         "runs": [
           {
@@ -815,7 +1153,20 @@
           "surfaceError": 0.688,
           "triangles": 94926,
           "proxies": 18,
-          "bells": 1
+          "bells": 1,
+          "poseErrors": [
+            0.688,
+            2.138,
+            4.072,
+            4.017,
+            2.138,
+            0.688,
+            2.376,
+            0.688,
+            2.963,
+            0.688
+          ],
+          "peakError": 4.072
         },
         "runs": [
           {
@@ -889,7 +1240,20 @@
           "surfaceError": 0.222,
           "triangles": 158538,
           "proxies": 44,
-          "bells": 3
+          "bells": 3,
+          "poseErrors": [
+            0.222,
+            1.456,
+            2.837,
+            3.571,
+            3.027,
+            0.222,
+            3.324,
+            0.222,
+            1.98,
+            0.222
+          ],
+          "peakError": 3.571
         },
         "runs": [
           {
@@ -963,7 +1327,20 @@
           "surfaceError": 3.083,
           "triangles": 179574,
           "proxies": 43,
-          "bells": 5
+          "bells": 5,
+          "poseErrors": [
+            3.083,
+            1.941,
+            3.783,
+            4.134,
+            2.644,
+            3.083,
+            4.125,
+            3.083,
+            3.4,
+            3.083
+          ],
+          "peakError": 4.134
         },
         "runs": [
           {
@@ -1037,7 +1414,20 @@
           "surfaceError": 1.268,
           "triangles": 406490,
           "proxies": 41,
-          "bells": 3
+          "bells": 3,
+          "poseErrors": [
+            1.268,
+            1.963,
+            3.918,
+            1.457,
+            4.036,
+            1.268,
+            4.432,
+            1.268,
+            2.64,
+            1.268
+          ],
+          "peakError": 4.432
         },
         "runs": [
           {
@@ -1111,7 +1501,20 @@
           "surfaceError": 0.975,
           "triangles": 164672,
           "proxies": 47,
-          "bells": 3
+          "bells": 3,
+          "poseErrors": [
+            0.975,
+            1.248,
+            2.432,
+            2.633,
+            2.51,
+            0.975,
+            2.594,
+            0.975,
+            1.697,
+            0.975
+          ],
+          "peakError": 2.633
         },
         "runs": [
           {
@@ -1185,7 +1588,20 @@
           "surfaceError": 1.931,
           "triangles": 76382,
           "proxies": 23,
-          "bells": 3
+          "bells": 3,
+          "poseErrors": [
+            1.931,
+            1.637,
+            3.412,
+            4.915,
+            2.237,
+            1.931,
+            1.756,
+            1.931,
+            3.06,
+            1.931
+          ],
+          "peakError": 4.915
         },
         "runs": [
           {
@@ -1259,7 +1675,20 @@
           "surfaceError": 2.712,
           "triangles": 39798,
           "proxies": 9,
-          "bells": 1
+          "bells": 1,
+          "poseErrors": [
+            2.712,
+            2.451,
+            4.668,
+            4.605,
+            2.768,
+            2.712,
+            2.173,
+            2.712,
+            1.712,
+            2.712
+          ],
+          "peakError": 4.668
         },
         "runs": [
           {
@@ -1308,7 +1737,50 @@
           }
         ]
       }
-    ]
+    ],
+    "poses": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        45
+      ],
+      [
+        30,
+        -30
+      ],
+      [
+        45,
+        15
+      ],
+      [
+        60,
+        -45
+      ],
+      [
+        90,
+        0
+      ],
+      [
+        135,
+        60
+      ],
+      [
+        180,
+        90
+      ],
+      [
+        -45,
+        -75
+      ],
+      [
+        -90,
+        -90
+      ]
+    ],
+    "poseCount": 160
   },
   "examples": "Replayed formation, salvage, repair, wing and pilot checkpoints through the captain promotion.",
   "browsers": [
@@ -1553,7 +2025,7 @@
       "name": "input-lite",
       "camera": "3D lite",
       "checks": {
-        "hold": 53,
+        "hold": 51,
         "pitch": true,
         "pause": true,
         "cameras": 3,
@@ -1671,7 +2143,7 @@
         "retry": true,
         "campaignUntouched": true
       },
-      "steps": 199,
+      "steps": 198,
       "viewports": [
         [
           1440,
@@ -1696,7 +2168,7 @@
         "retry": true,
         "campaignUntouched": true
       },
-      "steps": 199,
+      "steps": 198,
       "viewports": [
         [
           390,
@@ -1722,7 +2194,7 @@
         "manualBrake": true,
         "campaignUntouched": true
       },
-      "steps": 75,
+      "steps": 74,
       "viewports": [
         [
           1440,
@@ -1780,7 +2252,7 @@
     }
   ],
   "movie": {
-    "game": "0e76cae3e09a206a73b6857636f3ced0a26f874cab3075da428051a081adf1cb",
+    "game": "0953229fca02b3f7f3df9ef8246fec409c1b1c54457c91f31e80adb3e8bcb15e",
     "fps": 24,
     "proof": false,
     "chapters": [
@@ -1849,7 +2321,7 @@
       {
         "frame": 571,
         "element": "#signal",
-        "value": "Autocannon · Impact at 173 u/s"
+        "value": "Autocannon · Impact at 172 u/s"
       }
     ],
     "errors": [],
@@ -1857,8 +2329,8 @@
     "duration": 26.917,
     "file": {
       "path": "scratch/vector/film/Orbital-Vanguard-Drift-Run.mp4",
-      "sha256": "b09e514a1d6afa259c9e5343ac44cc089cec943dc7ab0fd87ca96e555779e6ba",
-      "bytes": 8495977
+      "sha256": "f9deb9ae946c915a7e42083235c3f8aaecc12042b78dd92e88b82c094e246a92",
+      "bytes": 8535676
     },
     "frameCount": 646,
     "size": [
@@ -1870,67 +2342,379 @@
       "burn": {
         "frame": "f00050.jpg",
         "path": "game-dev/slices/inertia/captures/burn.webp",
-        "sha256": "b4ae2f66705065acb005320cc53570574ef7521d5858953911d5d7c2db2b317c",
-        "bytes": 77282
+        "sha256": "1f9170ffdecb8d6d1668424f2bb0b0aab91df54e6cb55a9d1d3262fffca701f9",
+        "bytes": 77394
       },
       "coast": {
         "frame": "f00073.jpg",
         "path": "game-dev/slices/inertia/captures/coast.webp",
-        "sha256": "7199fdb3876efbb734b274c993fa2d97d8ed143eab256ffc996b404f3b1b6d4f",
-        "bytes": 78562
+        "sha256": "e0b50c0220ff7a5ebc090f8d0810965ee9f2e8c0d767e752a1fff86bdb1102f6",
+        "bytes": 78396
       },
       "flip": {
         "frame": "f00120.jpg",
         "path": "game-dev/slices/inertia/captures/flip.webp",
-        "sha256": "bb9c9e7f3342f33fed6a4a3157ca55cef0ab438e0f2721190a9d962c50ceb192",
-        "bytes": 81050
+        "sha256": "38879766e7ba21a660391130cb5eeb9844fba18a126ee89c73bdd91ba0584ab6",
+        "bytes": 81104
       },
       "retro": {
         "frame": "f00137.jpg",
         "path": "game-dev/slices/inertia/captures/retro.webp",
-        "sha256": "454af4de6472d51c2004063090449421a0ff1f06d11e0b4165faf43d8a8b5d7e",
-        "bytes": 81680
+        "sha256": "a87d837c533e1711f9e793e9c9a656a530386d0c3296ca474832747d1b95970a",
+        "bytes": 81422
       },
       "dock": {
         "frame": "f00427.jpg",
         "path": "game-dev/slices/inertia/captures/dock.webp",
-        "sha256": "f3dc54f1b780d41b464f4475f315e957dae4bb2ac10d3ee84ad767abb85cd0c9",
-        "bytes": 81486
+        "sha256": "fa73fb008a51ef6de6aec3361d37d0e75807dd82372ef2f93a013c042f0c9619",
+        "bytes": 81342
       },
       "warning": {
         "frame": "f00555.jpg",
         "path": "game-dev/slices/inertia/captures/warning.webp",
-        "sha256": "2956069ce2b2b29625c735bbdcf0efcb23c90ac0b4bd593a73530e0263606af7",
-        "bytes": 77180
+        "sha256": "3dd98bc6a610a591e8f50b36e9f75e65113b50db824729aa7cf18e2ddf7b0e29",
+        "bytes": 77024
       },
       "impact": {
         "frame": "f00572.jpg",
         "path": "game-dev/slices/inertia/captures/impact.webp",
-        "sha256": "c678c6e10f32a9693db1c759373d48e933890833b0682cd5eb3ba2fd1366c111",
-        "bytes": 77294
+        "sha256": "446b2ba028072651df690d289bfb6de2a5340d459bff90e6f1a1d8b4d014fe6b",
+        "bytes": 76854
       },
       "phone": {
         "frame": "drill-phone-flip.png",
         "path": "game-dev/slices/inertia/captures/phone.webp",
-        "sha256": "d575b8230cbb981b327801c55c2f7c021d5edc8db65ef5f33cff173193577962",
-        "bytes": 35600
+        "sha256": "caa1c8d620a5ebdf5f54e64b56f5670779b335554be70019fc65b77b63771abc",
+        "bytes": 35662
       },
       "combat": {
         "frame": "combat-coast.png",
         "path": "game-dev/slices/inertia/captures/combat.webp",
-        "sha256": "95a11fb609cb07f7c5d1c5cb9b34c61e0061ddb267e75b81dcb72e2df7938c70",
-        "bytes": 87400
+        "sha256": "a09a5d2ac0c1ace62ff5e974a1c469257644d35cb63f6cc1e9dc876fdd1e9e05",
+        "bytes": 87416
       },
       "lite": {
         "frame": "drill-phone-lite-flip.png",
         "path": "game-dev/slices/inertia/captures/lite.webp",
-        "sha256": "5870e28eee3de898222e470f8329e5915de4fad68a4af603ece8386c6cbc0889",
-        "bytes": 50000
+        "sha256": "15a5a06e44a2782431c315a4c5d955daf0db5f378d7b9c10ac3ff1f8a9b9db46",
+        "bytes": 49960
       }
     }
   },
   "node": "v24.22.3",
   "three": "0.180.0",
   "python": "3.12.14",
-  "additionalSpendUSD": 0
+  "additionalSpendUSD": 0,
+  "overlay": {
+    "width": 1440,
+    "height": 704,
+    "scale": 10,
+    "ship": "Colossus",
+    "previous": [
+      [
+        225.7,
+        418.3,
+        118.4
+      ],
+      [
+        390.5,
+        396.2,
+        118.4
+      ],
+      [
+        555.2,
+        374.1,
+        118.4
+      ],
+      [
+        720,
+        352,
+        118.4
+      ],
+      [
+        859.5,
+        333.3,
+        118.4
+      ],
+      [
+        999,
+        314.6,
+        118.4
+      ],
+      [
+        1138.5,
+        295.8,
+        118.4
+      ],
+      [
+        941,
+        337.5,
+        123.7
+      ],
+      [
+        324.1,
+        325.3,
+        78.5
+      ],
+      [
+        380.9,
+        359.5,
+        78.5
+      ],
+      [
+        920.6,
+        245.2,
+        78.5
+      ],
+      [
+        977.4,
+        279.4,
+        78.5
+      ],
+      [
+        419.3,
+        392.3,
+        172.9
+      ],
+      [
+        541,
+        455.8,
+        78.5
+      ],
+      [
+        484.2,
+        421.7,
+        78.5
+      ],
+      [
+        1137.6,
+        375.8,
+        78.5
+      ],
+      [
+        1080.8,
+        341.6,
+        78.5
+      ],
+      [
+        1020.7,
+        311.7,
+        172.9
+      ]
+    ],
+    "current": [
+      [
+        176.4,
+        424.9,
+        63.8
+      ],
+      [
+        312.3,
+        406.7,
+        94.4
+      ],
+      [
+        448.2,
+        388.5,
+        94.4
+      ],
+      [
+        584.1,
+        370.2,
+        94.4
+      ],
+      [
+        720,
+        352,
+        118.4
+      ],
+      [
+        866.7,
+        332.3,
+        118.4
+      ],
+      [
+        1013.4,
+        312.6,
+        118.4
+      ],
+      [
+        1160.2,
+        292.9,
+        94.4
+      ],
+      [
+        941,
+        337.5,
+        123.7
+      ],
+      [
+        216.4,
+        179,
+        40.5
+      ],
+      [
+        244.9,
+        229.5,
+        40.5
+      ],
+      [
+        273.4,
+        280,
+        40.5
+      ],
+      [
+        301.9,
+        330.5,
+        40.5
+      ],
+      [
+        293,
+        168.7,
+        40.5
+      ],
+      [
+        321.5,
+        219.2,
+        40.5
+      ],
+      [
+        350,
+        269.7,
+        40.5
+      ],
+      [
+        378.5,
+        320.2,
+        40.5
+      ],
+      [
+        469,
+        626.3,
+        40.5
+      ],
+      [
+        440.5,
+        575.8,
+        40.5
+      ],
+      [
+        412,
+        525.3,
+        40.5
+      ],
+      [
+        383.4,
+        474.8,
+        40.5
+      ],
+      [
+        545.6,
+        616,
+        40.5
+      ],
+      [
+        517.1,
+        565.5,
+        40.5
+      ],
+      [
+        488.6,
+        515,
+        40.5
+      ],
+      [
+        460,
+        464.5,
+        40.5
+      ],
+      [
+        846.2,
+        94.4,
+        40.5
+      ],
+      [
+        874.7,
+        144.9,
+        40.5
+      ],
+      [
+        903.3,
+        195.4,
+        40.5
+      ],
+      [
+        931.8,
+        246,
+        40.5
+      ],
+      [
+        922.8,
+        84.2,
+        40.5
+      ],
+      [
+        951.3,
+        134.7,
+        40.5
+      ],
+      [
+        979.9,
+        185.2,
+        40.5
+      ],
+      [
+        1008.4,
+        235.7,
+        40.5
+      ],
+      [
+        1098.8,
+        541.8,
+        40.5
+      ],
+      [
+        1070.3,
+        491.3,
+        40.5
+      ],
+      [
+        1041.8,
+        440.8,
+        40.5
+      ],
+      [
+        1013.3,
+        390.3,
+        40.5
+      ],
+      [
+        1175.4,
+        531.5,
+        40.5
+      ],
+      [
+        1146.9,
+        481,
+        40.5
+      ],
+      [
+        1118.4,
+        430.5,
+        40.5
+      ],
+      [
+        1089.9,
+        380,
+        40.5
+      ]
+    ],
+    "game": "0953229fca02b3f7f3df9ef8246fec409c1b1c54457c91f31e80adb3e8bcb15e",
+    "baseline": "f86ac311b79dbab5d7e2c8a2569d7123524de8368b23e565e8d89aacf4a3f354",
+    "file": {
+      "path": "game-dev/slices/inertia/captures/colossus.webp",
+      "sha256": "f0094e866026fcbcf80790bc15ef6853880b1c3c44375863eaabe0926a5f0528",
+      "bytes": 202366
+    }
+  }
 }

@@ -8,8 +8,18 @@
       "sources": [
         {
           "path": "src/model.js",
-          "sha256": "ad5e0d0840892b1463c4b1d24081d8e50000edd2eac6a70c016c58b2c7391b8e",
-          "bytes": 32158
+          "sha256": "0f60c9bccb8540d910d6bb90ff1202be5477a757337f3dcd2871a907f7b45d9b",
+          "bytes": 32190
+        },
+        {
+          "path": "src/sol/stockArrays.js",
+          "sha256": "15d62b6460a4764834f228125b4a6d1be2ed780243000342d8e8df0e6c121b81",
+          "bytes": 765
+        },
+        {
+          "path": "src/sol/fittings.js",
+          "sha256": "b6a2f700b2d5d677bd866f2ad352f81f95ea33716b573688ea389fe0460fc45e",
+          "bytes": 7255
         },
         {
           "path": "src/sol/bodies.js",
@@ -59,8 +69,8 @@
       "sources": [
         {
           "path": "src/sol/contact.js",
-          "sha256": "d4f14a2f54f62606317a7d07d557f89f29f56c55711a056c0920b840e8e0723a",
-          "bytes": 10338
+          "sha256": "a5c82006532cdf4c0523c36b87c9c42e5b332f4b45c72e18a52442665f11dee7",
+          "bytes": 11925
         },
         {
           "path": "src/sol/damage.js",

@@ -24,6 +24,22 @@ globalThis.document = {
 const round = (n) => Math.round(n * 1000) / 1000
 const axes = ['x', 'y', 'z']
 const report = { hz: 1 / STEP, practice: 0, work: 0, stops: 0, contacts: 0, peakError: 0, hulls: [] }
+// Yaw and pitch, in degrees. Include port and starboard banks, steep
+// attitudes, both poles and a level reference for the per-hull table.
+const poses = [
+  [0, 0],
+  [0, 45],
+  [30, -30],
+  [45, 15],
+  [60, -45],
+  [90, 0],
+  [135, 60],
+  [180, 90],
+  [-45, -75],
+  [-90, -90],
+]
+report.poses = poses
+report.poseCount = 0
 function measure(a) {
   a.inertial = true
   const model = hullModel(a, true)
@@ -39,6 +55,15 @@ function measure(a) {
       gun.scale.setScalar((gunScale(c.k, rail) * step) / pitch)
       model.add(gun)
     }
+  const results = poses.map(([yaw, pitch]) =>
+    measurePose({ ...a, angle: (yaw * Math.PI) / 180, pitch: (pitch * Math.PI) / 180 }, model),
+  )
+  const poseErrors = results.map((r) => r.surfaceError)
+  const peakError = Math.max(...poseErrors)
+  report.poseCount += results.length
+  return { ...results[0], poseErrors, peakError }
+}
+function measurePose(a, model) {
   model.rotation.set(...attitude(a, 0), 'YZX')
   model.updateMatrixWorld(true)
   const box = new Box3(),
@@ -62,7 +87,7 @@ function measure(a) {
   const surfaceError = Math.max(
     ...['max', 'min'].flatMap((side) => axes.map((k) => Math.abs(size[side][k] - box[side][k]))),
   )
-  assert(surfaceError < 5 && triangles > 0, a.name + ' envelope error ' + surfaceError)
+  assert(Number.isFinite(surfaceError) && triangles > 0, a.name + ' envelope error ' + surfaceError)
   if (!a.stats.grid) assert(bells >= 4, a.name)
   return {
     mesh: dims(box),
@@ -166,6 +191,21 @@ function brake(s, i) {
       distance: round(a.x + 500),
     }
 }
+// Use the current probe on a checkout of an earlier collision rig.
+if (process.argv.includes('--stock-bounds')) {
+  const hulls = [0, 1, 2, 3].map((hull) => {
+    const a = new DriftRun({ ...newCampaign(), hull, owned: [hull] }).ship
+    const { poseErrors, peakError } = measure(a)
+    // Keep the level Colossus contacts for the switchable side view.
+    const points =
+      hull === 2
+        ? contactPoints({ ...a, angle: 0, pitch: 0 }, 0).map(({ x, y, z, r }) => [x, y, z, r].map(round))
+        : undefined
+    return { name: a.name, poseErrors, peakError, points }
+  })
+  console.log(JSON.stringify({ poses, hulls }, null, 2))
+  process.exit(0)
+}
 for (const fit of [0, 1, 2, 3, ...patterns, ...deckPlans]) {
   const s =
     typeof fit === 'number'
@@ -176,6 +216,8 @@ for (const fit of [0, 1, 2, 3, ...patterns, ...deckPlans]) {
     g = new DriftRun(s),
     a = g.ship
   const geometry = measure(a)
+  assert(geometry.surfaceError < 5, a.name + ' level error ' + geometry.surfaceError)
+  assert(geometry.peakError < (a.stats.grid ? 6.5 : 5), a.name + ' angled error ' + geometry.peakError)
   const runs = [0, 50, 120].map((wait) => drill(s, wait))
   const jobs = ['extract', 'salvage', 'moving'].map((task) => work(s, task))
   for (let i = 0; i < 10; i++) brake(s, i)
@@ -195,5 +237,6 @@ assert(report.hulls.length >= 16)
 assert.equal(report.practice, 3 * report.hulls.length)
 assert.equal(report.work, 3 * report.hulls.length)
 assert.equal(report.stops, 11 * report.hulls.length)
+assert.equal(report.poseCount, poses.length * report.hulls.length)
 assert.equal(report.contacts, 0)
 console.log(JSON.stringify(report, null, 2))

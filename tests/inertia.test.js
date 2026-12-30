@@ -234,8 +234,52 @@ test('Off-axis collisions turn and pitch a ship. Gentle contact, glancing motion
     a = g.ship
   a.inertial = true
   Object.assign(a, { vx: 140 })
-  const h = contact(a, at(84, 12, 8, 21), 0)
+  // A near miss along the tapered bow. Two units closer is a glancing hit.
+  assert(!contact(a, at(84, 12, 8, 21), 0))
+  const h = contact(a, at(82, 12, 8, 21), 0)
   assert(h && Math.abs(a.omega) > 0.1 && Math.abs(a.pitchRate) > 0.1)
+})
+test('Both banks of tilted carrier arrays can strike an obstacle above or below the keel.', () => {
+  for (const hull of [1, 2]) {
+    const g = new Flight({ ...newCampaign(), hull, owned: [hull] }, 'free')
+    const a = g.ship
+    a.inertial = true
+    const panels = contactPoints(a, 0).filter((p) => p.q?.i === 3)
+    assert(panels.some((p) => p.x < -19) && panels.some((p) => p.x > 20))
+    assert(panels.every((p) => p.y * p.z > 0))
+    const top = panels.reduce((p, q) => (p.z > q.z ? p : q))
+    const tip = at(a.x + top.x, a.y + top.y, a.z + top.z + top.r, 0.5)
+    assert(top.z > 12)
+    near(clearance(a, tip, 0), 0)
+    const mirror = at(tip.x, tip.y, 2 * a.z - tip.z, tip.r)
+    assert(clearance(a, mirror, 0) > 5)
+    g.combat = true
+    g.hit(a, top.q.max * 2, top.q.i, 0, false, tip, top.q)
+    assert(top.q.lost)
+    assert(contactPoints(a, 0).every((p) => p.q?.i !== 3))
+    assert(clearance(a, tip, 0) > 5)
+  }
+})
+test('Refitting the same power mount changes its reach and its orientation.', () => {
+  const a = open().ship
+  a.inertial = true
+  const power = a.sections.find((q) => q.i === 3)
+  const fitted = (kind) => {
+    power.k = kind
+    a.revision = (a.revision || 0) + 1
+    return contactPoints(a, 0).filter((p) => p.q === power)
+  }
+  const reach = (list) => Math.max(...list.map((p) => Math.hypot(p.z, p.y) + p.r))
+  const solar = fitted('solar'),
+    slim = fitted('slim'),
+    twin = fitted('double'),
+    core = fitted('core')
+  assert(reach(solar) > reach(slim) && reach(slim) > reach(core) && reach(core) > 10)
+  assert(slim.some((p) => p.z > 2))
+  for (const bank of [-1, 1]) {
+    const tips = twin.filter((p) => p.y * bank > 25)
+    assert(tips.some((p) => p.z > 10) && tips.some((p) => p.z < -10))
+  }
 })
 test('Modular collision centres follow real transformed sections. A detached appendage no longer blocks flight.', () => {
   const g = open(showcase[0]),

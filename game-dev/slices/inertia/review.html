@@ -18,6 +18,14 @@ p,figcaption{color:#bbcadc;max-width:72ch}.intro{font-size:clamp(1rem,2vw,1.25re
 section{margin-top:3.25rem;padding:1.45rem 0;border-top:1px solid var(--line)}
 input{position:absolute;opacity:0;pointer-events:none}
 .shots{display:flex;gap:6px;flex-wrap:wrap}
+.drawing{position:relative;flex:0 0 100%;background-color:#081525;background-image:linear-gradient(#13243a 1px,transparent 1px),linear-gradient(90deg,#13243a 1px,transparent 1px);background-size:6.944% 14.205%;overflow:hidden}
+.drawing svg{position:absolute;inset:0;width:100%;height:100%}
+.drawing g{display:none;stroke:currentColor;fill:currentColor;fill-opacity:.09}
+.drawing circle{vector-effect:non-scaling-stroke;stroke-width:1.6px}
+#prior:checked~.drawing .prior{display:block;color:#ffae53;stroke-dasharray:5 3}
+#present:checked~.drawing .present{display:block;color:#68f5ff}
+#prior:checked+label{background:#ffae53}
+#contacts .note{margin-bottom:0}
 label{cursor:pointer;flex:1 1 auto;padding:13px 10px;min-height:44px;letter-spacing:.03em;text-align:center;background:#112233}label span{margin-right:6px}
 input:checked+label{background:#96e3f2;color:#062134}input:checked+label span{color:inherit}
 label:hover,input:focus-visible+label{outline:2px solid var(--ice);outline-offset:1px}
@@ -38,27 +46,39 @@ footer{margin-top:2.4em;letter-spacing:.03em}
 <p class="intro">Point the nose anywhere. Until you fire the engines, your ship keeps going the same way. Step through a rendezvous above Earth, then see what happens when the bow catches a rock.</p>
 <div class="shots" role="group" aria-label="Flight moments"><input type="radio" name="phase" id="burn" >
 <label for="burn"><span>01</span>Burn</label>
-<figure><img src="captures/burn.webp" width="1280" height="720" alt="The main engines fire along the nose. Release thrust as the carrier enters the pass.">
+<figure><img src="captures/burn.webp" width="1280" height="800" alt="The main engines fire along the nose. Release thrust as the carrier enters the pass.">
 <figcaption>The main engines fire along the nose. Release thrust as the carrier enters the pass.</figcaption></figure><input type="radio" name="phase" id="coast" checked>
 <label for="coast"><span>02</span>Coast</label>
-<figure><img src="captures/coast.webp" width="1280" height="720" alt="The carrier rotates while its velocity stays at 108 u/s. The dotted line still follows the original path.">
+<figure><img src="captures/coast.webp" width="1280" height="800" alt="The carrier rotates while its velocity stays at 108 u/s. The dotted line still follows the original path.">
 <figcaption>The carrier rotates while its velocity stays at 108 u/s. The dotted line still follows the original path.</figcaption></figure><input type="radio" name="phase" id="flip" >
 <label for="flip"><span>03</span>Flip</label>
-<figure><img src="captures/flip.webp" width="1280" height="720" alt="The nose swings past the direction of travel. No main thrust is applied until the ship faces into the drift.">
+<figure><img src="captures/flip.webp" width="1280" height="800" alt="The nose swings past the direction of travel. No main thrust is applied until the ship faces into the drift.">
 <figcaption>The nose swings past the direction of travel. No main thrust is applied until the ship faces into the drift.</figcaption></figure><input type="radio" name="phase" id="retro" >
 <label for="retro"><span>04</span>Brake</label>
-<figure><img src="captures/retro.webp" width="1280" height="720" alt="The stern now points down the flight path. A main burn removes speed.">
+<figure><img src="captures/retro.webp" width="1280" height="800" alt="The stern now points down the flight path. A main burn removes speed.">
 <figcaption>The stern now points down the flight path. A main burn removes speed.</figcaption></figure><input type="radio" name="phase" id="dock" >
 <label for="dock"><span>05</span>Match</label>
-<figure><img src="captures/dock.webp" width="1280" height="720" alt="The wreck is moving. The green ring fills while both hulls stay within range and their velocity difference is at most 4 u/s.">
+<figure><img src="captures/dock.webp" width="1280" height="800" alt="The wreck is moving. The green ring fills while both hulls stay within range and their velocity difference is at most 4 u/s.">
 <figcaption>The wreck is moving. The green ring fills while both hulls stay within range and their velocity difference is at most 4 u/s.</figcaption></figure><input type="radio" name="phase" id="warning" >
 <label for="warning"><span>06</span>Warning</label>
-<figure><img src="captures/warning.webp" width="1280" height="720" alt="On the second run the current course intersects the rock. A countdown marks the predicted impact.">
+<figure><img src="captures/warning.webp" width="1280" height="800" alt="On the second run the current course intersects the rock. A countdown marks the predicted impact.">
 <figcaption>On the second run the current course intersects the rock. A countdown marks the predicted impact.</figcaption></figure><input type="radio" name="phase" id="impact" >
 <label for="impact"><span>07</span>Contact</label>
-<figure><img src="captures/impact.webp" width="1280" height="720" alt="The bow takes the first impulse at the autocannon. Momentum passes into the rock and the flagship changes course.">
+<figure><img src="captures/impact.webp" width="1280" height="800" alt="The bow takes the first impulse at the autocannon. Momentum passes into the rock and the flagship changes course.">
 <figcaption>The bow takes the first impulse at the autocannon. Momentum passes into the rock and the flagship changes course.</figcaption></figure></div>
-<section><div class="kicker">01 / Braking distance</div><h2>Where should I start the flip?</h2>
+<section id="contacts"><div class="kicker">01 / Colossus</div><h2>Where can a rock hit?</h2>
+<p>Watch the panel tips as you switch views. The earlier collision model treated the arrays as flat. The new one follows both pairs of tilted panels. Only the contact shapes change in this view.</p>
+<div class="shots" role="group" aria-label="Collision model">
+<input type="radio" name="rig" id="bare"><label for="bare">Ship only</label>
+<input type="radio" name="rig" id="prior"><label for="prior">Previous</label>
+<input type="radio" name="rig" id="present" checked><label for="present">Current</label>
+<div class="drawing"><img width="1440" height="704" src="captures/colossus.webp" alt="Colossus with two slanted solar arrays on each side">
+<svg viewBox="0 0 1440 704" aria-hidden="true">
+<g class="prior"><circle cx="225.7" cy="418.3" r="118.4"/><circle cx="390.5" cy="396.2" r="118.4"/><circle cx="555.2" cy="374.1" r="118.4"/><circle cx="720" cy="352" r="118.4"/><circle cx="859.5" cy="333.3" r="118.4"/><circle cx="999" cy="314.6" r="118.4"/><circle cx="1138.5" cy="295.8" r="118.4"/><circle cx="941" cy="337.5" r="123.7"/><circle cx="324.1" cy="325.3" r="78.5"/><circle cx="380.9" cy="359.5" r="78.5"/><circle cx="920.6" cy="245.2" r="78.5"/><circle cx="977.4" cy="279.4" r="78.5"/><circle cx="419.3" cy="392.3" r="172.9"/><circle cx="541" cy="455.8" r="78.5"/><circle cx="484.2" cy="421.7" r="78.5"/><circle cx="1137.6" cy="375.8" r="78.5"/><circle cx="1080.8" cy="341.6" r="78.5"/><circle cx="1020.7" cy="311.7" r="172.9"/></g>
+<g class="present"><circle cx="176.4" cy="424.9" r="63.8"/><circle cx="312.3" cy="406.7" r="94.4"/><circle cx="448.2" cy="388.5" r="94.4"/><circle cx="584.1" cy="370.2" r="94.4"/><circle cx="720" cy="352" r="118.4"/><circle cx="866.7" cy="332.3" r="118.4"/><circle cx="1013.4" cy="312.6" r="118.4"/><circle cx="1160.2" cy="292.9" r="94.4"/><circle cx="941" cy="337.5" r="123.7"/><circle cx="216.4" cy="179" r="40.5"/><circle cx="244.9" cy="229.5" r="40.5"/><circle cx="273.4" cy="280" r="40.5"/><circle cx="301.9" cy="330.5" r="40.5"/><circle cx="293" cy="168.7" r="40.5"/><circle cx="321.5" cy="219.2" r="40.5"/><circle cx="350" cy="269.7" r="40.5"/><circle cx="378.5" cy="320.2" r="40.5"/><circle cx="469" cy="626.3" r="40.5"/><circle cx="440.5" cy="575.8" r="40.5"/><circle cx="412" cy="525.3" r="40.5"/><circle cx="383.4" cy="474.8" r="40.5"/><circle cx="545.6" cy="616" r="40.5"/><circle cx="517.1" cy="565.5" r="40.5"/><circle cx="488.6" cy="515" r="40.5"/><circle cx="460" cy="464.5" r="40.5"/><circle cx="846.2" cy="94.4" r="40.5"/><circle cx="874.7" cy="144.9" r="40.5"/><circle cx="903.3" cy="195.4" r="40.5"/><circle cx="931.8" cy="246" r="40.5"/><circle cx="922.8" cy="84.2" r="40.5"/><circle cx="951.3" cy="134.7" r="40.5"/><circle cx="979.9" cy="185.2" r="40.5"/><circle cx="1008.4" cy="235.7" r="40.5"/><circle cx="1098.8" cy="541.8" r="40.5"/><circle cx="1070.3" cy="491.3" r="40.5"/><circle cx="1041.8" cy="440.8" r="40.5"/><circle cx="1013.3" cy="390.3" r="40.5"/><circle cx="1175.4" cy="531.5" r="40.5"/><circle cx="1146.9" cy="481" r="40.5"/><circle cx="1118.4" cy="430.5" r="40.5"/><circle cx="1089.9" cy="380" r="40.5"/></g>
+</svg></div></div>
+<p class="note">Each ring marks a 3D contact sphere. A small rock can still pass in front of or behind a sphere that looks in the way from this angle. One grid square spans 10 game units.</p></section>
+<section><div class="kicker">02 / Braking distance</div><h2>Where should I start the flip?</h2>
 <p>Each ship starts at 99 u/s with its nose pointing along the flight path. No cargo or boost. The distance includes the time the ship spends turning.</p>
 <table aria-label="Travel and total time to stop"><thead><tr><th scope="col">Hull</th><th></th><th scope="col">Distance</th><th scope="col">Time</th></tr></thead>
 <tbody><tr><th scope="row">Nomad</th>
@@ -94,20 +114,21 @@ footer{margin-top:2.4em;letter-spacing:.03em}
 <td>572.0 u</td><td>6.58 s</td></tr><tr><th scope="row">Breakwater</th>
 <td class="bar"><i style="width:100.0%"></i></td>
 <td>575.2 u</td><td>6.65 s</td></tr></tbody></table></section>
-<section><div class="kicker">02 / Leviathan-L</div><h2>What changed in flight?</h2>
+<section><div class="kicker">03 / Leviathan-L</div><h2>What changed in flight?</h2>
 <p>The same inputs run on both versions at 60 simulation steps per second. In the contact runs, the ship approaches an identical stationary rock at 90 u/s. Its orientation changes the first point of contact.</p>
 <table><thead><tr><th scope="col">Reading</th><th scope="col">Previous</th><th scope="col">Updated</th></tr></thead>
-<tbody><tr><th scope='row'>Unpowered travel in 1 s at 99 u/s</th><td>99 u</td><td>99 u</td></tr><tr><th scope='row'>Speed lost in that second</th><td>0 u/s</td><td>0 u/s</td></tr><tr><th scope='row'>First lateral acceleration with boost held</th><td>116.7 u/s²</td><td>31.02 u/s²</td></tr><tr><th scope='row'>Boost spent on that first step</th><td>0.6 points</td><td>0 points</td></tr><tr><th scope='row'>Speed after a 2.2 s main burn</th><td>220 u/s</td><td>290.4 u/s</td></tr><tr><th scope='row'>Braking acceleration with the nose still forward</th><td>26.33 u/s²</td><td>0 u/s²</td></tr><tr><th scope='row'>Time until main braking exceeds 70%</th><td>0.97 s</td><td>1.35 s</td></tr><tr><th scope='row'>Time to stop from 99 u/s</th><td>1.43 s</td><td>2.08 s</td></tr><tr><th scope='row'>Travel during that stop</th><td>100.38 u</td><td>168.28 u</td></tr><tr><th scope='row'>Bow first · ship center to rock surface</th><td>40 u</td><td>66.52 u</td></tr><tr><th scope='row'>Bow first · rock velocity along the approach</th><td>0 u/s</td><td>7.59 u/s</td></tr><tr><th scope='row'>Broadside · ship center to rock surface</th><td>40 u</td><td>40.14 u</td></tr><tr><th scope='row'>Broadside · rock velocity along the approach</th><td>0 u/s</td><td>5.77 u/s</td></tr></tbody></table>
-<p class="note">Game units measure local distances. Each hull uses a set of contact spheres fitted to surviving sections. Fine details such as antennae can extend beyond the envelope.</p></section>
-<section class="split"><div><div class="kicker">03 / Controls</div><h2>Try the same flight</h2>
+<tbody><tr><th scope='row'>Unpowered travel in 1 s at 99 u/s</th><td>99 u</td><td>99 u</td></tr><tr><th scope='row'>Speed lost in that second</th><td>0 u/s</td><td>0 u/s</td></tr><tr><th scope='row'>First lateral acceleration with boost held</th><td>116.7 u/s²</td><td>31.02 u/s²</td></tr><tr><th scope='row'>Boost spent on that first step</th><td>0.6 points</td><td>0 points</td></tr><tr><th scope='row'>Speed after a 2.2 s main burn</th><td>220 u/s</td><td>290.4 u/s</td></tr><tr><th scope='row'>Braking acceleration with the nose still forward</th><td>26.33 u/s²</td><td>0 u/s²</td></tr><tr><th scope='row'>Time until main braking exceeds 70%</th><td>0.97 s</td><td>1.35 s</td></tr><tr><th scope='row'>Time to stop from 99 u/s</th><td>1.43 s</td><td>2.08 s</td></tr><tr><th scope='row'>Travel during that stop</th><td>100.38 u</td><td>168.28 u</td></tr><tr><th scope='row'>Bow first · ship center to rock surface</th><td>40 u</td><td>66.52 u</td></tr><tr><th scope='row'>Bow first · rock velocity along the approach</th><td>0 u/s</td><td>7.59 u/s</td></tr><tr><th scope='row'>Broadside · ship center to rock surface</th><td>40 u</td><td>40.12 u</td></tr><tr><th scope='row'>Broadside · rock velocity along the approach</th><td>0 u/s</td><td>6.39 u/s</td></tr></tbody></table>
+<p class="note">Game units measure local distances. Each hull uses a set of contact spheres fitted to surviving sections. A tilted solar panel can catch a rock above the keel. Losing that panel opens a gap. Fine details such as antennae can extend beyond the envelope.</p></section>
+<section class="split"><div><div class="kicker">04 / Controls</div><h2>Try the same flight</h2>
 <p>On the chart, choose <b>Menu → Drift run</b>. Tap <b>Start burn</b>, wait for one second of coast, then choose <b>Flip &amp; burn</b> and <b>Approach</b>. The exercise uses a fresh copy of the flagship.</p>
 <p>In combat, turn on <b>Helm</b> with <b>Y</b>. Hold <b>W</b> for main thrust, <b>S</b> for reverse and <b>A/D</b> to turn. Use the arrow keys for pitch and slide. <b>N</b> cuts the drive. <b>X</b> starts a flip and burn.</p>
 <img loading="lazy" src="captures/combat.webp" alt="The helm in an Earth defense sortie">
 <p class="note">A hard impact in combat can damage a section. The exercise carries no damage into your campaign.</p>
 </div><div><div class="phones"><img loading="lazy" src="captures/phone.webp" alt="The WebGL view during the flip"><img loading="lazy" src="captures/lite.webp" alt="The software view during the flip"></div>
 <p class="note">Portrait flight in WebGL and software 3D. Both use the same steering and contact calculations. Screens were captured in emulated viewports.</p></div></section>
-<section><div class="kicker">04 / Verification</div><h2>176 stops across 16 ships</h2>
+<section><div class="kicker">05 / Verification</div><h2>176 stops across 16 ships</h2>
 <p>Each unobstructed run finished within 0.001 units of the predicted point. All 48 guided rendezvous runs and 48 mining and salvage runs finished without an impact of 18 u/s or more. The exercises use the campaign flight model.</p>
+<p>We compared each ship’s outer dimensions with its collision model in 10 orientations. On the four stock carriers the largest mismatch fell from 13.0 to 4.8 units. Each is 133 units long.</p>
 <p>Human playtesting is still open. Try Leviathan-L, then Breakwater. Watch how early you need to flip, and whether you can read the track during the turn.</p></section>
 </main><footer><a href="report.md">Method and controls</a><a href="checks.json">Measurements</a><a href="parts.json">Model sources</a><a href="https://mixers28.github.io/scifi/">Play campaign</a></footer>
 </body></html>

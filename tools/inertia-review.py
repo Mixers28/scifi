@@ -6,6 +6,7 @@ The collector rejects missing readings, mixed builds and incomplete recordings.
 
 from pathlib import Path
 from html import escape
+import base64
 import hashlib
 import json
 import re
@@ -51,7 +52,7 @@ def sources():
             None,
             "Model center",
             "Translate in X, Y and Z. Yaw and pitch in the encounter frame.",
-            "model.js sol/bodies.js sol/modules3d.js sol/balance.js",
+            "model.js sol/stockArrays.js sol/fittings.js sol/bodies.js sol/modules3d.js sol/balance.js",
         ),
         (
             "drive",
@@ -200,6 +201,37 @@ def read_media(path):
     )
 
 
+def render_overlay():
+    from browser import chrome, sync_playwright
+
+    path = scratch / "hull.js"
+    subprocess.run(
+        ["node_modules/.bin/esbuild", "tools/inertia-overlay.js", "--bundle", f"--outfile={path}"],
+        check=True,
+    )
+    old = read(scratch / "prior-bounds.json")["hulls"][2]
+    errors = []
+    with sync_playwright() as pw:
+        b = chrome(pw)
+        p = b.new_page()
+        p.on("pageerror", lambda err: errors.append(str(err)))
+        p.add_script_tag(path=path)
+        view = p.evaluate("(points)=>window.contactView(points)", old["points"])
+        b.close()
+    assert not errors and view["ship"] == old["name"] == "Colossus"
+    url = view.pop("image")
+    assert url.startswith("data:image/webp;base64,")
+    binary = base64.b64decode(url.split(",")[1])
+    assert len(binary) > 10000
+    for x, y, r in view["previous"] + view["current"]:
+        assert r < x < view["width"] - r and r < y < view["height"] - r, (x, y, r)
+    (scratch / "colossus.webp").write_bytes(binary)
+    view["game"] = digest(game)
+    view["baseline"] = digest(scratch / "prior-bounds.json")
+    (scratch / "overlay.json").write_text(json.dumps(view, indent=2))
+    print(view["ship"], len(view["previous"]), len(view["current"]), len(binary))
+
+
 def collect():
     test = (scratch / "finaltests.log").read_text()
     counts = {k: int(v) for k, v in re.findall(r"ℹ (tests|pass|fail|cancelled|skipped|todo) (\d+)", test)}
@@ -220,6 +252,18 @@ def collect():
     assert all(
         h["geometry"]["surfaceError"] < 5 and max(r["slip"] for r in h["runs"]) <= 4 for h in sweep["hulls"]
     )
+    rig = read(scratch / "prior-bounds.json")
+    rig["commit"] = brief["contactBaseline"]
+    assert rig["poses"] == sweep["poses"] and len(rig["poses"]) == 10
+    assert sweep["poseCount"] == len(rig["poses"]) * n and len(rig["hulls"]) == 4
+    for i, h in enumerate(sweep["hulls"]):
+        geom = h["geometry"]
+        assert len(geom["poseErrors"]) == len(rig["poses"]) and max(geom["poseErrors"]) == geom["peakError"]
+        assert geom["peakError"] < (5 if i < 4 else 6.5)
+        if i < 4:
+            prior = rig["hulls"][i]
+            assert prior["name"] == h["name"] and prior["peakError"] == max(prior["poseErrors"])
+            assert geom["peakError"] < prior["peakError"]
     compact = read(scratch / "widget/page.json")
     assert compact["sha256"] == digest(widget) and compact["bytes"] <= 262144
     compact_log = (scratch / "widget.log").read_text()
@@ -237,6 +281,7 @@ def collect():
         compact=file_record(widget),
         sandbox=compact["host"],
         prior=brief["baseline"],
+        priorBounds=rig,
         tests=counts,
         sync=dict(
             auth=cloud["auth"],
@@ -252,10 +297,10 @@ def collect():
                 evidence="before, after",
             ),
             dict(
-                kind="mesh bounds, rendezvous, recovery and stopping",
+                kind="mesh bounds, overlaid contact spheres, rendezvous, recovery and stopping",
                 status="passed",
-                runner="tools/inertia-sweep.js",
-                evidence="sweep",
+                runner="tools/inertia-sweep.js and tools/inertia-overlay.js",
+                evidence="sweep, priorBounds, overlay",
             ),
             dict(
                 kind="compiled controls, layout and save isolation",
@@ -292,6 +337,13 @@ def collect():
         python=sys.version.split()[0],
         additionalSpendUSD=0,
     )
+    view = read(scratch / "overlay.json")
+    assert view["game"] == build["sha256"] and view["baseline"] == digest(scratch / "prior-bounds.json")
+    assert len(view["current"]) == sweep["hulls"][2]["geometry"]["proxies"]
+    assert len(view["previous"]) == len(rig["hulls"][2]["points"])
+    path = captures / "colossus.webp"
+    path.write_bytes((scratch / "colossus.webp").read_bytes())
+    result["overlay"] = dict(**view, file=file_record(path))
     output("parts.json", sources())
     output("checks.json", result)
 
@@ -340,10 +392,15 @@ def report(data):
         )
     )
     peak = max(h["geometry"]["surfaceError"] for h in sw["hulls"])
+    rig = data["priorBounds"]
+    source = rig["commit"]
+    angled = max(h["geometry"]["peakError"] for h in sw["hulls"])
+    previous = max(h["peakError"] for h in rig["hulls"])
+    stock = max(h["geometry"]["peakError"] for h in sw["hulls"][:4])
     slips = max(r["slip"] for h in sw["hulls"] for r in h["runs"])
     table = "\n".join("| " + " | ".join(row) + " |" for row in comparison(data))
     fleet = "\n".join(
-        f"| {h['name']} | {h['thrust']:g} | {h['standardStop']['turn']:.2f} | {h['standardStop']['seconds']:.2f} | {h['standardStop']['distance']:.1f} | {h['geometry']['surfaceError']:.2f} |"
+        f"| {h['name']} | {h['thrust']:g} | {h['standardStop']['turn']:.2f} | {h['standardStop']['seconds']:.2f} | {h['standardStop']['distance']:.1f} | {h['geometry']['surfaceError']:.2f} | {h['geometry']['peakError']:.2f} |"
         for h in sw["hulls"]
     )
     cases_script = "\n".join(
@@ -365,7 +422,7 @@ Open **Menu → Drift run**. The exercise uses a pristine copy of your flagship.
 2. Turn with **A/D** as you coast for a second. The white chevron follows the nose. The blue dots mark half-second intervals along the flight path.
 3. **X** or **Flip & burn** turns the bow against your velocity and fires the main drive. The cross marks the predicted stop in clear space.
 4. Tap **Approach** or fly alongside the rotating wreck. Hold within 64 game units of its surface with a velocity difference of at most 4 u/s for 1.6 seconds. A stationary ship will slip away.
-5. Choose **Retry** and angle toward the near rock. The contact countdown shows how soon the current path will intersect it. The contact message names the struck section. Only combat applies collision damage.
+5. Choose **Fly again** and angle toward the near rock. The contact countdown shows how soon the current path will intersect it. The contact message names the struck section. Only combat applies collision damage.
 
 Campaign sorties start with camera-relative steering. **Helm** or **Y** toggles direct control. **W/S** apply main or reverse thrust. **A/D** turn, **↑/↓** pitch and **←/→** slide. **Shift** boosts the main drive. **E/Q** change altitude and **Z** returns to the plane. **V** cycles the camera, **Space** pauses and **Esc** opens flight options.
 
@@ -381,13 +438,17 @@ The original carrier already coasted. The largest handling change is how far it 
 
 ## Ship measurements
 
+[Compare the Colossus panels and contact spheres](review.html#contacts) in the offline guide. The diagram uses a single orthographic render of the flight model. Each ring projects a 3D contact sphere through that camera. Use **Ship only**, **Previous** and **Current** to switch views. Projected overlap alone does not prove contact because the screen hides depth.
+
 Each stop starts at 99 u/s with the nose pointing along the velocity vector, no cargo, no extra boost and clear space. Turn is time spent aligning before braking. Stop time includes the turn. The game uses local units and game seconds.
 
-| Ship | Thrust (u/s²) | Turn (s) | Stop (s) | Travel (u) | Bounds error (u) |
-|---|---:|---:|---:|---:|---:|
+| Ship | Thrust (u/s²) | Turn (s) | Stop (s) | Travel (u) | Level error (u) | Worst of 10 poses (u) |
+|---|---:|---:|---:|---:|---:|---:|
 {fleet}
 
-Bounds error is the largest difference between matching faces of the axis-aligned boxes enclosing the model and the contact spheres. The check transforms Three.js mesh vertices and mounted guns in a level pose. Light sprites and exhaust have no mass. The largest error was {peak:.3f} u. This checks outer dimensions. A sphere can still extend into a gap between struts or miss a thin edge.
+The geometry check rotates the Three.js mesh, mounted guns and contact spheres into ten yaw and pitch combinations per ship. It compares the six faces of the axis-aligned boxes that enclose the model and the spheres. The columns show the largest face mismatch in level flight and across all ten poses. Light sprites and exhaust are excluded. Across {sw["poseCount"]} checks the worst error was {peak:.3f} u in level flight and {angled:.3f} u overall. This checks outer dimensions. A sphere can still extend into a gap between struts or miss a thin edge.
+
+On the four stock carriers, the worst mismatch across the same poses fell from {previous:.3f} u on the [earlier contact model](https://github.com/Mixers28/scifi/commit/{source}) to {stock:.3f} u. A level check alone missed the tilted panel tips. The collision model now reads the same array positions and angles as the renderer. The Phalanx ring, Nomad side hulls and tapered bows have additional contact points. The measurements include every pose in degrees under `sweep.poses`, with corresponding errors under `sweep.hulls[].geometry.poseErrors` and `priorBounds.hulls[].poseErrors`.
 
 ## What ran
 
@@ -417,7 +478,12 @@ npm run test:examples > scratch/vector/examples-final.log
 git archive {baseline} src examples package.json | tar -xf - -C scratch/vector/base
 node tools/motion-compare.js scratch/vector/base > scratch/vector/old.json
 node tools/motion-compare.js > scratch/vector/current.json
+mkdir -p scratch/vector/rig/tools
+git archive {source} src examples package.json | tar -xf - -C scratch/vector/rig
+cp tools/inertia-sweep.js scratch/vector/rig/tools/
+node scratch/vector/rig/tools/inertia-sweep.js --stock-bounds > scratch/vector/prior-bounds.json
 node tools/inertia-sweep.js > scratch/vector/final-sweep.json
+npm run review:drift -- --overlay
 {cases_script}
 EVIDENCE=scratch/vector/cloud npm run test:cloud > scratch/vector/cloud.log
 EVIDENCE=scratch/vector/widget python3 tools/check-widget.py > scratch/vector/widget.log
@@ -437,6 +503,11 @@ npm run review:drift -- --collect
 
 def board(data):
     sw = data["sweep"]
+    view = data["overlay"]
+
+    def rings(key):
+        return "".join(f'<circle cx="{x}" cy="{y}" r="{r}"/>' for x, y, r in view[key])
+
     stills = [
         (
             "burn",
@@ -473,7 +544,7 @@ def board(data):
     sequence = "".join(
         f"""<input type="radio" name="phase" id="{k}" {"checked" if k == "coast" else ""}>
 <label for="{k}"><span>0{i + 1}</span>{title}</label>
-<figure><img src="captures/{k}.webp" width="1280" height="720" alt="{text}">
+<figure><img src="captures/{k}.webp" width="{data['movie']['size'][0]}" height="{data['movie']['size'][1]}" alt="{text}">
 <figcaption>{text}</figcaption></figure>"""
         for i, (k, title, text) in enumerate(stills)
     )
@@ -508,6 +579,14 @@ p,figcaption{{color:#bbcadc;max-width:72ch}}.intro{{font-size:clamp(1rem,2vw,1.2
 section{{margin-top:3.25rem;padding:1.45rem 0;border-top:1px solid var(--line)}}
 input{{position:absolute;opacity:0;pointer-events:none}}
 .shots{{display:flex;gap:6px;flex-wrap:wrap}}
+.drawing{{position:relative;flex:0 0 100%;background-color:#081525;background-image:linear-gradient(#13243a 1px,transparent 1px),linear-gradient(90deg,#13243a 1px,transparent 1px);background-size:6.944% 14.205%;overflow:hidden}}
+.drawing svg{{position:absolute;inset:0;width:100%;height:100%}}
+.drawing g{{display:none;stroke:currentColor;fill:currentColor;fill-opacity:.09}}
+.drawing circle{{vector-effect:non-scaling-stroke;stroke-width:1.6px}}
+#prior:checked~.drawing .prior{{display:block;color:#ffae53;stroke-dasharray:5 3}}
+#present:checked~.drawing .present{{display:block;color:#68f5ff}}
+#prior:checked+label{{background:#ffae53}}
+#contacts .note{{margin-bottom:0}}
 label{{cursor:pointer;flex:1 1 auto;padding:13px 10px;min-height:44px;letter-spacing:.03em;text-align:center;background:#112233}}label span{{margin-right:6px}}
 input:checked+label{{background:#96e3f2;color:#062134}}input:checked+label span{{color:inherit}}
 label:hover,input:focus-visible+label{{outline:2px solid var(--ice);outline-offset:1px}}
@@ -527,24 +606,37 @@ footer{{margin-top:2.4em;letter-spacing:.03em}}
 <main><h1>Drift run</h1>
 <p class="intro">Point the nose anywhere. Until you fire the engines, your ship keeps going the same way. Step through a rendezvous above Earth, then see what happens when the bow catches a rock.</p>
 <div class="shots" role="group" aria-label="Flight moments">{sequence}</div>
-<section><div class="kicker">01 / Braking distance</div><h2>Where should I start the flip?</h2>
+<section id="contacts"><div class="kicker">01 / Colossus</div><h2>Where can a rock hit?</h2>
+<p>Watch the panel tips as you switch views. The earlier collision model treated the arrays as flat. The new one follows both pairs of tilted panels. Only the contact shapes change in this view.</p>
+<div class="shots" role="group" aria-label="Collision model">
+<input type="radio" name="rig" id="bare"><label for="bare">Ship only</label>
+<input type="radio" name="rig" id="prior"><label for="prior">Previous</label>
+<input type="radio" name="rig" id="present" checked><label for="present">Current</label>
+<div class="drawing"><img width="{view["width"]}" height="{view["height"]}" src="captures/colossus.webp" alt="Colossus with two slanted solar arrays on each side">
+<svg viewBox="0 0 {view["width"]} {view["height"]}" aria-hidden="true">
+<g class="prior">{rings("previous")}</g>
+<g class="present">{rings("current")}</g>
+</svg></div></div>
+<p class="note">Each ring marks a 3D contact sphere. A small rock can still pass in front of or behind a sphere that looks in the way from this angle. One grid square spans 10 game units.</p></section>
+<section><div class="kicker">02 / Braking distance</div><h2>Where should I start the flip?</h2>
 <p>Each ship starts at 99 u/s with its nose pointing along the flight path. No cargo or boost. The distance includes the time the ship spends turning.</p>
 <table aria-label="Travel and total time to stop"><thead><tr><th scope="col">Hull</th><th></th><th scope="col">Distance</th><th scope="col">Time</th></tr></thead>
 <tbody>{rows}</tbody></table></section>
-<section><div class="kicker">02 / Leviathan-L</div><h2>What changed in flight?</h2>
+<section><div class="kicker">03 / Leviathan-L</div><h2>What changed in flight?</h2>
 <p>The same inputs run on both versions at 60 simulation steps per second. In the contact runs, the ship approaches an identical stationary rock at 90 u/s. Its orientation changes the first point of contact.</p>
 <table><thead><tr><th scope="col">Reading</th><th scope="col">Previous</th><th scope="col">Updated</th></tr></thead>
 <tbody>{comparison_rows}</tbody></table>
-<p class="note">Game units measure local distances. Each hull uses a set of contact spheres fitted to surviving sections. Fine details such as antennae can extend beyond the envelope.</p></section>
-<section class="split"><div><div class="kicker">03 / Controls</div><h2>Try the same flight</h2>
+<p class="note">Game units measure local distances. Each hull uses a set of contact spheres fitted to surviving sections. A tilted solar panel can catch a rock above the keel. Losing that panel opens a gap. Fine details such as antennae can extend beyond the envelope.</p></section>
+<section class="split"><div><div class="kicker">04 / Controls</div><h2>Try the same flight</h2>
 <p>On the chart, choose <b>Menu → Drift run</b>. Tap <b>Start burn</b>, wait for one second of coast, then choose <b>Flip &amp; burn</b> and <b>Approach</b>. The exercise uses a fresh copy of the flagship.</p>
 <p>In combat, turn on <b>Helm</b> with <b>Y</b>. Hold <b>W</b> for main thrust, <b>S</b> for reverse and <b>A/D</b> to turn. Use the arrow keys for pitch and slide. <b>N</b> cuts the drive. <b>X</b> starts a flip and burn.</p>
 <img loading="lazy" src="captures/combat.webp" alt="The helm in an Earth defense sortie">
 <p class="note">A hard impact in combat can damage a section. The exercise carries no damage into your campaign.</p>
 </div><div><div class="phones"><img loading="lazy" src="captures/phone.webp" alt="The WebGL view during the flip"><img loading="lazy" src="captures/lite.webp" alt="The software view during the flip"></div>
 <p class="note">Portrait flight in WebGL and software 3D. Both use the same steering and contact calculations. Screens were captured in emulated viewports.</p></div></section>
-<section><div class="kicker">04 / Verification</div><h2>{sw["stops"]} stops across {len(sw["hulls"])} ships</h2>
+<section><div class="kicker">05 / Verification</div><h2>{sw["stops"]} stops across {len(sw["hulls"])} ships</h2>
 <p>Each unobstructed run finished within 0.001 units of the predicted point. All {sw["practice"]} guided rendezvous runs and {sw["work"]} mining and salvage runs finished without an impact of 18 u/s or more. The exercises use the campaign flight model.</p>
+<p>We compared each ship’s outer dimensions with its collision model in {len(sw["poses"])} orientations. On the four stock carriers the largest mismatch fell from {max(h["peakError"] for h in data["priorBounds"]["hulls"]):.1f} to {max(h["geometry"]["peakError"] for h in sw["hulls"][:4]):.1f} units. Each is 133 units long.</p>
 <p>Human playtesting is still open. Try Leviathan-L, then Breakwater. Watch how early you need to flip, and whether you can read the track during the turn.</p></section>
 </main><footer><a href="report.md">Method and controls</a><a href="checks.json">Measurements</a><a href="parts.json">Model sources</a><a href="{base}">Play campaign</a></footer>
 </body></html>
@@ -552,10 +644,13 @@ footer{{margin-top:2.4em;letter-spacing:.03em}}
 
 
 if __name__ == "__main__":
+    if "--overlay" in sys.argv:
+        render_overlay()
+        sys.exit(0)
     if "--collect" in sys.argv:
         collect()
     data = read(dest / "checks.json")
-    for item in data["movie"]["captures"].values():
+    for item in [*data["movie"]["captures"].values(), data["overlay"]["file"]]:
         assert digest(Path(item["path"])) == item["sha256"]
     (dest / "report.md").write_text(report(data))
     (dest / "review.html").write_text(board(data))

@@ -1,3 +1,4 @@
+import { stockArrays, deployPanels } from './stockArrays.js'
 // Lightweight compound hulls for contact in the 60 Hz simulation. Collision
 // centres use the same pivots as muzzles, docking ports and detached meshes.
 import { attitude, rotateBody } from './balance.js'
@@ -32,26 +33,63 @@ function hull(a) {
     // Keep the stern at the nozzle faces. The bounds used to fit the
     // model also include the light sprites behind it.
     const aft = [0.424, 0.43, 0.437, 0.454][a.index]
-    for (let i = -3; i <= 3; i++) {
-      const x = i < 0 ? i * 0.137 : (i * (aft - 0.089)) / 3
-      add(i === -3 ? gun || core : i === 3 ? engine || core : core, x * d, 0, 0, d * 0.089)
+    // The nose narrows ahead of the pressure hull. Taper the contact
+    // radii as well, especially for an oblique pass during a flip.
+    for (let i = -4; i <= 3; i++) {
+      const x = i < 0 ? i * 0.113 : (i * (aft - 0.071)) / 3
+      const r = i === -4 ? 0.048 : i < 0 || i === 3 ? 0.071 : 0.089
+      add(i === -4 ? gun || core : i === 3 ? engine || core : core, x * d, 0, 0, d * r)
     }
     if (bay) add(bay, ...bay.local.map((v) => v * d), d * 0.093)
-    const span = [0.313, 0.216, 0.245, 0.338][a.index]
-    const xs = [
-      [-0.23, -0.088],
-      [-0.08, 0.04],
-      [-0.239, 0.257],
-      [-0.06, 0.08],
-    ][a.index]
-    for (const side of [-1, 1]) {
-      if (solar)
-        for (const x of xs) {
-          for (let l = span - 0.054; l > 0.06; l -= 0.1) add(solar, x * d, 0, side * l * d, 0.059 * d)
-        }
-      if (a.index === 1) add(core, 0, side * 0.123 * d, 0, 0.077 * d)
-      if (a.index === 2) add(core, side * 0.25 * d, 0, 0, 0.13 * d)
-    }
+    // Convert the model's hardpoints into the centered, scaled flight rig.
+    // Outboard sections and angled panel tips can hit above or below the keel.
+    const i = a.index
+    const unit = d / [123.6, 118.36, 141.3, 119.5][i]
+    const put = (part, x, y, z, r) =>
+      add(
+        part,
+        (x - [5, 5.39, 3.83, 3.63][i]) * unit,
+        (y - [1.34, 0, 0, 2.59][i]) * unit,
+        z * unit,
+        r * unit,
+      )
+    if (solar && !solar.lost)
+      for (const args of stockArrays[i]) {
+        if (solar.k === 'core') {
+          const [x, z, width, , , tilt] = args
+          const scale = min(1, width / 14)
+          for (const side of [-1, 1]) {
+            const off = side * (z + 6 * scale)
+            const turn = tilt + side * 0.14
+            for (const end of [-1, 1])
+              put(solar, x + end * 2.5 * scale, -off * Math.sin(turn), off * Math.cos(turn), 4.6 * scale)
+          }
+        } else
+          deployPanels(
+            solar.k,
+            (x, z, width, length, n, tilt) => {
+              const r = 4.3,
+                banks = Math.ceil(width / 11)
+              for (const side of [-1, 1])
+                for (let j = 0; j < banks; j++) {
+                  const px = x + ((j - (banks - 1) / 2) * width) / banks
+                  for (let l = z + length - r * 0.83; l >= z - 1; l -= 8) {
+                    put(solar, px, -side * l * Math.sin(tilt), side * l * Math.cos(tilt), r)
+                  }
+                }
+            },
+            args,
+          )
+      }
+    if (i === 1)
+      for (let j = 0; j < 12; j++) {
+        const t = (j * Math.PI) / 6
+        put(core, -3, 18 * Math.sin(t), 18 * Math.cos(t), 5.8)
+      }
+    if (i === 3)
+      for (const side of [-1, 1]) {
+        for (let j = -4; j <= 4; j++) put(j === 4 ? engine : core, 11 * j, 0, side * 10, 5)
+      }
   } else if (a.sections) {
     for (const q of a.sections)
       add(q, ...q.local.map((v) => v * a.d), a.d * (q.i === 0 ? 0.21 : q.i === 5 ? 0.183 : 0.122))
