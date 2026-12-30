@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "build": "3d287131286a0298cd5a861e7e3c803602d3f38ad4aefab468e75d237eb0843c",
+  "page": "ab6ebeb42f44e66cfb9b51bdbf15ba53f529f23b5698d7033fd7d32ee2a2a7c9",
+  "previous": "04f6fe3eee9ac4a73a01c3b6035828fd2338d7f6c74b095557c6a6aab1fe5d9c",
+  "checks": [
+    {
+      "id": "build",
+      "type": "build",
+      "criterion": "Rebuild the same release",
+      "result": "147 Node tests passed with no skips. Rebuilding the game and Page returned identical SHA-256 hashes. Four example replay groups passed.",
+      "status": "pass",
+      "evidence": [
+        "captures/runs.json"
+      ]
+    },
+    {
+      "id": "design",
+      "type": "engine",
+      "criterion": "Build and refit a small ship",
+      "result": "Named designs, assigning copies, individual equipment and livery changes, a gunship refit, deletion and reload passed in the game. The starting carrier takes one fighter and one gunship.",
+      "status": "pass",
+      "evidence": [
+        "captures/fighter.webp",
+        "captures/interceptor.webp",
+        "captures/gunship.webp",
+        "captures/runs.json"
+      ]
+    },
+    {
+      "id": "draft",
+      "type": "engine",
+      "criterion": "Retain the wing with the custom hull",
+      "result": "Both editors passed their existing layout suites. A Vigil draft kept its saved roster in the workshop. Three portable plans recovered all 2, 4 and 13 assigned craft in separate tests.",
+      "status": "pass",
+      "evidence": [
+        "captures/draft.webp",
+        "captures/runs.json"
+      ]
+    },
+    {
+      "id": "sortie",
+      "type": "engine",
+      "criterion": "Track the same fighter twice",
+      "result": "Two launches with intervening repair and rearm, then recall and recovery in Chromium, WebKit and Firefox. The Earth campaign also relaunched a recalled fighter while its wingmate stayed out.",
+      "status": "pass",
+      "evidence": [
+        "captures/traces.json",
+        "captures/mobile.webp",
+        "captures/recall.webp",
+        "captures/second.webp"
+      ]
+    },
+    {
+      "id": "sweep",
+      "type": "simulation",
+      "criterion": "Recover every permitted loadout",
+      "result": "1,458 trials across 16 carrier layouts. 243 manual recalls, 457 empty magazines and 758 low-hull returns. Every craft fired, took simulated damage, docked, serviced and launched again.",
+      "status": "pass",
+      "evidence": [
+        "captures/sweep.json"
+      ]
+    },
+    {
+      "id": "deck",
+      "type": "simulation",
+      "criterion": "Respect capacity and physical ports",
+      "result": "Two commissioned carriers recovered and relaunched 32 craft without a shared lane. A port loss diverted a flight and total deck loss prevented its next launch. Separate deck regression covered 448 module cuts.",
+      "status": "pass",
+      "evidence": [
+        "captures/docking.webp",
+        "captures/runs.json"
+      ]
+    },
+    {
+      "id": "sync",
+      "type": "integration",
+      "criterion": "Keep both library and roster across devices",
+      "result": "A synthetic PC session saved a design and a mixed pair through the Worker. A phone session replaced the gunship with a second fighter. The original PC received this revision after reload.",
+      "status": "pass",
+      "evidence": [
+        "captures/assignment.webp",
+        "captures/runs.json"
+      ]
+    },
+    {
+      "id": "export",
+      "type": "import",
+      "criterion": "Reopen the models in Blender",
+      "result": "Lengths matched 7.2, 8.8 and 12.6 m with nine editable groups apiece and three shared materials. Each wing moved independently. No zero-area triangles or invalid normals were found in the three GLB imports.",
+      "status": "pass",
+      "evidence": [
+        "captures/models.json"
+      ]
+    },
+    {
+      "id": "device",
+      "type": "layout",
+      "criterion": "Keep commands reachable",
+      "result": "16 viewport sizes in the designer and in flight, from 320 × 568 up to 1920 × 1080. Automated browser checks include touch input and software rendering.",
+      "status": "pass",
+      "evidence": [
+        "captures/runs.json",
+        "captures/mobile.webp"
+      ]
+    },
+    {
+      "id": "page",
+      "type": "engine",
+      "criterion": "Play the compact edition",
+      "result": "The Page host cleared Neptune, reached Pluto, exercised the shipyard and flew a fighter through recovery and relaunch. The tested fragment is 261,732 bytes.",
+      "status": "pass",
+      "evidence": [
+        "captures/runs.json"
+      ]
+    },
+    {
+      "id": "human",
+      "type": "playtest",
+      "criterion": "Check the player experience",
+      "result": "Awaiting player feedback. Try the side port approach on a phone and judge whether the Auto control and individual selection are easy to learn.",
+      "status": "pending",
+      "evidence": []
+    }
+  ]
+}

@@ -18,6 +18,11 @@ const js = (
     format: 'iife',
     write: false,
     minify: true,
+    // Only ephemeral simulation and view properties, in this single bundle.
+    // Never shorten a save field, DOM API or property accessed via a string.
+    mangleProps:
+      /^(airborne|altitude|angle|beamTimer|boarded|boostRate|captured|charge|collected|debris|derelict|destroyMissile|elapsed|enemies|gunTimer|human|humans|intercepts|jammed|launchPitch|marked|maxShield|missiles|particles|phase|priority|sections|since|stats|supportTimer|velocity|viewAngle)$/,
+
     legalComments: 'none',
     target: 'es2020',
     charset: 'utf8',

@@ -240,6 +240,40 @@ def run(b):
     assert copy.input_value("#fdRole") == "hospital"
     assert copy.locator('[data-face="2"]').get_attribute("aria-pressed") == "true"
     snap(copy, "phone-ports")
+    # A clean PC designs and assigns two craft. Another browser downloads
+    # their independent flight roster and library, then sends a change back.
+    maker = device(b, "Pilot")
+    hangar = go(maker, "https://cloud.test/#wing")
+    hangar.wait_for_selector("#awAssign")
+    hangar.fill("#awName", "Sea Knight")
+    hangar.select_option('[data-part="2"]', "0")
+    hangar.click('[data-air="paint:3"]')
+    hangar.click("#awSave")
+    hangar.click("#awAssign")
+    hangar.select_option("#awPlans", "p2")
+    hangar.click("#awAssign")
+    hangar.wait_for_selector("#awSync[data-upload=ok]")
+    assert hangar.text_content("#awCount").startswith("3 / 3")
+    receiver = device(b, "Pilot", phone=True)
+    wing = go(receiver, "https://cloud.test/#wing")
+    wing.wait_for_selector("#awRoster .awRow")
+    assert wing.input_value("#awName") == "Sea Knight"
+    assert wing.input_value('[data-part="2"]') == "0"
+    assert wing.get_attribute('[data-air="paint:3"]', "aria-pressed") == "true"
+    assert "Sea Knight" in wing.text_content("#awPlans")
+    assert wing.locator("#awRoster .awRow").count() == 2
+    assert "Osprey" in wing.text_content("#awRoster")
+    wing.locator('[data-air="minus:1"]').tap()
+    wing.locator('[data-air="plus:0"]').tap()
+    wing.wait_for_selector("#awSync[data-upload=ok]")
+    snap(wing, "phone-wing")
+    hangar.reload()
+    hangar.wait_for_selector("#awRoster .awRow")
+    assert "×2" in hangar.text_content("#awRoster")
+    assert hangar.locator("#awRoster .awRow").count() == 1
+    assert "Osprey" not in hangar.text_content("#awRoster")
+    maker.close()
+    receiver.close()
     # A second identity sees no saves until it explicitly accepts a backup.
     outsider = device(b, "Grace")
     v = go(outsider)

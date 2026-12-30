@@ -1,0 +1,518 @@
+{
+  "build": "3d287131286a0298cd5a861e7e3c803602d3f38ad4aefab468e75d237eb0843c",
+  "journeys": {
+    "rcdesk/design": {
+      "browser": "chromium 156.0.8078.79",
+      "case": "design",
+      "renderer": "webgl",
+      "status": 200,
+      "actions": [
+        "[data-air=\"paint:4\"]",
+        "#awSave",
+        "#awAssign",
+        "[data-air=\"plus:0\"]",
+        "[data-air=\"minus:0\"]",
+        "#awAssign",
+        "[data-air=\"view:top\"]",
+        "[data-air=\"view:home\"]",
+        "#awGlb",
+        "#awAssign",
+        "#awSave",
+        "#awConfirm",
+        "#awDelete",
+        "#awConfirm",
+        "[data-air=\"exit\"]",
+        "[data-cmd=\"fleet\"]",
+        "[data-cmd=\"air:0\"]"
+      ],
+      "errors": []
+    },
+    "rcdesk/models": {
+      "browser": "chromium 156.0.8078.79",
+      "case": "models",
+      "renderer": "webgl",
+      "status": 200,
+      "actions": [
+        "#awGlb",
+        "#awGlb",
+        "#awGlb"
+      ],
+      "errors": []
+    },
+    "rcdesk/flight-dockview": {
+      "browser": "chromium 156.0.8078.79",
+      "case": "flight-dockview",
+      "renderer": "webgl",
+      "status": 200,
+      "actions": [
+        "#awSave",
+        "#awAssign",
+        "#awAssign",
+        "#awTest",
+        "[data-cmd=\"plan\"]",
+        "#awUnit0",
+        "#awAll",
+        "#awRecall",
+        "#awLaunch",
+        "[data-cmd=\"plan\"]",
+        "[data-cmd=\"plan\"]",
+        "#awCycle",
+        "#awRecall",
+        "[data-cmd=\"interrupt\"]",
+        "[data-cmd=\"backYard\"]"
+      ],
+      "errors": []
+    },
+    "rcphone/flight-dockview-phone": {
+      "browser": "chromium 156.0.8078.79",
+      "case": "flight-dockview-phone",
+      "renderer": "webgl",
+      "status": 200,
+      "actions": [
+        "#awSave",
+        "#awAssign",
+        "#awAssign",
+        "#awTest",
+        "[data-cmd=\"plan\"]",
+        "#awLaunch",
+        "[data-cmd=\"plan\"]",
+        "[data-cmd=\"plan\"]",
+        "#awCycle",
+        "#awRecall",
+        "[data-cmd=\"interrupt\"]",
+        "[data-cmd=\"backYard\"]"
+      ],
+      "errors": []
+    },
+    "rcphone/builder": {
+      "browser": "chromium 156.0.8078.79",
+      "case": "builder",
+      "status": 200,
+      "actions": [
+        "#snapAir",
+        "#awSave",
+        "#awAssign",
+        "[data-air=\"plus:0\"]",
+        "#awAssign",
+        "[data-air=\"exit\"]",
+        "#snapSave",
+        "#snapAir",
+        "#awTest",
+        "#awLaunch",
+        "#awRecall",
+        "[data-cmd=\"interrupt\"]",
+        "[data-cmd=\"backYard\"]",
+        "[data-air=\"exit\"]"
+      ],
+      "errors": []
+    },
+    "rclite/builder-phone-lite": {
+      "browser": "chromium 156.0.8078.79",
+      "case": "builder-phone-lite",
+      "status": 200,
+      "actions": [
+        "#snapAir",
+        "#awSave",
+        "#awAssign",
+        "[data-air=\"plus:0\"]",
+        "#awAssign",
+        "[data-air=\"exit\"]",
+        "#snapSave",
+        "#snapAir",
+        "#awTest",
+        "#awLaunch",
+        "#awRecall",
+        "[data-cmd=\"interrupt\"]",
+        "[data-cmd=\"backYard\"]",
+        "[data-air=\"exit\"]"
+      ],
+      "errors": []
+    },
+    "rclite/design-phone-lite": {
+      "browser": "chromium 156.0.8078.79",
+      "case": "design-phone-lite",
+      "renderer": "canvas",
+      "status": 200,
+      "actions": [
+        "[data-air=\"paint:4\"]",
+        "#awSave",
+        "#awAssign",
+        "[data-air=\"plus:0\"]",
+        "[data-air=\"minus:0\"]",
+        "#awAssign",
+        "[data-air=\"view:top\"]",
+        "[data-air=\"view:home\"]",
+        "#awAssign",
+        "#awSave",
+        "#awConfirm",
+        "#awDelete",
+        "#awConfirm",
+        "[data-air=\"exit\"]",
+        "[data-cmd=\"fleet\"]",
+        "[data-cmd=\"air:0\"]"
+      ],
+      "errors": []
+    },
+    "rclite/flight-phone-lite": {
+      "browser": "chromium 156.0.8078.79",
+      "case": "flight-phone-lite",
+      "renderer": "canvas",
+      "status": 200,
+      "actions": [
+        "#awSave",
+        "#awAssign",
+        "#awAssign",
+        "#awTest",
+        "[data-cmd=\"plan\"]",
+        "#awLaunch",
+        "[data-cmd=\"plan\"]",
+        "#awCycle",
+        "#awRecall",
+        "[data-cmd=\"interrupt\"]",
+        "[data-cmd=\"backYard\"]"
+      ],
+      "errors": []
+    },
+    "rclite/campaign-phone-lite": {
+      "browser": "chromium 156.0.8078.79",
+      "case": "campaign-phone-lite",
+      "renderer": "canvas",
+      "status": 200,
+      "actions": [
+        "#awAssign",
+        "[data-air=\"plus:0\"]",
+        "[data-air=\"exit\"]",
+        "[data-cmd=\"fight\"]",
+        "[data-cmd=\"weapon:1\"]",
+        "#awUnit0",
+        "#awRecall",
+        "#awAll",
+        "#awCycle"
+      ],
+      "errors": []
+    },
+    "rclite/layout-lite": {
+      "browser": "chromium 156.0.8078.79",
+      "case": "layout-lite",
+      "renderer": "canvas",
+      "status": 200,
+      "actions": [
+        "#awSave",
+        "#awAssign",
+        "[data-air=\"plus:0\"]",
+        "#awTest",
+        "[data-cmd=\"plan\"]"
+      ],
+      "errors": []
+    },
+    "samples/squadron-Wayfarer-Pair-phone-lite": {
+      "browser": "chromium 156.0.8078.79",
+      "case": "squadron-Wayfarer-Pair-phone-lite",
+      "status": 200,
+      "actions": [
+        "#snapAir",
+        "#awTest",
+        "#awLaunch",
+        "#awRecall"
+      ],
+      "errors": []
+    },
+    "samples/squadron-Shearwater-Lance-lite": {
+      "browser": "chromium 156.0.8078.79",
+      "case": "squadron-Shearwater-Lance-lite",
+      "status": 200,
+      "actions": [
+        "#snapAir",
+        "#awTest",
+        "#awLaunch",
+        "#awRecall"
+      ],
+      "errors": []
+    },
+    "samples/squadron-Vigil-Wing-phone-lite": {
+      "browser": "chromium 156.0.8078.79",
+      "case": "squadron-Vigil-Wing-phone-lite",
+      "status": 200,
+      "actions": [
+        "#snapAir",
+        "#awTest",
+        "#awLaunch",
+        "#awRecall"
+      ],
+      "errors": []
+    },
+    "rcwebkit/flight-phone-lite": {
+      "browser": "webkit 26.5",
+      "case": "flight-phone-lite",
+      "renderer": "webgl",
+      "status": 200,
+      "actions": [
+        "#awSave",
+        "#awAssign",
+        "#awAssign",
+        "#awTest",
+        "[data-cmd=\"plan\"]",
+        "#awLaunch",
+        "[data-cmd=\"plan\"]",
+        "#awCycle",
+        "#awRecall",
+        "[data-cmd=\"interrupt\"]",
+        "[data-cmd=\"backYard\"]"
+      ],
+      "errors": []
+    },
+    "rcfirefox/flight-phone-lite": {
+      "browser": "firefox 153.0",
+      "case": "flight-phone-lite",
+      "renderer": "canvas",
+      "status": 200,
+      "actions": [
+        "#awSave",
+        "#awAssign",
+        "#awAssign",
+        "#awTest",
+        "[data-cmd=\"plan\"]",
+        "#awLaunch",
+        "[data-cmd=\"plan\"]",
+        "#awCycle",
+        "#awRecall",
+        "[data-cmd=\"interrupt\"]",
+        "[data-cmd=\"backYard\"]"
+      ],
+      "errors": []
+    },
+    "rcwebkit/design-phone-lite": {
+      "browser": "webkit 26.5",
+      "case": "design-phone-lite",
+      "renderer": "webgl",
+      "status": 200,
+      "actions": [
+        "[data-air=\"paint:4\"]",
+        "#awSave",
+        "#awAssign",
+        "[data-air=\"plus:0\"]",
+        "[data-air=\"minus:0\"]",
+        "#awAssign",
+        "[data-air=\"view:top\"]",
+        "[data-air=\"view:home\"]",
+        "#awAssign",
+        "#awSave",
+        "#awConfirm",
+        "#awDelete",
+        "#awConfirm",
+        "[data-air=\"exit\"]",
+        "[data-cmd=\"fleet\"]",
+        "[data-cmd=\"air:0\"]"
+      ],
+      "errors": []
+    },
+    "rcfirefox/design-phone-lite": {
+      "browser": "firefox 153.0",
+      "case": "design-phone-lite",
+      "renderer": "canvas",
+      "status": 200,
+      "actions": [
+        "[data-air=\"paint:4\"]",
+        "#awSave",
+        "#awAssign",
+        "[data-air=\"plus:0\"]",
+        "[data-air=\"minus:0\"]",
+        "#awAssign",
+        "[data-air=\"view:top\"]",
+        "[data-air=\"view:home\"]",
+        "#awAssign",
+        "#awSave",
+        "#awConfirm",
+        "#awDelete",
+        "#awConfirm",
+        "[data-air=\"exit\"]",
+        "[data-cmd=\"fleet\"]",
+        "[data-cmd=\"air:0\"]"
+      ],
+      "errors": []
+    }
+  },
+  "layout": {
+    "flight": [
+      [
+        320,
+        568,
+        []
+      ],
+      [
+        360,
+        780,
+        []
+      ],
+      [
+        375,
+        667,
+        []
+      ],
+      [
+        390,
+        844,
+        []
+      ],
+      [
+        412,
+        915,
+        []
+      ],
+      [
+        540,
+        720,
+        []
+      ],
+      [
+        768,
+        1024,
+        []
+      ],
+      [
+        820,
+        1180,
+        []
+      ],
+      [
+        640,
+        360,
+        []
+      ],
+      [
+        844,
+        390,
+        []
+      ],
+      [
+        932,
+        430,
+        []
+      ],
+      [
+        1024,
+        768,
+        []
+      ],
+      [
+        1180,
+        820,
+        []
+      ],
+      [
+        1366,
+        768,
+        []
+      ],
+      [
+        1440,
+        900,
+        []
+      ],
+      [
+        1920,
+        1080,
+        []
+      ]
+    ],
+    "hangar": [
+      [
+        320,
+        568,
+        []
+      ],
+      [
+        360,
+        780,
+        []
+      ],
+      [
+        375,
+        667,
+        []
+      ],
+      [
+        390,
+        844,
+        []
+      ],
+      [
+        412,
+        915,
+        []
+      ],
+      [
+        540,
+        720,
+        []
+      ],
+      [
+        768,
+        1024,
+        []
+      ],
+      [
+        820,
+        1180,
+        []
+      ],
+      [
+        640,
+        360,
+        []
+      ],
+      [
+        844,
+        390,
+        []
+      ],
+      [
+        932,
+        430,
+        []
+      ],
+      [
+        1024,
+        768,
+        []
+      ],
+      [
+        1180,
+        820,
+        []
+      ],
+      [
+        1366,
+        768,
+        []
+      ],
+      [
+        1440,
+        900,
+        []
+      ],
+      [
+        1920,
+        1080,
+        []
+      ]
+    ]
+  },
+  "page": {
+    "hash": "ab6ebeb42f44e66cfb9b51bdbf15ba53f529f23b5698d7033fd7d32ee2a2a7c9",
+    "bytes": 261732,
+    "host": true,
+    "writes": 31,
+    "maxWrite": 4657
+  },
+  "simulatedSync": {
+    "browser": "chromium 156.0.8078.79",
+    "writes": 12,
+    "errors": []
+  },
+  "ports": {
+    "cuts": 448,
+    "replaced": 1073,
+    "checkpoints": 2437
+  }
+}

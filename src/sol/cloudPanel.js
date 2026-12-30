@@ -260,6 +260,13 @@ export function cloudPanel({ cloud, read, show, isOpen, reload, notify, canResum
     source.postMessage('ov-transfer-ready-v1', gameOrigin)
   }
   function markSave() {
+    const wing = document.getElementById('awSync')
+    if (wing && cloud) {
+      wing.hidden = false
+      wing.textContent = cloud.status
+      wing.dataset.upload =
+        cloud.status === 'Cloud saved' ? 'ok' : cloud.status === 'Saving…' ? 'busy' : 'warn'
+    }
     const save = document.getElementById('snapSave')
     if (!save || !cloud) return
     const status = cloud.status

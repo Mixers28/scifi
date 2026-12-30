@@ -22,7 +22,7 @@ export function draftRoute(plan) {
 }
 export function readDraftRoute(hash) {
   const prefix = '#workshop/plan/'
-  if (!hash.startsWith(prefix) || hash.length > 2048) return null
+  if (!hash.startsWith(prefix) || hash.length > 4096) return null
   try {
     return readHull(decodeURIComponent(hash.slice(prefix.length)))
   } catch {

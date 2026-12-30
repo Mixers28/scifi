@@ -9,7 +9,7 @@ import { gap, ejectionSpeed, craftLength } from './departure.js'
 
 // Project the identical low-detail aperture and craft when WebGL is absent.
 // The camera is fixed between gestures, so cache the stationary hull.
-function paint(ctx, model, camera) {
+export function paint(ctx, model, camera) {
   const w = ctx.canvas.width,
     h = ctx.canvas.height
   const faces = [],

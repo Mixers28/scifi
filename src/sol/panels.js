@@ -143,7 +143,7 @@ function hangar(s) {
                   sub('commission:' + i, 'Build · 10d', 'plus', disabled(s.alloy < p.cost))
         return `<article class="fleetItem ${s.hull === i ? 'focused' : ''}">
         <button class="fleetCard" data-cmd="inspect:${i}" aria-label="Inspect ${f.name} in 3D" title="Inspect in 3D"><img data-art="${portrait(s, i, 'card')}" alt=""><div><small>${tag}${condition(s, i) ? ' · <strong class="dcTag">' + hullPercent(s, i) + '% hull</strong>' : ''}</small><h3>${f.name}</h3><div class="fleetData">${icon('shield', 15)}${number(f.hull)} <b>·</b> ${icon('drone', 14)}${number(f.capacity)}</div></div>${icon('orbit', 20)}</button>
-        <p>${s.yard?.ships[i] ? hullLabel(kit) + ' · ' + gunName(s, kit) + ' · ' + parts[kit.bay].name : p.trait}</p><div class="projectActions ydFleetActions">${buttons}${condition(s, i) ? cmd('repairs:' + i, needed(s, i) ? 'Repair · ' + needed(s, i) + ' missing' : 'Repair', 'repair', 'smallButton dcInline') : owned ? sub('yard:' + i, 'Refit', 'yard') : ''}${!condition(s, i) && i >= 4 && s.hull !== i && s.escort !== i ? control('recycle:' + i, 'Recycle reserve ship', 'trash') : ''}</div>
+        <p>${s.yard?.ships[i] ? hullLabel(kit) + ' · ' + gunName(s, kit) + ' · ' + parts[kit.bay].name : p.trait}</p><div class="projectActions ydFleetActions">${buttons}${owned ? sub('air:' + i, 'Air wing', 'strike') : ''}${condition(s, i) ? cmd('repairs:' + i, needed(s, i) ? 'Repair · ' + needed(s, i) + ' missing' : 'Repair', 'repair', 'smallButton dcInline') : owned ? sub('yard:' + i, 'Refit', 'yard') : ''}${!condition(s, i) && i >= 4 && s.hull !== i && s.escort !== i ? control('recycle:' + i, 'Recycle reserve ship', 'trash') : ''}</div>
       </article>`
       })
       .join('')}</div>
@@ -309,6 +309,11 @@ function help(page) {
           'Press B to build a hull from a command core. Choose a part and tap + to attach it. Press Y for a shipyard refit or a new standard frame. Recover wrecks for free alien parts at 2, 6, 12 and 20 total cores. Use Hull style to choose Orbital, Rampart, Delta or Halo. Try any design for free. Removed modules go into fleet storage.',
         ) +
         manual(
+          'strike',
+          'Command small craft.',
+          'Open Air wing with A. Choose a frame and equipment, name it, then Assign. In combat press 2 to launch or open Air wing with K to recall, follow and cycle your craft. Low hull or an empty magazine triggers an automatic return. Keep a flight port intact for repairs and rearming.',
+        ) +
+        manual(
           'battle',
           'Play Skirmish.',
           'Choose any carrier for a stand-alone three-wave defense. Your campaign stays separate.',
@@ -327,6 +332,7 @@ function menu(s) {
      ${cmd('help', 'Flight manual', 'help')}
      ${cmd('journal', 'Command log', 'bookLog')}
      ${cmd('yard', 'Shipyard', 'yard') + cmd('foundry', 'Build hull', 'cube')}
+     ${cmd('air', 'Air wing', 'strike')}
      ${cmd('repairs', 'Damage control', 'repair')}
      ${drillActive ? cmd('exitDrill', 'Return to campaign', 'left') : cmd('switchProfile', workshopActive ? 'Return to campaign' : 'Practice workshop', 'yard')}
      ${!drillActive && !workshopActive ? cmd('startDrill', 'Recovery drill', 'salvage') : ''}

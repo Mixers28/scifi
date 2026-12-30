@@ -1,6 +1,7 @@
 // Deterministic local space simulation. All quantities are game units.
 // World x/y lie on the orbital plane. Positive z points up from the plane.
 // Both the overhead display and the 3D camera steer this same simulation.
+import { AirOps } from './airOps.js'
 import { fleet } from '../fleet.js'
 import { mountFor, mountOrigin } from './balance.js'
 import { manifest, stageCraft, departing, formUp } from './departure.js'
@@ -297,6 +298,7 @@ export class Flight {
     this.missiles = []
     this.rounds = []
     this.drones = []
+    if (this.combat && this.humans.some((a) => a.fit?.wing?.length)) this.air = new AirOps(this.humans)
     this.events = []
     this.rocks = []
     this.jobs = []
@@ -463,6 +465,7 @@ export class Flight {
     const a = this.ship,
       b = this.target
     if (this.offline(i)) return false
+    if (i === 1 && this.air?.carriers.includes(a)) return this.air.order(this, 'launch', this.air.for(a))
     if (i === 2 && !this.humans.some((a) => live(a) && (a.hp < a.max || patches(a).length))) {
       this.event('full')
       return false
@@ -777,7 +780,8 @@ export class Flight {
           const grid = a.stats.grid
           const hasBay = (k) =>
             !a.disabled[4] && (grid ? grid.bays.some((c) => c.k === k) : a.fit.bay === k)
-          if (hasBay('strike') || hasBay('hive')) this.launchWing(a, 1, 2)
+          if (!this.air?.carriers.includes(a) && (hasBay('strike') || hasBay('hive')))
+            this.launchWing(a, 1, 2)
           if (hasBay('hospital') && this.humans.some((h) => live(h) && h.hp < h.max))
             this.launchWing(a, 2, 1)
           if (a.stats.flak) this.salvo(a, this.target, 2)
@@ -1090,7 +1094,9 @@ export class Flight {
         .filter(live)
         .sort((a, b) => a.hp / a.max - b.hp / b.max)
         .find((q) => q.hp < q.max || patches(q).length)
+    this.air?.tick(this, dt)
     for (const d of this.drones) {
+      if (d.craft) continue
       if (departing(d, dt, this.elapsed)) continue
       d.age += dt
       d.fire -= dt
@@ -1121,7 +1127,7 @@ export class Flight {
       }
       if (d.kind === 2 && wounded) mend(wounded, dt * 17.9 * d.repair, this.priority)
     }
-    this.drones = this.drones.filter((d) => d.age < d.life)
+    this.drones = this.drones.filter((d) => (d.craft ? d.airborne : d.age < d.life))
   }
   moveShots(dt) {
     for (const m of this.missiles) {

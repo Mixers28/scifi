@@ -39,7 +39,8 @@ import { callout } from './panels.js'
 import { sortie } from './sortie.js'
 import { inspection, attachModel } from './inspector.js'
 import { yardHTML, shipyard } from './shipyard.js'
-import { asteria, fromPlan, trialState, parts, chassisCost, fitFor, newGrid } from './yard.js'
+import { hangar, hangarHTML } from './hangar.js'
+import { asteria, fromPlan, trialState, parts, chassisCost, fitFor, newGrid, sameFit } from './yard.js'
 import { foundry, foundryHTML } from './foundry.js'
 import { isGrid, positionId } from './grid.js'
 import { incidentLog, vessel } from './damage.js'
@@ -77,9 +78,36 @@ const tags = (details) =>
   `<div class="missionStats">${details.map(([title, val]) => `<div><small>${title}</small><strong>${val}</strong></div>`).join('')}</div>`
 const foot = (html) => `<footer class="buttons">${html}</footer>`
 
+function wingReport(g) {
+  if (!g.air) return ''
+  const { units } = g.air
+  const sum = (key) => units.reduce((n, d) => n + d[key], 0)
+  const lost = units.filter((d) => !d.hp).length
+  const total = sum('sorties')
+  const figures = [
+    [total, 'launch'],
+    [sum('recoveries'), 'recovery'],
+    [sum('shots'), 'shot'],
+  ]
+    .map(
+      ([n, k]) =>
+        n + ' ' + (n === 1 ? k : k === 'recovery' ? 'recoveries' : k === 'launch' ? 'launches' : 'shots'),
+    )
+    .join(' · ')
+  return (
+    '<div class="wingResult"><b>Air wing · ' +
+    lost +
+    ' lost</b><span>' +
+    figures +
+    '</span>' +
+    (g.test ? '' : '<small>Assigned craft return at full strength next battle.</small>') +
+    '</div>'
+  )
+}
 function report(g) {
+  const air = wingReport(g)
   const rows = incidentLog(g)
-  if (!rows.length) return ''
+  if (!rows.length) return air
   const total = rows.filter((r) => r.cause).length
   const detail = rows
     .map(({ side, a, q, t, cause, state }) => {
@@ -95,9 +123,12 @@ function report(g) {
       return `<${tag}${open}><time>${t.toFixed(1)}s</time><span><b>${label}</b><small>${g.humans.length > 1 ? a.name + ' · ' : ''}${state}</small></span>${q.cell ? icon('right', 16) : ''}</${tag}>`
     })
     .join('')
-  return `<details class="lossReport" ${g.test ? 'open' : ''}><summary>Damage report · ${rows.length} affected${total ? ' · ' + total + ' lost in combat' : ''}</summary>
+  return (
+    air +
+    `<details class="lossReport" ${g.test ? 'open' : ''}><summary>Damage report · ${rows.length} affected${total ? ' · ' + total + ' lost in combat' : ''}</summary>
  ${rows.some((r) => r.q.cell) ? '<p>Choose a mount to inspect its connections in the yard.</p>' : ''}
  <section>${detail}</section></details>`
+  )
 }
 function cargo(bag, install = false) {
   const entries = Object.entries(bag)
@@ -220,6 +251,32 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
     content.focus({ preventScroll: true })
     audioIcons()
   }
+  function openHangar(seed = {}) {
+    dialog('air', hangarHTML(s), 'airPanel')
+    sync.markSave()
+    inspector = hangar(content, s, seed, {
+      apply,
+      close(draft) {
+        if (seed.yard) {
+          const back = seed.yard
+          if (!draft) return openYard({ ...back, fit: fitFor(s, back.id) })
+          if (back.cursor && !sameFit(back.fit, draft.fit)) {
+            draft.undo = [...(back.undo || []).slice(-79), { fit: back.fit, ...back.cursor }]
+            draft.redo = []
+          }
+          return openYard(draft)
+        }
+        if (seed.returnTo) return open(seed.returnTo)
+        hide()
+        update()
+      },
+      trial(next) {
+        if (!trialState(s, next.id, next.fit)) return
+        design = { ...next, airSeed: { ...seed, ...next.airSeed } }
+        start('trial')
+      },
+    })
+  }
   function openYard(seed) {
     if (mission) bridge()
     design = null
@@ -233,6 +290,10 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
       { id, ...seed },
       {
         open: openYard,
+        hangar(yard) {
+          const active = yard.id !== null && sameFit(fitFor(s, yard.id), yard.fit)
+          openHangar({ id: yard.id, yard, draft: active ? undefined : { ...yard, fit: { ...yard.fit } } })
+        },
         markSave: sync.markSave,
         repair: repairs,
         plan(type, data) {
@@ -259,6 +320,7 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
     const draft = design
     design = null
     bridge()
+    if (draft?.airSeed) return openHangar(draft.airSeed)
     openYard(draft)
   }
   function repairs(id, mount, requested) {
@@ -285,6 +347,8 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
       return repairs(s.hull, match?.i, arg.slice(4))
     }
     if (name === 'repairs') return repairs(arg == null ? undefined : +arg)
+    if (name === 'air')
+      return openHangar({ id: arg == null ? s.hull : +arg, returnTo: panel === 'fleet' ? 'fleet' : null })
     if (name === 'foundry') return openYard({ id: null, fit: newGrid(s) })
     if (name === 'yard')
       return openYard(
@@ -339,7 +403,7 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
     returnScreen = ''
   }
   function dismiss() {
-    if (panel === 'yard') return inspector?.cancel()
+    if (panel === 'yard' || panel === 'air') return inspector?.cancel()
     if (mission) {
       if (panel === 'help') return interrupt(false)
       if (panel === 'interrupt') {
@@ -397,7 +461,12 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
     strategy.hidden = true
     if (mode !== 'trial') saved()
     const state = mode === 'trial' ? trialState(s, design.id, design.fit) : s
-    mission = sortie(state, mode, { finish, menu: interrupt, settle: (g) => apply('battle', g) })
+    mission = sortie(state, mode, {
+      range: !!design?.airSeed,
+      finish,
+      menu: interrupt,
+      settle: (g) => apply('battle', g),
+    })
     document.activeElement?.blur()
   }
   function planAttack(mode = 'fight') {
@@ -411,7 +480,11 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
     if (g.test) {
       dialog(
         'trialResult',
-        top('Shipyard simulation', g.phase === 'defeat' ? 'Trial ended' : 'Trial complete', 'backYard') +
+        top(
+          design?.airSeed ? 'Air wing simulation' : 'Shipyard simulation',
+          g.phase === 'defeat' ? 'Trial ended' : 'Trial complete',
+          'backYard',
+        ) +
           text(
             g.ship.name +
               ' · Your draft is ready for further changes. The simulation used no campaign time or resources.',
@@ -424,7 +497,10 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
             ['Flight', Math.ceil(g.elapsed) + ' s'],
           ]) +
           report(g) +
-          foot(button('retry', 'Retry', 'reset') + launch('backYard', 'Shipyard', 'yard')),
+          foot(
+            button('retry', 'Retry', 'reset') +
+              launch('backYard', design?.airSeed ? 'Air wing' : 'Shipyard', 'yard'),
+          ),
       )
       return
     }
@@ -973,6 +1049,7 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
     }
     if (e.code === 'KeyO') action('orbits')
     if (e.code === 'KeyD') repairs()
+    if (e.code === 'KeyA') open('air')
     if (e.code === 'KeyY') open('yard')
     if (e.code === 'KeyB') open('foundry')
     if (e.code === 'KeyL') open('lab')
@@ -1005,12 +1082,14 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
   ) {
     design = { id: null, fit: fromPlan(s, null, showcase[1]) }
     planAttack('trial')
-  } else if (workshopActive) openYard(workshopEntry(s))
+  } else if (location.hash === '#workshop/wing') openHangar()
+  else if (workshopActive) openYard(workshopEntry(s))
   else {
     if (location.hash === '#breach' && encounter(s) && !availableSalvage(s, s.here)) {
       planAttack()
     }
     if (drillActive || location.hash === '#damage') repairs()
+    if (location.hash === '#wing') openHangar()
     if (location.hash === '#cloud') sync.open()
     if (location.hash === '#plans') openYard({ id: null, fit: newGrid(s), library: true })
     if (location.hash === '#shipyard') openYard()

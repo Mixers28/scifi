@@ -79,6 +79,7 @@ export function yardHTML(s) {
        ${button('new', 'plus', 'New ship', 'Start a new ship', 'id="yardNew"')}</div>
       <label class="ydFrame ydSelect" hidden><select id="yardFrame" aria-label="Carrier frame"></select><span id="frameLabel"></span>${icon('down', 15)}</label>
       <div class="ydViews">
+       ${button('air', 'strike', 'Air wing', 'Design small craft and assign to this ship', 'id="yardAir"')}
        ${button('plans', 'bookLog', 'Plans', 'Save or load a blueprint', 'id="yardPlans"')}
        ${button('split', 'expand', 'Explode', 'Separate fitted modules', 'id="splitView" aria-pressed="false"')}
        ${button('glb', 'export', 'GLB', 'Download this 3D model as a GLB file', 'id="exportModel"')}
@@ -557,6 +558,7 @@ export function shipyard(panel, s, seed, events) {
     if (key === 'slot') return go(arg)
     if (key === 'prev' || key === 'next')
       return go(sockets[(sockets.findIndex((o) => o.id === slot) + (key === 'prev' ? 4 : 1)) % 5].id)
+    if (key === 'air') return events.hangar(draft())
     if (key === 'plans') return library()
     if (['record', 'load', 'retrofit', 'forget', 'sample'].includes(key)) return planCommand(key, arg)
     if (key === 'manifest') return manifest()

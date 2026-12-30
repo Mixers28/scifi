@@ -680,8 +680,14 @@ export class Plane {
       const { x, y, behind } = this.point(d),
         k = this.scale(d)
       if (behind) continue
-      light(c, x, y, max(4, min(16, (d.d || 18) * 1.2)) * k, trailColors[d.kind], 0.42)
-      if (d.fighter && !this.clean) ring(c, x, y, clamp(8 * k, 3, 9), '#ffb565ae', 1.12)
+      // A distant craft is identified by its paint. At inspection distances
+      // keep cockpit glass, wings and the actual port lip visible.
+      if (d.craft && this.volume && d.d * k > 18) continue
+      const ink = d.craft ? d.spec.color : trailColors[d.kind]
+      const glow = max(4, min(16, (d.d || 18) * 1.2)) * k
+      light(c, x, y, d.craft ? clamp(glow, 5, 15) : glow, ink, 0.42)
+      if (d.fighter && !this.clean)
+        ring(c, x, y, clamp(8 * k, 3, 9), d.craft ? ink + 'c0' : '#ffb565ae', 1.12)
       if (!this.volume) this.sprite(craft(d.kind - 1), x, y, max(12, 29 * k), this.viewAngle(d.angle, d))
     }
   }

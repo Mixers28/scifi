@@ -136,3 +136,13 @@ export function departing(d, dt, time) {
   d.z += d.vz * dt
   return true
 }
+
+// During a carrier handoff the flight reference is the plane of the hatch.
+// Slide the model along its own longitudinal axis so the nose emerges
+// first at launch and the tail passes through the opening before stowage.
+export function railShift(d) {
+  if (d.phase === 'launch') return -0.5 * max(0, 1 - d.clock / 0.1)
+  if (d.phase !== 'dock') return 0
+  const t = min(1, max(0, (d.clock - 0.43) / 0.31))
+  return 0.53 * t * t * (3 - 2 * t)
+}

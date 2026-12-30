@@ -1,3 +1,4 @@
+import { railShift } from './departure.js'
 import { tracked } from './watch.js'
 // Small, dependency-free 3D renderer for the embedded campaign and devices
 // without WebGL. It shares the flight solution and overlay with the large
@@ -595,13 +596,19 @@ export function drawObject(ctx, rig, key, body, scale, heading, roll = 0, craft 
     b = cos(roll),
     d = sin(roll)
   const points = new Map()
+  const pitch = body.craft ? body.launchPitch : 0
+  const slide = body.craft ? railShift(body) * 100 : 0
+  const co = cos(pitch),
+    si = sin(pitch)
   function transform(v) {
     if (points.has(v)) return points.get(v)
     const [u, w, h] = v,
       y = w * b - h * d
-    const X = u * c - y * s,
-      Y = u * s + y * c,
-      Z = h * b + w * d
+    const up = h * b + w * d
+    const along = (u + slide) * co - up * si
+    const X = along * c - y * s,
+      Y = along * s + y * c,
+      Z = up * co + (u + slide) * si
     const r = rig.project({ x: body.x + X * scale, y: body.y + Y * scale, z: body.z + Z * scale })
     r.X = X
     r.Y = Y
@@ -613,7 +620,12 @@ export function drawObject(ctx, rig, key, body, scale, heading, roll = 0, craft 
   const missing = craft.revision
     ? new Set(craft.sections.filter((q) => q.lost).map((q) => (q.cell ? positionId(q.cell) : q.i)))
     : null
-  const faces = body.section ? debrisMesh(key, body) : mesh(key, isGrid(key) && p.k * scale > 1.1)
+  const faces =
+    body.craft && p.k * scale > 0.18 && rig.airMesh
+      ? rig.airMesh(body)
+      : body.section
+        ? debrisMesh(key, body)
+        : mesh(key, isGrid(key) && p.k * scale > 1.1)
   for (const f of faces) {
     if (missing?.has(f.id)) continue
     const list = f.points.map(transform)
@@ -731,7 +743,7 @@ export class LiteCamera {
       f,
       focus,
       p.cx,
-      p.cy,
+      p.cy - (frame?.rise || 0),
     )
     if (follow && (g.target || g.job)) {
       const q = this.project(g.target || g.job)
@@ -801,13 +813,14 @@ export class LiteCamera {
         continue
       }
       drawObject(c, this, key, b, size / 100, b.angle || 0, b.derelict ? 0.8 : 0.14)
+      if (b.craft && (b.phase === 'dock' || b.phase === 'launch')) continue
       if ((b.human || b.from || drone) && !b.disabled?.[2]) {
         const d = size * h.k * 0.49
         const u = p.viewAngle(b.angle, b)
         const x = h.x - d * cos(u),
           y = h.y - d * sin(u)
         const w = max(2.5, d * 0.13)
-        c.fillStyle = b.human ? '#8aeaff' : '#ff964a'
+        c.fillStyle = b.human || b.craft ? '#8aeaff' : '#ff964a'
         c.beginPath()
         c.arc(x, y, w * 0.55, 0, TAU)
         c.fill()

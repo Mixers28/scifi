@@ -1,14 +1,14 @@
-# Orbital Vanguard · Flight Deck
+# Orbital Vanguard · Air Wing
 
-**[Play the campaign](https://mixers28.github.io/scifi/)** · **[Build a ship](https://mixers28.github.io/scifi/#workshop/build)** · **[Try the recovery drill](https://mixers28.github.io/scifi/#recovery)**
+**[Design a fighter](https://mixers28.github.io/scifi/#wing)** · **[Play the campaign](https://mixers28.github.io/scifi/)** · **[Build a ship](https://mixers28.github.io/scifi/#workshop/build)** · **[Try the recovery drill](https://mixers28.github.io/scifi/#recovery)**
 
 You command the only human drone carrier ready to launch. Break the attack on Earth, recover captured hardware and build a route through the Solar System. Build a carrier in orbit, fit it with parts from the last wreck, and lead a two-ship formation to Neptune. The campaign has 21 destinations and nine research projects. Start a hull with a single command core, or refit one of four classic carrier frames. Skirmish is a separate three-wave game.
 
-[![Vigil with a split flight deck in the 3D yard](game-dev/slices/flightdeck/captures/vigil.webp)](https://mixers28.github.io/scifi/#workshop/vigil)
+[![Peregrine in the 3D small craft designer](game-dev/slices/wing/captures/fighter.webp)](https://mixers28.github.io/scifi/#wing)
 
 **[Service your fleet](https://mixers28.github.io/scifi/#damage)** · **[Try a spine shot](https://mixers28.github.io/scifi/#workshop/breach)** · **[3D ship library](#local-3d-ship-library)** · **[Fly a heavy carrier](https://mixers28.github.io/scifi/#workshop/longbow)** · **[See the flight tests](game-dev/slices/recovery/review.html)** · **[Inspect the recovery rig](models/recovery/README.md)** · **[Edit the 3D models](models/breach/README.md)**
 
-[Try the new flight decks](#fit-a-flight-deck) · [Move a campaign to your phone](#switch-between-pc-and-phone) · [Flight Deck test report](game-dev/slices/flightdeck/report.md)
+[Launch a wing](#design-and-fly-a-wing) · [Air Wing test report](game-dev/slices/wing/report.md) · [Fit a flight deck](#fit-a-flight-deck) · [Move a campaign to your phone](#switch-between-pc-and-phone) · [Flight Deck test report](game-dev/slices/flightdeck/report.md)
 
 GitHub Pages and the standalone file keep your progress in this browser. The [private cloud game](https://orbital-vanguard-save.regal-frog-1906.chatgpt.site/) adds automatic sync for the owner. You can keep playing locally and use **Menu → Cloud saves → Back up both** for a portable copy.
 
@@ -40,7 +40,35 @@ The game shortcuts in this guide open GitHub Pages. To use one offline, append t
 
 For the optional illustrated ship library, install Python 3.11 or newer and FFmpeg with libwebp, then run `npm run build:library` and open `dist/library/index.html`.
 
+## Design and fly a wing
+
+[Open Air wing in the campaign](https://mixers28.github.io/scifi/#wing) or [try the separate workshop](https://mixers28.github.io/scifi/#workshop/wing). On the map press **A** or choose **Fleet → Air wing** on a carrier you own.
+
+1. Pick a frame. Edit the name above the ship. Choose wings, a weapon, an engine, equipment and colors. Drag to orbit or use the fixed views. **GLB** exports an editable model at real scale.
+2. Choose **Save design** to keep a reusable blueprint. Pick a carrier and **Assign** to put a copy aboard. Use **+** and **−** for duplicates. Select a roster row and **Refit** to update all its copies on this carrier. Editing or deleting a library entry leaves assigned craft alone.
+3. Use **Test craft** before assigning or **Test wing** to fly the current roster. Launch, watch hull and ammunition drop, and try a recall. The range holds back heavy weapons and stops targeting a craft at emergency hull strength. Choose **Flight menu → End trial** to return to the design. A trial spends no campaign time or resources.
+4. In combat use **Launch** or **2** for the flagship. Escorts fly automatically. In **Air wing**, choose the carrier and then a craft for individual orders. Choose **All** to command that carrier’s group. **Follow** tracks a craft through attack and docking. Drag and zoom to inspect it.
+5. Use **Recall** or **L** to bring them home and stop automatic launches. Craft also return with an empty magazine or at 35% hull. **Auto** sends them out again after both bars fill. Space pauses combat for orders. Select an enemy and use **C** to change the subsystem your wing attacks.
+
+| Starter | Length | Berths | Suggested role |
+|---|---:|---:|---|
+| Shrike interceptor | 7.2 m | 1 | Close quickly with sprint engines and autocannons. |
+| Peregrine fighter | 8.8 m | 1 | Fire railgun rounds from a larger magazine. |
+| Osprey gunship | 12.6 m | 2 | Carry torpedoes behind ablative plates. |
+
+**[Open Wayfarer with its wing already assigned](https://mixers28.github.io/scifi/#workshop/plan/%7B%22name%22%3A%22Wayfarer%20Pair%22%2C%22paint%22%3A0%2C%22frame%22%3A0%2C%22wing%22%3A%5B%7B%22name%22%3A%22Aster%22%2C%22kit%22%3A%22111023%22%2C%22n%22%3A1%7D%2C%7B%22name%22%3A%22Osprey%22%2C%22kit%22%3A%22222212%22%2C%22n%22%3A1%7D%5D%2C%22gun%22%3A%22battery%22%2C%22engine%22%3A%22main%22%2C%22bay%22%3A%22mixed%22%2C%22power%22%3A%22solar%22%2C%22extra%22%3A%22bare%22%2C%22grid%22%3A%22NCIWPek0S4-0WzA5WzGWWzg4ZPXWbrr1.24%22%7D)**. In the builder, choose **Air wing → Test wing → Launch**. The [portable hull files](examples/wing) include Wayfarer Pair with two craft, Shearwater Lance with four and Vigil Wing with thirteen. Load one in **Plans → Open file** to try different rosters.
+
+A starting Leviathan-L has three berths. Try a fighter and a gunship together. Each carrier can field up to six different designs within its berth limit. You can keep twelve named small craft designs per save. Assigning the first craft replaces the standard strike group. Removing the last restores it. Support drones keep their existing controls. Assignments in a hull draft go into the blueprint. Build or refit that hull to field them.
+
+[![Fighter approaching its carrier through a live port](game-dev/slices/wing/captures/docking.webp)](https://mixers28.github.io/scifi/#workshop/wing)
+
+A damaged carrier can lose berths. Returning craft divert to an intact port or hold if every port is gone. Launch and recovery share the same lane. The power bus, repair capacity and reload rate affect service times. Jamming and destroying enemy guns protect your wing. Losses are final for that battle. The next engagement restores the assigned complement. Carrier damage still persists and can keep a wing in reserve.
+
+For PC and phone, use the [private Air wing](https://orbital-vanguard-save.regal-frog-1906.chatgpt.site/#wing) on both devices. Wait for **Cloud saved** after saving or assigning. Uncommitted edits and battles in progress stay on the current device. [Transfer an existing local save](#switch-between-pc-and-phone) once if you started on GitHub Pages.
+
 ## Fit a flight deck
+
+[![Vigil with a split flight deck in the 3D yard](game-dev/slices/flightdeck/captures/vigil.webp)](https://mixers28.github.io/scifi/#workshop/vigil)
 
 Open one of the three editable hulls. Each uses ordinary parts, so you can reproduce its layout starting from a single command core.
 
@@ -263,6 +291,9 @@ In the full game, **GLB** downloads a powered design with its named assemblies a
 | Pause to inspect a target or a friendly ship | I |
 | Toggle the close camera on the selected target | J |
 | Launch guided missiles, strike, repair, jammer or recon | 1, 2, 3, 4, 5 |
+| Open or fold the Air wing controls | K |
+| Launch the flagship’s assigned craft | 2 |
+| Recall the selected craft or wing | L |
 | Fire flak or a researched railgun | F or R |
 | Fire the optional particle lance | 6 after research |
 | Change escort formation | G |
@@ -271,7 +302,7 @@ In the full game, **GLB** downloads a powered design with its named assemblies a
 | Change speed | Speed button or Tab with the playfield focused |
 | Flight menu, mute | Esc or P, M |
 
-On the map, use **D** for Damage control, **B** to start a hull, **Y** for the shipyard, **N** for the next order, **L** for research, **F** for the fleet and the arrow keys to browse destinations. Click **?** for the flight manual. Touch controls expose flight orders, altitude, camera changes, pause, braking and boost.
+On the map, use **A** for Air wing, **D** for Damage control, **B** to start a hull, **Y** for the shipyard, **N** for the next order, **L** for research, **F** for the fleet and the arrow keys to browse destinations. Click **?** for the flight manual. Touch controls expose flight orders, altitude, camera changes, pause, braking and boost.
 
 Gun heat, projectile speed and recoil matter. Use a rock as cover, then climb until the line of fire clears. Slugs inherit the firing ship's velocity. Disabling a ship's engines and weapons before destroying its hull lets the boarding team recover additional cores. The twin railgun and the optional particle lance offer different ways to finish the campaign. It is possible to reach Pluto without firing the lance.
 
@@ -281,6 +312,7 @@ The campaign autosaves after completed actions. The private game syncs these che
 
 - **JSON** — Use **Menu → Export save**. To restore, use **Menu → Import save**, inspect the proposed checkpoint and choose **Load campaign**.
 - **Save code** — Use **Menu → Save codes** in the full game or **Log → Save codes** in the Page. Copy the complete `OV1.` code, paste it into the other copy, then review and confirm the import. The code includes campaign progress and up to 15 recent log entries. It also carries your ships, spares, hull styles, plans and uncollected wreck inventory. Transfers are manual. The two versions have separate storage. Use the current release on both sides when transferring a fleet with hull-mounted launch ports. The code preserves damage by ship and socket, uncollected hardware, hull kits and salvaged replacements. Earlier campaigns and fixed-frame ships can still be opened here.
+- **Air wing on the Page** — In **Fleet**, choose **Air wing** beside a carrier. Save a design and assign a copy. **Strike** launches the flagship’s small craft. **Recall** and **Auto** act on all custom wings in the formation. The full game adds detailed individual models, the follow camera, per-craft orders and the dedicated practice range.
 - **Page edition** — `page/orbital-vanguard.html` is a fragment for the Page host. It shares the shipyard, flight and campaign logic, with lower-detail software 3D, a smaller interface and a schematic map. It has twelve modular hull examples, the Asteria trial and eight player blueprint slots. On a fitted pressure section, choose **Port equipment** and an exit face to install a flight group. Tap a part on the ship or choose it in the fitted module list. Select a joint for its risk count. **Test hit** keeps the surviving parts in the draft. Choose **Undo** to reverse it. In combat, use **Fire control** to pause, choose a target or prioritize repairs. Choose a module and a **+** button to attach it. The illustrated bank of eight fixed examples, drag-and-drop editor, local design files, GLB export and separate practice save are in the full game. On the Page, field repairs, tow and fitting orders resolve immediately with the same campaign costs. The full game includes animated recovery, the detailed 3D system map, exploded assemblies, sound and the separate Skirmish. If the Page host cannot store progress, use save codes.
 
 ## Skirmish
@@ -344,6 +376,9 @@ For browser checks install `playwright==1.62.0` for Python and a Chromium execut
 npm run build:library
 npm run test:recovery
 npm run test:recovery-sweep
+npm run test:wing
+npm run test:wing-browser
+npm run test:wing-glb
 npm run test:ports
 python3 tools/flightdeck-gallery.py
 blender -b --factory-startup --python-exit-code 1 --python tools/flightdeck-models.py

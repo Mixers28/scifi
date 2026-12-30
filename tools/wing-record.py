@@ -1,0 +1,340 @@
+"""Record an Air wing trial with the built game, in-game controls and sound.
+Advance Chromium's clock at 24 fps to let the renderer finish each frame.
+A short caption strip beneath the unmodified play area explains the orders.
+Use --proof for a small storyboard. A full pass needs FFmpeg with drawtext.
+"""
+
+from browser import chrome, serve, sync_playwright
+import base64
+import hashlib
+import json
+import math
+import os
+import sys
+import subprocess
+import wave
+from pathlib import Path
+from datetime import datetime, timezone
+
+proof = "--proof" in sys.argv
+source = Path(os.getenv("GAME_DIR", "dist"))
+out = Path("scratch/wing") / ("storyboard" if proof else "film")
+out.mkdir(parents=True, exist_ok=True)
+fps = 24
+errors = []
+records = []
+cues = []
+current_frame = 0
+elapsed = 0
+frames = []
+report = dict(
+    game=hashlib.sha256((source / "index.html").read_bytes()).hexdigest(),
+    fps=fps,
+    proof=proof,
+    chapters=cues,
+    frames=frames,
+    checks=records,
+    errors=errors,
+)
+with sync_playwright() as pw:
+    browser = chrome(pw)
+    p = browser.new_page(
+        viewport={"width": 1280, "height": 720},
+        device_scale_factor=1,
+        reduced_motion="no-preference",
+    )
+    report["browser"] = browser.version
+    p.set_default_timeout(33000)
+    p.on("pageerror", lambda e: errors.append(str(e)))
+    p.on(
+        "console", lambda m: errors.append(m.text[:200]) if m.type == "error" else None
+    )
+    p.clock.install()
+    p.add_init_script("""
+    const bus=new OfflineAudioContext(1,48000*55,48000)
+    window.renderBus=bus
+    window.AudioContext=function(){
+      return new Proxy(bus,{get(o,k){
+        if(k=='currentTime')return window.captureStart?(performance.now()-window.captureStart)/1000:0
+        if(k=='state')return 'running'
+        return typeof o[k]=='function'?o[k].bind(o):o[k]
+      }})
+    }""")
+    p.goto(serve(str(source)) + "#wing")
+    p.wait_for_selector("#awAssign")
+    p.evaluate("document.fonts.ready")
+    p.mouse.move(8, 8)
+    pause = datetime.fromtimestamp(
+        p.evaluate("Date.now()") / 1000 + 0.6, tz=timezone.utc
+    )
+    p.clock.pause_at(pause)
+    p.clock.run_for(450)
+    p.evaluate("window.captureStart=performance.now()")
+
+    def capture(i):
+        fn = f"f{i:05d}.jpg"
+        p.screenshot(path=out / fn, type="jpeg", quality=96, timeout=60000)
+        return fn
+
+    def cue(label, caption):
+        print(current_frame, label, caption, flush=True)
+        cues.append(dict(frame=current_frame, label=label, caption=caption))
+
+    def advance(n=1):
+        global elapsed, current_frame
+        stop = round((current_frame + n) * 1000 / fps)
+        d = stop - elapsed
+        p.clock.fast_forward(d)
+        elapsed = stop
+        current_frame += n
+
+    def take(n, move=None, still=False):
+        global frames
+        if still:
+            advance(n)
+            frames.extend([capture(current_frame)] * n)
+            return
+        for i in range(n):
+            if move:
+                move(i)
+            advance()
+            if (
+                not proof
+                or not frames
+                or current_frame % 12 == 0
+                or n > 1
+                and i in (0, n // 2, n - 1)
+            ):
+                frames.append(capture(current_frame))
+            else:
+                frames.append(frames[-1])
+        assert not errors, errors
+
+    def center(css):
+        box = p.locator(css).first.bounding_box()
+        assert box, css
+        return box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+
+    def click(selector):
+        target = p.locator(selector).first
+        assert target.is_visible() and target.is_enabled(), selector
+        target.evaluate("b=>b.click()")
+
+    def select(selector, value):
+        p.locator(selector).evaluate(
+            "(b,k)=>{b.value=k;b.dispatchEvent(new Event('change',{bubbles:true}))}",
+            value,
+        )
+
+    def rest(n):
+        take(2)
+        take(n - 2, still=True)
+
+    def phase():
+        return p.get_attribute("#awUnit0", "data-phase")
+
+    def record():
+        values = p.locator("#awUnit0").inner_text().replace("\n", " ")
+        records.append(dict(frame=current_frame, phase=phase(), text=values))
+
+    def until(stage, limit=18):
+        for _ in range(limit * fps):
+            if phase() == stage:
+                record()
+                return
+            take(1)
+        raise AssertionError([stage, phase(), current_frame])
+
+    try:
+        assert p.get_attribute("#awViewport", "data-renderer") == "webgl"
+        cue("DESIGN", "Choose a fighter, its wings, weapons, engine and equipment.")
+        x, y = center("#awViewport")
+        p.mouse.move(x, y)
+        p.mouse.down()
+        take(
+            52,
+            lambda i: p.mouse.move(
+                x - 106 * (1 - math.cos((i + 1) * math.pi / 52)),
+                y + 32 * math.sin((i + 1) * math.pi / 52),
+            ),
+        )
+        p.mouse.up()
+        p.mouse.move(4, 5)
+        click('[data-air="view:home"]')
+        p.locator("#awName").evaluate(
+            "e=>{e.value='Aster';e.dispatchEvent(new Event('input',{bubbles:true}))}"
+        )
+        click('[data-air="paint:3"]')
+        cue("ASSIGN", "Save Aster and assign one copy to Leviathan-L.")
+        rest(15)
+        click("#awSave")
+        rest(15)
+        click("#awAssign")
+        rest(28)
+        select("#awPlans", "p2")
+        cue("GUNSHIP", "Add a torpedo gunship to the two remaining berths.")
+        rest(17)
+        click("#awAssign")
+        rest(38)
+        click("#awTest")
+        cue("TRIAL", "Follow Aster in a free trial above Earth.")
+        take(33)
+        assert phase() == "ready"
+        record()
+        # Half speed at the launch rail.
+        speed = '[data-cmd="rate"]'
+        click(speed)
+        click(speed)
+        click("#awLaunch")
+        cue("LAUNCH", "Both craft leave through ports in the hull.")
+        until("launch")
+        until("attack")
+        take(29)
+        click(speed)
+        cue("ATTACK", "Watch the hull and magazine bars as Aster fires its railguns.")
+        until("return")
+        cue("RECOVERY", "Low hull or empty magazines bring a craft home automatically.")
+        until("dock")
+        click(speed)
+        click(speed)
+        cue("DOCK", "Match velocity, retract the wings and glide into the port.")
+        until("service")
+        click(speed)
+        cue("SERVICE", "The deck crew repairs the hull and refills the magazine.")
+        until("ready")
+        assert "100%" in records[-1]["text"] and "8/8" in records[-1]["text"]
+        take(21)
+        click("#awCycle")
+        cue("RELAUNCH", "Auto sends the same fighter back out at full strength.")
+        until("launch")
+        until("attack")
+        take(58)
+        click("#awRecall")
+        cue("RECALL", "Recall cancels automatic launches and brings the wing home.")
+        until("return")
+        until("dock")
+        until("service")
+        take(33)
+        report["duration"] = elapsed / 1000
+        assert elapsed < 55000 and not errors
+        print(current_frame, report["duration"], "seconds", flush=True)
+        pcm = p.evaluate(
+            """async seconds=>{
+            const buffer=await renderBus.startRendering()
+            const mono=buffer.getChannelData(0)
+            const data=new Int16Array(Math.ceil(seconds*48000))
+            for(let j=0;j<data.length;j++)data[j]=Math.round(Math.min(1,Math.max(-1,mono[j]))*32767)
+            let res='',bytes=new Uint8Array(data.buffer)
+            for(let k=0;k<bytes.length;k+=32768)res+=String.fromCharCode(...bytes.subarray(k,k+32768))
+            return btoa(res)
+        }""",
+            elapsed / 1000,
+        )
+        audio = base64.b64decode(pcm)
+        assert any(audio)
+        with wave.open(str(out / "game.wav"), "wb") as dest:
+            dest.setnchannels(1)
+            dest.setsampwidth(2)
+            dest.setframerate(48000)
+            dest.writeframes(audio)
+        (out / "take.json").write_text(json.dumps(report, indent=2) + "\n")
+
+    except Exception:
+        print("Stopped", current_frame, errors[:2], flush=True)
+        capture(99999)
+        raise
+    finally:
+        browser.close()
+
+
+if proof:
+    sys.exit(0)
+
+# Keep all gameplay pixels and add a narrow explanatory strip below.
+mono = (
+    "node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2"
+)
+body = "node_modules/@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2"
+effects = [
+    "pad=1280:800:0:0:color=0x071420",
+    "drawbox=x=0:y=720:w=1280:h=2:color=0x223849:t=fill",
+    "drawbox=x=28:y=741:w=3:h=38:color=0xFF9448:t=fill",
+    "drawbox=x=235:y=741:w=1:h=38:color=0x365166:t=fill",
+]
+metadata = [
+    ";FFMETADATA1",
+    "title=Orbital Vanguard | Air Wing",
+    "artist=Orbital Vanguard",
+]
+for i, cue in enumerate(cues):
+    start = cue["frame"]
+    end = cues[i + 1]["frame"] if i + 1 < len(cues) else len(frames)
+    text = cue["caption"]
+    title = f"{i + 1:02d} / " + cue["label"]
+    active = f"enable='between(n,{start},{end - 1})'"
+    effects += [
+        f"drawtext=fontfile={mono}:text='{title}':x=49:y=760-th/2:fontcolor=0xffa365:fontsize=19:{active}",
+        f"drawtext=fontfile={body}:text='{text}':x=267:y=760-th/2:fontcolor=0xeeffff:fontsize=23:{active}",
+    ]
+    metadata += [
+        "[CHAPTER]",
+        f"TIMEBASE=1/{fps}",
+        f"START={start}",
+        f"END={end}",
+        f"title={cue['label'].title()}",
+    ]
+(out / "chapters.txt").write_text("\n".join(metadata) + "\n")
+command = [
+    "ffmpeg",
+    "-y",
+    "-v",
+    "error",
+    "-f",
+    "image2pipe",
+    "-framerate",
+    str(fps),
+    "-c:v",
+    "mjpeg",
+    "-i",
+    "-",
+    "-i",
+    str(out / "game.wav"),
+    "-f",
+    "ffmetadata",
+    "-i",
+    str(out / "chapters.txt"),
+    "-map",
+    "0:v",
+    "-map",
+    "1:a",
+    "-map_metadata",
+    "2",
+    "-map_chapters",
+    "2",
+    "-af",
+    f"afade=t=out:st={report['duration'] - 0.75}:d=0.75",
+    "-vf",
+    ",".join(effects),
+    "-c:v",
+    "libx264",
+    "-crf",
+    "17",
+    "-preset",
+    "fast",
+    "-pix_fmt",
+    "yuv420p",
+    "-threads",
+    "3",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "144k",
+    "-movflags",
+    "+faststart",
+    str(out / "Orbital-Vanguard-Air-Wing.mp4"),
+]
+with subprocess.Popen(command, stdin=subprocess.PIPE) as ff:
+    for image in frames:
+        ff.stdin.write((out / image).read_bytes())
+    ff.stdin.close()
+    assert ff.wait() == 0

@@ -1,3 +1,5 @@
+import { railShift } from './departure.js'
+import { airModel } from './airModel.js'
 import { tracked } from './watch.js'
 // The flight solution and view are independent. Changing from the 3D
 // perspective back to the tactical display never advances or resets time.
@@ -7,7 +9,7 @@ import { clamp, lead } from './flight.js'
 import { hullModel, stone, mineralMaterial, torch, deckMount } from './bodies.js'
 import { Horizon } from './orbitSky.js'
 import { gunSeats } from './fittings.js'
-import { gunScale, mountTint, moduleMesh } from './modules3d.js'
+import { orientation, gunScale, mountTint, moduleMesh } from './modules3d.js'
 import { axes, pitch, positionId, cellMap } from './grid.js'
 import { aim } from './damage.js'
 import { attitude, mountOrigin, railMount } from './balance.js'
@@ -26,6 +28,7 @@ const interpolateAngle = (a, b, t) => a + atan2(sin(b - a), cos(b - a)) * t
 // static surfaces for the flight renderer. Guns and exhaust keep their own
 // transforms. Docked ships still have one selectable group per module.
 function flightModel(a, detail) {
+  if (a.craft) return airModel(a.kit, detail !== 'distant')
   const ship = hullModel(a, detail)
   if (!a.stats?.grid) return ship
   const groups = new Map()
@@ -221,6 +224,7 @@ class Volume {
     let heading, elev, range
     const aim = g.target || g.job || g.aimPoint()
     if (focus) {
+      offsetY = focus.rise || 0
       heading = focus.heading
       elev = focus.tilt
       range = (this.focal * focus.ship.d) / focus.diameter
@@ -310,15 +314,17 @@ class Volume {
       drone = a.age != null
     const tag = missile
       ? 'rocket' + a.human
-      : drone
-        ? a.fighter
-          ? 'interceptor'
-          : 'drone' + a.kind
-        : a.human
-          ? 'hull' + a.fleetId
-          : a.derelict
-            ? 'wreck'
-            : a.kind
+      : a.craft
+        ? 'wing' + a.kit
+        : drone
+          ? a.fighter
+            ? 'interceptor'
+            : 'drone' + a.kind
+          : a.human
+            ? 'hull' + a.fleetId
+            : a.derelict
+              ? 'wreck'
+              : a.kind
     const model = this.getModel(tag, () => flightModel(a, 'distant'))
     if (a.stats?.grid) {
       const grid = a.stats.grid,
@@ -341,12 +347,19 @@ class Volume {
       return pair
     }
     const friendly = a.human || (drone && a.kind !== 5)
-    const flame = this.getModel('jet' + (a.fit?.engine || (friendly ? 'blue' : 'red')), () =>
+    const jet = this.getModel('jet' + (a.fit?.engine || (friendly ? 'blue' : 'red')), () =>
       torch(
         { boost: 0xff932c, vector: 0x30ffe2, rift: 0xc26dff, cruise: 0x5bdaff }[a.fit?.engine] ||
           (friendly ? 0x389cff : 0xff4729),
       ),
     )
+    const flame = a.craft ? new T.Group() : jet
+    if (a.craft)
+      for (const [x, y, z] of model.userData.nozzles) {
+        const plume = jet.clone()
+        plume.position.set(x, y, z)
+        flame.add(plume)
+      }
     this.space.add(model, flame)
     const pair = { model, flame, missile, drone }
     if (a.human && !missile && !drone) {
@@ -505,6 +518,15 @@ class Volume {
       if (a.hp <= 0 || a.wait > 0) continue
       const entry = this.drawn.get(a) || this.mount(a)
       const { flame, missile, drone } = entry
+      if (a.craft) {
+        const close = this.flier === a
+        if (!!entry.detailed !== close) {
+          this.space.remove(entry.model)
+          entry.model = this.getModel((close ? 'follow' : 'wing') + a.kit, () => airModel(a.kit, close))
+          this.space.add(entry.model)
+          entry.detailed = close
+        }
+      }
       if (!missile && !drone && (a.human || a.kind === 'archon' || a.derelict)) {
         const close = this.project(a).k * (a.d || 148) > 510
         if (!!entry.detailed !== close) {
@@ -551,6 +573,42 @@ class Volume {
         -pitch,
         'YZX',
       )
+      if (a.craft) {
+        const folding =
+          a.phase === 'launch'
+            ? clamp(1 - a.clock / 0.18, 0, 1)
+            : a.phase === 'dock'
+              ? clamp(a.clock / 0.36, 0, 1)
+              : 0
+        if (folding) {
+          const door = this.drawn.get(a.source)?.model
+          if (door) {
+            const facing = door.quaternion.clone().multiply(orientation(a.bay.d))
+            if (a.phase === 'launch') facing.multiply(orientation(0))
+            model.quaternion.slerp(facing, folding)
+          }
+        }
+        const slide = railShift(a)
+        if (slide)
+          model.position.addScaledVector(vec.copy(xAxis).applyQuaternion(model.quaternion), -slide * d)
+        if (entry.detailed)
+          for (const part of model.children) {
+            if (part.userData.slide)
+              part.position.z = -part.userData.slide * folding * (a.spec.frame === 2 ? 2.38 : 1.24)
+          }
+        // Throttle trails follow each physical nozzle, including split
+        // vector bells, and shut off for the final glide into the port.
+        flame.visible = a.phase !== 'dock' && slide === 0
+        flame.position.copy(model.position)
+        flame.quaternion.copy(model.quaternion)
+        flame.scale.copy(model.scale)
+        if (flame.visible)
+          for (const [index, plume] of flame.children.entries()) {
+            const r = model.userData.nozzles[index][3]
+            plume.scale.set((4.65 + 0.3 * sin(t * 57 + index)) * (0.88 + 0.12 * r), r * 0.81, r * 0.81)
+          }
+        continue
+      }
       if (entry.gun) {
         const { gun, axis, mount } = entry
         const rail = !a.escort && g.tech.coil

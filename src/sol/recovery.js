@@ -81,7 +81,8 @@ export function barred(s, mode) {
     if (s.escort == null || disabledHull(s, s.escort)) return true
     const wing = vessel(s, s.escort)
     const strike =
-      !wing.disabled[4] && wing.sections.some((p) => !p.lost && ['strike', 'hive'].includes(p.k))
+      !wing.disabled[4] &&
+      (!!wing.fit?.wing?.length || wing.sections.some((p) => !p.lost && ['strike', 'hive'].includes(p.k)))
     return wing.disabled[1] && !strike
   }
   return false

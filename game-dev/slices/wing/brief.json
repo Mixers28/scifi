@@ -1,0 +1,20 @@
+{
+  "name": "Carrier wing",
+  "loop": "Fit and name a small craft, assign it to a carrier, launch into combat, recall or exhaust its magazine, recover through a live hull port, service and relaunch the same craft.",
+  "hypothesis": "Recognizable silhouettes, a tracking camera and individual hull and magazine bars will make saving a damaged flight and turning it around feel like commanding a carrier.",
+  "platform": "Browser, desktop keyboard and pointer or phone touch. Three.js r180 plus canvas fallback. Fixed 60 Hz simulation.",
+  "art": "Original utilitarian short-range craft. Keel-mounted weapons, heat tiles, serial stripes, glazed cockpits, bell nozzles. Follow the existing Orbital Vanguard flight deck and the user-supplied modular carrier study.",
+  "axes": "Simulation XY orbital plane and Z elevation. Models use -X bow, +Y dorsal and +Z port.",
+  "assumptions": [
+    "A custom roster replaces the automatic strike complement on that hull. Support drones still work independently.",
+    "Berths limit active craft. Assignments and named designs persist. Consumables, damage and losses to embarked craft apply within that battle.",
+    "No charge for reversible flight assignments. A weapons trial uses a copy of the campaign."
+  ],
+  "baseline": {
+    "commit": "a469309451fb371063a96bc9da587c2edf577896",
+    "tests": 130,
+    "sha256": "04f6fe3eee9ac4a73a01c3b6035828fd2338d7f6c74b095557c6a6aab1fe5d9c",
+    "strike": "An eight-second drone wave with no individual recovery or rearm."
+  },
+  "authorizedSpend": 0
+}

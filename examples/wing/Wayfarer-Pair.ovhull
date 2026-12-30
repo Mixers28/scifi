@@ -1,0 +1,23 @@
+{
+  "name": "Wayfarer Pair",
+  "paint": 0,
+  "frame": 0,
+  "wing": [
+    {
+      "name": "Aster",
+      "kit": "111023",
+      "n": 1
+    },
+    {
+      "name": "Osprey",
+      "kit": "222212",
+      "n": 1
+    }
+  ],
+  "gun": "battery",
+  "engine": "main",
+  "bay": "mixed",
+  "power": "solar",
+  "extra": "bare",
+  "grid": "NCIWPek0S4-0WzA5WzGWWzg4ZPXWbrr1.24"
+}

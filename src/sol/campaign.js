@@ -1,4 +1,5 @@
 import { byId, sites, gates, hullPlans, techs, research, campaign } from './atlas.js'
+import { saveCraft, forgetCraft, validLibrary, design } from './airframe.js'
 import { fleet } from '../fleet.js'
 import { condition, disabledHull, wounded } from './integrity.js'
 import {
@@ -12,6 +13,7 @@ import {
   jobLog,
 } from './recovery.js'
 import {
+  assignWing,
   recordPlan,
   forgetPlan,
   fitShip,
@@ -471,6 +473,10 @@ export function act(s, type, arg) {
     event(s, 'Research complete. ' + t.name + ' installed on the fleet.')
     return income
   }
+  if (type === 'craft') return saveCraft(s, arg)
+  if (type === 'scrapCraft') return forgetCraft(s, arg)
+  if (type === 'assignWing')
+    return s.owned.includes(arg?.id) ? assignWing(s, arg, activeStats(s, arg.id).fighters) : null
   if (type === 'plan') return recordPlan(s, arg)
   if (type === 'forget') return forgetPlan(s, arg)
   if (type === 'outfit') {
@@ -656,6 +662,10 @@ export function readSave(raw) {
       )
         return null
       clean.drift = s.drift
+    }
+    if ('hangar' in s) {
+      if (!validLibrary(s.hangar)) return null
+      clean.hangar = s.hangar.map(design)
     }
     if ('yard' in s) {
       clean.yard = readYard(s)

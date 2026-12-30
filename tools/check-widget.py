@@ -632,7 +632,60 @@ with sync_playwright() as pw:
             flush=True,
         )
 
+    def wing_suite():
+        start = json.loads(
+            subprocess.check_output(
+                [
+                    "node",
+                    "--input-type=module",
+                    "-e",
+                    "import {newCampaign} from './src/sol/campaign.js';console.log(JSON.stringify(newCampaign()))",
+                ]
+            )
+        )
+        send({"privateContent": {"campaign": start}})
+        cmd("fleet")
+        cmd("air:0")
+        f.locator("#ov-pilot").fill("Pulse")
+        f.locator("#ov-air2").select_option("0")
+        f.locator("#ov-air3").select_option("2")
+        cmd("fileCraft")
+        cmd("embark")
+        cmd("embark")
+        cmd("land:0")
+        data = writes()[-1]["privateContent"]["campaign"]
+        assert data["hangar"] == [{"name": "Pulse", "kit": "110220"}]
+        assert data["yard"]["ships"]["0"]["wing"] == [
+            dict(name="Pulse", kit="110220", n=1)
+        ]
+        snap("page-air")
+        cmd("yard")
+        cmd("trial")
+        cmd("fire:1")
+        f.wait_for_function(
+            "document.getElementById('ov-flights').textContent.includes('attack')"
+        )
+        cmd("recall")
+        f.wait_for_function(
+            "document.getElementById('ov-flights').textContent.includes('ready')",
+            timeout=23000,
+        )
+        cmd("cycleWing")
+        f.wait_for_function(
+            "document.getElementById('ov-flights').textContent.includes('attack')"
+        )
+        cmd("abort")
+        cmd("log")
+        cmd("codes")
+        assert readcode(code()) == data
+        print(
+            "Page assigned a fighter and completed a recovery and relaunch", flush=True
+        )
+
     try:
+        if os.environ.get("WING_ONLY"):
+            wing_suite()
+            raise SystemExit(0)
         if os.environ.get("MAGPIE_ONLY"):
             magpie_suite()
             raise SystemExit(0)
@@ -787,7 +840,9 @@ with sync_playwright() as pw:
                 f.locator('[data-do^="fitPart:"]:enabled').last.click()
             recovery_orders += 1
             cmd("map")
-            cmd("select:pluto")
+            # A tow returns to the ordinary map. Use its destination list
+            # instead of the frontier shortcut on the victory screen.
+            choose("pluto")
         assert len(writes()) == n + 2 + recovery_orders
         cmd("fly")
         cmd("skip")
@@ -809,6 +864,7 @@ with sync_playwright() as pw:
         yard_suite()
         hull_suite()
         magpie_suite()
+        wing_suite()
         lengths = [len(json.dumps(item, ensure_ascii=False).encode()) for item in writes()]
         assert max(lengths) < 16384
         assert not errors, errors

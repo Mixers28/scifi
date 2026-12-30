@@ -78,7 +78,7 @@ export function foundryHTML(s) {
   return `<header class="sfHeader">
     <div class="sfHeading">${icon('yard', 28)}<h2 id="modalHeading">Hull builder</h2><i></i><span>${byId[s.here].name} orbit${workshopActive ? ' · Workshop' : ''}</span></div>
     <div class="sfResources" id="snapStock"></div>
-    <div class="sfFiles">${b('plans', 'bookLog', 'Plans', 'Examples and saved blueprints')}${b('save', 'save', 'Save', 'Save blueprint', 'id="snapSave"')}${b('export', 'export', 'GLB', 'Download editable 3D model')}${b('help', 'help', '', 'Building controls')}${b('exit', 'close', '', 'Close hull builder')}</div>
+    <div class="sfFiles">${b('air', 'strike', 'Air wing', 'Design small craft and assign them to this hull', 'id="snapAir"')}${b('plans', 'bookLog', 'Plans', 'Examples and saved blueprints')}${b('save', 'save', 'Save', 'Save blueprint', 'id="snapSave"')}${b('export', 'export', 'GLB', 'Download editable 3D model')}${b('help', 'help', '', 'Building controls')}${b('exit', 'close', '', 'Close hull builder')}</div>
   </header>
   <div class="sfBody">
    <section class="sfBench">
@@ -824,6 +824,7 @@ export function foundry(panel, s, seed, events) {
     if (op === 'help') return help()
     if (op === 'skip') return viewer.stopBuild()
     if (op === 'impact') return impact()
+    if (op === 'air') return events.hangar({ ...draft.seed, camera: viewer.camera })
     if (op === 'deck') return deck()
     if (op === 'pressure') {
       hide()

@@ -1,3 +1,5 @@
+import { airConsole, wingDisplay } from './airConsole.js'
+import { canLaunch, flightRange } from './airOps.js'
 import { decks } from './departure.js'
 import { isFighterDeck } from './grid.js'
 import { Flight, STEP, orderIcons, statusNames, systems, speed, dist, clamp } from './flight.js'
@@ -39,8 +41,14 @@ function bar(id, col) {
 }
 function produce(g) {
   const a = g.ship
+  const custom = !!g.air?.carriers.includes(a)
   const fighters = decks(a).some((b) => isFighterDeck(b.k))
-  const title = (i) => (i === 1 && fighters ? 'Launch fighters and strike wing' : abilities[i])
+  const title = (i) =>
+    i === 1 && custom
+      ? 'Launch assigned craft'
+      : i === 1 && fighters
+        ? 'Launch fighters and strike wing'
+        : abilities[i]
   let available = [0, 6, 1, 2, 3, 4]
   if (g.tech.coil) available.push(7)
   if (g.tech.beam) available.push(5)
@@ -49,7 +57,7 @@ function produce(g) {
       (
         i,
       ) => `<button class="weapon" data-cmd="weapon:${i}" id="cmd${i}" style="--tint:${palette[i]}" title="${title(i)} [${hotkeys[i]}]" aria-label="${title(i)}">
-    <i class="reload"></i><kbd>${hotkeys[i]}</kbd>${icon(orderIcons[i], 25)}<span>${i === 1 && fighters ? 'Fighters' : statusNames[i]}<small>Ready</small></span></button>`,
+    <i class="reload"></i><kbd>${hotkeys[i]}</kbd>${icon(orderIcons[i], 25)}<span>${i === 1 && custom ? 'Launch' : i === 1 && fighters ? 'Fighters' : statusNames[i]}<small>Ready</small></span></button>`,
     )
     .join('')
   return `<canvas id="battlePlane" aria-label="Tap a contact to target it or a point in space to maneuver"></canvas>
@@ -77,6 +85,7 @@ function produce(g) {
     <small id="viewHint">Drag to orbit · Scroll to zoom</small>
   </div>
   ${g.combat ? `<button id="damageBoard" data-cmd="inspectSystems" title="Fire control and module damage [I]" aria-label="Fire control and module damage"><b>${icon('crosshair', 18)}Fire control<kbd>I</kbd></b><small id="scopeState"></small></button>` : ''}
+  ${wingDisplay(g)}
   <div id="levels">
      ${control('raise', 'Ascend one level [E]', 'plus')}
      <button id="altitude" data-cmd="zero" title="Return to orbital plane [Z]"><span>Alt</span><strong id="heightRead">0</strong><small id="desiredHeight"></small></button>
@@ -113,8 +122,9 @@ const meter = (id, ratio) => {
   if (bar.style.transform !== value) bar.style.transform = value
 }
 const minutes = (t) => pad(Math.floor(t / 60)) + ':' + pad(Math.floor(t) % 60)
-export function sortie(s, mode, { finish, menu, settle }) {
+export function sortie(s, mode, { range, finish, menu, settle }) {
   const g = new Flight(s, mode)
+  if (g.test && range && g.air) flightRange(g)
   for (const a of g.humans) if (a.fit) a.sprite = picture(portrait(s, a.fleetId, 'unit'))
   const weaponLabel = gunName(s)
   const root = q('sortie')
@@ -164,6 +174,7 @@ export function sortie(s, mode, { finish, menu, settle }) {
     const available = !!volume
     if (!available) index = 2
     if (volume) {
+      volume.flier = null
       volume.watch = false
       volume.subject = null
       volume.linger = null
@@ -198,12 +209,37 @@ export function sortie(s, mode, { finish, menu, settle }) {
     return active
   }
   camera(preferred)
+  const consoleWing =
+    g.air &&
+    airConsole(g, root, {
+      paused: () => planning,
+      volume: () => volume,
+      camera(d, chase) {
+        if (!volume) return
+        const prev = volume.watch || volume.flier ? volume.priorMode : volume.mode
+        camera(d ? 0 : prev)
+        if (d) {
+          volume.flier = d
+          volume.chase = chase
+          volume.priorMode = prev
+          preferred = prev
+          q('viewHint').textContent = 'Following ' + d.name + ' · Home to exit'
+        }
+      },
+    })
   function resize() {
     const top = plane.clean ? 0 : q('flightHeader').getBoundingClientRect().bottom + 3
     const bottom = plane.clean ? root.clientHeight : q('flightBottom').getBoundingClientRect().top - 3
     root.style.setProperty('--flightTop', Math.ceil(top) + 'px')
+    root.style.setProperty('--flightBase', Math.ceil(root.clientHeight - bottom) + 'px')
     plane.trails.clear()
     plane.resize(top, bottom)
+    if (g.air && volume) {
+      const panel = q('wingDisplay')
+      // Portrait phones dock the flight controls below the action.
+      volume.wingPanel =
+        panel.offsetWidth > root.clientWidth * 0.48 && !plane.clean ? panel.offsetHeight : 0
+    }
     volume?.resize()
     plane.draw(0)
   }
@@ -212,6 +248,7 @@ export function sortie(s, mode, { finish, menu, settle }) {
   watcher.observe(root)
   watcher.observe(q('flightHeader'))
   watcher.observe(q('flightBottom'))
+  if (g.air) watcher.observe(q('wingDisplay'))
   resize()
   let hintTimer
   function cinema(on) {
@@ -241,6 +278,7 @@ export function sortie(s, mode, { finish, menu, settle }) {
     b.title = flag ? 'Resume [Space]' : 'Pause to plan [Space]'
     b.setAttribute('aria-label', b.title)
     if (!flag) {
+      consoleWing?.commit()
       for (const i of pending) g.command(i)
       pending.clear()
       initial = performance.now()
@@ -270,6 +308,7 @@ export function sortie(s, mode, { finish, menu, settle }) {
   }
   function handle(kind, arg) {
     if (g.phase !== 'active' || stopped || inspecting) return
+    if (kind === 'wing') return consoleWing?.handle(arg)
     if (kind === 'inspectSystems' && g.combat && g.target) {
       if (plane.clean) cinema(false)
       const resume = !planning
@@ -308,6 +347,7 @@ export function sortie(s, mode, { finish, menu, settle }) {
     }
     if (kind === 'homeCam' && volume) {
       if (volume.watch) track()
+      else if (volume.flier) camera(volume.priorMode)
       else volume.reset()
       sound('click')
       return
@@ -343,6 +383,14 @@ export function sortie(s, mode, { finish, menu, settle }) {
     if (kind === 'weapon') {
       const i = +arg
       if (!q('cmd' + i) || g.offline(i)) return
+      if (i === 1 && g.air?.carriers.includes(g.ship)) {
+        if (!g.air.for(g.ship).some(canLaunch)) {
+          if (q('awDrawer').hidden) consoleWing.handle('toggle')
+          flash('No aircraft ready · Check Air wing', 1.5)
+          return
+        }
+        if (planning) return consoleWing.flagship()
+      }
       if (planning) {
         if (pending.has(i)) pending.delete(i)
         else if (g.cds[i] <= 0) pending.add(i)
@@ -405,6 +453,8 @@ export function sortie(s, mode, { finish, menu, settle }) {
       e.preventDefault()
       handle(binding[e.code])
     }
+    if (consoleWing && e.code === 'KeyK') handle('wing', 'toggle')
+    if (consoleWing && e.code === 'KeyL') handle('wing', 'recall')
     const i = hotkeys.indexOf(e.key.toUpperCase())
     if (i !== -1) handle('weapon', i)
   }
@@ -468,6 +518,21 @@ export function sortie(s, mode, { finish, menu, settle }) {
       switch (e.type) {
         case 'entry':
           sound('wave')
+          break
+        case 'sortie':
+          if (!e.craft.index) sound('launch')
+          break
+        case 'docked':
+          if (g.air.units.length <= 4 || volume?.flier === e.craft)
+            flash(e.craft.name + ' docked · Servicing', 1.38, 'ok')
+          break
+        case 'serviced':
+          if (g.air.units.length <= 4 || volume?.flier === e.craft)
+            flash(e.craft.name + ' ready to launch', 1.38, 'ok')
+          sound('refit')
+          break
+        case 'craftLost':
+          flash(e.craft.name + ' lost', 1.62, 'warn')
           break
         case 'gun':
           if (e.human) sound('gun')
@@ -543,6 +608,7 @@ export function sortie(s, mode, { finish, menu, settle }) {
     }
   }
   function update() {
+    consoleWing?.update()
     const hp = g.ship.hp / g.ship.max
     txt('flightHp', number(Math.ceil(g.ship.hp)) + ' / ' + number(g.ship.max))
     meter('hpTrack', hp)
@@ -621,7 +687,8 @@ export function sortie(s, mode, { finish, menu, settle }) {
         const left = g.cds[i],
           full = i === 2 && g.humans.every((a) => (a.hp === a.max && !patches(a).length) || !a.hp)
         const hot = (i === 5 && g.heat > 100 - g.ship.stats.lanceHeat) || (i === 7 && g.heat > 74)
-        let status = pending.has(i)
+        const queued = pending.has(i) || (i === 1 && consoleWing?.queued())
+        let status = queued
           ? 'Queued'
           : left > 0.01
             ? Math.ceil(left) + 's'
@@ -630,6 +697,21 @@ export function sortie(s, mode, { finish, menu, settle }) {
               : hot
                 ? 'Hot'
                 : 'Ready'
+        if (i === 1 && g.air?.carriers.includes(g.ship) && !queued) {
+          const list = g.air.for(g.ship)
+          const count = list.filter(canLaunch).length
+          status = count
+            ? count + ' ready'
+            : list.some((d) => d.airborne)
+              ? 'Away'
+              : list.some((d) => d.phase === 'queued')
+                ? 'Queued'
+                : list.some((d) => d.hp && !d.reserve)
+                  ? 'Service'
+                  : list.some((d) => d.hp)
+                    ? 'Reserve'
+                    : 'Lost'
+        }
         if (i === 4 && g.marked > 0) status = 'Active'
         if (i === 3 && g.jammed > 0) status = 'Active'
         if (g.offline(i)) {
@@ -638,7 +720,7 @@ export function sortie(s, mode, { finish, menu, settle }) {
         }
         if (ready.textContent !== status) ready.textContent = status
         el.classList.toggle('waiting', left > 0 || full || hot)
-        el.classList.toggle('queued', pending.has(i))
+        el.classList.toggle('queued', !!queued)
         el.classList.toggle(
           'urgent',
           (i === 3 && !!charge && !left) || (i === 6 && inbound.length >= 2 && !left),
@@ -675,6 +757,7 @@ export function sortie(s, mode, { finish, menu, settle }) {
       meter('workMeter', speed(g.ship) / 345)
       if (!signal) signal = 'Plot a course or thrust with WASD · Tap the carrier to brake'
     }
+    if (g.airRange && g.elapsed < 8.5 && now >= until) signal = 'Air wing trial · No campaign losses'
     if (g.phase !== 'active') signal = ''
     if (planning) signal = ''
     txt('signal', signal)

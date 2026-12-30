@@ -1,0 +1,291 @@
+import { icon } from '../icons.js'
+import { sound } from '../sound.js'
+import { canLaunch, canRecall } from './airOps.js'
+import { craftIcon } from './hangar.js'
+import { decks, exitPose } from './departure.js'
+import { dist, clamp } from './flight.js'
+import { airModel } from './airModel.js'
+import { disposeNode } from './forge3d.js'
+import * as T from 'three'
+
+const statuses = {
+  ready: 'Ready',
+  queued: 'Queued',
+  launch: 'Launching',
+  attack: 'Attacking',
+  return: 'Returning',
+  dock: 'Docking',
+  service: 'Servicing',
+  lost: 'Lost',
+  hold: 'No port',
+}
+const call = (d) => d.name + ' ' + String(d.number).padStart(2, '0')
+function status(d) {
+  if (d.reserve && !d.airborne && d.hp) return 'Reserve'
+  if (d.phase === 'service')
+    return d.hp < d.max
+      ? d.ammo < d.spec.ammo
+        ? 'Repair + rearm'
+        : 'Repairing'
+      : d.ammo < d.spec.ammo
+        ? 'Rearming'
+        : 'Docked'
+  return statuses[d.phase]
+}
+const set = (el, s) => {
+  if (el.textContent !== s) el.textContent = s
+}
+const cmd = (key, id, label, extra = '') =>
+  `<button type="button" data-cmd="wing:${key}" ${extra}>${id ? icon(id, 15) : ''}<span>${label}</span></button>`
+
+export function wingDisplay(g) {
+  if (!g.air) return ''
+  return `<div id="wingDisplay">
+ <button id="awToggle" data-cmd="wing:toggle" title="Air wing [K]" aria-expanded="true" aria-controls="awDrawer">${icon('strike', 18)} Air wing <kbd>K</kbd><span id="awStatus"></span>${icon('down', 14)}</button>
+ <div id="awDrawer">
+  ${g.air.carriers.length > 1 ? `<div class="awSwap">${g.air.carriers.map((a, i) => cmd('ship-' + i, 'ship', a.name)).join('')}</div>` : ''}
+  <div id="awFlights"></div>
+  <div class="awOrder"><span id="awScope"></span>${cmd('all', null, 'All', 'id="awAll"')}${cmd('follow', 'locate', 'Follow', 'id="awFollow"')}</div>
+  <div class="awOrders">
+   ${cmd('launch', 'go', 'Launch', 'id="awLaunch"') + cmd('recall', 'left', 'Recall', 'id="awRecall" title="Recall craft [L]"') + cmd('cycle', 'reset', 'Auto', 'id="awCycle" title="Auto-cycle after rearming and repair" aria-label="Auto-cycle"')}
+  </div>
+  ${g.airRange ? '<div id="awLesson"></div>' : ''}
+ </div>
+ </div>`
+}
+function chase(rig) {
+  const d = rig.flier,
+    p = rig.overlay,
+    a = d.source
+  const busy = d.airborne || d.phase === 'service'
+  const ports = decks(a)
+  const bay = busy ? d.bay : ports[(d.index + d.sorties) % ports.length]
+  const hatch = bay && exitPose(a, bay, p.g.elapsed)
+  const drawer = rig.wingPanel || 0
+  const room = p.bottom - p.top
+  const rise = clamp((drawer - 70) * 0.5, 0, room * 0.2)
+  const span = Math.max(70, Math.min(p.w * 0.46, room * 0.43, drawer ? (room - drawer - 70) * 0.78 : room))
+  const zoom = clamp(rig.zoom, 0.5, 1.75)
+  const ease = (x) => x * x * (3 - 2 * x)
+  const ratio = d.airborne ? ease(clamp((dist(d, hatch?.point || a) - 18) / 135, 0, 1)) : 0
+  // Keep the moving hatch in frame on short final, then smoothly ease
+  // back along the hull while the crew turns the craft around.
+  const pull = d.phase === 'service' && hatch ? ease(clamp(d.clock / 1.12, 0, 1)) : d.airborne ? 0 : 1
+  const ship = d.airborne
+    ? d
+    : pull < 1
+      ? {
+          x: hatch.point.x + (a.x - hatch.point.x) * pull,
+          y: hatch.point.y + (a.y - hatch.point.y) * pull,
+          z: hatch.point.z + (a.z - hatch.point.z) * pull,
+          d: a.d,
+        }
+      : a
+  const length = Math.max(4, d.d || 0)
+  const width = length * (2.48 - 1.55 * ratio) * (1 - pull) + a.d * 0.74 * pull
+  const diameter = (span * zoom * ship.d) / width
+  let heading = -0.65,
+    tilt = 0.5 + rig.tilt
+  if (hatch && ratio < 1) {
+    const { dir } = hatch
+    const face = Math.atan2(dir.x, dir.y)
+    const delta = face + 0.52 - heading
+    heading += Math.atan2(Math.sin(delta), Math.cos(delta)) * (1 - ratio)
+    tilt += (Math.asin(clamp(dir.z, -1, 1)) * 0.81 - 0.11) * (1 - ratio)
+  }
+  return { ship, heading: heading + rig.twist, tilt: clamp(tilt, -1.48, 1.48), diameter, rise }
+}
+
+// Project the actual kit through the lightweight renderer on phones without
+// WebGL. Use the simple silhouette at icon size. Cache only for this battle.
+function softwareFlight() {
+  const cache = new Map()
+  return (d) => {
+    if (cache.has(d.kit)) return cache.get(d.kit)
+    const root = airModel(d.kit, false),
+      faces = [],
+      v = new T.Vector3(),
+      rgb = new T.Color()
+    root.updateMatrixWorld(true)
+    root.traverse((o) => {
+      if (!o.isMesh) return
+      const { position, color } = o.geometry.attributes,
+        index = o.geometry.index.array
+      const points = Array.from({ length: position.count }, (_, i) => {
+        v.fromBufferAttribute(position, i)
+          .applyMatrix4(o.matrixWorld)
+          .multiplyScalar(100 / 24)
+        return [-v.x, -v.z, v.y]
+      })
+      for (let i = 0; i < index.length; i += 3)
+        faces.push({
+          points: [points[index[i]], points[index[i + 2]], points[index[i + 1]]],
+          col: rgb.fromBufferAttribute(color, index[i]).getHex(),
+        })
+    })
+    disposeNode(root)
+    cache.set(d.kit, faces)
+    return faces
+  }
+}
+
+export function airConsole(g, root, events) {
+  const air = g.air
+  const q = (k) => root.querySelector('#' + k)
+  const plans = new Map()
+  const drawer = q('awDrawer'),
+    rows = q('awFlights')
+  const cache = new Map()
+  let home = air.carriers[0],
+    group = air.for(home),
+    chosen = null
+  const scope = () => (chosen ? [chosen] : group)
+  const watching = () => events.volume()?.flier
+  const follow = (d) => events.camera(d, chase)
+  const counter = (n, total) => n + ' / ' + total
+  const text = { launch: 'Launch queued', recall: 'Recall queued' }
+  function build() {
+    rows.innerHTML = group
+      .map(
+        (
+          d,
+        ) => `<button data-cmd="wing:unit-${d.id}" class="awFlight" id="awUnit${d.id}" style="--unit-color:${d.spec.color}" title="Select ${call(d)} for individual orders">
+    ${craftIcon(d.spec.frame)}
+    <span><span><b>${call(d)}</b><em></em></span>
+    <span class="awValues"><i><u></u></i><small></small><i><u></u></i><small></small></span></span>
+  </button>`,
+      )
+      .join('')
+    cache.clear()
+    for (const d of group) {
+      const el = q('awUnit' + d.id)
+      const [hull, ammo] = el.querySelectorAll('u')
+      const [health, rounds] = el.querySelectorAll('small')
+      cache.set(d, { el, hull, ammo, health, rounds, phase: el.querySelector('em') })
+    }
+    for (const [i, b] of root.querySelectorAll('.awSwap button').entries())
+      b.setAttribute('aria-pressed', air.carriers[i] === home)
+    rows.scrollTop = 0
+  }
+  function update() {
+    const ready = group.filter(canLaunch).length,
+      out = group.filter((d) => d.airborne).length
+    set(q('awStatus'), ready + ' ready · ' + out + ' out')
+    if (watching() && !watching().hp) follow(null)
+    if (drawer.hidden) return
+    const list = scope()
+    const cycling = list.some((d) => d.hp) && list.every((d) => d.cycle || !d.hp)
+    const tracking = watching() && list.includes(watching())
+    set(q('awScope'), chosen ? call(chosen) : 'All craft')
+    q('awAll').hidden = !chosen
+    q('awFollow').setAttribute('aria-pressed', !!tracking)
+    q('awFollow').disabled = !list.some((d) => d.hp)
+    q('awLaunch').disabled = !list.some(canLaunch)
+    q('awRecall').disabled = !list.some((d) => canRecall(d) || d.cycle || plans.get(d) === 'launch')
+    q('awCycle').disabled = !list.some((d) => d.hp && !d.reserve)
+    q('awCycle').setAttribute('aria-pressed', cycling)
+    for (const [d, row] of cache) {
+      const progress = plans.has(d) ? text[plans.get(d)] : status(d)
+      const hp = Math.ceil((d.hp * 100) / d.max)
+      const key = [progress, d.phase, hp, d.ammo, d === chosen, d === watching(), d.cycle].join()
+      if (row.key === key) continue
+      row.key = key
+      set(row.phase, progress)
+      row.el.dataset.phase = d.phase
+      row.el.classList.toggle('tracking', d === watching())
+      row.el.setAttribute('aria-pressed', d === chosen)
+      row.hull.style.width = hp + '%'
+      row.hull.style.background = hp <= 35 ? '#ff776d' : '#69e7be'
+      row.ammo.style.width = (d.ammo * 100) / d.spec.ammo + '%'
+      set(row.health, hp + '%')
+      set(row.rounds, d.ammo + '/' + d.spec.ammo)
+      row.el.setAttribute(
+        'aria-label',
+        call(d) +
+          ' · ' +
+          progress +
+          ' · Hull ' +
+          hp +
+          '% · Ammo ' +
+          counter(d.ammo, d.spec.ammo) +
+          (d.cycle ? ' · Auto-cycle' : ''),
+      )
+    }
+    if (g.airRange) {
+      const first =
+        chosen ||
+        group.find((d) => d.airborne) ||
+        group.find((d) => d.phase === 'service') ||
+        group.find((d) => d.sorties) ||
+        group[0]
+      const hint =
+        first.sorties === 0
+          ? 'Launch to begin. The carrier holds fire.'
+          : first.phase === 'service'
+            ? 'Docked · Repair and rearm under way.'
+            : first.phase === 'return' || first.phase === 'dock'
+              ? 'Recovering through a hull port.'
+              : first.phase === 'ready'
+                ? 'Ready again. Launch or turn on Auto.'
+                : first.phase === 'lost'
+                  ? 'Open the flight menu to retry.'
+                  : 'Empty ammo or low hull triggers a return.'
+      set(q('awLesson'), hint)
+    }
+  }
+  function order(key, list = scope()) {
+    if (key === 'cycle' || !events.paused()) return air.order(g, key, list)
+    // Keep keyboard, order strip and individual row plans in one queue.
+    // Repeating an order cancels it. Recall cancels a pending launch too.
+    const matches = (d) => (key === 'launch' ? canLaunch(d) : canRecall(d) || d.cycle)
+    const cancel = list.filter(matches).every((d) => plans.get(d) === key)
+    for (const d of list) {
+      if (key === 'recall' && plans.get(d) === 'launch') plans.delete(d)
+      if (!matches(d)) continue
+      if (cancel) plans.delete(d)
+      else plans.set(d, key)
+    }
+  }
+  function handle(key) {
+    const [op, n] = key.split('-')
+    if (op === 'toggle') {
+      drawer.hidden = !drawer.hidden
+      q('awToggle').setAttribute('aria-expanded', !drawer.hidden)
+    } else if (op === 'ship') {
+      home = air.carriers[+n]
+      group = air.for(home)
+      chosen = null
+      if (watching()) follow(null)
+      build()
+    } else if (op === 'unit' || op === 'all') {
+      const target = air.units[+n]
+      chosen = target && chosen !== target ? target : null
+      if (watching() && chosen?.hp) follow(chosen)
+    } else if (op === 'follow') {
+      const list = scope()
+      follow(list.includes(watching()) ? null : list.find((d) => d.airborne) || list.find((d) => d.hp))
+    } else order(op)
+    sound('click')
+    update()
+  }
+  function commit() {
+    for (const [d, cmd] of plans) air.order(g, cmd, [d])
+    plans.clear()
+  }
+  build()
+  const rig = events.volume()
+  if (rig) rig.airMesh = softwareFlight()
+  if (g.airRange) follow(group[0])
+  update()
+  return {
+    update,
+    handle,
+    commit,
+    queued: () => air.for(g.ship).some((d) => plans.get(d) === 'launch'),
+    flagship() {
+      order('launch', air.for(g.ship))
+      sound('click')
+      update()
+    },
+  }
+}

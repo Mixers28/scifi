@@ -1,0 +1,40 @@
+{
+  "count": 1458,
+  "fire": 7076,
+  "repair": 1458,
+  "recall": 243,
+  "empty": 457,
+  "low": 758,
+  "redock": 1458,
+  "service": 1458,
+  "relaunch": 1458,
+  "maxReturn": 8.483,
+  "minCycle": 5.05,
+  "maxCycle": 22.05,
+  "byHull": {
+    "Leviathan-L": 92,
+    "Nomad": 92,
+    "Prospect": 92,
+    "Calypso": 91,
+    "Orrery": 91,
+    "Wayfarer": 91,
+    "Auriga": 92,
+    "Breakwater": 92,
+    "Vigil": 92,
+    "Shearwater": 91,
+    "Phalanx": 91,
+    "Kite": 91,
+    "Harrier": 90,
+    "Longbow": 90,
+    "Javelin": 90,
+    "Colossus": 90
+  },
+  "longestApproach": [
+    "211205",
+    "Nomad"
+  ],
+  "failed": 0,
+  "breakdown": {},
+  "examples": [],
+  "digest": "4e07ec72afbabbf423652fcc12cb221673f938c56ede7501e8bcf518c6f03a34"
+}
