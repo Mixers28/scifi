@@ -19,7 +19,8 @@ import {
 import { patrol, combatFrame, toInertial, toTactical, toLocal, masked } from './encounterFrame.js'
 import { flightPass } from './intercept.js'
 import { OrbitRun, coastTrack } from './orbitRun.js'
-import { activeStats } from './recovery.js'
+import { activeStats, interceptBlocker } from './recovery.js'
+import { availableSalvage, encounter } from './campaign.js'
 import { steeringRate } from './helm.js'
 
 const { sin, cos, PI, max, min, abs, sqrt } = Math
@@ -271,6 +272,7 @@ export class FleetRun extends OrbitRun {
       s.day !== p.day ||
       s.here !== p.from ||
       s.hull !== p.hull ||
+      (!this.practice && (!encounter(s) || availableSalvage(s, s.here) || interceptBlocker(s) != null)) ||
       this.hidden
     )
       return null

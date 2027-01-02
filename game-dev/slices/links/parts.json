@@ -1,0 +1,77 @@
+{
+  "parts": {
+    "convoy": [
+      "src/sol/recovery.js",
+      "src/sol/airOps.js",
+      "src/sol/dashboard.js",
+      "src/sol/flight.js",
+      "src/sol/panels.js",
+      "src/sol/widget.js",
+      "src/sol/index.js"
+    ],
+    "orbital flight": [
+      "src/sol/fleetCourse.js",
+      "src/sol/orbitRun.js",
+      "src/sol/encounterFrame.js",
+      "src/sol/battleOrbit.js"
+    ],
+    "ship and crew": [
+      "examples/flightdeck/Wayfarer.ovhull",
+      "examples/wing/before.json",
+      "src/sol/airCondition.js",
+      "src/sol/pilots.js",
+      "src/sol/wingService.js",
+      "src/sol/damage.js",
+      "src/sol/yard.js",
+      "src/sol/departure.js"
+    ],
+    "saves": [
+      "src/sol/campaign.js",
+      "src/sol/cloud.js",
+      "src/sol/portable.js"
+    ],
+    "tests": [
+      "tests/links.test.js",
+      "tools/linked-campaign.js",
+      "tools/links_battle.py",
+      "tools/sol-browser.py",
+      "tools/sol-tour.js",
+      "tools/cloud-browser.py",
+      "tools/check-widget.py",
+      "tools/foundry-career.js"
+    ]
+  },
+  "sha256": {
+    "src/sol/recovery.js": "57d58277c30691b4af459410123f86e89590aec13db815fe6b13d9f12be1f938",
+    "src/sol/airOps.js": "076d44d5955520ea2f73fa398e7352a83d0d0c9967a7299201a4033af1aa75a1",
+    "src/sol/dashboard.js": "350816b11afd64ac53eaacfb558153464a521886d216888ea57759b15adc0385",
+    "src/sol/flight.js": "95f56741cc8b5c12931215f70ad0e1adc7568bc944a0c64a24a5be4930635573",
+    "src/sol/panels.js": "61dc7ae106eb00dca9f128cf29979756ef3ee057548d971a5a28a1695c51776e",
+    "src/sol/widget.js": "142bd5954bb47c6d5a4bda97d8f0a1d11eace6592788f00db5f6cbbf1c175c27",
+    "src/sol/index.js": "c7a773fef0e80ac57c2d9ab134f5b12bba5cee97e837723a452e6993f1c81f15",
+    "src/sol/fleetCourse.js": "bda9cf800ab1e507f3d015c925ff0ea0d7772489ce7910cb2ab1b5d8017ac8c2",
+    "src/sol/orbitRun.js": "1038b80c3980a06df503c8bba584f07a994df9850b44c20294b2fd828f7368af",
+    "src/sol/encounterFrame.js": "3dafd9649b509ec3332632285ef8c7b464c2c465b5075049c25d2b1e27761224",
+    "src/sol/battleOrbit.js": "103ecb4c6d27941fe279b9cacaa4da6edad5e654a4596d74f3e47d3faed31c00",
+    "examples/flightdeck/Wayfarer.ovhull": "d352b25689ba759940a49d29a82ca78053f3c443d185ed969954a3951efb2ac6",
+    "examples/wing/before.json": "efc5d9dc77623d87d2e982aaf77565c51fcee670d26863c317c2fc312528f847",
+    "src/sol/airCondition.js": "77fda7a1c14ee9bf6decf6fdcc57c498a7824e2d2ea39a2db5df3b13c02d09b5",
+    "src/sol/pilots.js": "f052c78085f106c779a92b562395b39b4b00699533e36a7738a29760efe96551",
+    "src/sol/wingService.js": "bda355e8607ebdd489406d82bbeb4a5d28129157713d76bb694be0949ae33802",
+    "src/sol/damage.js": "0feef36f900d7b4cf761f639c2e0644f924d914b64abaa508eaff4cbe65c19f8",
+    "src/sol/yard.js": "149eb67b7d561c589ab13a11dbc4d7f1c70ba76839836bcdb72aa45d69dbc6f2",
+    "src/sol/departure.js": "b99668b299658eb082b371e3e36f05278c3aaba54ca89f6121198a1505c9d4a7",
+    "src/sol/campaign.js": "426e43c7696e4f635df7231e9c721353f4ba5f099112495f741fc7f63624a11e",
+    "src/sol/cloud.js": "04c46e9628082967a111f7395faeb1f2b61059b96372a3e36ca615f990385df8",
+    "src/sol/portable.js": "0a073cf59e53b4a58f3f40bc67ced0c8d3e839e4be9b4f357b0fd87d1ee982fb",
+    "tests/links.test.js": "1b8f4c7f00923d67de64a7d4987b907225a8620c971cee42c02df7ea5428a2a2",
+    "tools/linked-campaign.js": "693a2107e59b1315ff1426afa916b708ebde319f199f40c4d6bb1882e38bd078",
+    "tools/links_battle.py": "65351149968b7218328db6cef21edc7086fb45d9378e3661a782b448e127a0c4",
+    "tools/sol-browser.py": "001fc4e337bb5e8672342d397a0269da483367955776b5b659c53f5c69e141e8",
+    "tools/sol-tour.js": "1b2c4e39ae4635aaeb3fda57fcf07e030c46ad4bb1206ffe5ab1b8bf155787f8",
+    "tools/cloud-browser.py": "f8f35fd8be824e13e0c4b32af66cebffebd94ff49afaf90f74d5f0e81f6a0e44",
+    "tools/check-widget.py": "bf52ac1c0ba920ce540a6f0c115ace95128922e9053ee045bee8fb799c4927d5",
+    "tools/foundry-career.js": "ec4f3160039a3864b15d5dda2e0bb396bd264552884acb69ba9aeca7b0e2d21c"
+  },
+  "provenance": "Existing game, models, procedures and art. No new models or motion. Captures from scripted game input. Texture credits in assets/NOTICE.txt."
+}

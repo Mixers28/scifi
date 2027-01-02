@@ -49,6 +49,20 @@ If Pages is disabled, each successful build offers **Orbital-Vanguard.html** in 
 
 </details>
 
+## What carries over in a campaign
+
+Repairs, flight orders, battles and salvage all use the same fleet. [Follow Wayfarer from Mars to Luna](game-dev/slices/links/report.md) to see a custom carrier return to combat with a replacement port, the same two pilots and an active raid deadline.
+
+| What happened | What you can do next |
+| --- | --- |
+| The convoy lost an engine | Repair the ship named on the map, even if it’s in reserve. Away from a yard, request a tow. You can still fight locally with an armed formation. |
+| The last gun was destroyed | An armed escort or a pilot with a flightworthy craft and a working port can cover the loss. Check **Wing service** for grounded fighters. |
+| You came in behind the fleet | Automatic weapons and fighter launches wait for detection. Order a salvo or launch fighters yourself to attack early. |
+| A hull section broke away | Recover the wreck, rebuild from the core outward and fit intact parts. Restoring a flight port lets the carrier service its fighters again. |
+| You switched devices | Use the [private game](https://orbital-vanguard-save.regal-frog-1906.chatgpt.site/) on both. Wait for **Cloud saved**. Use [save codes](#switch-between-pc-and-phone) to transfer the compact edition manually. |
+
+A battle saves on victory, defeat or **Withdraw**. The campaign resumes at the last checkpoint if you close it mid-flight. Flight school and drills leave your campaign alone. Workshop has its own save.
+
 ## Play from a checkout
 
 Install Node.js 24, then run these commands from the project folder.

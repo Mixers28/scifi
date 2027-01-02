@@ -1,7 +1,7 @@
 {
   "name": "orbital-vanguard",
   "private": true,
-  "version": "7.0.0",
+  "version": "7.0.1",
   "type": "module",
   "scripts": {
     "build": "node tools/build.js && node tools/build-widget.js",
@@ -10,6 +10,9 @@
     "start": "python3 -m http.server 3000 -b 0.0.0.0 -d dist",
     "test": "node --test --test-isolation=none tests/*.test.js",
     "tour": "node tools/sol-tour.js --recovery",
+    "test:links": "node --test tests/links.test.js",
+    "test:links-browser": "LINKS_ONLY=1 python3 tools/cloud-browser.py",
+    "test:links-career": "python3 tools/sol-browser.py --foundry --orbit",
     "test:vector": "node --test tests/vector.test.js && node tools/vector-sweep.js",
     "test:vector-browser": "python3 tools/vector-browser.py",
     "test:vector-cloud": "VECTOR_ONLY=1 python3 tools/cloud-browser.py",

@@ -16,7 +16,7 @@ import { fitFor, profile } from '../src/sol/yard.js'
 // Coordinates select a real fitted part using the installed parts list.
 const hub = [0, 0, 0]
 const bow = [-1, 0, 0]
-function modify(s, stage) {
+function modify(s, stage, ports) {
   const id = stage === 0 ? null : s.hull
   const d = new Draft(s, { id })
   const buttons = []
@@ -62,7 +62,16 @@ function modify(s, stage) {
     add(hub, 'solar', 2)
     add(hub, 'tank', 3)
   } else if (stage === 1) {
-    swap([0, 0, -1], 'hive')
+    // The original Pioneer plans use a dedicated bay. On a cargo hold
+    // today's Swap opens Flight deck and retains the underlying section.
+    if (ports) {
+      select([0, 0, -1])
+      tool('hive')
+      check(d.edit('port', { at: d.active, kind: 'hive', d: 5, mirror: false }))
+      assert.equal(d.selection.k, 'cargo')
+      assert.equal(d.selection.port.k, 'hive')
+      buttons.push('swap', 'confirm')
+    } else swap([0, 0, -1], 'hive')
     add(bow, 'radiator', 3)
     add(bow, 'solar', 5)
     add(bow, 'bastion', 4)
@@ -89,7 +98,7 @@ function modify(s, stage) {
   return { buttons, fit: d.fit, id, bill }
 }
 
-export function career() {
+export function career({ ports = false } = {}) {
   const s = newCampaign()
   const steps = []
   const checkpoints = {}
@@ -114,7 +123,7 @@ export function career() {
     return result
   }
   function upgrade() {
-    const { buttons, fit, id, bill } = modify(s, refits)
+    const { buttons, fit, id, bill } = modify(s, refits, ports)
     assert.ok(act(s, 'plan', fit))
     const result = step(
       'outfit',
@@ -192,7 +201,11 @@ export function career() {
 }
 
 if (fileURLToPath(import.meta.url) === resolve(process.argv[1] || '')) {
-  const { steps, checkpoints, final } = career()
+  // Keep the four published example files reproducible. Only interactive
+  // routes take the new editor path.
+  const { steps, checkpoints, final } = career({
+    ports: process.argv.includes('--json') && process.argv.includes('--ports'),
+  })
   const record = JSON.stringify({ steps, final }, null, 2) + '\n'
   if (process.argv.includes('--json')) process.stdout.write(record)
   else {

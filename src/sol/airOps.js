@@ -305,7 +305,10 @@ export class AirOps {
       for (const d of units) {
         if (!d.hp) continue
         d.clock += dt
-        if (d.cycle && canLaunch(d) && alive(g.target) && d.clock > 0.38) state(d, 'queued')
+        // As with automatic guns, the commander chooses when to break cover.
+        // An explicit launch is already queued and can still take off.
+        if (d.cycle && !g.orbit?.alert && canLaunch(d) && alive(g.target) && d.clock > 0.38)
+          state(d, 'queued')
         if (d.phase === 'queued' && bays.length) {
           const bay = bays[(d.index + d.sorties) % bays.length]
           if (

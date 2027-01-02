@@ -1,6 +1,6 @@
 // The fitting is the design of record. Damage marks its vacant sockets.
 // Quotes are pure. Only a successful campaign action can spend inventory.
-import { decode, gridFit, isGrid, limit } from './grid.js'
+import { decode, gridFit, isFighterDeck, isGrid, limit } from './grid.js'
 import { bus, designRoom, fitFor, locked, modules, parts, spare, writeOff } from './yard.js'
 import {
   condition,
@@ -14,7 +14,7 @@ import {
   writeHealth,
 } from './integrity.js'
 import { vessel } from './damage.js'
-import { flightAwards, saveCrew } from './pilots.js'
+import { crew, flightAwards, post, saveCrew } from './pilots.js'
 import { airLosses, saveWing, assigned, grounded } from './airCondition.js'
 
 export function validFleet(s) {
@@ -81,6 +81,23 @@ export const port = (s, site = s.here) =>
 export const servicePorts = (s) => s.visited.filter((id) => port(s, id))
 export const stranded = (s) => wounded(s).find((id) => disabledHull(s, id) || vessel(s, id).disabled[2])
 export const activeStats = (s, id = s.hull) => vessel(s, id).stats
+function armed(s, a) {
+  if (!a.disabled[1]) return true
+  if (a.disabled[4]) return false
+  // Embarking a custom wing replaces the default strike drones. At least
+  // one occupied cockpit must be flyable from the remaining flight ports.
+  if (a.fit?.wing?.length) {
+    const pilots = crew(s)
+    return assigned(s, a.fleetId).some(
+      (d) =>
+        !grounded(d) &&
+        d.spec.cost <= a.stats.fighters &&
+        pilots.some((p) => p.post === post(a.fleetId, d.index)),
+    )
+  }
+  // Only dedicated escort decks launch stock strike drones automatically.
+  return !a.escort || a.sections.some((p) => !p.lost && isFighterDeck(p.k))
+}
 export function barred(s, mode) {
   if (mode === 'trial') return false
   if (mode === 'fly') return stranded(s) != null
@@ -88,18 +105,14 @@ export function barred(s, mode) {
   const a = condition(s) && vessel(s)
   if (!a) return false
   if (mode === 'extract') return a.disabled[4]
-  if (mode === 'fight' && a.disabled[1] && a.disabled[4]) {
-    if (s.escort == null || disabledHull(s, s.escort)) return true
-    const wing = vessel(s, s.escort)
-    const strike =
-      !wing.disabled[4] &&
-      (wing.fit?.wing?.length
-        ? assigned(s, s.escort).some((d) => !grounded(d))
-        : wing.sections.some((p) => !p.lost && ['strike', 'hive'].includes(p.k)))
-    return wing.disabled[1] && !strike
-  }
+  if (mode === 'fight' && !armed(s, a))
+    return s.escort == null || disabledHull(s, s.escort) || !armed(s, vessel(s, s.escort))
   return false
 }
+// Local defense can proceed on maneuvering jets. An orbital approach also
+// needs the entire travelling formation, including ships in reserve.
+export const interceptBlocker = (s) => stranded(s) ?? (barred(s, 'fight') ? s.hull : null)
+
 export function support(s) {
   // Reserves travel with the convoy. A tender can patch a carrier whose
   // own flight deck was destroyed, but needs a working bay of its own.

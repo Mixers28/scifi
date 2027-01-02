@@ -1,5 +1,5 @@
 import { condition, hullPercent, needed, wounded } from './integrity.js'
-import { stranded, barred, port } from './recovery.js'
+import { stranded, barred, port, interceptBlocker } from './recovery.js'
 import { workshopActive, drillActive, drillName } from './workshop.js'
 import { icon, insignia } from '../icons.js'
 import { pad, number } from '../fleet.js'
@@ -152,6 +152,10 @@ function nextAction(s) {
   if (g.kind === 'research') return ['next', techs[g.project].name, 'tech']
   return ['next', byId[g.id].name, 'go']
 }
+export function interceptAction(s) {
+  const id = interceptBlocker(s)
+  return id == null ? ['flank', 'Intercept', 'orbit'] : ['repairs:' + id, 'Repair to intercept', 'repair']
+}
 export function sideAction(s, id) {
   const n = byId[id]
   if (availableSalvage(s, id)) return ['salvage', 'Salvage wreckage', 'salvage']
@@ -232,7 +236,7 @@ function summary(s, id, fast) {
     if (enemy)
       desc = 'Interdict the raiders to protect this outpost and recover alien cores from their ships.'
     primary = ['fight', 'Engage hostiles', 'go']
-    other = ['flank', 'Intercept', 'orbit']
+    other = interceptAction(s)
     foot = control(
       story ? 'planAttack' : 'intel',
       story ? 'Plan attack' : 'Battle intel',
@@ -276,9 +280,15 @@ function summary(s, id, fast) {
     primary = ['repairs', 'Damage control', 'repair']
     desc = shipName(s) + ' needs service. Repair the ship or choose another flagship from Fleet.'
     if (!debris) other = ['fleet', 'Fleet', 'ship']
+  } else if (here && primary[0] === 'fight' && lostDrive != null) {
+    desc = shipName(s, lostDrive) + ' needs repairs to intercept. You can still defend this orbit.'
+    primary[1] = 'Fight here'
+    other[1] = port(s) ? 'Repair ship' : 'Request tow'
   }
-  if (here && primary[0] !== 'repairs' && !foot && other?.[0] === 'fight')
-    foot = control('flank', 'Intercept fleet [I]', 'orbit', 'vf-options')
+  if (here && primary[0] !== 'repairs' && !foot && other?.[0] === 'fight') {
+    const [action, label, ic] = interceptAction(s)
+    foot = control(action, label + ' [I]', ic, 'vf-options')
+  }
   return `<div class="missionTag eyebrow bars">${tag}${badge}</div>
     <h1 class="${title.length > 14 ? 'long' : ''}">${title}</h1>
     <p>${desc}</p>
