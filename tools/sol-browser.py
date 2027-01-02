@@ -17,15 +17,16 @@ orbital = "--orbit" in sys.argv
 if foundry:
     evidence = evidence / "pioneer"
 evidence.mkdir(exist_ok=True, parents=True)
-route = ["node", "tools/foundry-career.js", "--json"] if foundry else ["node", "tools/sol-tour.js"]
+route = ["node", "tools/foundry-career.js", "--json", "--ports"] if foundry else ["node", "tools/sol-tour.js"]
 steps = json.loads(subprocess.check_output(route))["steps"]
-if orbital:
-    assert not foundry
-if not foundry:
+if orbital or not foundry:
     # Use the earnings from Neptune to upgrade before the last encounter.
-    # The reference route buys these same two upgrades after the fight.
+    # Pioneer keeps its custom hull and only needs the beam upgrade.
     last = next(s for s in steps if s["type"] == "win" and s["site"] == "pluto")
-    for action, arg in (("research", "beam"), ("commission", 2)):
+    upgrades = [("research", "beam")]
+    if not foundry:
+        upgrades.append(("commission", 2))
+    for action, arg in upgrades:
         item = next(s for s in steps if s["type"] == action and s.get("arg") == arg)
         assert item["site"] == last["site"]
         steps.remove(item)
@@ -39,6 +40,7 @@ images = []
 
 
 def browser_run(pw):
+    build = hashlib.sha256((base / "index.html").read_bytes()).hexdigest()
     url = serve(str(base))
     b = chrome(pw)
     p = b.new_page(viewport={"width": 1280, "height": 720})
@@ -180,6 +182,11 @@ def browser_run(pw):
             p.locator('[data-snap="' + key + '"]:visible').first.click()
 
         for key in item["buttons"]:
+            if key == "confirm":
+                assert p.inner_text("#snapTitle") == "Flight deck"
+                assert p.input_value("#fdRole") == "hive"
+                assert "STARBOARD" in p.inner_text("#fdBearing").upper()
+                snap("refit-port")
             button(key)
         assert int(p.inner_text("#snapCount").split("/")[0]) == item["parts"]
         assert p.is_enabled("#snapApply"), p.inner_text("#snapStatus")
@@ -475,7 +482,7 @@ def browser_run(pw):
         print("Complete", len(log), "actions", len(saved["visited"]), "locations", flush=True)
         assert not external and not errors, (external, errors)
         proof = {
-            "build": hashlib.sha256((base / "index.html").read_bytes()).hexdigest(),
+            "build": build,
             "browser": b.version,
             "actions": log,
             "lunar_intercept": orbital,

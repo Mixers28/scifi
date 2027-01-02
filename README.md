@@ -51,7 +51,7 @@ If Pages is disabled, each successful build offers **Orbital-Vanguard.html** in 
 
 ## Into the Rings
 
-Choose **Menu → Into the Rings** or press **R** on the campaign map. The full game also opens the expedition at `#rings`. Run `npm run build:rings` to create `dist/Into-the-Rings.html` for a direct offline launch.
+[Play Into the Rings](https://mixers28.github.io/scifi/#rings) or choose **Menu → Into the Rings** from the campaign map. The keyboard shortcut is **R**. Run `npm run build:rings` to create `dist/Into-the-Rings.html` for a direct offline launch.
 
 Pick the demo carrier or your flagship and cycle through your fighter designs and the three supplied craft. Click the carrier or fighter name to inspect it. Launch, cross the rings and fly through the Caldera’s broken hangar. Recover a pilot, a flight recorder and an ion supercharger in any order. The recorder powers the wreck’s guidance lights. The supercharger doubles boost recharge. Sentries guard the cache. A quiet approach below 16 m/s can avoid detection.
 
@@ -62,6 +62,20 @@ Use **W/S** for thrust and reverse, **A/D** to turn and **Q/E** to pitch. Releas
 This is a [practice expedition](game-dev/slices/rings/report.md). Lost cargo returns to the field. Delivered finds remain safe across launches until you reset the field or leave. Your campaign, roster and workshop stay unchanged.
 
 Run `node tools/rings-sweep.js` for the equipment and navigation checks. After building, run `npm run test:rings` with the browser dependencies below.
+
+## What carries over in a campaign
+
+Repairs, flight orders, battles and salvage all use the same fleet. [Follow Wayfarer from Mars to Luna](game-dev/slices/links/report.md) to see a custom carrier return to combat with a replacement port, the same two pilots and an active raid deadline.
+
+| What happened | What you can do next |
+| --- | --- |
+| The convoy lost an engine | Repair the ship named on the map, even if it’s in reserve. Away from a yard, request a tow. You can still fight locally with an armed formation. |
+| The last gun was destroyed | An armed escort or a pilot with a flightworthy craft and a working port can cover the loss. Check **Wing service** for grounded fighters. |
+| You came in behind the fleet | Automatic weapons and fighter launches wait for detection. Order a salvo or launch fighters yourself to attack early. |
+| A hull section broke away | Recover the wreck, rebuild from the core outward and fit intact parts. Restoring a flight port lets the carrier service its fighters again. |
+| You switched devices | Use the [private game](https://orbital-vanguard-save.regal-frog-1906.chatgpt.site/) on both. Wait for **Cloud saved**. Use [save codes](#switch-between-pc-and-phone) to transfer the compact edition manually. |
+
+A battle saves on victory, defeat or **Withdraw**. The campaign resumes at the last checkpoint if you close it mid-flight. Flight school and drills leave your campaign alone. Workshop has its own save.
 
 ## Play from a checkout
 

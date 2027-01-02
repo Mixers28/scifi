@@ -1,0 +1,534 @@
+{
+  "version": "7.0.1",
+  "bundles": {
+    "dist/index.html": {
+      "sha256": "47c6bd1906838287db0d29d94beadbf24a60d7457050d834869115dbc6ede825",
+      "bytes": 16686005,
+      "repeats": [
+        "47c6bd1906838287db0d29d94beadbf24a60d7457050d834869115dbc6ede825",
+        "47c6bd1906838287db0d29d94beadbf24a60d7457050d834869115dbc6ede825"
+      ]
+    },
+    "page/orbital-vanguard.html": {
+      "sha256": "55f47227b7722eff6bec68bf329df88d373ac10a57fb2bd7ef090ee13d664098",
+      "bytes": 261223,
+      "repeats": [
+        "55f47227b7722eff6bec68bf329df88d373ac10a57fb2bd7ef090ee13d664098",
+        "55f47227b7722eff6bec68bf329df88d373ac10a57fb2bd7ef090ee13d664098"
+      ]
+    }
+  },
+  "saveHandlerUnchanged": "36b58fcfd93f8eb4057f323101fbda8b07c6b5c250ed88be31d11cb08e6a914e",
+  "tools": {
+    "arch": "x86_64",
+    "os": "Linux",
+    "python": "3.12.14",
+    "playwright": "1.62.0",
+    "chromium": "156.0.8078.79",
+    "node": "v24.22.3",
+    "three": "0.180.0",
+    "esbuild": "0.28.2"
+  },
+  "unit": {
+    "tests": 245,
+    "pass": 245,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "integrationSubset": {
+    "tests": 10,
+    "pass": 10,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "convoy": {
+    "tested": [
+      "flagship",
+      "escort",
+      "reserve"
+    ],
+    "localDefense": true,
+    "travelAndInterceptWhileStranded": false,
+    "interceptAfterRepair": true,
+    "earthRepair": {
+      "alloy": 2,
+      "days": 1
+    }
+  },
+  "sensorWindow": {
+    "site": "earth",
+    "seconds": 5.6622,
+    "automaticDetectionBeforePatchSec": {
+      "Shrike": 2.0167,
+      "Peregrine": 2.3,
+      "Osprey": 3.75
+    },
+    "afterPatchSec": 5.6667,
+    "clockHz": 60,
+    "manualLaunch": true
+  },
+  "lastGunLost": {
+    "onlyShrikeHp": 16,
+    "maxHp": 50,
+    "canFireBeforeService": false,
+    "canLaunchAfterService": true,
+    "armedEscortCanCover": true
+  },
+  "career": {
+    "actions": 67,
+    "shipyardOrders": 4,
+    "serviceOrders": 8,
+    "gravityAssist": true,
+    "flagship": "Pioneer IV",
+    "day": 770,
+    "lastSite": "pluto",
+    "battles": 10,
+    "destinations": [
+      "earth",
+      "l1",
+      "luna",
+      "bennu",
+      "mars",
+      "venus",
+      "mercury",
+      "phobos",
+      "vesta",
+      "psyche",
+      "ceres",
+      "jupiter",
+      "io",
+      "europa",
+      "saturn",
+      "titan",
+      "uranus",
+      "miranda",
+      "neptune",
+      "triton",
+      "pluto"
+    ],
+    "tech": [
+      "ion",
+      "coil",
+      "fab",
+      "screen",
+      "fusion",
+      "twin",
+      "fold",
+      "sink",
+      "beam"
+    ],
+    "pageErrors": [],
+    "externalRequests": []
+  },
+  "exchange": {
+    "before": 131,
+    "rebuilt": 134,
+    "fightersRepaired": 135,
+    "luna": 167,
+    "auth": "simulated",
+    "database": "SQLite",
+    "campaignRevisions": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "localSaveUnchanged": true,
+    "samePortablePayload": true,
+    "errors": []
+  },
+  "lunaWebGL": {
+    "day": 168,
+    "gravity": "luna",
+    "entry": "below, aft",
+    "pilotXp": [
+      50,
+      50
+    ],
+    "totalSortiesPerPilot": [
+      3,
+      3
+    ],
+    "hullPercent": 81,
+    "fighterHP": [
+      45,
+      40
+    ],
+    "raiders": [],
+    "intactModules": {
+      "rotary": 1,
+      "strike": 1
+    },
+    "pendingWreck": [
+      26,
+      3
+    ]
+  },
+  "compact": {
+    "host": "official local script-only host",
+    "writes": 38,
+    "largestWriteBytes": 4650,
+    "errors": []
+  },
+  "sweeps": {
+    "intercepts": {
+      "sites": 19,
+      "approaches": 532,
+      "cutoffs": 532,
+      "lateApproaches": 42,
+      "bankedFlybys": 24,
+      "battles": 18,
+      "maxHandoffKm": 3.637978807091713e-12,
+      "maxHandoffKmS": 1.7763568394002505e-15
+    },
+    "routes": {
+      "sites": 21,
+      "direct": 420,
+      "hulls": 16,
+      "largestErrorKm": 2.486906044547207e-05
+    },
+    "damage": {
+      "plans": 20,
+      "cuts": 448,
+      "isolated": 333,
+      "branches": 95,
+      "replaced": 1073,
+      "checkpoints": 2437
+    },
+    "fighters": {
+      "count": 1458,
+      "redock": 1458,
+      "service": 1458,
+      "relaunch": 1458,
+      "failed": 0
+    },
+    "service": {
+      "kits": 1458,
+      "withdrawals": 1458,
+      "reloads": 1458,
+      "rebuilt": 2916,
+      "kitDiscounts": 2916
+    },
+    "rescues": {
+      "scenarios": 1104,
+      "recovered": 1848,
+      "diverted": 264,
+      "largestGroup": 32
+    }
+  },
+  "offline": [
+    {
+      "case": "offline",
+      "browser": "webkit",
+      "version": "26.5",
+      "viewport": [
+        1440,
+        900
+      ],
+      "entry": {
+        "z": 115,
+        "rate": "↓0.21 km/s",
+        "signal": "Hidden aft · 5.4s · Above 115 km",
+        "gravity": "earth",
+        "approach": "aft"
+      },
+      "errors": []
+    },
+    {
+      "case": "offline-phone",
+      "browser": "webkit",
+      "version": "26.5",
+      "viewport": [
+        390,
+        844
+      ],
+      "entry": {
+        "z": -115,
+        "rate": "↑0.21 km/s",
+        "signal": "Hidden aft · 5.4s · Below 115 km",
+        "gravity": "earth",
+        "approach": "aft"
+      },
+      "errors": []
+    },
+    {
+      "case": "offline",
+      "browser": "firefox",
+      "version": "153.0",
+      "viewport": [
+        1440,
+        900
+      ],
+      "entry": {
+        "z": 115,
+        "rate": "↓0.21 km/s",
+        "signal": "Hidden aft · 5.4s · Above 115 km",
+        "gravity": "earth",
+        "approach": "aft"
+      },
+      "errors": []
+    },
+    {
+      "case": "offline-phone",
+      "browser": "firefox",
+      "version": "153.0",
+      "viewport": [
+        390,
+        844
+      ],
+      "entry": {
+        "z": -115,
+        "rate": "↑0.21 km/s",
+        "signal": "Hidden aft · 5.4s · Below 115 km",
+        "gravity": "earth",
+        "approach": "aft"
+      },
+      "errors": []
+    }
+  ],
+  "scriptedCareer": [
+    {
+      "action": "siege",
+      "site": "earth",
+      "day": 1,
+      "alloy": 10,
+      "cores": 0,
+      "ship": "Leviathan-L",
+      "z": -141.4360616424018,
+      "vz": 27.737838560359386,
+      "sorties": 0,
+      "docked": 0,
+      "serviced": 0
+    },
+    {
+      "action": "dock",
+      "site": "earth",
+      "day": 3,
+      "alloy": 34,
+      "cores": 3
+    },
+    {
+      "action": "service",
+      "site": "earth",
+      "day": 4,
+      "alloy": 33,
+      "cores": 3
+    },
+    {
+      "action": "gravity assist",
+      "site": "l1",
+      "day": 8,
+      "alloy": 35,
+      "cores": 3,
+      "via": "luna",
+      "bank": 30,
+      "gain": 0.4536766732152189
+    },
+    {
+      "action": "dock",
+      "site": "l1",
+      "day": 10,
+      "alloy": 57,
+      "cores": 6
+    },
+    {
+      "action": "fly",
+      "site": "luna",
+      "day": 13,
+      "alloy": 57,
+      "cores": 6
+    },
+    {
+      "action": "extract",
+      "site": "luna",
+      "day": 18,
+      "alloy": 105,
+      "cores": 6
+    },
+    {
+      "action": "build",
+      "site": "luna",
+      "day": 24,
+      "alloy": 81,
+      "cores": 6
+    },
+    {
+      "action": "research",
+      "site": "luna",
+      "day": 33,
+      "alloy": 40,
+      "cores": 4
+    },
+    {
+      "action": "extract",
+      "site": "luna",
+      "day": 38,
+      "alloy": 91,
+      "cores": 4
+    },
+    {
+      "action": "extract",
+      "site": "luna",
+      "day": 43,
+      "alloy": 142,
+      "cores": 4
+    },
+    {
+      "action": "extract",
+      "site": "luna",
+      "day": 48,
+      "alloy": 188,
+      "cores": 4
+    },
+    {
+      "action": "outfit",
+      "site": "luna",
+      "day": 56,
+      "alloy": 172,
+      "cores": 4
+    },
+    {
+      "action": "craft",
+      "site": "luna",
+      "day": 56,
+      "alloy": 172,
+      "cores": 4
+    },
+    {
+      "action": "assignWing",
+      "site": "luna",
+      "day": 56,
+      "alloy": 172,
+      "cores": 4
+    },
+    {
+      "action": "plan",
+      "site": "luna",
+      "day": 56,
+      "alloy": 172,
+      "cores": 4
+    },
+    {
+      "action": "gravity assist",
+      "site": "mars",
+      "day": 128,
+      "alloy": 222,
+      "cores": 4,
+      "via": "venus",
+      "bank": 0,
+      "gain": 5.715171376920686
+    },
+    {
+      "action": "siege",
+      "site": "mars",
+      "day": 129,
+      "alloy": 222,
+      "cores": 4,
+      "ship": "Wayfarer",
+      "z": -141.43605965653092,
+      "vz": 27.73785580597114,
+      "sorties": 2,
+      "docked": 2,
+      "serviced": 0
+    },
+    {
+      "action": "dock",
+      "site": "mars",
+      "day": 131,
+      "alloy": 259,
+      "cores": 9
+    },
+    {
+      "action": "service",
+      "site": "mars",
+      "day": 132,
+      "alloy": 259,
+      "cores": 9
+    },
+    {
+      "action": "service",
+      "site": "mars",
+      "day": 133,
+      "alloy": 264,
+      "cores": 9
+    },
+    {
+      "action": "service",
+      "site": "mars",
+      "day": 134,
+      "alloy": 264,
+      "cores": 9
+    },
+    {
+      "action": "serviceWing",
+      "site": "mars",
+      "day": 135,
+      "alloy": 262,
+      "cores": 9
+    },
+    {
+      "action": "service",
+      "site": "mars",
+      "day": 136,
+      "alloy": 261,
+      "cores": 9
+    },
+    {
+      "action": "service",
+      "site": "mars",
+      "day": 137,
+      "alloy": 260,
+      "cores": 9
+    },
+    {
+      "action": "fly",
+      "site": "luna",
+      "day": 167,
+      "alloy": 280,
+      "cores": 9
+    },
+    {
+      "action": "raid",
+      "site": "luna",
+      "day": 168,
+      "alloy": 285,
+      "cores": 9,
+      "ship": "Wayfarer",
+      "z": -141.43603629306764,
+      "vz": 27.738058736997306,
+      "sorties": 4,
+      "docked": 2,
+      "serviced": 2
+    },
+    {
+      "action": "recover",
+      "site": "luna",
+      "day": 170,
+      "alloy": 311,
+      "cores": 12
+    }
+  ],
+  "captures": {
+    "luna-return": "9d2bc7b9da40ac2f801606978e3bf99c75a63ed9902c5cc2ec10db5cac4b7105",
+    "mars-holes": "c6a5875a52efe421efd5c46c9e99bfc762519aff1de795659e869e0d71849207",
+    "mars-phone": "21b6c9209e4b6b08d307bf572884029426507d782ea6b497e24faf9916498b2d",
+    "mars-pilots": "13c2411c8badcaa56c7d6163ea49291013d1d31b7f1f1828b884200afb0a6a03",
+    "mars-return": "03d449876f381105dbc4afce3f4f5208771770d74e45df351da3bb3307cb810c",
+    "mars-wing": "cb2cf714817d12ccda1e6fb3d79a0f5d684d6c4b05b996a0e5220558268dbf08",
+    "page-fit-strike": "9ce6362513e538e26521162b3174438bc9dacb3e46eb36d72c124ec912b06319",
+    "stranded": "7046bffe32583684bf6da0eedd8242ec41034daa5ac29e4c133ea1c3f57beb79",
+    "wayfarer-28": "55cedd50337b657fb3f8dc4b7b31069083f17137650925aff8c31e6d17f0b5dd",
+    "wayfarer-ambush": "a3f72144af37689d4ec1af0cb00074865ac84443235ce33106f28b61bf63c4f6",
+    "wayfarer-mask": "052adfd2a12633aa1a31dc0e36c9c75d8edc217dd767af8cbdf036e79f59eeff",
+    "wayfarer-result": "936e984329a12a285e485537e5266d6691856ae240a195ddbb4a373a50fd0aaa"
+  },
+  "additionalSpend": 0,
+  "physicalDevices": "Not run",
+  "humanPlaytest": "Pending"
+}

@@ -1,13 +1,16 @@
 """Two clean game clients use the real save handler with simulated gateway accounts."""
 
+import base64
 import hashlib
 import json
 import os
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 from browser import game_browser, sync_playwright
+from links_battle import defend_luna
 
 game = (Path(os.getenv("GAME_DIR", "dist")) / "index.html").read_text()
 digest = hashlib.sha256(game.encode()).hexdigest()
@@ -124,6 +127,174 @@ def checkpoint(p):
     with p.expect_download() as dl:
         hit(p, "sync:backup")
     return json.loads(dl.value.path().read_text())["profiles"]["campaign"]
+
+
+def link_exchange(b):
+    # Use player-facing transfers throughout. Only the login and network origins
+    # are simulated. Both clients run the built game against the real save handler.
+    profiles = json.loads(
+        subprocess.check_output(["node", "tools/linked-campaign.js", "--exchange"])
+    )
+    start, expected = profiles["damaged"], profiles["rebuilt"]
+
+    def codes(p):
+        hit(p, "menu")
+        hit(p, "codes")
+        return p.locator("#solCode")
+
+    def load(p, code):
+        codes(p).fill(code)
+        hit(p, "reviewCode")
+        hit(p, "confirmRestore")
+
+    def encode(s):
+        return "OV1." + base64.b64encode(json.dumps(s).encode()).decode()
+
+    # A missing drive blocks the orbital approach, and fits alongside local
+    # defense even on the smallest phone. Replacing it restores the action.
+    small = device(b, "Patrol", phone=True)
+    ready = go(small, "https://local.test/scifi/")
+    ready.set_viewport_size({"width": 320, "height": 568})
+    seed = json.loads(base64.b64decode(codes(ready).input_value()[4:]))
+    hit(ready, "close")
+    seed["damage"] = {"0": [1000000, 1000000, 1000000, 0, 1000000, 1000000]}
+    load(ready, encode(seed))
+    ready.wait_for_selector(".missionActions [data-cmd=fight]")
+    assert not ready.locator(".missionActions [data-cmd=flank]").count()
+    assert ready.locator(".missionActions button").evaluate_all(
+        "bs=>bs.every(b=>b.scrollWidth<=b.clientWidth+1)"
+    )
+    snap(ready, "stranded")
+    hit(ready, "repairs:0")
+    ready.locator('[data-dc="part:main"]').click()
+    ready.wait_for_selector("#dcProgress", state="hidden")
+    hit(ready, "close")
+    ready.wait_for_selector(".missionActions [data-cmd=flank]")
+    small.close()
+
+    desktop = device(b, "Wayfarer")
+    local = go(desktop, "https://local.test/scifi/")
+    load(local, encode(start))
+    incoming = codes(local).input_value()
+    (out / "incoming.ov").write_text(incoming)
+    hit(local, "close")
+    snap(local, "mars-local")
+    local.keyboard.press("d")
+    local.wait_for_selector(".dcModule")
+    local.wait_for_timeout(400)
+    snap(local, "mars-holes")
+    hit(local, "close")
+    sync(local)
+    assert not writes
+    with desktop.expect_page() as launch:
+        hit(local, "sync:transfer")
+    private = launch.value
+    private.wait_for_selector(".syncImport")
+    hit(private, "sync:apply")
+    saved(private)
+    assert checkpoint(private) == start
+    assert len(writes) == 1
+    snap(private, "mars-private")
+    private.close()
+
+    subprocess.run(
+        [sys.executable, "tools/check-widget.py"],
+        check=True,
+        env={**os.environ, "LINKS_ONLY": "1", "EVIDENCE": str(out)},
+    )
+    phone = device(b, "Wayfarer", phone=True)
+    mobile = go(phone, "https://cloud.test/#cloud")
+    saved(mobile)
+    assert checkpoint(mobile) == start
+    hit(mobile, "close")
+    load(mobile, (out / "outgoing.ov").read_text())
+    saved(mobile)
+    snap(mobile, "mars-phone")
+    sync(mobile)
+    assert checkpoint(mobile) == expected
+    phone.close()
+
+    resumed = go(desktop, "https://cloud.test/#cloud")
+    saved(resumed)
+    assert checkpoint(resumed) == expected
+    assert checkpoint(local) == start
+    assert [w[1:] for w in writes] == [[200, "campaign", 1], [200, "campaign", 2]], writes
+    hit(resumed, "close")
+    resumed.keyboard.press("d")
+    resumed.wait_for_selector(".dcModule")
+    resumed.wait_for_timeout(400)
+    snap(resumed, "mars-return")
+    hit(resumed, "close")
+    resumed.keyboard.press("p")
+    resumed.wait_for_selector(".prStep")
+    assert "25 XP" in resumed.inner_text("#solPanel")
+    snap(resumed, "mars-pilots")
+
+    # Continue from the imported fleet. Repair both fighters on the carrier.
+    resumed.locator('[data-pr="build"]').click()
+    resumed.locator('[data-air="site:carrier"]').click()
+    snap(resumed, "mars-wing")
+    resumed.locator("#wbAll").click()
+    resumed.locator("#awConfirm").click()
+    resumed.wait_for_selector("#awSync[data-upload=ok]")
+    other = device(b, "Wayfarer", phone=True)
+    after = go(other, "https://cloud.test/#cloud")
+    saved(after)
+    serviced = checkpoint(after)
+    assert "airDamage" not in serviced
+    for k in ("pilots", "yard", "damage", "bases", "raiders", "tech", "hangar"):
+        assert serviced[k] == expected[k], k
+    assert serviced["day"] == expected["day"] + 1
+    assert serviced["alloy"] == expected["alloy"] - 2
+    assert [w[3] for w in writes] == [1, 2, 3], writes
+    # Repair both hulls from the phone. Fly back to Luna before the raid.
+    hit(after, "close")
+    after.keyboard.press("d")
+    for ship in [start["hull"], start["escort"]]:
+        after.select_option("#dcChoose", str(ship))
+        after.locator('[data-dc="drones"]').click()
+        after.wait_for_selector("#dcProgress", state="hidden")
+        saved(after)
+    hit(after, "close")
+    for key in ["atlas", "select:luna", "fly"]:
+        hit(after, key)
+    after.wait_for_selector("#flightInfo", state="hidden")
+    after.wait_for_selector(".missionActions [data-cmd=flank]")
+    saved(after)
+    snap(after, "luna-return")
+    sync(after)
+    arrived = checkpoint(after)
+    # The Page only keeps the latest fifteen log entries.
+    arrived["log"] = arrived["log"][:15]
+    assert arrived == profiles["approach"], [
+        k for k in arrived if arrived[k] != profiles["approach"].get(k)
+    ]
+    other.close()
+    assert not errors, errors
+    desktop.close()
+    (out / "links.json").write_text(
+        json.dumps(
+            dict(
+                sha256=digest,
+                writes=writes,
+                browser=b.browser_type.name + " " + b.version,
+                auth="simulated",
+                database="SQLite",
+                before=start["day"],
+                after=expected["day"],
+                serviced=serviced["day"],
+                arrived=arrived["day"],
+                errors=errors,
+            ),
+            indent=2,
+        )
+        + "\n"
+    )
+    print(
+        "PASS Local desktop to cloud and Page, repairs to phone, desktop resume and local isolation",
+        flush=True,
+    )
+    return arrived
 
 
 def vector_exchange(b):
@@ -556,7 +727,9 @@ try:
     with sync_playwright() as pw:
         b = game_browser(pw, lite=True)
         try:
-            if os.environ.get("VECTOR_ONLY"):
+            if os.environ.get("LINKS_ONLY"):
+                defend_luna(pw, link_exchange(b), out)
+            elif os.environ.get("VECTOR_ONLY"):
                 vector_exchange(b)
             elif os.environ.get("ORBIT_ONLY"):
                 orbit_exchange(b)

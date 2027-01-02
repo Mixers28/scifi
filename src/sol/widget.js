@@ -66,6 +66,7 @@ import disabledDrill from '../../examples/recovery/adrift.json'
 import { condition, needed, disabledHull, hullPercent, wounded, partPercent } from './integrity.js'
 import {
   barred,
+  interceptBlocker,
   canReach,
   donorParts,
   port,
@@ -519,7 +520,10 @@ function mapPanel() {
     if (fight) commands += btn('fight', 'Patrol')
     commands += btn('free', 'Free flight')
   }
-  if (local && !loot && fight) commands += btn('flank', 'Intercept')
+  if (local && !loot && fight) {
+    if (interceptBlocker(s) == null) commands += btn('flank', 'Intercept')
+    else desc += ' Repair the fleet before intercepting.'
+  }
   if (!local && !lock && barred(s, 'fly')) {
     desc = 'A disabled ship is holding the fleet here. Request a tow or visit the local yard.'
     commands = ''
@@ -2135,6 +2139,7 @@ function command(key) {
   const [action, arg] = key.split(':')
   if (navigation) return navigation.command(arg)
   if (action === 'orbit' || action === 'flank') {
+    if (action === 'flank' && interceptBlocker(game) != null) return openService()
     page = 'orbit'
     canvas.classList.add('rotates')
     el('tabs').replaceChildren()

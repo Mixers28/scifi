@@ -23,8 +23,8 @@ import {
 } from '../src/sol/campaign.js'
 import { packSave, unpackSave, portable } from '../src/sol/portable.js'
 
-export function sortie(s, mode = 'fight', run = pilot) {
-  const g = new Flight(s, mode)
+export function sortie(s, mode = 'fight', run = pilot, insertion = false) {
+  const g = new Flight(s, mode, insertion)
   const counts = {}
   for (let i = 0; i < 60 * 150 && g.phase === 'active'; i++) {
     if (g.combat && !(i % 30)) run?.(g, i)

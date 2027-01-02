@@ -818,6 +818,59 @@ with sync_playwright() as pw:
             flush=True,
         )
 
+    def link_suite():
+        # From a fresh Earth save, lose just the engine. Local defense is still legal.
+        base = json.loads(
+            subprocess.check_output(
+                [
+                    "node",
+                    "--input-type=module",
+                    "-e",
+                    "import {newCampaign} from './src/sol/campaign.js';console.log(JSON.stringify(newCampaign()))",
+                ]
+            )
+        )
+        base["damage"] = {"0": [1000000, 1000000, 1000000, 0, 1000000, 1000000]}
+        send({"privateContent": {"campaign": base}})
+        f.locator('[data-do="service"]').wait_for()
+        assert not f.locator('[data-do="flank"]').count()
+        assert f.locator('[data-do="fight"]').is_enabled()
+        snap("page-stranded")
+        cmd("service")
+        cmd("serviceJob:dock")
+        cmd("map")
+        fixed = writes()[-1]["privateContent"]["campaign"]
+        assert "damage" not in fixed and fixed["day"] == 1 and fixed["alloy"] == 8
+        assert f.locator('[data-do="flank"]').is_enabled()
+
+        # Repair the very same damage as the headless campaign, using the compact UI.
+        begin = len(writes())
+        incoming = (target / "incoming.ov").read_text()
+        size(390, 910)
+        cmd("log")
+        cmd("codes")
+        f.locator("#ov-code").fill(incoming)
+        cmd("restore")
+        assert len(writes()) == begin
+        cmd("load")
+        assert writes()[-1]["privateContent"]["campaign"] == readcode(incoming)
+        snap("page-mars")
+        cmd("service")
+        for k in ["drum", "strike", "rotary"]:
+            snap("page-fit-" + k)
+            cmd("fitPart:" + k)
+        assert len(writes()) == begin + 4
+        snap("page-rebuilt")
+        cmd("log")
+        cmd("codes")
+        assert readcode(code()) == writes()[-1]["privateContent"]["campaign"]
+        (target / "outgoing.ov").write_text(code())
+        assert not errors, errors
+        print(
+            "PASS Page repaired the drive, imported the Mars fleet, replaced three sections and exported it",
+            flush=True,
+        )
+
     def vector_suite(career=False):
         begin = len(writes())
         size(375, 960)
@@ -965,6 +1018,9 @@ with sync_playwright() as pw:
         )
 
     try:
+        if os.environ.get("LINKS_ONLY"):
+            link_suite()
+            raise SystemExit(0)
         if os.environ.get("VECTOR_ONLY"):
             vector_suite(True)
             raise SystemExit(0)

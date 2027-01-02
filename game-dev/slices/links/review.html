@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2050%22%3E%3Cpath%20fill%3D%22%23ff923e%22%20d%3D%22M32%200%2048%2029%2032%2020%2016%2029Z%22%2F%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M0%207%2016%2015%2012%2022%205%2018ZM64%207%2048%2015%2052%2022%2059%2018ZM8%2024l24%2013%2024-13-6%2011-18%2010-18-10Z%22%2F%3E%3C%2Fsvg%3E">
+<title>Wayfarer · Campaign check | Orbital Vanguard</title>
+<style>
+@font-face{font-family:Oxanium;font-weight:200 800;src:url("../../../node_modules/@fontsource-variable/oxanium/files/oxanium-latin-wght-normal.woff2") format('woff2');font-display:swap}
+@font-face{font-family:Space;font-weight:300 700;src:url("../../../node_modules/@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2") format('woff2');font-display:swap}
+:root{color-scheme:dark;--accent:#ff923e;--rule:#2a3b50;--low:#a6bcd2;--aqua:#78dcff;--teal:#64e6be;--ink:#f3f8ff;--bg:#060d17;--card:#0c1727;--type:Oxanium,system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:16px/1.55 Space,system-ui,sans-serif;background:radial-gradient(ellipse 80% 48% at 75% -16%,#17324f,transparent),var(--bg)}
+button,a{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation}
+button{border:0;background:none}
+button:focus-visible,a:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+button:hover,a:hover{color:white}
+a{color:var(--aqua);text-underline-offset:4px}
+main,header,footer{width:min(93%,1330px);margin:auto}
+header,.row,.arrows,.tabs,.brand,.next,.pair,footer{display:flex;align-items:center}
+header,footer,.row{justify-content:space-between}
+header{height:80px;border-bottom:1px solid var(--rule)}
+.brand{gap:11px;font:800 17px/1 var(--type);text-transform:uppercase;letter-spacing:.085em}
+.brand svg{width:38px}
+header .ver{font-weight:500;letter-spacing:.065em;color:var(--low);border-left:1px solid var(--rule);padding:4px 0 4px 17px;margin-left:6px;font-size:13px}
+.play,.next,.arrows button,.close{font:700 14px/1.3 var(--type);letter-spacing:.045em}
+.play,.next{background:var(--accent);color:#170f0d;text-decoration:none;padding:12px 18px;clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%)}
+.play:hover,.next:hover{background:#ffb16e;color:#101720}
+.play span,.next span{font-size:18px;margin-left:12px}
+h1,h2,h3,p,dl,dd,figure{margin:0}
+.top{display:grid;grid-template-columns:1fr auto;align-items:end;gap:20px;padding:36px 0 25px}
+h1,h2,h3{font-family:var(--type);font-weight:730;line-height:1.08}
+h1{font-size:clamp(34px,4.4vw,65px);letter-spacing:-.044em}
+h2{font-size:clamp(24px,2.3vw,36px);letter-spacing:-.027em}
+h3{font-size:20px}
+p{color:#becfe0}
+.top p{font-size:clamp(15px,1.3vw,19px);margin-top:9px}
+.eyebrow,.tabs button,.tabs b,dt,.tag{font:650 12px/1.4 var(--type);text-transform:uppercase;letter-spacing:.1em}
+.eyebrow{color:var(--accent);margin-bottom:9px;display:flex;align-items:center;gap:9px}
+.eyebrow::before{content:"";width:19px;height:10px;transform:skew(-25deg);background:repeating-linear-gradient(90deg,var(--accent) 0 3px,transparent 3px 6px)}
+.top .counter{font:600 16px var(--type);color:var(--low);font-variant-numeric:tabular-nums;padding-bottom:3px}
+.counter b{font-size:23px;color:var(--ink)}
+.tabs{display:grid;grid-template-columns:repeat(8,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule);border-bottom:0}
+.tabs button{position:relative;min-height:52px;color:var(--low);background:#0a1524;letter-spacing:.065em}
+.tabs b{color:#7796b0;font-size:11px;margin-right:10px;font-weight:500}
+.tabs button[aria-selected=true]{box-shadow:inset 0 3px var(--accent);color:var(--accent);background:#1c1e24}
+.tabs button[aria-selected=true] b{color:var(--accent)}
+.tabs button:hover{color:var(--ink);background:#1a2c42}
+.tabs button:focus-visible{outline-offset:-4px}
+.panel:not([hidden]){display:grid;grid-template-columns:minmax(0,2.25fr) minmax(330px,1fr);background:var(--card);border:1px solid var(--rule)}
+.shot{padding:0;display:grid;position:relative;align-items:center;overflow:hidden;background:#040914;cursor:zoom-in}
+.shot img{display:block;width:100%;height:auto}
+.expand{position:absolute;bottom:10px;left:10px;line-height:1;display:grid;place-items:center;width:34px;height:34px;color:var(--low);background:#071321e6;border:1px solid #4e647a}
+.expand svg{width:16px;height:16px}
+.shot:hover .expand{border-color:var(--aqua);color:var(--aqua)}
+aside{border-left:1px solid var(--rule);background:linear-gradient(150deg,#102239,#0b1523 72%);display:flex;flex-direction:column;padding:clamp(22px,2.25vw,34px);gap:19px}
+.tag{color:var(--aqua)}
+aside h2{margin-top:10px}
+aside p{font-size:clamp(15px,1.13vw,17px);line-height:1.53;min-height:7.7em}
+dl{margin-top:auto}
+dl div{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 0;border-top:1px solid var(--rule)}
+dt{font-size:11px;letter-spacing:.065em;color:var(--low)}
+dd{font:650 15px/1.35 var(--type);text-align:right}
+.arrows{gap:10px;margin-top:4px}
+.arrows button{min-height:44px}
+.prev,.close{background:#101f31;border:1px solid #39516c;padding:0 15px}
+.prev:disabled{opacity:.48;cursor:default}
+.next{justify-content:space-between;flex:1}
+section.more{margin-top:52px;padding:45px 0;border-top:1px solid var(--rule)}
+.more h2{margin-bottom:18px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:center;gap:6%}
+.pair{gap:18px;justify-content:flex-end;align-items:flex-end}
+.pair figure{flex:1;min-width:0;max-width:208px}
+.pair img{display:block;width:100%;object-fit:contain}
+.pair .shot{width:100%;border:1px solid var(--rule)}
+figcaption{color:var(--low);font:600 12px/1.4 var(--type);text-align:center;margin-top:13px;text-transform:uppercase;letter-spacing:.05em}
+.split p+p{margin-top:14px}
+details{border-top:1px solid var(--rule);padding:18px 0}
+summary{cursor:pointer;font:650 19px/1.3 var(--type);padding:5px 0}
+summary::marker{color:var(--accent)}
+.checks{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;list-style:none;padding:15px 0;margin:0 0 12px}
+.checks b{display:block;font:700 25px/1.5 var(--type);color:var(--teal)}
+.checks li{color:#c0d1e2;line-height:1.4}
+footer{flex-wrap:wrap;gap:15px;font-size:13px;line-height:1.5;color:var(--low);border-top:1px solid var(--rule);padding:25px 0 38px}
+.dialog{background:transparent;border:none;max-width:99vw;max-height:99vh;padding:0}
+.dialog::backdrop{background:rgba(1,6,14,.97)}
+.dialog img{display:block;max-width:97vw;max-height:88dvh;margin:auto}
+.dialog .close{min-height:40px;display:block;margin:0 0 10px auto}
+@media(max-width:1110px){.panel:not([hidden]){grid-template-columns:minmax(0,2fr) minmax(281px,1fr)}aside{padding:20px;gap:12px}aside p{min-height:0}dl div{padding:7px 0}.tabs b{margin-right:6px}.tabs button{letter-spacing:.02em}.pair{gap:9px}.split{gap:4%}}
+@media(max-width:870px){header{height:69px}.top{padding:26px 0 21px}.panel:not([hidden]){display:block}aside{border:0;border-top:1px solid var(--rule);display:grid;grid-template-columns:1fr 1fr;column-gap:25px;padding:21px}aside p{grid-column:1}aside dl{grid-column:2;grid-row:1/3;margin:0}.arrows{grid-column:1/-1;justify-content:end}.arrows .next{max-width:220px}.tabs b{display:none}.split{display:block}.pair{justify-content:center;gap:18px;margin-top:25px}.pair figure{max-width:145px}.checks{grid-template-columns:repeat(2,1fr)}.top .counter{white-space:nowrap}}
+@media(max-width:600px){main,header,footer{width:92%}.brand{font-size:13px;letter-spacing:.035em;gap:7px}.brand svg{width:27px}.ver,.top .counter{display:none}.play{font-size:12px;padding:9px 12px}.play span{margin-left:4px;font-size:13px}.top{display:block}.top p{line-height:1.4}.eyebrow{font-size:11px}.tabs{grid-template-columns:repeat(4,1fr)}.tabs button{min-height:39px;font-size:11px;letter-spacing:.05em}.expand{width:27px;height:27px;bottom:5px;left:5px}aside{display:flex;padding:18px;gap:14px}aside h2{font-size:26px;margin-top:5px}aside p{font-size:15px}.arrows{justify-content:space-between}.arrows .next{max-width:none}.tag{font-size:11px}.more p{font-size:15px}section.more{margin-top:30px;padding:30px 0}.pair{gap:8px}figcaption{font-size:10px}.checks{gap:18px 14px;font-size:14px}.checks b{font-size:21px}}
+@media(max-width:374px){.play span,.brand svg{display:none}.play{padding:9px}.arrows button{font-size:12px}h1{font-size:30px}.tabs button{font-size:10px}.brand{font-size:12px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 64 50" fill="currentColor" aria-hidden="true"><path fill="var(--accent)" d="M32 0 48 29 32 20 16 29Z"/><path d="M0 7 16 15 12 22 5 18ZM64 7 48 15 52 22 59 18ZM8 24l24 13 24-13-6 11-18 10-18-10Z"/><path d="M32 25 41 30 32 35 23 30Z" fill="var(--accent)"/></svg>Orbital Vanguard <span class="ver">7.0.1</span></div><a class="play" href="https://mixers28.github.io/scifi/" target="_blank" rel="noopener">Play campaign <span aria-hidden="true">↗</span></a></header>
+<main>
+<div class="top"><div><div class="eyebrow">Campaign check &nbsp;/&nbsp; Mars to Luna</div><h1>One carrier, two battles</h1>
+<p>Wayfarer lost its launch port over Mars. Follow the same ship and pilots back into combat at Luna.</p></div>
+<div class="counter"><b id="pageNo">01</b> &nbsp;/&nbsp;08</div></div>
+<section aria-label="Wayfarer flight log">
+<div role="tablist" class="tabs" aria-label="Flight log stages">
+<button id="stage-0" aria-selected="true" role="tab" tabindex="0" aria-controls="panel-0"><b>01</b>Damage</button>
+<button id="stage-1" aria-selected="false" role="tab" tabindex="-1" aria-controls="panel-1"><b>02</b>Refit</button>
+<button id="stage-2" aria-selected="false" role="tab" tabindex="-1" aria-controls="panel-2"><b>03</b>Pilots</button>
+<button id="stage-3" aria-selected="false" role="tab" tabindex="-1" aria-controls="panel-3"><b>04</b>Wing</button>
+<button id="stage-4" aria-selected="false" role="tab" tabindex="-1" aria-controls="panel-4"><b>05</b>Orbit</button>
+<button id="stage-5" aria-selected="false" role="tab" tabindex="-1" aria-controls="panel-5"><b>06</b>Entry</button>
+<button id="stage-6" aria-selected="false" role="tab" tabindex="-1" aria-controls="panel-6"><b>07</b>Strike</button>
+<button id="stage-7" aria-selected="false" role="tab" tabindex="-1" aria-controls="panel-7"><b>08</b>Result</button>
+</div>
+<article class="panel" id="panel-0" role="tabpanel" aria-labelledby="stage-0">
+<button class="shot" aria-label="Enlarge screenshot. Wayfarer in the Mars shipyard with three empty mounts. The connecting pressure drum is selected."><img src="captures/mars-holes.webp" alt="Wayfarer in the Mars shipyard with three empty mounts. The connecting pressure drum is selected." width="1440" height="900"><span aria-hidden="true" class="expand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></span></button>
+<aside>
+<div><div class="tag">Day 131 · Mars</div><h2>Three sections gone</h2></div>
+<p>The pressure drum broke away, taking the forward gun and launch port with it. Both fighters survived. With the port gone, their carrier could no longer service them.</p>
+<dl><div><dt>Hull</dt><dd>64%</dd></div>
+<div><dt>Launch capacity</dt><dd>0</dd></div>
+<div><dt>Alloy</dt><dd>259</dd></div></dl>
+<div class="arrows"><button class="prev" disabled>← Back</button>
+<button class="next">Next · Refit <span aria-hidden="true">→</span></button></div>
+</aside>
+</article>
+<article class="panel" id="panel-1" role="tabpanel" aria-labelledby="stage-1" hidden>
+<button class="shot" aria-label="Enlarge screenshot. Wayfarer with all nine sections attached again at the Mars shipyard. Four sections still need repairs."><img src="captures/mars-return.webp" alt="Wayfarer with all nine sections attached again at the Mars shipyard. Four sections still need repairs." width="1440" height="900"><span aria-hidden="true" class="expand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></span></button>
+<aside>
+<div><div class="tag">Day 134 · Mars</div><h2>Back in one piece</h2></div>
+<p>The crew rebuilt the drum with a recovered hull kit, then fitted a strike deck and rotary cannon from the wreck. The original blueprint stayed intact. Only the installed equipment changed.</p>
+<dl><div><dt>Missing sections</dt><dd>0</dd></div>
+<div><dt>Launch capacity</dt><dd>5</dd></div>
+<div><dt>Alloy spent</dt><dd>0</dd></div></dl>
+<div class="arrows"><button class="prev" >← Back</button>
+<button class="next">Next · Pilots <span aria-hidden="true">→</span></button></div>
+</aside>
+</article>
+<article class="panel" id="panel-2" role="tabpanel" aria-labelledby="stage-2" hidden>
+<button class="shot" aria-label="Enlarge screenshot. Pilot roster after the transfer showing Vega with 25 XP assigned to the damaged Shrike 01."><img src="captures/mars-pilots.webp" alt="Pilot roster after the transfer showing Vega with 25 XP assigned to the damaged Shrike 01." width="1440" height="900"><span aria-hidden="true" class="expand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></span></button>
+<aside>
+<div><div class="tag">Day 134 · Mars</div><h2>Same pilots, same seats</h2></div>
+<p>Vega and Atlas each earned 25 XP over Mars and made lieutenant. After the transfer, they were still assigned to the same two Shrikes. Each fighter still had 45 of its 50 hull points.</p>
+<dl><div><dt>Vega</dt><dd>Shrike 01</dd></div>
+<div><dt>Atlas</dt><dd>Shrike 02</dd></div>
+<div><dt>Fire rate</dt><dd>+3%</dd></div></dl>
+<div class="arrows"><button class="prev" >← Back</button>
+<button class="next">Next · Wing <span aria-hidden="true">→</span></button></div>
+</aside>
+</article>
+<article class="panel" id="panel-3" role="tabpanel" aria-labelledby="stage-3" hidden>
+<button class="shot" aria-label="Enlarge screenshot. Two damaged Shrikes and the carrier repair order for two alloy and one day."><img src="captures/mars-wing.webp" alt="Two damaged Shrikes and the carrier repair order for two alloy and one day." width="1440" height="900"><span aria-hidden="true" class="expand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></span></button>
+<aside>
+<div><div class="tag">Day 134 · Mars</div><h2>Repair on the carrier</h2></div>
+<p>With the launch port back online, both fighters could be repaired aboard Wayfarer. The crew then sent drones to patch the carrier and its escort, Leviathan-L.</p>
+<dl><div><dt>Wing repair</dt><dd>2 alloy</dd></div>
+<div><dt>Time in service</dt><dd>1 day</dd></div>
+<div><dt>After repair</dt><dd>2 ready</dd></div></dl>
+<div class="arrows"><button class="prev" >← Back</button>
+<button class="next">Next · Orbit <span aria-hidden="true">→</span></button></div>
+</aside>
+</article>
+<article class="panel" id="panel-4" role="tabpanel" aria-labelledby="stage-4" hidden>
+<button class="shot" aria-label="Enlarge screenshot. Wayfarer coasts behind Luna on its planned path toward the hostile formation."><img src="captures/wayfarer-mask.webp" alt="Wayfarer coasts behind Luna on its planned path toward the hostile formation." width="1440" height="900"><span aria-hidden="true" class="expand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></span></button>
+<aside>
+<div><div class="tag">Day 167 · Luna</div><h2>Below the enemy plane</h2></div>
+<p>The mine at Luna was under threat. Wayfarer returned with 52 days to spare and passed below the raiders. Luna blocked their line of sight while gravity bent the approach.</p>
+<dl><div><dt>Height</dt><dd>−1,302 km</dd></div>
+<div><dt>Closing route</dt><dd>Aft quarter</dd></div>
+<div><dt>Flip angle</dt><dd>153°</dd></div></dl>
+<div class="arrows"><button class="prev" >← Back</button>
+<button class="next">Next · Entry <span aria-hidden="true">→</span></button></div>
+</aside>
+</article>
+<article class="panel" id="panel-5" role="tabpanel" aria-labelledby="stage-5" hidden>
+<button class="shot" aria-label="Enlarge screenshot. The tactical view shows the carrier below the enemy formation with both fighters ready and fire held."><img src="captures/wayfarer-ambush.webp" alt="The tactical view shows the carrier below the enemy formation with both fighters ready and fire held." width="1440" height="900"><span aria-hidden="true" class="expand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></span></button>
+<aside>
+<div><div class="tag">Day 167 · Luna</div><h2>A hidden approach</h2></div>
+<p>The ship entered battle behind the raiders, still climbing. Its actual approach set the starting position and velocity. The escort held fire, giving the commander time to choose the first shot.</p>
+<dl><div><dt>Height</dt><dd>−29 km</dd></div>
+<div><dt>Vertical speed</dt><dd>+77 m/s</dd></div>
+<div><dt>Fighters ready</dt><dd>2</dd></div></dl>
+<div class="arrows"><button class="prev" >← Back</button>
+<button class="next">Next · Strike <span aria-hidden="true">→</span></button></div>
+</aside>
+</article>
+<article class="panel" id="panel-6" role="tabpanel" aria-labelledby="stage-6" hidden>
+<button class="shot" aria-label="Enlarge screenshot. Air wing display during combat showing both Shrikes attacking as the carrier climbs through the orbital plane."><img src="captures/wayfarer-28.webp" alt="Air wing display during combat showing both Shrikes attacking as the carrier climbs through the orbital plane." width="1440" height="900"><span aria-hidden="true" class="expand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></span></button>
+<aside>
+<div><div class="tag">Day 167 · Luna</div><h2>Across the plane</h2></div>
+<p>Vega and Atlas launched through the replacement port. Both fighters took hits, returned to the carrier and launched again. The ship crossed the raiders’ orbital plane during the attack.</p>
+<dl><div><dt>Launches</dt><dd>4</dd></div>
+<div><dt>Dockings</dt><dd>2</dd></div>
+<div><dt>Fighter shots</dt><dd>43</dd></div></dl>
+<div class="arrows"><button class="prev" >← Back</button>
+<button class="next">Next · Result <span aria-hidden="true">→</span></button></div>
+</aside>
+</article>
+<article class="panel" id="panel-7" role="tabpanel" aria-labelledby="stage-7" hidden>
+<button class="shot" aria-label="Enlarge screenshot. After-action screen confirming the raid ended, both pilots gained XP and two intact modules remain recoverable."><img src="captures/wayfarer-result.webp" alt="After-action screen confirming the raid ended, both pilots gained XP and two intact modules remain recoverable." width="1440" height="900"><span aria-hidden="true" class="expand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></span></button>
+<aside>
+<div><div class="tag">Day 168 · Luna</div><h2>Raid stopped</h2></div>
+<p>All four hostiles were destroyed. Both pilots reached 50 XP. The next save held the fighters at 45 and 40 HP, plus a rotary cannon and strike deck still waiting in the wreck.</p>
+<dl><div><dt>Fighters lost</dt><dd>0</dd></div>
+<div><dt>Hull</dt><dd>81%</dd></div>
+<div><dt>Wreck value</dt><dd>26 alloy · 3 cores</dd></div></dl>
+<div class="arrows"><button class="prev" >← Back</button>
+<button class="next">Start again <span aria-hidden="true">↺</span></button></div>
+</aside>
+</article>
+</section>
+<section class="more split">
+<div><div class="eyebrow">Save transfer</div><h2>Where your progress goes</h2>
+<p>On both devices, use the <a href="https://orbital-vanguard-save.regal-frog-1906.chatgpt.site/" target="_blank" rel="noopener">private game</a> with the same account. Wait for <strong>Cloud saved</strong> before switching.</p>
+<p>The public game and offline file save in the current browser. To bring both campaign and workshop into the private game, use <strong>Menu → Cloud saves → Bring saves to cloud</strong>.</p>
+<p>The compact game has its own save. Move a campaign manually with <strong>Menu → Save codes</strong> in the full game and <strong>Log → Save codes</strong> in the compact game. Review the destination before loading.</p>
+<p>Finish a battle or choose <strong>Withdraw</strong> to save damage. Flight school and drills leave the campaign unchanged.</p></div>
+<div class="pair"><figure><button class="shot" aria-label="Enlarge screenshot. The compact game offers the captured strike deck for zero alloy."><img src="captures/page-fit-strike.webp" alt="The compact game offers the captured strike deck for zero alloy." ><span aria-hidden="true" class="expand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></span></button><figcaption>Fit the deck</figcaption></figure>
+<figure><button class="shot" aria-label="Enlarge screenshot. The rebuilt ship at Mars with two damaged fighters on the phone map."><img src="captures/mars-phone.webp" alt="The rebuilt ship at Mars with two damaged fighters on the phone map." ><span aria-hidden="true" class="expand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></span></button><figcaption>Load on phone</figcaption></figure>
+<figure><button class="shot" aria-label="Enlarge screenshot. The active Luna raid with 52 days left after arrival on the phone."><img src="captures/luna-return.webp" alt="The active Luna raid with 52 days left after arrival on the phone." ><span aria-hidden="true" class="expand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></span></button><figcaption>Reach Luna</figcaption></figure></div>
+</section>
+<details open><summary>What we checked</summary>
+<ul class="checks">
+<li><b>245 tests</b>All passed, including ten new checks for connections between systems.</li>
+<li><b>67 actions</b>A separate campaign visited all 21 locations and ended with salvage at Pluto.</li>
+<li><b>532 approaches</b>Orbital intercepts ran across 19 sites, including approaches from above and below.</li>
+<li><b>448 hits</b>Individual sections were knocked out across 20 designs to check what detached and how to repair it.</li>
+<li><b>1,458 fighter builds</b>Every tested loadout returned, docked, received service and relaunched.</li>
+<li><b>1,104 rescues tested</b>Scenarios included multiple stranded pilots and drones diverting to another ship.</li>
+</ul>
+<p>These are scripted game runs. The transfer used a simulated account, a phone-sized Chromium client and the local Page host. No personal saves were used. The orbital planner starts each fleet encounter locally. Interplanetary travel ends at a port.</p></details>
+</main>
+<footer><span>Orbital Vanguard 7.0.1 &nbsp;·&nbsp; Captured in the game</span>
+<span>Planet and sky textures by <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span></footer>
+<dialog class="dialog" aria-label="Game screenshot"><button class="close">Close ×</button><img alt=""></dialog>
+<script>
+const tabs=Array.from(document.querySelectorAll('[role="tab"]'))
+const panels=Array.from(document.querySelectorAll('[role="tabpanel"]'))
+function show(index,focus){
+ const n=(index+tabs.length)%tabs.length
+ tabs.forEach((button,i)=>{
+  button.setAttribute('aria-selected',String(n===i))
+  button.tabIndex=n===i?0:-1
+  panels[i].hidden=i!==n
+ })
+ document.getElementById('pageNo').textContent=String(n+1).padStart(2,'0')
+ if(focus)tabs[n].focus({preventScroll:true})
+}
+tabs.forEach((button,i)=>{
+ button.addEventListener('click',()=>show(i,false))
+ button.addEventListener('keydown',e=>{
+  const next={ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:tabs.length-1}[e.key]
+  if(next===undefined)return
+  e.preventDefault()
+  show(next,true)
+ })
+ for(const [name,direction] of [['.next',1],['.prev',-1]]) {
+  panels[i].querySelector(name).addEventListener('click',()=>{
+   show(i+direction,true)
+   if(tabs[0].getBoundingClientRect().top<0)document.querySelector('.tabs').scrollIntoView()
+  })
+ }
+})
+const dialog=document.querySelector('dialog')
+document.querySelectorAll('.shot').forEach(button=>button.addEventListener('click',()=>{
+ const original=button.querySelector('img')
+ const copy=dialog.querySelector('img')
+ copy.src=original.src
+ copy.alt=original.alt
+ dialog.showModal()
+}))
+dialog.addEventListener('click',()=>dialog.close())
+</script>
+</body>
+</html>

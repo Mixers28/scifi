@@ -30,7 +30,7 @@ import {
   DEFENSE_COST,
 } from './campaign.js'
 import { art, markerStatus } from './chart.js'
-import { cmd, launch, control, amounts, textSafe, damageNotice } from './dashboard.js'
+import { cmd, launch, control, amounts, textSafe, damageNotice, interceptAction } from './dashboard.js'
 
 const heading = (label, title, exit = 'close') =>
   `<header class="dialogHead"><div><div class="eyebrow bars">${label}</div><h2 id="modalHeading">${title}</h2></div>${exit ? control(exit, 'Close', 'close') : ''}</header>`
@@ -511,7 +511,7 @@ export function callout(s, page, arg, data, syncing = false) {
         description(n.desc) +
         description('Contact strength ' + encounter(s).grade + ' / 8. Recovery estimate after victory.') +
         amounts(encounter(s).reward) +
-        `<footer class="buttons">${sub('help:combat', 'Flight manual', 'help') + sub('flank', 'Intercept', 'orbit') + launch('fight', 'Engage')}</footer>`
+        `<footer class="buttons">${sub('help:combat', 'Flight manual', 'help') + sub(...interceptAction(s)) + launch('fight', 'Engage')}</footer>`
       )
   }
 }

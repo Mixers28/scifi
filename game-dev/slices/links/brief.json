@@ -1,0 +1,25 @@
+{
+  "name": "Orbital Vanguard · Campaign connections",
+  "platform": "Existing Sol campaign, desktop WebGL, software 3D, phone emulation and the compact Page host.",
+  "loop": "Defend Earth, mine Luna, build a carrier, intercept over Mars, recover parts, restore its launch port, resume on another device and protect the mine.",
+  "hypothesis": "A player should recognize the ship and crew after a transfer and be able to explain why a launch or intercept is unavailable.",
+  "art": "Keep the existing ships, portraits, flight displays and controls. Use actual game captures for the walkthrough.",
+  "coordinates": "Keep the existing right-handed 3D flight model. Transfers use km and km/s. Approaches hand off position and velocity in the encounter frame. Positive height is above the enemy plane.",
+  "baseline": {
+    "commit": "c044b970c6478ccad1c792b5be0088c53239100b",
+    "tests": 235,
+    "build": "8766689cf7fbaf961b339e6f670a3905fa41540258c5f5beca3f87ed1f891703",
+    "compact": "9432cc855b89b9a8840dd2ac4f5b418343839ab8e8868407084aa59e4e4b1063",
+    "behavior": "The compact game could intercept with a stranded ship. Escort fighters attacked automatically while hidden. Grounded fighters could count as the last usable weapon. The browser replay still attempted a retired bay swap."
+  },
+  "acceptance": [
+    "Block a convoy with any missing drive, allow armed local defense and restore the intercept on repair.",
+    "Hold automatic escort launches under cover. Accept a manual order and resume cycling when detected.",
+    "Check if an unarmed formation has a pilot, a flyable fighter and space on a working deck.",
+    "Carry a real battle, a disconnected hull section and recovered hardware through both save formats and the compact interface.",
+    "Repeat the same orders on desktop and phone. Reach the same lunar raid with the same payload and deadline.",
+    "Fly the repaired fighters from the replacement deck. Preserve pilot records, new damage and salvage.",
+    "Keep practice separate. Test pilot pickup during combat and a later rescue from orbit."
+  ],
+  "authorizedSpend": 0
+}

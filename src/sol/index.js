@@ -38,7 +38,7 @@ import {
   audioIcons,
 } from './dashboard.js'
 import { roomHTML, damageControl } from './damageControl.js'
-import { barred, stranded } from './recovery.js'
+import { barred, stranded, interceptBlocker } from './recovery.js'
 import { condition, hullPercent } from './integrity.js'
 import { callout } from './panels.js'
 import { sortie } from './sortie.js'
@@ -577,7 +577,8 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
   function fleetIntercept(practice = false, retry = false) {
     if (!practice) {
       if (!encounter(s) || availableSalvage(s, s.here)) return
-      if (barred(s, 'fight') || stranded(s) != null) return repairs(stranded(s) ?? s.hull)
+      const blockedBy = interceptBlocker(s)
+      if (blockedBy != null) return repairs(blockedBy)
     }
     if (mission) bridge()
     hide()
