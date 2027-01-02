@@ -133,6 +133,7 @@ export const mapView = `
  </section>
  <section id="sortie" hidden></section>
  <section id="orbital" aria-label="Orbital navigation" hidden></section>
+ <section id="ringFlight" aria-label="Into the Rings" hidden></section>
  <div role="status" id="solToast" hidden></div>
  <dialog id="solDialog" aria-labelledby="modalHeading"><section id="solPanel"></section></dialog>
  <input type="file" id="importSave" accept=".json,application/json" hidden>

@@ -356,6 +356,7 @@ function menu(s) {
     `<div class="menuList">
      ${cmd('help', 'Flight manual', 'help')}
      ${cmd('journal', 'Command log', 'bookLog')}
+     ${cmd('rings', 'Into the Rings', 'strike', 'ringsLink', 'title="Saturn fighter expedition [R]"')}
      ${cmd('yard', 'Shipyard', 'yard') + cmd('foundry', 'Build hull', 'cube')}
      ${cmd('air', 'Air wing', 'strike') + cmd('pilots', 'Pilots', 'pilot')}
      ${s.airDamage ? cmd('wingService', 'Wing service', 'repair') : ''}

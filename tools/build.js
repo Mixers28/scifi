@@ -78,6 +78,7 @@ const html = read('src/index.html')
       read('src/sol/pilotRoom.css') +
       read('src/sol/navConsole.css') +
       read('src/sol/orbital.css') +
+      read('src/sol/rings/rings.css') +
       read('src/sol/fleetDeck.css') +
       read('src/sol/recovery.css') +
       '</style>',
@@ -96,6 +97,15 @@ const html = read('src/index.html')
 const out = process.env.OUT || 'dist'
 mkdirSync(out, { recursive: true })
 writeFileSync(out + '/index.html', html)
+if (process.argv.includes('--rings')) {
+  const expedition = html
+    .replace('<body>', '<body data-rings>')
+    .replace(
+      '<title>Orbital Vanguard • Solar Campaign</title>',
+      '<title>Orbital Vanguard • Into the Rings</title>',
+    )
+  writeFileSync(out + '/Into-the-Rings.html', expedition)
+}
 console.log(
   'Built ' +
     out +

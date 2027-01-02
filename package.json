@@ -6,6 +6,8 @@
   "scripts": {
     "build": "node tools/build.js && node tools/build-widget.js",
     "build:game": "node tools/build.js",
+    "build:rings": "node tools/build.js --rings",
+    "test:rings": "python3 tools/rings-browser.py",
     "build:page": "node tools/build-widget.js",
     "start": "python3 -m http.server 3000 -b 0.0.0.0 -d dist",
     "test": "node --test --test-isolation=none tests/*.test.js",

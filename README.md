@@ -49,6 +49,20 @@ If Pages is disabled, each successful build offers **Orbital-Vanguard.html** in 
 
 </details>
 
+## Into the Rings
+
+Choose **Menu → Into the Rings** or press **R** on the campaign map. The full game also opens the expedition at `#rings`. Run `npm run build:rings` to create `dist/Into-the-Rings.html` for a direct offline launch.
+
+Pick the demo carrier or your flagship and cycle through your fighter designs and the three supplied craft. Click the carrier or fighter name to inspect it. Launch, cross the rings and fly through the Caldera’s broken hangar. Recover a pilot, a flight recorder and an ion supercharger in any order. The recorder powers the wreck’s guidance lights. The supercharger doubles boost recharge. Sentries guard the cache. A quiet approach below 16 m/s can avoid detection.
+
+Use **W/S** for thrust and reverse, **A/D** to turn and **Q/E** to pitch. Release to coast. Hold **Shift** to boost, **X** to brake or **Space** to fire. On touch screens drag the sky to steer and hold the flight buttons.
+
+**R** scans, **T** changes the selected signal and **F** guides you toward it. Steer to take over. Within 27 m and below 16 m/s, press **F** again to recover the target. **L** returns you to the deck for unloading, repairs and another launch. **Esc** pauses and **H** hides the controls.
+
+This is a [practice expedition](game-dev/slices/rings/report.md). Lost cargo returns to the field. Delivered finds remain safe across launches until you reset the field or leave. Your campaign, roster and workshop stay unchanged.
+
+Run `node tools/rings-sweep.js` for the equipment and navigation checks. After building, run `npm run test:rings` with the browser dependencies below.
+
 ## Play from a checkout
 
 Install Node.js 24, then run these commands from the project folder.

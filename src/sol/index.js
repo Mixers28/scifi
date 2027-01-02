@@ -44,6 +44,7 @@ import { callout } from './panels.js'
 import { sortie } from './sortie.js'
 import { fleetDeck } from './fleetDeck.js'
 import { orbitalDeck } from './orbitalDeck.js'
+import { intoRings } from './rings/index.js'
 import { inspection, attachModel } from './inspector.js'
 import { yardHTML, shipyard } from './shipyard.js'
 import { pilotHTML, pilotRoom } from './pilotRoom.js'
@@ -609,6 +610,19 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
         start(practice ? 'ambush' : 'fight', false, entry, current)
       },
     })
+  }
+  function openRings() {
+    hide()
+    strategy.hidden = true
+    q('solToast').hidden = true
+    orbit = intoRings(q('ringFlight'), s, () => {
+      orbit = null
+      strategy.hidden = false
+      update()
+      map.resize()
+      q('solHead').querySelector('[data-cmd="menu"]').focus({ preventScroll: true })
+    })
+    document.activeElement?.blur()
   }
   function openOrbit(practice) {
     if (!practice && barred(s, 'fly')) return repairs(stranded(s))
@@ -1201,6 +1215,9 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
       case 'ambush':
         fleetIntercept(true)
         break
+      case 'rings':
+        openRings()
+        break
       case 'flank':
         fleetIntercept()
         break
@@ -1364,6 +1381,7 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
     }
     if (e.code === 'KeyI') return fleetIntercept(!encounter(s) || !!availableSalvage(s, s.here))
     if (e.code === 'KeyG') openOrbit(selected === s.here || !!gate(s, selected))
+    if (e.code === 'KeyR') openRings()
     if (e.code === 'KeyO') action('orbits')
     if (e.code === 'KeyD') repairs()
     if (e.code === 'KeyP') openPilots()
@@ -1416,6 +1434,8 @@ export function solarGame({ skirmish, audio, screen, cloud }) {
     else if (drillActive || location.hash === '#damage') repairs()
     if (['#orbit', '#gravity'].includes(location.hash)) openOrbit(true)
     if (location.hash === '#drift') start('drift')
+    if (location.hash === '#rings' || (!location.hash && document.body.hasAttribute('data-rings')))
+      openRings()
     if (['#ambush', '#flank', '#intercept'].includes(location.hash)) fleetIntercept(true)
     if (location.hash === '#wing') openHangar()
     if (location.hash === '#cloud') sync.open()
